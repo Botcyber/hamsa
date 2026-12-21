@@ -2054,8 +2054,8 @@ async function viewStatuses(){
   return '<div class="screen">' + topbar('<button class="icon-btn" onclick="A.go(\'#/\')">✕</button>') +
     '<h1 style="font-size:24px">الستوري</h1>' +
     '<p class="muted">كل ستوري بتعيش 24 ساعة وبعدها تختفي لوحدها. أقصى حاجة 20 ستوري في نفس الوقت.</p>' +
-    '<div class="card"><h3>ستوريهاتك · ' + mine.length + ' من 20</h3>' +
-    (mine.length ? mine.map(s =>
+    '<div class="card"><h3>ستوريهاتك · ' + mine.filter(s => !s.expired).length + ' من 20</h3>' +
+    (mine.length ? mine.filter(s => !s.expired).map(s =>
       '<div class="msg" onclick="A.statusOpen(\'' + s.id + '\')" style="cursor:pointer"><div class="body">' + (s.body ? esc(s.body) : (s.image_url ? '<img src="' + esc(s.image_url) + '" style="max-width:100%;border-radius:12px">' : '')) + '</div>' +
       '<div class="meta"><span>' + AUD[s.audience] + '</span><span class="muted">' + left(s) + '</span>' +
       '<button class="del" onclick="A.statusViewersOpen(\'' + s.id + '\')">شافوها ' + (s.viewers || 0) + '</button>' +
@@ -2485,7 +2485,7 @@ async function viewMe(){
   if (!S.fbInbox) { try { S.fbInbox = await api.feedbackInbox(); } catch(e){ S.fbInbox = []; } }
   return '<div class="screen">' + topbar('<button class="icon-btn" id="editProfileBtn" title="تعديل بياناتك" aria-label="تعديل بياناتك" onclick="A.editProfile()">' + IC.pencil + '</button>') +
     '<div class="card tint center" style="padding:24px 18px">' +
-    '<div class="av-wrap' + photoFrameClass(me) + '" style="margin:0 auto 12px">' + avHtml(me.display_name, me.avatar_url, 'avatar lg') + photoFrameSvg(me) +
+    '<div class="av-wrap' + photoFrameClass(me) + '" style="margin:0 auto 12px;cursor:pointer" onclick="A.myStatuses()" title="ستوريهاتك">' + avHtml(me.display_name, me.avatar_url, 'avatar lg') + photoFrameSvg(me) +
     '<button class="av-plus" title="نزّل ستوري" aria-label="نزّل ستوري" onclick="A.statusPick()">+</button></div>' +
     '<h2 class="name-frame' + nameFrameClass(me) + '" style="margin-bottom:2px">' + esc(me.display_name) + vBadge(me) + ' ' + tierBadge(me.tier) + '</h2>' +
     (titleChip(me) ? '<div style="margin-top:6px">' + titleChip(me) + '</div>' : '') +
@@ -2529,6 +2529,7 @@ async function viewMe(){
     '</div>' +
     (S.staff ? '<div class="card flat"><div class="row" onclick="A.go(\'#/admin\')" style="cursor:pointer"><div class="grow"><div class="title">لوحة الإدارة</div><div class="sub">الباقات والحسابات</div></div><div style="color:var(--ink-3)">‹</div></div></div>' : '') +
     '<div class="card flat"><div class="row" onclick="A.go(\'#/safety\')" style="cursor:pointer"><div class="grow"><div class="title">الإبلاغات والحجب</div><div class="sub">الرسايل اللي بلّغت عنها والأجهزة المحظورة</div></div><div style="color:var(--ink-3)">‹</div></div>' +
+    '<div class="row" onclick="A.feedbackOpen(\'' + esc(me.username) + '\')" style="cursor:pointer"><div class="grow"><div class="title">للاقتراحات والشكاوي</div><div class="sub">قول لنا رأيك، أو اشتكي من حاجة</div></div><div style="color:var(--ink-3)">‹</div></div>' +
     '<div class="row" onclick="A.go(\'#/about\')" style="cursor:pointer"><div class="grow"><div class="title">عن ' + esc(APP.name) + '</div><div class="sub">النسخة ' + APP.version + '</div></div><div style="color:var(--ink-3)">‹</div></div>' +
     '<div class="row" onclick="A.logout()" style="cursor:pointer"><div class="grow"><div class="title" style="color:var(--bad)">تسجيل الخروج</div></div></div></div>' +
     '</div>';
@@ -2794,6 +2795,32 @@ const A = {
     if (link) { location.hash = link; render(); }
     else { render(); }
   },
+  async myStatuses(){
+    let mine = [];
+    try { mine = await api.statusMine(); } catch(e){ mine = []; }
+    const old = document.getElementById('mystmodal'); if (old) old.remove();
+    const AUD = { all: 'الكل', followers: 'المتابعين', friends: 'الأصدقاء', private: 'خاص' };
+    const live = mine.filter(s => !s.expired);
+    const box = document.createElement('div');
+    box.id = 'mystmodal'; box.className = 'achv-back';
+    box.innerHTML = '<div class="achv-card" style="text-align:right;max-height:88vh;display:flex;flex-direction:column">' +
+      '<div class="row" style="border:0;padding:0;align-items:center"><div class="grow"><h3 style="margin:0">ستوريهاتك</h3>' +
+      '<div class="sub">' + live.length + ' ظاهرة دلوقتي · ' + mine.length + ' في آخر 7 أيام</div></div>' +
+      '<button class="icon-btn" onclick="A.myStatusesClose()" aria-label="اقفل">✕</button></div>' +
+      '<div style="overflow:auto;flex:1;min-height:0;margin-top:10px">' +
+      (mine.length ? mine.map(s =>
+        '<div class="row" style="border:0;padding:10px 0;align-items:flex-start;' + (s.expired ? 'opacity:.55;' : 'cursor:pointer;') + '" ' +
+        (s.expired ? '' : 'onclick="A.myStatusViewers(\'' + s.id + '\')"') + '>' +
+        '<div class="grow"><div class="title" style="white-space:normal;font-size:14px">' + esc((s.body || 'صورة').slice(0, 80)) + '</div>' +
+        '<div class="sub">' + AUD[s.audience] + ' · ' + timeAgo(s.created_at) + ' · ' +
+        (s.expired ? 'خلصت' : 'فاضل ' + Math.max(1, Math.round((new Date(s.expires_at) - Date.now()) / 3600000)) + ' ساعة') + '</div></div>' +
+        '<span style="font-size:12px;font-weight:700;color:var(--ink-3)">شافوها ' + (s.viewers || 0) + '</span></div>').join('')
+        : '<p class="muted">مفيش ستوري نازلة. من رسايلك، اضغط «تنزيل ستوري» على أي رسالة وصلتك، أو الـ«+» جنب صورتك.</p>') +
+      '</div></div>';
+    document.body.appendChild(box);
+  },
+  myStatusesClose(){ const b = document.getElementById('mystmodal'); if (b) b.remove(); },
+  async myStatusViewers(id){ A.myStatusesClose(); A.statusViewersOpen(id); },
   async statusPick(){
     let msgs = [];
     try { msgs = await api.listMessages(); } catch(e){ msgs = S.msgs || []; }
