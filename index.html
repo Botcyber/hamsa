@@ -1526,7 +1526,7 @@ function resizeImage(file, max, q){
     img.src = src;
   });
 }
-function socialButtons(p, rel){
+function socialButtons(p, rel, following){
   const u = esc(p.username);
   const msg = '<button class="btn small" onclick="A.focusComposer()">رسالة</button>';
   let fr;
@@ -1534,7 +1534,7 @@ function socialButtons(p, rel){
   else if (rel === 'asked') fr = '<button class="btn small soft" onclick="A.social(\'decline\',\'' + u + '\')">طلب مرسل</button>';
   else if (rel === 'incoming') fr = '<button class="btn small" onclick="A.social(\'accept\',\'' + u + '\')">قبول الصداقة</button>';
   else fr = '<button class="btn small soft" onclick="A.social(\'ask\',\'' + u + '\')">إضافة صديق</button>';
-  const fol = rel === 'following'
+  const fol = (following || rel === 'following')
     ? '<button class="btn small ghost" onclick="A.social(\'unfollow\',\'' + u + '\')">إلغاء المتابعة</button>'
     : '<button class="btn small ghost" onclick="A.social(\'follow\',\'' + u + '\')">متابعة</button>';
   const blk = rel === 'blocked'
@@ -2011,7 +2011,7 @@ async function viewPublic(username){
         socStats(soc, p.username, soc.can_see_lists !== false) +
         (soc.can_see_lists === false ? '<p class="muted" style="margin-top:8px;font-size:12px">القوائم مخفية صاحب الصفحة.</p>' : '') +
         (mine ? '' : (S.me
-          ? '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px">' + socialButtons(p, soc.relation) + '</div>'
+          ? '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px">' + socialButtons(p, soc.relation, soc.is_following) + '</div>'
           : '<p class="muted" style="margin-top:10px;font-size:12px">اعمل حسابك عشان تضيفه صديق أو تتابعه.</p>')) +
         '</div>'
       : '') +
