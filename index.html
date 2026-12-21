@@ -854,7 +854,7 @@ class SupabaseAPI {
   async init(){ await this._ensure(); }
   async me(){
     const s = await this._ensure(); if (!s || !s.user) return null;
-    const rows = await this._req('/rest/v1/profiles?id=eq.' + s.user.id + '&select=id,username,display_name,bio,avatar_url,tier,theme,hide_brand,equipped_title,equipped_frame');
+    const rows = await this._req('/rest/v1/profiles?id=eq.' + s.user.id + '&select=id,username,display_name,bio,avatar_url,tier,theme,hide_brand,equipped_title,equipped_frame,equipped_photo_frame,equipped_name_frame,username_color');
     return rows && rows[0] ? rows[0] : null;
   }
   async signUp({ username, displayName, password }){
@@ -887,7 +887,7 @@ class SupabaseAPI {
   }
   async signOut(){ try { await this._req('/auth/v1/logout', { method: 'POST' }); } catch(e){} this._write(null); }
   async getProfile(username){
-    const rows = await this._req('/rest/v1/profiles?username=eq.' + encodeURIComponent(String(username || '').toLowerCase()) + '&select=id,username,display_name,bio,avatar_url,tier,theme,hide_brand,equipped_title,equipped_frame', { auth: false });
+    const rows = await this._req('/rest/v1/profiles?username=eq.' + encodeURIComponent(String(username || '').toLowerCase()) + '&select=id,username,display_name,bio,avatar_url,tier,theme,hide_brand,equipped_title,equipped_frame,equipped_photo_frame,equipped_name_frame,username_color', { auth: false });
     return rows && rows[0] ? rows[0] : null;
   }
   async updateProfile({ displayName, bio }){
