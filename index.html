@@ -1978,6 +1978,7 @@ async function viewSearch(q){
   const term = String(q || '').trim();
   let rows = [], sugg = [], hist = [];
   if (term) { try { rows = await api.searchProfiles(term); } catch(e){ rows = []; } }
+  if (term && S.me) { api.searchHistoryAdd(term); }
   if (!term) {
     try { sugg = await api.suggestedAccounts(10); } catch(e){ sugg = []; }
     if (S.me) { try { hist = await api.searchHistory(); } catch(e){ hist = []; } }
