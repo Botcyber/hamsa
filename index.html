@@ -118,11 +118,18 @@ textarea.input{resize:vertical;min-height:104px;line-height:1.7}
 .pill.amber{background:#FFF2E4;color:var(--warn)}
 .pill.gray{background:#F1EFF7;color:var(--ink-3)}
 
-.msg{background:#fff;border-radius:20px;padding:15px 16px;box-shadow:var(--shadow-sm);border:1px solid var(--line);margin-bottom:12px;position:relative}
+.msg{background:var(--card,#fff);border-radius:22px;padding:16px 16px 14px;box-shadow:0 10px 26px rgba(60,40,120,.07);border:1px solid var(--line);margin-bottom:12px;position:relative;animation:msgIn .34s cubic-bezier(.2,.9,.25,1) both}
+@keyframes msgIn{from{opacity:0;transform:translateY(10px) scale(.99)}to{opacity:1;transform:none}}
+.msg:active{box-shadow:0 6px 16px rgba(60,40,120,.10)}
 .msg.new{border-color:#E2D9FF;background:linear-gradient(160deg,#fff,#FCFAFF)}
 .msg .body{font-size:15.5px;line-height:1.85;color:var(--ink);white-space:pre-wrap;word-break:break-word}
-.msg .meta{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:12px;color:var(--ink-3)}
-.msg .del{margin-inline-start:auto;background:none;border:0;color:var(--ink-3);font-size:13px;cursor:pointer;padding:4px}
+.msg .meta{display:flex;align-items:center;gap:6px;margin-top:12px;padding-top:10px;border-top:1px solid var(--line);font-size:12px;color:var(--ink-3)}
+.msg .del{background:rgba(108,76,241,.07);border:0;border-radius:11px;color:var(--ink-2);font-size:12px;font-weight:700;cursor:pointer;padding:6px 10px;transition:background .15s ease}
+.msg .del:hover{background:rgba(108,76,241,.14)}
+.msg .del:first-of-type{margin-inline-start:auto}
+.msg .status-cta{margin-top:12px}
+.msg .status-cta .btn.small{width:100%;border-radius:14px;background:var(--brand-soft,#F1ECFF);color:var(--brand);box-shadow:none;font-weight:800}
+.msg .anon-tag{font-size:11.5px}
 .msg .newdot{width:8px;height:8px;border-radius:4px;background:var(--brand-2);display:inline-block}
 
 .linkbox{display:flex;gap:8px;align-items:center;background:#F7F5FF;border:1.5px dashed #DAD2FA;border-radius:15px;padding:11px 12px;margin-top:12px}
@@ -594,6 +601,31 @@ body.theme-midnight .bagitem{background:#1E2140;border-color:#33365A;color:var(-
 .gtitle { display:flex; align-items:center; justify-content:center; gap:6px; }
 .gdesc { max-width:420px; margin:6px auto 10px; font-size:13px; line-height:1.8; color:var(--ink-2); }
 .fab { position:fixed; inset-inline-start:18px; bottom:96px; }
+
+/* ---------- in-app confirm modal ---------- */
+.cfm-back{position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:24px;
+  background:rgba(23,18,35,.42);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);
+  opacity:0;transition:opacity .2s ease}
+.cfm-back.in{opacity:1}
+.cfm-card{width:100%;max-width:340px;background:var(--card,#fff);color:var(--ink,#171223);
+  border-radius:26px;padding:24px 20px 18px;text-align:center;
+  box-shadow:0 26px 64px rgba(23,18,35,.30);
+  transform:translateY(16px) scale(.95);opacity:0;
+  transition:transform .26s cubic-bezier(.2,.9,.25,1),opacity .2s ease}
+.cfm-back.in .cfm-card{transform:none;opacity:1}
+.cfm-ic{font-size:30px;line-height:1;margin-bottom:10px}
+.cfm-title{margin:0 0 8px;font-size:17.5px}
+.cfm-body{margin:0;font-size:13.5px;line-height:1.85;color:var(--ink-2)}
+.cfm-btns{display:flex;gap:10px;margin-top:20px}
+.cfm-btns .btn{flex:1;width:auto;padding:14px 12px;font-size:15px;border-radius:15px}
+.cfm-btns .btn.ghost{background:transparent;border:1.5px solid var(--line);color:var(--ink-2)}
+.cfm-btns .btn.danger{background:linear-gradient(135deg,#E2445C,#F2708C);color:#fff;box-shadow:0 10px 22px rgba(226,68,92,.30)}
+body.theme-midnight .cfm-card{background:#1B1E38;color:#F3F1FF;border:1px solid #2C3055}
+body.theme-midnight .cfm-body{color:#B9BCDA}
+body.theme-midnight .cfm-btns .btn.ghost{background:#232746;border-color:#343A63;color:#DCD9F5}
+body.theme-midnight .msg .del{background:#232746;color:#DCD9F5}
+body.theme-midnight .msg .meta{border-top-color:#2A2D4C}
+body.theme-midnight .msg .status-cta .btn.small{background:#232746;color:#C7C3FF}
 </style>
 </head>
 <body>
@@ -1588,7 +1620,7 @@ const actions = {
     } catch(e){ toast(e.message || 'مش عارفين نعمل الدعوة'); }
   },
   coupleCancel(){ CS.create = null; go('#/couples'); },
-  async coupleDelete(id){ if (!confirm('تمسح الدعوة دي؟')) return; try { await api().deleteCouple(id); toast('اتمسحت'); go('#/couples'); } catch(e){ toast('مش عارفين نمسحها'); } },
+  async coupleDelete(id){ if (!await confirmBox({ icon: '🗑️', title: 'تمسح الدعوة دي؟', body: 'الدعوة والردود اللي عليها هتتشال.', ok: 'امسح' })) return; try { await api().deleteCouple(id); toast('اتمسحت'); go('#/couples'); } catch(e){ toast('مش عارفين نمسحها'); } },
   joinStart(ev){
     ev.preventDefault();
     const n = ev.target.name.value.trim(); if (!n) return false;
@@ -2354,6 +2386,43 @@ function reactChips(list, scope, id){
   return '<div class="rxs">' + arr.map(r =>
     '<span class="rx' + (r.mine ? ' mine' : '') + '">' + esc(r.emoji) + (r.count > 1 ? ' ' + r.count : '') + '</span>').join('') +
     '<button class="rx add" onclick="A.reactPick(\'' + scope + '\',' + id + ')">＋</button></div>';
+}
+
+/* ---------- in-app confirm (بدون ديالوج المتصفح) ---------- */
+function confirmBox(opts){
+  const o = (typeof opts === 'string') ? { title: opts } : (opts || {});
+  return new Promise(function(resolve){
+    const old = document.getElementById('cfm'); if (old) old.remove();
+    const box = document.createElement('div');
+    box.id = 'cfm'; box.className = 'cfm-back';
+    box.innerHTML = '<div class="cfm-card" role="dialog" aria-modal="true">' +
+      (o.icon ? '<div class="cfm-ic">' + o.icon + '</div>' : '') +
+      '<h3 class="cfm-title">' + esc(o.title || 'متأكد؟') + '</h3>' +
+      (o.body ? '<p class="cfm-body">' + esc(o.body) + '</p>' : '') +
+      '<div class="cfm-btns">' +
+        '<button class="btn ghost" data-cfm="0">' + esc(o.cancel || 'إلغاء') + '</button>' +
+        '<button class="btn danger" data-cfm="1">' + esc(o.ok || 'امسح') + '</button>' +
+      '</div></div>';
+    document.body.appendChild(box);
+    requestAnimationFrame(function(){ box.classList.add('in'); });
+    let settled = false;
+    function onKey(e){ if (e.key === 'Escape') { e.preventDefault(); done(false); } }
+    function done(v){
+      if (settled) return; settled = true;
+      document.removeEventListener('keydown', onKey);
+      box.classList.remove('in');
+      setTimeout(function(){ if (box.parentNode) box.remove(); }, 240);
+      resolve(v);
+    }
+    box.addEventListener('click', function(e){
+      const b = e.target.closest('[data-cfm]');
+      if (b) { done(b.getAttribute('data-cfm') === '1'); return; }
+      if (e.target === box) done(false);
+    });
+    document.addEventListener('keydown', onKey);
+    const ok = box.querySelector('[data-cfm="1"]');
+    if (ok) setTimeout(function(){ try { ok.focus(); } catch(e){} }, 60);
+  });
 }
 
 /* ---------- chat ---------- */
@@ -3618,7 +3687,7 @@ const A = {
   },
   statusViewersClose(){ const b = document.getElementById('svmodal'); if (b) b.remove(); },
   async statusDel(id){
-    if (!confirm('تمسح الستوري دي؟')) return;
+    if (!await confirmBox({ icon: '🗑️', title: 'تمسح الستوري دي؟', body: 'الستوري هتتشال من حسابك ومش هتظهر تاني لحد.', ok: 'امسح' })) return;
     try { await api.statusDelete(id); toast('اتمسحت'); render(); } catch(e){ toast(e.message || 'مش عارفين'); }
   },
   async ackWarn(id){
@@ -3723,7 +3792,7 @@ const A = {
   },
 
   async publish(id){
-    if (!confirm('تنشر الرسالة دي في حائط همسة؟ هتظهر لأي حد يفتح التطبيق، من غير اسم صاحبها.')) return;
+    if (!await confirmBox({ icon: '✨', title: 'تنشر الرسالة دي؟', body: 'هتظهر في حائط همسة لأي حد يفتح التطبيق، من غير اسم صاحبها.', ok: 'انشر', cancel: 'لأ' })) return;
     try { await api.publishMessage(id); toast('بقت في الحائط ✨'); render(); }
     catch(e){ toast(e.message || 'مش عارفين ننشر'); }
   },
@@ -3732,7 +3801,10 @@ const A = {
     catch(e){ toast('مش عارفين نشيلها'); }
   },
 
-  async delMsg(id){ if (!confirm('تمسح الرسالة دي؟')) return; try { await api.deleteMessage(id); render(); } catch(e){ toast('مش عارفين نمسحها'); } },
+  async delMsg(id){
+    if (!await confirmBox({ icon: '🗑️', title: 'تمسح الرسالة دي؟', body: 'الرسالة هتتشال من رسايلي ومش هترجع تاني.', ok: 'امسح' })) return;
+    try { await api.deleteMessage(id); render(); } catch(e){ toast('مش عارفين نمسحها'); }
+  },
 
   openMsg(id){ msgOpen(id); },
   reactPick(scope, id){
@@ -3901,13 +3973,13 @@ const A = {
   },
   async blockMsg(id, token){
     if (!token) { toast('الرسالة دي مش فيها معرّف مرسل'); return; }
-    if (!confirm('تحظر المرسل ده؟ الرسالة هتتشال ومش هيقدر يبعتلك تاني من نفس الجهاز.')) return;
+    if (!await confirmBox({ icon: '🚫', title: 'تحظر المرسل ده؟', body: 'الرسالة هتتشال، ومش هيقدر يبعتلك تاني من نفس الجهاز.', ok: 'احظر' })) return;
     try { await api.blockSender(id, token); toast('اتحظر'); render(); }
     catch(e){ toast('مش عارفين نحظر دلوقتي'); }
   },
 
   async blockReported(token){
-    if (!confirm('تحظر الجهاز ده؟ مش هيقدر يبعتلك تاني.')) return;
+    if (!await confirmBox({ icon: '🚫', title: 'تحظر الجهاز ده؟', body: 'مش هيقدر يبعتلك رسايل تاني.', ok: 'احظر' })) return;
     try { await api.blockSender(null, token); toast('اتحظر'); render(); }
     catch(e){ toast('مش عارفين نحظر دلوقتي'); }
   },
@@ -3980,7 +4052,7 @@ const A = {
   },
   cancelCreate(){ S.create = null; location.hash = '#/tests'; render(); },
 
-  async delQuiz(id){ if (!confirm('تمسح الاختبار ده؟')) return; try { await api.deleteQuiz(id); toast('اتمسح'); location.hash = '#/tests'; render(); } catch(e){ toast('مش عارفين نمسحه'); } },
+  async delQuiz(id){ if (!await confirmBox({ icon: '🗑️', title: 'تمسح الاختبار ده؟', body: 'الاختبار ونتايجه هيتشالوا.', ok: 'امسح' })) return; try { await api.deleteQuiz(id); toast('اتمسح'); location.hash = '#/tests'; render(); } catch(e){ toast('مش عارفين نمسحه'); } },
 
   startPlay(ev){
     ev.preventDefault();
