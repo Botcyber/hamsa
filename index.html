@@ -490,6 +490,18 @@ body.theme-midnight .bagitem{background:#1E2140;border-color:#33365A;color:var(-
 .sv-zone{position:absolute;top:0;bottom:0;width:50%;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .sv-zone.l{left:0}.sv-zone.r{right:0}
 .sv-foot{display:flex;justify-content:space-between;gap:10px;padding:8px 18px 20px;color:#fff;font-size:12px;opacity:.9}
+
+.head-actions{display:flex;align-items:center;gap:8px}
+.icon-btn.env{position:relative}
+.icon-btn .badge{position:absolute;top:-5px;inset-inline-end:-5px;min-width:19px;height:19px;border-radius:10px;
+  background:linear-gradient(135deg,var(--brand),var(--brand-2));color:#fff;font-size:11px;font-weight:800;
+  display:grid;place-items:center;padding:0 5px;border:2px solid #fff}
+.notif-row{display:flex;gap:10px;align-items:flex-start;padding:11px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.notif-row:last-child{border-bottom:0}
+.notif-row .grow{flex:1;min-width:0}
+.notif-row .nt{font-size:14px;font-weight:800;color:var(--ink)}
+.notif-row .nb{font-size:13px;color:var(--ink-3);margin-top:2px;line-height:1.6}
+.notif-row .dot{width:8px;height:8px;border-radius:4px;background:var(--brand-2);margin-top:6px;flex:none}
 </style>
 </head>
 <body>
@@ -738,6 +750,9 @@ class LocalAPI {
     const m = (this.db.messages || []).find(x => x.id === id && x.to_user === me.id);
     if (m) { m.public_at = null; save(this.db); }
   }
+  async notificationsFeed(){ return []; }
+  async notificationsCount(){ return 0; }
+  async noticeRead(id){ return true; }
   async statusCreate(body, image, audience, messageId){ this._st = this._st || []; this._st.push({ id: 'st' + Date.now(), body, audience }); return { ok: true }; }
   async statusMine(){ return this._st || []; }
   async statusFeed(){ return []; }
@@ -1023,6 +1038,9 @@ class SupabaseAPI {
     await this._req('/rest/v1/rpc/feedback_send', { method: 'POST', body: { p_username: username, p_kind: kind, p_body: body, p_token: token || null } });
     return true;
   }
+  async notificationsFeed(){ try { const d = await this._req('/rest/v1/rpc/notifications_feed', { method: 'POST', body: {} }); return Array.isArray(d) ? d : []; } catch(e){ return []; } }
+  async notificationsCount(){ try { return (await this._req('/rest/v1/rpc/notifications_count', { method: 'POST', body: {} })) || 0; } catch(e){ return 0; } }
+  async noticeRead(id){ try { await this._req('/rest/v1/rpc/notice_read', { method: 'POST', body: { p_id: id } }); return true; } catch(e){ return false; } }
   async statusCreate(body, image, audience, messageId){
     const d = await this._req('/rest/v1/rpc/status_create', { method: 'POST', body: { p_body: body || '', p_image: image || null, p_audience: audience || 'all', p_message_id: messageId || null } });
     return d || {};
@@ -1948,12 +1966,16 @@ async function viewHome(){
   const unread = msgs.filter(m => !m.read_at).length;
   S.unread = unread;
   const latest = msgs.slice(0, 2);
+  try { S.ncount = await api.notificationsCount(); } catch(e){ S.ncount = 0; }
   const qc = await quizCount();
   const tile = (href, icon, title, sub, cls) =>
     '<button class="tile" onclick="A.go(\'' + href + '\')"><span class="ti ' + (cls || '') + '">' + icon + '</span>' +
     '<b>' + title + '</b><span>' + sub + '</span></button>';
   return '<div class="screen">' +
-    topbar('<button class="icon-btn" onclick="A.go(\'#/me\')" style="padding:0;overflow:hidden">' + (me.avatar_url ? '<img src="' + esc(me.avatar_url) + '" style="width:100%;height:100%;object-fit:cover">' : esc(me.display_name.charAt(0))) + '</button>') +
+    topbar('<div class="head-actions">' +
+      '<button class="icon-btn env" onclick="A.notifOpen()" aria-label="الإشعارات" title="الإشعارات">' + IC.mail +
+      ((S.ncount || 0) > 0 ? '<span class="badge">' + ((S.ncount > 9) ? '9+' : S.ncount) + '</span>' : '') + '</button>' +
+      '<button class="icon-btn" onclick="A.go(\'#/me\')" style="padding:0;overflow:hidden">' + (me.avatar_url ? '<img src="' + esc(me.avatar_url) + '" style="width:100%;height:100%;object-fit:cover">' : esc(me.display_name.charAt(0))) + '</button></div>') +
     '<div class="home-head"><h1>أهلًا ' + esc(me.display_name) + '</h1>' +
     '<p class="muted">لينك واحد، وأي حد يفتحه يبعتلك اللي في نفسه من غير اسم.</p></div>' +
     '<div class="search-row" style="margin:0 0 12px">' +
@@ -2747,6 +2769,32 @@ const A = {
     api.bagAck();
     const el2 = document.getElementById('achv'); if (el2) el2.remove();
     setTimeout(maybeIntro2, 400);
+  },
+  async notifOpen(){
+    let rows = [];
+    try { rows = await api.notificationsFeed(); } catch(e){ rows = []; }
+    const old = document.getElementById('notifmodal'); if (old) old.remove();
+    const box = document.createElement('div');
+    box.id = 'notifmodal'; box.className = 'achv-back';
+    box.innerHTML = '<div class="achv-card" style="text-align:right;max-height:86vh;display:flex;flex-direction:column">' +
+      '<div class="row" style="border:0;padding:0;align-items:center"><div class="grow"><h3 style="margin:0">الإشعارات</h3></div>' +
+      '<button class="icon-btn" onclick="A.notifClose()" aria-label="اقفل">✕</button></div>' +
+      '<div style="overflow:auto;flex:1;min-height:0;margin-top:8px">' +
+      (rows.length ? rows.map(r =>
+        '<div class="notif-row" onclick="A.notifTap(\'' + r.id + '\',\'' + r.kind + '\',\'' + (r.link || '') + '\')">' +
+        (r.unread ? '<span class="dot"></span>' : '<span class="dot" style="background:transparent"></span>') +
+        '<div class="grow"><div class="nt">' + esc(r.title) + '</div>' +
+        (r.body ? '<div class="nb">' + esc(r.body) + '</div>' : '') +
+        '<div class="nb" style="opacity:.8">' + timeAgo(r.created_at) + '</div></div></div>').join('')
+        : '<p class="muted">مفيش إشعارات لسه.</p>') + '</div></div>';
+    document.body.appendChild(box);
+  },
+  notifClose(){ const b = document.getElementById('notifmodal'); if (b) b.remove(); },
+  async notifTap(id, kind, link){
+    if (kind !== 'message') { try { await api.noticeRead(id); } catch(e){} }
+    A.notifClose();
+    if (link) { location.hash = link; render(); }
+    else { render(); }
   },
   async statusPick(){
     let msgs = [];
