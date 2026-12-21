@@ -955,6 +955,14 @@ class SupabaseAPI {
   async trackView(username, visitor){
     try { await this._req('/rest/v1/rpc/track_view', { method: 'POST', auth: false, body: { p_username: username, p_visitor: visitor || null } }); } catch(e){}
   }
+  async socialInfo(username){
+    const d = await this._req('/rest/v1/rpc/social_info', { method: 'POST', body: { p_username: username } });
+    return d || {};
+  }
+  async socialDo(username, action){
+    const d = await this._req('/rest/v1/rpc/social_do', { method: 'POST', body: { p_username: username, p_action: action } });
+    return d || {};
+  }
   async profileInfo(username){
     const d = await this._req('/rest/v1/rpc/profile_info', { method: 'POST', auth: false, body: { p_username: username } });
     return d || {};
@@ -1473,6 +1481,22 @@ function resizeImage(file, max, q){
     img.src = src;
   });
 }
+function socialButtons(p, rel){
+  const u = esc(p.username);
+  const msg = '<button class="btn small" onclick="A.focusComposer()">رسالة</button>';
+  let fr;
+  if (rel === 'friends') fr = '<button class="btn small soft" onclick="A.social(\'unfriend\',\'' + u + '\')">إزالة صديق</button>';
+  else if (rel === 'asked') fr = '<button class="btn small soft" onclick="A.social(\'decline\',\'' + u + '\')">طلب مرسل</button>';
+  else if (rel === 'incoming') fr = '<button class="btn small" onclick="A.social(\'accept\',\'' + u + '\')">قبول الصداقة</button>';
+  else fr = '<button class="btn small soft" onclick="A.social(\'ask\',\'' + u + '\')">إضافة صديق</button>';
+  const fol = rel === 'following'
+    ? '<button class="btn small ghost" onclick="A.social(\'unfollow\',\'' + u + '\')">إلغاء المتابعة</button>'
+    : '<button class="btn small ghost" onclick="A.social(\'follow\',\'' + u + '\')">متابعة</button>';
+  const blk = rel === 'blocked'
+    ? '<button class="btn small ghost" onclick="A.social(\'unblock\',\'' + u + '\')">إلغاء الحظر</button>'
+    : '<button class="btn small ghost" onclick="A.social(\'block\',\'' + u + '\')">حظر</button>';
+  return msg + fr + fol + blk;
+}
 function monthYear(iso){
   if (!iso) return '—';
   const d = new Date(iso); if (isNaN(d)) return '—';
@@ -1875,6 +1899,8 @@ async function viewPublic(username){
   let info = null;
   if (p && !(S.me && S.me.id === p.id)) { await api.trackView(p.username, device()); }
   if (p) { try { info = await api.profileInfo(p.username); } catch(e){ info = null; } }
+  let soc = null;
+  if (p) { try { soc = await api.socialInfo(p.username); } catch(e){ soc = null; } }
   if (!p) return '<div class="screen">' + topbar('<button class="icon-btn" onclick="A.go(\'#/\')">✕</button>') +
     '<div class="card empty"><div class="big">🤷</div><h2>مفيش حد بالاسم ده</h2><p class="muted">يمكن اللينك قديم أو مكتوب غلط.</p><button class="btn" onclick="A.go(\'#/\')">رجوع</button></div></div>';
   const mine = S.me && S.me.id === p.id;
@@ -1901,6 +1927,16 @@ async function viewPublic(username){
           '<div class="stat"><b>' + (info.views || 0) + '</b><span>مشاهدات</span></div>' +
         '</div>' +
         '<p class="muted" style="margin-top:10px;font-size:12px">الزوار: عدد الأشخاص اللي فتحوا الصفحة. المشاهدات: كل مرة تتفتح فيها، حتى لو نفس الشخص.</p>' +
+        '</div>'
+      : '') +
+    (soc && soc.relation
+      ? '<div class="card"><h3>الأصدقاء والمتابعة</h3>' +
+        '<div class="stats" style="margin-top:8px">' +
+          '<div class="stat"><b>' + (soc.friends || 0) + '</b><span>أصدقاء</span></div>' +
+          '<div class="stat"><b>' + (soc.followers || 0) + '</b><span>متابعين</span></div>' +
+          '<div class="stat"><b>' + (soc.following || 0) + '</b><span>بيتابع</span></div>' +
+        '</div>' +
+        (mine ? '' : '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px">' + socialButtons(p, soc.relation) + '</div>') +
         '</div>'
       : '') +
     (mine ?
@@ -2061,6 +2097,8 @@ function viewCouplesOld(){
 /* ---------- bag ---------- */
 async function viewBag(){
   if (!S.bag) { try { S.bag = await api.myBag(); } catch(e){ S.bag = null; } }
+  let soc = null;
+  try { soc = await api.socialInfo(me.username); } catch(e){ soc = null; }
   const me = S.me || {};
   const b = S.bag || {};
   const sec = (title, ids, map, cur, kind, note) => {
@@ -2105,7 +2143,12 @@ async function viewMe(){
     '<label class="av-cam" title="غيّر الصورة">📷<input type="file" accept="image/*" hidden onchange="A.uploadAvatar(event)"></label></div>' +
     '<h2 class="name-frame' + nameFrameClass(me) + '" style="margin-bottom:2px">' + esc(me.display_name) + ' ' + tierBadge(me.tier) + '</h2>' +
     (titleChip(me) ? '<div style="margin-top:6px">' + titleChip(me) + '</div>' : '') +
-    '<div class="muted"><span dir="ltr" class="uname' + userColorClass(me) + '">@' + esc(me.username) + '</span></div></div>' +
+    '<div class="muted"><span dir="ltr" class="uname' + userColorClass(me) + '">@' + esc(me.username) + '</span></div>' +
+    (soc ? '<div class="stats" style="margin-top:14px">' +
+      '<div class="stat"><b>' + (soc.friends || 0) + '</b><span>أصدقاء</span></div>' +
+      '<div class="stat"><b>' + (soc.followers || 0) + '</b><span>متابعين</span></div>' +
+      '<div class="stat"><b>' + (soc.following || 0) + '</b><span>بتتابع</span></div>' +
+    '</div>' : '') + '</div>' +
     '<form class="card" onsubmit="return A.saveProfile(event)">' +
     '<h3>بياناتك</h3>' +
     '<div class="field"><label>الاسم اللي بيظهر</label><input class="input" name="display" maxlength="40" value="' + esc(me.display_name) + '"></div>' +
@@ -2254,6 +2297,17 @@ const A = {
     } catch(e){ toast(e.message || 'مش عارفين نرفع الصورة'); }
   },
 
+  async social(action, username){
+    try {
+      await api.socialDo(username, action);
+      toast(action === 'block' ? 'اتحظر' : action === 'unfollow' ? 'اتشالت المتابعة' : action === 'ask' ? 'اتبعت الطلب' : 'تم');
+      render();
+    } catch(e){ toast(e.message || 'مش عارفين نعمل ده'); }
+  },
+  focusComposer(){
+    const t = document.querySelector('textarea[name=body]');
+    if (t) { t.scrollIntoView({ block: 'center' }); t.focus(); }
+  },
   async equipItem(kind, id){
     try {
       await api.equipItem(kind, id);
