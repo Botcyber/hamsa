@@ -368,6 +368,11 @@ body.theme-midnight .chip.on{background:var(--brand);color:#0C0D18;border-color:
 body.theme-midnight .anon-tag{background:#242748;color:#B9B4FF}
 body.theme-midnight .footer-note{color:#8B88B4}
 body.theme-midnight .icon-btn{background:#1E2140;color:var(--ink)}
+
+/* v1.6 search */
+.search-row{display:flex;gap:8px;align-items:center}
+.search-row .input{flex:1;margin:0}
+.search-row .btn{padding:12px 18px;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -567,6 +572,12 @@ class LocalAPI {
     if (displayName !== undefined) u.display_name = String(displayName).trim().slice(0, 40) || u.username;
     if (bio !== undefined) u.bio = String(bio).trim().slice(0, 160);
     save(this.db); return this._pub(u);
+  }
+  async searchProfiles(q){
+    const s = String(q || '').trim().toLowerCase();
+    if (!s) return [];
+    return (this.db.profiles || []).filter(p => p.username.includes(s) || String(p.display_name || '').toLowerCase().includes(s))
+      .map(p => ({ username: p.username, display_name: p.display_name, avatar_url: p.avatar_url, tier: p.tier }));
   }
   async trackView(username){ const p = (this.db.profiles || []).find(x => x.username === username); if (p) { p._views = (p._views || 0) + 1; save(this.db); } }
   async myStats(){ const me = await this.me(); return { views_total: (me && me._views) || 0, views_7d: (me && me._views) || 0, views_today: 0,
@@ -854,6 +865,10 @@ class SupabaseAPI {
       method: 'POST', headers: { apikey: this.key, Authorization: 'Bearer ' + this.key, 'Content-Type': 'image/jpeg' }, body: blob });
     if (!res.ok) throw new Error('مش عارفين نرفع الصورة');
     return this.url + '/storage/v1/object/public/msg/' + path;
+  }
+  async searchProfiles(q){
+    const d = await this._req('/rest/v1/rpc/search_profiles', { method: 'POST', auth: false, body: { p_q: q, p_limit: 40 } });
+    return Array.isArray(d) ? d : [];
   }
   async trackView(username){
     try { await this._req('/rest/v1/rpc/track_view', { method: 'POST', auth: false, body: { p_username: username } }); } catch(e){}
@@ -1354,6 +1369,7 @@ function route(){
   if (parts[0] === 'c' && parts[1]) return { name: 'coupleOwner', id: parts[1] };
   if (parts[0] === 'safety') return { name: 'safety' };
   if (parts[0] === 'wall') return { name: 'wall' };
+  if (parts[0] === 'search') return { name: 'search', q: decodeURIComponent(parts[1] || '') };
   if (parts[0] === 'admin') return { name: 'admin' };
   if (parts[0] === 'recover') return { name: 'recover' };
   if (parts[0] === 'code') return { name: 'code' };
@@ -1387,6 +1403,7 @@ async function render(){
       case 'coupleJoin': html = await window.COUPLES.viewJoin(r.id); break;
       case 'safety': html = await viewSafety(); break;
       case 'wall': html = await viewWall(); break;
+      case 'search': html = await viewSearch(r.q); break;
       case 'admin': html = await viewAdmin(); break;
       case 'recover': html = viewRecover(); break;
       case 'code': html = viewCode(); break;
@@ -1509,6 +1526,9 @@ async function viewHome(){
     topbar('<button class="icon-btn" onclick="A.go(\'#/me\')" style="padding:0;overflow:hidden">' + (me.avatar_url ? '<img src="' + esc(me.avatar_url) + '" style="width:100%;height:100%;object-fit:cover">' : esc(me.display_name.charAt(0))) + '</button>') +
     '<div class="home-head"><h1>أهلًا ' + esc(me.display_name) + '</h1>' +
     '<p class="muted">لينك واحد، وأي حد يفتحه يبعتلك اللي في نفسه من غير اسم.</p></div>' +
+    '<form onsubmit="return A.doSearch(event)" style="margin:0 0 12px">' +
+      '<div class="search-row"><input class="input" name="q" placeholder="دوّر على حد بالاسم أو @اليوزرنيم" autocomplete="off">' +
+      '<button class="btn small" type="submit">بحث</button></div></form>' +
     '<div class="card tint link-hero">' +
       '<div class="lh-top">' + avHtml(me.display_name, me.avatar_url, 'avatar sm') +
         '<div class="lh-txt"><b>لينك همستك</b><span dir="ltr">' + esc(url) + '</span></div></div>' +
@@ -1610,6 +1630,26 @@ async function viewAdmin(){
           (TIERS[t].mark ? TIERS[t].mark + ' ' : '') + TIERS[t].label + '</button>').join('') + '</div>' +
       '</div>').join('')
       : '<div class="card empty"><div class="big">👥</div><div>مفيش حسابات بالاسم ده</div></div>') +
+    '</div>';
+}
+
+/* ---------- search ---------- */
+async function viewSearch(q){
+  const term = String(q || '').trim();
+  let rows = [];
+  if (term) { try { rows = await api.searchProfiles(term); } catch(e){ rows = []; } }
+  return '<div class="screen">' + topbar('<button class="icon-btn" onclick="A.go(\'#/\')">✕</button>') +
+    '<h1 style="font-size:24px">دوّر على حد</h1>' +
+    '<form onsubmit="return A.doSearch(event)" style="margin:10px 0 16px">' +
+      '<div class="search-row"><input class="input" name="q" value="' + esc(term) + '" placeholder="اسم أو @يوزرنيم" autocomplete="off">' +
+      '<button class="btn small" type="submit">بحث</button></div></form>' +
+    (!term ? '<p class="muted">اكتب اسم حد أو اليوزرنيم بتاعه.</p>' :
+      (rows.length ? '<p class="muted">' + rows.length + ' نتيجة</p>' + rows.map(p =>
+        '<div class="card flat" style="margin-bottom:10px;cursor:pointer" onclick="A.go(\'#/u/' + encodeURIComponent(p.username) + '\')">' +
+          '<div class="row" style="border:0;padding:0">' + avHtml(p.display_name, p.avatar_url, 'avatar sm') +
+          '<div class="grow"><div class="title">' + esc(p.display_name) + ' ' + tierBadge(p.tier) + '</div>' +
+          '<div class="sub" dir="ltr">@' + esc(p.username) + '</div></div><div style="color:var(--ink-3)">‹</div></div></div>').join('')
+        : '<div class="card empty"><div class="big">🔍</div><div>مفيش حد بالاسم ده</div><p class="muted" style="margin-top:10px">جرّب اسم تاني أو اليوزرنيم.</p></div>')) +
     '</div>';
 }
 
@@ -1960,6 +2000,13 @@ const A = {
     } catch(e){ toast(e.message || 'مش عارفين نرفع الصورة'); }
   },
 
+  doSearch(ev){
+    ev.preventDefault();
+    const q = String(ev.target.q.value || '').trim();
+    if (!q) return false;
+    location.hash = '#/search/' + encodeURIComponent(q);
+    return false;
+  },
   adminSearch(q){
     S.adminQ = q; S.adminRows = null;
     clearTimeout(A._t);
