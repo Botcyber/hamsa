@@ -1451,6 +1451,18 @@ const USER_COLORS = {
   uc_d: { label: 'ذهبي',   cls: 'uc-d' },
   uc_e: { label: 'أسود',   cls: 'uc-e' }
 };
+const FRAME_HOW = {
+  pf_crown:'بالباقة الفضية', pf_ball:'بالباقة الفضية', pf_y26:'بالباقة الذهبية', pf_y27:'بالباقة البلاتينية', pf_stars:'بالباقة البلاتينية', pf_gem:'بالباقة البلاتينية',
+  nf_crown:'بالباقة الفضية', nf_ball:'بالباقة الفضية', nf_y26:'بالباقة الذهبية', nf_y27:'بالباقة البلاتينية', nf_stars:'بالباقة البلاتينية', nf_gem:'بالباقة البلاتينية',
+  uc_a:'بالباقة الفضية', uc_b:'بالباقة الذهبية', uc_c:'بالباقة الذهبية', uc_d:'بالباقة البلاتينية', uc_e:'بالباقة البلاتينية'
+};
+function itemLabel(id){
+  if (TITLES[id]) return 'لقب «' + TITLES[id].label + '»';
+  if (PHOTO_FRAMES[id]) return 'إطار صورة «' + PHOTO_FRAMES[id].label + '»';
+  if (NAME_FRAMES[id]) return 'إطار اسم «' + NAME_FRAMES[id].label + '»';
+  if (USER_COLORS[id]) return 'لون يوزرنيم «' + USER_COLORS[id].label + '»';
+  return null;
+}
 const FRAME_SVG = {
   pf_crown:
     '<svg class="av-frame" viewBox="0 0 100 100" aria-hidden="true">' +
@@ -1964,13 +1976,32 @@ async function viewAdmin(){
 /* ---------- search ---------- */
 async function viewSearch(q){
   const term = String(q || '').trim();
-  let rows = [];
+  let rows = [], sugg = [], hist = [];
   if (term) { try { rows = await api.searchProfiles(term); } catch(e){ rows = []; } }
+  if (!term) {
+    try { sugg = await api.suggestedAccounts(10); } catch(e){ sugg = []; }
+    if (S.me) { try { hist = await api.searchHistory(); } catch(e){ hist = []; } }
+  }
+  const suggHtml = (!term && sugg.length)
+    ? '<div class="sec-head"><h3 style="margin:0">حسابات مقترحة</h3></div>' +
+      '<div class="sugg-strip">' + sugg.map(p =>
+        '<button class="sugg-item" onclick="A.openProfile(\'' + esc(p.username) + '\')">' +
+          '<div class="av-wrap' + photoFrameClass(p) + '" style="margin:0 auto">' + avHtml(p.display_name, p.avatar_url, 'avatar') + '</div>' +
+          '<div class="sugg-name">' + esc(p.display_name) + vBadge(p) + '</div>' +
+          '<div class="sugg-sub" dir="ltr">@' + esc(p.username) + '</div>' +
+        '</button>').join('') + '</div>'
+    : '';
+  const histHtml = (!term && hist.length)
+    ? '<div class="sec-head"><h3 style="margin:0">آخر البحث</h3>' +
+      '<button class="btn ghost small" onclick="A.clearHistory()">امسح</button></div>' +
+      '<div class="chip-list">' + hist.map(h => '<button class="chip" onclick="A.go(\'#/search/' + encodeURIComponent(h) + '\')">' + esc(h) + '</button>').join('') + '</div>'
+    : '';
   return '<div class="screen">' + topbar('<button class="icon-btn" onclick="A.go(\'#/\')">✕</button>') +
     '<h1 style="font-size:24px">دوّر على حد</h1>' +
     '<form onsubmit="return A.doSearch(event)" style="margin:10px 0 16px">' +
       '<div class="search-row"><input class="input" name="q" value="' + esc(term) + '" placeholder="اسم أو @يوزرنيم" autocomplete="off">' +
       '<button class="btn small" type="submit">بحث</button></div></form>' +
+    suggHtml + histHtml +
     (!term ? '<p class="muted">اكتب اسم حد أو اليوزرنيم بتاعه.</p>' :
       (rows.length ? '<p class="muted">' + rows.length + ' نتيجة</p>' + rows.map(p =>
         '<div class="card flat" style="margin-bottom:10px;cursor:pointer" onclick="A.go(\'#/u/' + encodeURIComponent(p.username) + '\')">' +
