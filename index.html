@@ -3933,7 +3933,7 @@ const A = {
   gAppend(list){
     const box = document.getElementById('chatBody');
     if (!box || !list || !list.length) return;
-    const html = list.map(m => msgRow(m, m.mine ? (S.group.me || chatWho(S.me || {})) : chatWho(S.chat && S.chat.peer), 'group', m.mine)).join('');
+    const html = list.map(m => msgRow(m, m.mine ? (S.group.me || chatWho(S.me || {})) : (S.group.lastWho || chatWho({})), 'group', m.mine)).join('');
     const wasEmpty = box.querySelector('.muted');
     if (wasEmpty) box.innerHTML = '';
     box.insertAdjacentHTML('beforeend', html);
@@ -4051,9 +4051,8 @@ const A = {
       const dd = chatDay(m.created_at);
       const sep = dd !== day ? '<div class="chat-day">' + dd + '</div>' : '';
       day = dd;
-      return sep + '<div class="crow ' + (m.mine ? 'mine' : '') + '"><div class="cmsg ' + (m.mine ? 'mine' : '') + '">' +
-        '<div class="ctext">' + esc(m.body) + '</div>' +
-        '<div class="ctime">' + chatTime(m.created_at) + (m.mine ? (m.read ? ' · اتقرت' : ' · اتبعتت') : '') + '</div></div></div>';
+      const who = m.mine ? (S.chat.me || chatWho(S.me || {})) : (S.chat.peer || chatWho({}));
+      return sep + msgRow(m, who, 'chat', m.mine);
     }).join('');
     const wasEmpty = box.querySelector('.muted');
     if (wasEmpty) box.innerHTML = '';
