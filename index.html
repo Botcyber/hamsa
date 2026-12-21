@@ -1608,7 +1608,7 @@ const FRAME_SVG = {
     '<path d="M88 50 L96 58 L88 66 L80 58 Z" fill="#B9F2E8" stroke="#0F7F6C" stroke-width="1.2"/></svg>'
 };
 const SOCIAL_ROWS = [
-  { label: 'قناة الواتساب', icon: '💬', url: '' }
+  { label: 'قناة الواتساب', icon: '💬', url: 'https://whatsapp.com/channel/0029Vb9CpGqEawdmey6Evp2J' }
 ];
 const SUB_WA = '201270401031';
 const PLANS = [
@@ -2643,9 +2643,9 @@ async function viewMe(){
       : '') +
     '<div class="card" id="social"><h3>مواقع التواصل الخاصة بنا</h3>' +
     '<p class="muted" style="margin-bottom:8px;font-size:12px">تابعنا هناك، وهتلاقي مسابقات الإطارات والجوائز أول بأول.</p>' +
-    SOCIAL_ROWS.map(r => '<div class="row" style="border:0;padding:8px 0"><div class="grow"><div class="title">' + r.label + '</div>' +
+    SOCIAL_ROWS.map(r => '<a class="row" href="' + esc(r.url) + '" target="_blank" rel="noopener" style="border:0;padding:8px 0;text-decoration:none;color:inherit"><div class="grow"><div class="title">' + r.label + '</div>' +
       '<div class="sub" style="white-space:normal">' + (r.url ? '<span dir="ltr">' + esc(r.url) + '</span>' : 'اللينك قريب') + '</div></div>' +
-      '<div style="color:var(--ink-3)">' + r.icon + '</div></div>').join('') +
+      '<div style="color:var(--ink-3)">' + r.icon + ' ‹</div></a>').join('') +
     '</div>' +
     '<div class="card"><h3>لينك صفحتك</h3>' + linkCard(profileUrl(me.username)) +
     '<div class="share-row"><button class="btn" onclick="A.share(\'' + esc(profileUrl(me.username)) + '\')">شارك</button>' +
