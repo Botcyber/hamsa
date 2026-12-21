@@ -987,6 +987,13 @@ class SupabaseAPI {
     const d = await this._req('/rest/v1/rpc/social_info', { method: 'POST', body: { p_username: username } });
     return d || {};
   }
+  async feedbackSend(username, kind, body){
+    await this._req('/rest/v1/rpc/feedback_send', { method: 'POST', body: { p_username: username, p_kind: kind, p_body: body } });
+    return true;
+  }
+  async feedbackInbox(){
+    try { const d = await this._req('/rest/v1/rpc/feedback_inbox', { method: 'POST', body: {} }); return Array.isArray(d) ? d : []; } catch(e){ return []; }
+  }
   async suggestedAccounts(limit){
     const d = await this._req('/rest/v1/rpc/suggested_accounts', { method: 'POST', auth: false, body: { p_limit: limit || 10 } });
     return Array.isArray(d) ? d : [];
@@ -2127,6 +2134,9 @@ async function viewPublic(username){
           : '<p class="muted" style="margin-top:10px;font-size:12px">اعمل حسابك عشان تضيفه صديق أو تتابعه.</p>')) +
         '</div>'
       : '') +
+    '<div class="card" style="text-align:center"><h3>للاقتراحات والشكاوي</h3>' +
+    '<p class="muted" style="margin-bottom:10px;font-size:13px">عندك شكوى أو اقتراح لهمسة؟ ابعتهولنا هنا.</p>' +
+    '<button class="btn soft" onclick="A.feedbackOpen(\'' + esc(p.username) + '\')">للاقتراحات والشكاوي</button></div>' +
     (pwall && pwall.length
       ? '<div class="card"><h3>كلام وصله ونشره</h3>' +
         pwall.map(m => '<div class="msg" style="margin-top:10px">' +
@@ -2343,6 +2353,7 @@ async function viewMe(){
   let soc = null;
   if (me && me.username) { try { soc = await api.socialInfo(me.username); } catch(e){ soc = null; } }
   S.listsPublic = soc ? (soc.lists_public !== false) : true;
+  if (!S.fbInbox) { try { S.fbInbox = await api.feedbackInbox(); } catch(e){ S.fbInbox = []; } }
   return '<div class="screen">' + topbar() +
     '<div class="card tint center" style="padding:24px 18px">' +
     '<div class="av-wrap' + photoFrameClass(me) + '" style="margin:0 auto 12px">' + avHtml(me.display_name, me.avatar_url, 'avatar lg') + photoFrameSvg(me) +
@@ -2360,6 +2371,13 @@ async function viewMe(){
     '<div class="row" style="border:0;padding:0"><div class="grow"><div class="title">اسمح للناس تشوف قوائمي</div>' +
     '<div class="sub" style="white-space:normal">أصدقائك واللي بتتابعهم واللي بيتابعوك. لو قفلته، محدش غيرك يشوفهم.</div></div>' +
     '<button class="btn small' + (S.listsPublic === false ? ' soft' : '') + '" onclick="A.setListsPublic(' + (S.listsPublic === false ? 'true' : 'false') + ')">' + (S.listsPublic === false ? 'مقفول 🔒' : 'مفتوح 👁') + '</button></div></div>' +
+    (S.fbInbox && S.fbInbox.length
+      ? '<div class="card"><h3>الاقتراحات والشكاوي</h3>' + S.fbInbox.map(f =>
+          '<div class="row" style="border:0;padding:10px 0;align-items:flex-start"><div class="grow">' +
+          '<div class="title">' + (f.kind === 'complaint' ? 'شكوى' : 'اقتراح') + ' · ' + timeAgo(f.created_at) + '</div>' +
+          '<div class="sub" style="white-space:normal">' + esc(f.body) + '</div>' +
+          '<div class="sub" style="margin-top:4px">من @' + esc(f.from_user) + '</div></div></div>').join('') + '</div>'
+      : '') +
     '<div class="card" id="social"><h3>مواقع التواصل الخاصة بنا</h3>' +
     '<p class="muted" style="margin-bottom:8px;font-size:12px">تابعنا هناك، وهتلاقي مسابقات الإطارات والجوائز أول بأول.</p>' +
     SOCIAL_ROWS.map(r => '<div class="row" style="border:0;padding:8px 0"><div class="grow"><div class="title">' + r.label + '</div>' +
@@ -2587,6 +2605,39 @@ const A = {
     api.bagAck();
     const el2 = document.getElementById('achv'); if (el2) el2.remove();
     setTimeout(maybeIntro2, 400);
+  },
+  feedbackOpen(username){
+    if (!S.me) { toast('لازم تدخل الأول'); location.hash = '#/login'; return; }
+    const old = document.getElementById('fbmodal'); if (old) old.remove();
+    const box = document.createElement('div');
+    box.id = 'fbmodal'; box.className = 'achv-back';
+    box.innerHTML = '<div class="achv-card" style="text-align:start">' +
+      '<h3 style="margin:0 0 8px">اقتراح ولا شكوى؟</h3>' +
+      '<div class="chip-list" style="margin-bottom:10px">' +
+        '<button class="chip" id="fbk-c" onclick="A.feedbackKind(\'complaint\')">شكوى</button>' +
+        '<button class="chip on" id="fbk-s" onclick="A.feedbackKind(\'suggestion\')">اقتراح</button></div>' +
+      '<textarea class="input" id="fbbody" maxlength="1000" style="min-height:110px" placeholder="اكتب هنا..."></textarea>' +
+      '<div class="achv-btns"><button class="btn" onclick="A.feedbackSend(\'' + esc(username) + '\')">ابعت</button>' +
+      '<button class="btn ghost" onclick="A.feedbackClose()">إلغاء</button></div></div>';
+    document.body.appendChild(box);
+    S.fbKind = 'suggestion';
+  },
+  feedbackKind(k){
+    S.fbKind = k;
+    const c = document.getElementById('fbk-c'), s2 = document.getElementById('fbk-s');
+    if (c) c.className = 'chip' + (k === 'complaint' ? ' on' : '');
+    if (s2) s2.className = 'chip' + (k === 'suggestion' ? ' on' : '');
+  },
+  feedbackClose(){ const el2 = document.getElementById('fbmodal'); if (el2) el2.remove(); },
+  async feedbackSend(username){
+    const t = document.getElementById('fbbody');
+    const body = t ? t.value.trim() : '';
+    if (!body) { toast('اكتب رسالتك الأول'); return; }
+    try {
+      await api.feedbackSend(username, S.fbKind || 'suggestion', body);
+      A.feedbackClose();
+      toast('وصلت ✅');
+    } catch(e){ toast(e.message || 'مش عارفين نبعتها'); }
   },
   introSocial(){
     const el2 = document.getElementById('intro2'); if (el2) el2.remove();
