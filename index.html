@@ -546,7 +546,12 @@ body.theme-midnight .bagitem{background:#1E2140;border-color:#33365A;color:var(-
 .cmsg { max-width:76%; width:auto; height:auto; aspect-ratio:auto; display:block; padding:9px 12px; border-radius:16px; background:#fff; border:1px solid var(--line); box-shadow:0 1px 2px rgba(23,18,35,.05); }
 .cmsg.mine { background:linear-gradient(135deg,var(--brand),var(--brand-2)); color:#fff; border-color:transparent; }
 .cmsg .ctext { font-size:14px; line-height:1.7; white-space:pre-wrap; word-break:break-word; }
-.cmsg .ctime { font-size:10px; margin-top:4px; opacity:.65; }
+.cmsg .cfoot { display:flex; align-items:center; gap:6px; margin-top:4px; flex-wrap:wrap; }
+.cmsg .ctime { font-size:10px; opacity:.65; margin:0; }
+.cmsg .rxs { margin:0; }
+.cmsg .rxs:empty { display:none; }
+.crow { align-items:flex-end; }
+.crow .cav { margin-bottom:2px; }
 .chat-input {
   flex:0 0 auto; display:flex; gap:8px; align-items:center;
   padding:10px 0 6px; margin-top:auto;
@@ -2443,8 +2448,8 @@ async function viewGroupThread(id){
       (m.mine ? '' : chatAvatar(who)) + '<div class="cmsg ' + (m.mine ? 'mine' : '') + '">' +
       (m.mine ? '' : '<div class="csender">' + chatName(who) + '</div>') +
       '<div class="ctext">' + esc(m.body) + '</div>' +
-      '<div class="ctime">' + chatTime(m.created_at) + (m.mine ? ' · اتبعتت' : '') + '</div>' +
-      reactChips(m.reactions, 'group', m.id) + '</div></div>';
+      '<div class="cfoot"><div class="ctime">' + chatTime(m.created_at) + (m.mine ? ' · اتبعتت' : '') + '</div>' +
+      reactChips(m.reactions, 'group', m.id) + '</div></div></div>';
   }).join('');
   return '<div class="screen chat-screen' + (d.theme ? ' gtheme-' + d.theme : '') + '">' +
     '<div class="chat-head"><button class="icon-btn" onclick="A.go(\'#/chat\')">‹</button>' +
@@ -2518,8 +2523,8 @@ async function viewChatThread(id){
     day = dd;
     return sep + '<div class="crow ' + (m.mine ? 'mine' : '') + '"><div class="cmsg ' + (m.mine ? 'mine' : '') + '">' +
       '<div class="ctext">' + esc(m.body) + '</div>' +
-      '<div class="ctime">' + chatTime(m.created_at) + (m.mine ? (m.read ? ' · اتقرت' : ' · اتبعتت') : '') + '</div>' +
-      reactChips(m.reactions, 'chat', m.id) + '</div></div>';
+      '<div class="cfoot"><div class="ctime">' + chatTime(m.created_at) + (m.mine ? (m.read ? ' · اتقرت' : ' · اتبعتت') : '') + '</div>' +
+      reactChips(m.reactions, 'chat', m.id) + '</div></div></div>';
   }).join('');
   S.chat.peer = { name: d.name, username: d.username, avatar: d.avatar, verified: d.verified, title: d.title, photo_frame: d.photo_frame, name_frame: d.name_frame, user_color: d.user_color };
   return '<div class="screen chat-screen">' +
