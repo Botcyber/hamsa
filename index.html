@@ -932,6 +932,7 @@ class LocalAPI {
   async groupMsgDelete(){ throw new Error('الجروبات محتاجة اتصال بالسيرفر'); }
   async chatDelete(){ throw new Error('الشات محتاج اتصال بالسيرفر'); }
   async groupLeave(){ throw new Error('الجروبات محتاجة اتصال بالسيرفر'); }
+  async groupHide(){ throw new Error('الجروبات محتاجة اتصال بالسيرفر'); }
   async chatList(){ return []; }
   async chatOpen(){ throw new Error('الشات محتاج اتصال بالسيرفر'); }
   async chatFetch(){ return { messages: [] }; }
@@ -1258,6 +1259,7 @@ class SupabaseAPI {
   async groupMsgDelete(id, scope){ return await this._req('/rest/v1/rpc/group_msg_delete', { method: 'POST', body: { p_id: id, p_scope: scope || 'me' } }); }
   async chatDelete(id){ return await this._req('/rest/v1/rpc/chat_delete', { method: 'POST', body: { p_chat: id } }); }
   async groupLeave(id){ return await this._req('/rest/v1/rpc/group_leave', { method: 'POST', body: { p_group: id } }); }
+  async groupHide(id){ return await this._req('/rest/v1/rpc/group_hide', { method: 'POST', body: { p_group: id } }); }
   async groupSend(id, body){ return await this._req('/rest/v1/rpc/group_send', { method: 'POST', body: { p_group: id, p_body: body } }); }
   async chatList(){ try { return (await this._req('/rest/v1/rpc/chat_list', { method: 'POST', body: {} })) || []; } catch(e){ return []; } }
   async chatOpen(username){ return await this._req('/rest/v1/rpc/chat_open', { method: 'POST', body: { p_username: username } }); }
@@ -3983,14 +3985,14 @@ const A = {
       icon: '🗑️',
       title: kind === 'group' ? 'تحذف الجروب من شاتاتك؟' : 'تحذف الشات ده؟',
       body: kind === 'group'
-        ? ('«' + (name || 'الجروب') + '» هيتشال من قايمة شاتاتك نهائي، وهتخرج منه.')
-        : ('الشات' + (name ? ' مع ' + name : '') + ' هيتشال من قايمة شاتاتك نهائي.'),
+        ? ('«' + (name || 'الجروب') + '» هيتشال من قايمة شاتاتك بس، وإنت هتفضل عضو في الجروب زي ما إنت.')
+        : ('الشات' + (name ? ' مع ' + name : '') + ' هيتشال من قايمة شاتاتك بس، ومش هيتشال من عند الطرف التاني.'),
       ok: 'احذف'
     });
     if (!ok) return;
     try {
-      if (kind === 'group') await api.groupLeave(id); else await api.chatDelete(id);
-      toast('اتحذف');
+      if (kind === 'group') await api.groupHide(id); else await api.chatDelete(id);
+      toast('اتحذف من شاتاتك');
       A.go('#/chat'); render();
     } catch(e){ toast(e.message || 'مش عارفين نحذف'); }
   },
