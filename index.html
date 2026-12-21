@@ -659,12 +659,14 @@ body.theme-midnight .cmsg .rx.add{background:#3A4066;border-color:#4A5183;color:
 /* ==== new image frames (21) ==== */
 .avf{position:absolute;pointer-events:none;z-index:4;background-repeat:no-repeat;background-position:center;background-size:100% 100%;width:160%;left:-30%}
 .av-wrap.fwrap{display:block;width:fit-content;margin:8px auto 12px;position:relative}
-.cav.fwrap{display:block;position:relative;width:fit-content;margin:0 6px;flex:none}
-.crow{padding-inline:14px}
+.cav.fwrap{display:block;position:relative;width:fit-content;margin:0 8px;flex:none}
+.cav.fwrap .avatar{width:46px;height:46px;font-size:18px}
+.crow{padding-inline:20px}
+.csender{align-items:center}
 .fwrap .avatar{border-radius:50% !important}
 .nfi{display:inline-block;background-repeat:no-repeat;background-position:center;background-size:100% 100%;color:#fff !important;text-shadow:0 1px 3px rgba(0,0,0,.9);box-sizing:border-box;border:0 !important;border-radius:0;vertical-align:middle}
 .name-frame.nfi{padding:10px 38px;line-height:1.15;min-width:210px}
-.cname.nfi{padding:6px 26px;font-size:12px;min-width:126px;line-height:1.2;text-align:center}
+.cname.nfi{padding:6px 26px;font-size:12px;min-width:126px;line-height:1.2;text-align:center;min-height:30px;display:inline-flex;align-items:center;justify-content:center}
 .name-frame.nfi::before,.name-frame.nfi::after{content:none !important}
 .avf.pfi-1{aspect-ratio:1.36;top:-20.8%;background-image:url('https://nhwxyyqwpvpimobqpmaa.supabase.co/storage/v1/object/public/avatars/frames/av_1.png')}
 .fw-1 .avatar{transform:scale(0.64)}
@@ -4258,6 +4260,6 @@ window.A = A;
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxxwk1ss';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
 </body>
 </html>
