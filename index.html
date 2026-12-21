@@ -980,6 +980,8 @@ class LocalAPI {
   async chatDelete(){ throw new Error('الشات محتاج اتصال بالسيرفر'); }
   async groupLeave(){ throw new Error('الجروبات محتاجة اتصال بالسيرفر'); }
   async groupHide(){ throw new Error('الجروبات محتاجة اتصال بالسيرفر'); }
+  async groupDelete(){ throw new Error('الجروبات محتاجة اتصال بالسيرفر'); }
+  async groupReport(){ throw new Error('الجروبات محتاجة اتصال بالسيرفر'); }
   async chatList(){ return []; }
   async chatOpen(){ throw new Error('الشات محتاج اتصال بالسيرفر'); }
   async chatFetch(){ return { messages: [] }; }
@@ -1307,6 +1309,8 @@ class SupabaseAPI {
   async chatDelete(id){ return await this._req('/rest/v1/rpc/chat_delete', { method: 'POST', body: { p_chat: id } }); }
   async groupLeave(id){ return await this._req('/rest/v1/rpc/group_leave', { method: 'POST', body: { p_group: id } }); }
   async groupHide(id){ return await this._req('/rest/v1/rpc/group_hide', { method: 'POST', body: { p_group: id } }); }
+  async groupDelete(id){ return await this._req('/rest/v1/rpc/group_delete', { method: 'POST', body: { p_group: id } }); }
+  async groupReport(id, kind, note){ return await this._req('/rest/v1/rpc/group_report', { method: 'POST', body: { p_group: id, p_kind: kind, p_note: note || null } }); }
   async groupSend(id, body){ return await this._req('/rest/v1/rpc/group_send', { method: 'POST', body: { p_group: id, p_body: body } }); }
   async chatList(){ try { return (await this._req('/rest/v1/rpc/chat_list', { method: 'POST', body: {} })) || []; } catch(e){ return []; } }
   async chatOpen(username){ return await this._req('/rest/v1/rpc/chat_open', { method: 'POST', body: { p_username: username } }); }
@@ -2689,11 +2693,22 @@ async function viewGroupInfo(id){
           (m.role === 'owner' ? '' :
             (g.is_admin && m.role === 'member' ? '<button class="btn small ghost" onclick="A.gRole(\'' + esc(m.username) + '\',\'admin\')">أدمن</button>' : '') +
             (g.my_role === 'owner' && m.role === 'admin' ? '<button class="btn small ghost" onclick="A.gRole(\'' + esc(m.username) + '\',\'member\')">شيل الأدمن</button>' : '') +
-            ((g.is_admin && !(m.role === 'admin' && g.my_role !== 'owner')) ? '<button class="del" onclick="A.gRemove(\'' + esc(m.username) + '\')">شيل</button>' : '')) +
+            ((g.is_admin && !(m.role === 'admin' && g.my_role !== 'owner')) ? '<button class="del" onclick="A.gRemove(\'' + esc(m.username) + '\')">طرد</button>' : '')) +
         '</div>').join('') +
       '<button class="btn ghost" style="margin-top:12px" onclick="A.gAddOpen()">ضيف أعضاء</button>' +
       (S.gAdd ? '<div style="margin-top:10px"><input class="input" id="gAddUser" placeholder="@اليوزرنيم" dir="ltr">' +
         '<button class="btn small" style="margin-top:8px" onclick="A.gAdd()">ضيف</button></div>' : '') +
+    '</div>' +
+    '<div class="card"><h3>خروج وبلاغ</h3>' +
+      (g.my_role === 'owner'
+        ? '<p class="muted" style="margin:0 0 10px;font-size:12px">إنت صاحب المجموعة. لو خرجت، بنسألك تحب تحذفها ولا تسيبها.</p>'
+        : '<button class="btn ghost" style="margin-bottom:10px" onclick="A.gLeave()">خروج من المجموعة</button>') +
+      '<button class="btn ghost" onclick="A.gReportOpen()">🚩 بلّغ عن المجموعة</button>' +
+      (S.grep ? '<div style="margin-top:10px"><div class="chip-list">' +
+        '<button class="chip" onclick="A.gReport(\'group_name\')">اسم المجموعة</button>' +
+        '<button class="chip" onclick="A.gReport(\'group_photo\')">صورة المجموعة</button>' +
+        '<button class="chip" onclick="A.gReport(\'group_msg\')">رسالة جوه المجموعة</button>' +
+      '</div></div>' : '') +
     '</div></div>';
 }
 async function viewJoinGroup(code){
@@ -2894,7 +2909,7 @@ async function viewAdmin(){
       const open = c.status === 'open';
       const st = c.status === 'warned' ? 'اتاخد إجراء' : (c.status === 'dismissed' ? 'اتجاهل' : 'مفتوح');
       return '<div class="msg"' + (open ? '' : ' style="opacity:.65"') + '><div class="body">' + esc((c.body || c.note || '').slice(0, 200)) + '</div>' +
-        '<div class="meta"><span>' + (c.target_user ? '@' + esc(c.target_user) : 'جهاز') + '</span>' +
+        '<div class="meta"><span>' + (c.kind === 'group_name' ? 'اسم مجموعة' : c.kind === 'group_photo' ? 'صورة مجموعة' : c.kind === 'group_msg' ? 'رسالة جروب' : (c.target_user ? '@' + esc(c.target_user) : 'جهاز')) + '</span>' +
         (c.reporter ? '<span class="muted">بلّغ عنها @' + esc(c.reporter) + '</span>' : '') +
         '<span class="muted">' + c.strikes + ' مخالفة · ' + c.warns + ' إنذار</span>' +
         '<span class="muted">' + st + ' · ' + timeAgo(c.created_at) + '</span></div>' +
@@ -4025,20 +4040,57 @@ const A = {
     } catch(e){ toast(e.message || 'مش عارفين نحذف'); }
   },
   async chatMenu(kind, id, name){
+    if (kind === 'group') return A.groupLeaveFlow(id, name);
     const ok = await confirmBox({
       icon: '🗑️',
-      title: kind === 'group' ? 'تحذف الجروب من شاتاتك؟' : 'تحذف الشات ده؟',
-      body: kind === 'group'
-        ? ('«' + (name || 'الجروب') + '» هيتشال من قايمة شاتاتك بس، وإنت هتفضل عضو في الجروب زي ما إنت.')
-        : ('الشات' + (name ? ' مع ' + name : '') + ' هيتشال من قايمة شاتاتك بس، ومش هيتشال من عند الطرف التاني.'),
+      title: 'تحذف الشات ده؟',
+      body: ('الشات' + (name ? ' مع ' + name : '') + ' هيتشال من قايمة شاتاتك بس، ومش هيتشال من عند الطرف التاني.'),
       ok: 'احذف'
     });
     if (!ok) return;
-    try {
-      if (kind === 'group') await api.groupHide(id); else await api.chatDelete(id);
-      toast('اتحذف من شاتاتك');
-      A.go('#/chat'); render();
-    } catch(e){ toast(e.message || 'مش عارفين نحذف'); }
+    try { await api.chatDelete(id); toast('اتحذف من شاتاتك'); A.go('#/chat'); render(); }
+    catch(e){ toast(e.message || 'مش عارفين نحذف'); }
+  },
+  async groupLeaveFlow(id, name){
+    const ok = await confirmBox({
+      icon: '🚪',
+      title: 'تخرج من «' + (name || 'المجموعة') + '»؟',
+      body: 'هتتشال من المجموعة ومش هتوصلك رسايلها. تقدر ترجع تاني لو معاك لينك الدخول.',
+      ok: 'اخرج'
+    });
+    if (!ok) return;
+    let isOwner = false;
+    try { const gi = await api.groupInfo(id); isOwner = !!(gi && gi.my_role === 'owner'); } catch(e){}
+    if (isOwner) {
+      const del = await confirmBox({
+        icon: '🗑️', title: 'تحذف المجموعة دلوقتي؟',
+        body: 'إنت صاحب «' + (name || 'المجموعة') + '»، فخروجك معناه إنها تتشال خالص من عند كل الأعضاء.',
+        ok: 'احذف المجموعة'
+      });
+      if (!del) { toast('ما عملناش حاجة'); return; }
+      try { await api.groupDelete(id); toast('المجموعة اتحذفت'); A.go('#/chat'); render(); }
+      catch(e){ toast(e.message || 'مش عارفين نحذف'); }
+      return;
+    }
+    try { await api.groupLeave(id); toast('خرجت من المجموعة'); A.go('#/chat'); render(); }
+    catch(e){ toast(e.message || 'مش عارفين نخرج'); }
+  },
+  async gLeave(){
+    if (!S.ginfo) return;
+    const g = S.ginfo;
+    const ok = await confirmBox({ icon: '🚪', title: 'تخرج من «' + g.name + '»؟', body: 'هتتشال من المجموعة ومش هتوصلك رسايلها.', ok: 'اخرج' });
+    if (!ok) return;
+    try { await api.groupLeave(g.id); toast('خرجت من المجموعة'); S.ginfo = null; A.go('#/chat'); render(); }
+    catch(e){ toast(e.message || 'مش عارفين نخرج'); }
+  },
+  gReportOpen(){ S.grep = true; render(); },
+  async gReport(kind){
+    if (!S.ginfo) return;
+    const labels = { group_name: 'اسم المجموعة', group_photo: 'صورة المجموعة', group_msg: 'رسالة جوه المجموعة' };
+    const ok = await confirmBox({ icon: '🚩', title: 'تبلّغ عن ' + (labels[kind] || 'المجموعة') + '؟', body: 'البلاغ بيوصل للإدارة وبيتراجع.', ok: 'بلّغ' });
+    if (!ok) return;
+    try { await api.groupReport(S.ginfo.id, kind, null); S.grep = false; toast('وصل البلاغ، شكرًا'); render(); }
+    catch(e){ toast(e.message || 'مش عارفين نبلّغ'); }
   },
   gCopy(){
     if (!S.ginfo) return;
@@ -4261,6 +4313,6 @@ window.A = A;
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxxwpxrz';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxxwunz6';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
 </body>
 </html>
