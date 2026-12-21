@@ -600,7 +600,8 @@ body.theme-midnight .bagitem{background:#1E2140;border-color:#33365A;color:var(-
 .gtheme-midnight .chat-day { color:#9BA2C7; }
 .gtitle { display:flex; align-items:center; justify-content:center; gap:6px; }
 .gdesc { max-width:420px; margin:6px auto 10px; font-size:13px; line-height:1.8; color:var(--ink-2); }
-.fab { position:fixed; inset-inline-start:18px; bottom:96px; }
+.fab { position:fixed; left:18px; right:auto; bottom:96px; }
+.fab:active{transform:scale(.94)}
 
 /* ---------- in-app confirm modal ---------- */
 .cfm-back{position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:24px;
@@ -626,6 +627,10 @@ body.theme-midnight .cfm-btns .btn.ghost{background:#232746;border-color:#343A63
 body.theme-midnight .msg .del{background:#232746;color:#DCD9F5}
 body.theme-midnight .msg .meta{border-top-color:#2A2D4C}
 body.theme-midnight .msg .status-cta .btn.small{background:#232746;color:#C7C3FF}
+
+.cfm-btns .btn:focus{outline:none}
+.cfm-btns .btn:focus-visible{outline:2px solid rgba(108,76,241,.45);outline-offset:3px}
+.fab{transition:transform .14s ease}
 </style>
 </head>
 <body>
@@ -2468,8 +2473,8 @@ async function viewChat(){
         '<div class="sub" style="white-space:nowrap">' + (r.last_body ? chatTime(r.last_at) : '') + '</div>' +
       '</div>').join('')
       : '<div class="card flat empty"><div class="big">💬</div><div>مفيش شاتات لسه</div><p class="muted" style="margin-top:10px">اكتب يوزرنيم صاحبك فوق وابدأ تكلمه، أو اعمل جروب بالزرار اللي تحت.</p></div>') +
-    '<button class="fab" onclick="A.go(\'#/g/new\')" aria-label="جروب جديد">+</button>' +
-    '</div>';
+    '</div>' +
+    '<button class="fab" onclick="A.go(\'#/g/new\')" aria-label="جروب جديد">+</button>';
 }
 
 /* ---------- groups ---------- */
