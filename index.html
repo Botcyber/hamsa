@@ -2092,12 +2092,15 @@ async function viewInbox(){
 }
 
 async function viewNotifications(){
-  let msgs = [];
-  try { msgs = await api.listMessages(); } catch(e){}
+  let all = [];
+  try { all = await api.listMessages(); } catch(e){}
   let cases = [];
   try { cases = await api.myReportCases(); } catch(e){ cases = []; }
-  S.msgs = msgs;
-  S.unread = msgs.filter(m => !m.read_at).length;
+  S.msgs = all;
+  S.unread = all.filter(m => !m.read_at).length;
+  // الإشعارات بس هي اللي بتتشال بعد 7 أيام. الرسايل نفسها بتفضل في رسايلي.
+  const cutoff = Date.now() - 7 * 86400000;
+  const msgs = all.filter(m => new Date(m.created_at).getTime() >= cutoff);
   const anon = msgs.filter(m => m.kind !== 'system');
   const sys = msgs.filter(m => m.kind === 'system');
   const ST = { open: 'مفتوح', warned: 'اتاخد إجراء', dismissed: 'اتجاهل' };
@@ -2105,7 +2108,7 @@ async function viewNotifications(){
     (body ? body : '<div class="card flat empty" style="padding:18px"><div class="muted">' + empty + '</div></div>');
   return '<div class="screen">' + topbar('<button class="icon-btn" onclick="A.go(\'#/\')" aria-label="اقفل">✕</button>') +
     '<h1 style="font-size:24px">الإشعارات</h1>' +
-    '<p class="muted">' + ((msgs.length || cases.length) ? 'كل رسالة بتتمسح لوحدها بعد 7 أيام.' : 'مفيش إشعارات لسه.') + '</p>' +
+    '<p class="muted">' + ((msgs.length || cases.length) ? 'الإشعارات هنا بتتشال بعد 7 أيام. الرسايل اللي الناس بعتتها بتفضل في «رسايلي».' : 'مفيش إشعارات لسه.') + '</p>' +
     sec('رسائل جديدة · ' + anon.length, anon.map(m => msgCard(m, false)).join(''),
       'مفيش رسايل من الناس لسه.') +
     sec('بلاغات · ' + cases.length, cases.map(c =>
