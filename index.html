@@ -1596,6 +1596,12 @@ const FRAME_SVG = {
 const SOCIAL_ROWS = [
   { label: 'قناة الواتساب', icon: '💬', url: '' }
 ];
+const SUB_WA = '201270401031';
+const PLANS = [
+  { id: 'silver', label: 'الباقة الفضية', price: 50, perks: 'اسم همسة يتشال من صفحتك' },
+  { id: 'gold', label: 'الباقة الذهبية', price: 150, perks: 'لينك باسمك + كل مزايا الفضي' },
+  { id: 'platinum', label: 'الباقة البلاتينية', price: 300, perks: 'ألقاب وإطارات مميزة + كل المزايا' }
+];
 const SOC_LABELS = { friends: 'الأصدقاء', followers: 'متابعين', following: 'بيتابع' };
 function socStats(soc, username, canSee){
   const cell = (key, label, val) => {
@@ -2542,6 +2548,13 @@ async function viewMe(){
       '<div class="stat"><b>' + (S.stats.views_today || 0) + '</b><span>النهاردة</span></div>' +
       '</div><p class="muted" style="margin-top:10px;font-size:12px">أرقام بس، من غير أي أسماء.</p></div>' : '') +
     '<div class="card flat"><div class="row" onclick="A.go(\'#/bag\')" style="cursor:pointer"><div class="grow"><div class="title">حقيبتك</div><div class="sub">الألقاب وإطارات الصورة والاسم ولون اليوزرنيم</div></div><div style="color:var(--ink-3)">‹</div></div></div>' +
+    '<div class="card"><h3>الاشتراك</h3>' +
+      '<p class="muted" style="margin:0 0 10px;font-size:13px">اشترك في باقة عشان تفتح المزايا: إطارات، ألقاب، ألوان، واسم همسة يتشال من صفحتك.</p>' +
+      PLANS.map(pl => '<div class="row" onclick="A.planPick(\'' + pl.id + '\')" style="cursor:pointer;border:0;padding:10px 0">' +
+        '<div class="grow"><div class="title">' + pl.label + ' · ' + pl.price + ' جنيه</div>' +
+        '<div class="sub">كل 30 يوم · ' + pl.perks + '</div></div>' +
+        '<span class="btn small">اشتراك</span></div>').join('') +
+      '<p class="muted" style="margin:10px 0 0;font-size:12px">الاشتراك بيتم بالواتساب، مفيش دفع جوه التطبيق.</p></div>' +
     '<div class="card"><h3>مزايا باقتك</h3>' +
       '<p class="muted" style="margin-bottom:10px">باقتك دلوقتي: ' + ((TIERS[tierOf(me)] || {}).label || 'مجاني') + ' · رسايل لحد ' + (TIER_MAX[tierOf(me)] || 500) + ' حرف</p>' +
       '<label style="font-size:13px;font-weight:700;color:var(--ink-2)">ثيم صفحتك</label>' +
@@ -2819,6 +2832,13 @@ const A = {
     A.notifClose();
     if (link) { location.hash = link; render(); }
     else { render(); }
+  },
+  planPick(id){
+    const pl = PLANS.find(x => x.id === id);
+    if (!pl) return;
+    const msg = 'عايز أشترك في ' + pl.label + ' (' + pl.price + ' جنيه في الشهر) — همسة';
+    const url = 'https://wa.me/' + SUB_WA + '?text=' + encodeURIComponent(msg);
+    window.open(url, '_blank');
   },
   async myStatuses(){
     let mine = [];
