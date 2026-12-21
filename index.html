@@ -720,6 +720,10 @@ class LocalAPI {
     const m = (this.db.messages || []).find(x => x.id === id && x.to_user === me.id);
     if (m) { m.public_at = null; save(this.db); }
   }
+  async deviceWarnings(token){ return []; }
+  async warningAck(id, token){ return true; }
+  async adminReports(){ return []; }
+  async adminCaseAction(id, action){ return true; }
   async feedbackSend(username, kind, body, token){ this._fb = this._fb || []; this._fb.push({ username, kind, body, token, at: Date.now() }); return true; }
   async feedbackInbox(){ return this._fb || []; }
   async sendMessage({ toUserId, body, senderToken, imageUrl, publicOk }){
@@ -993,6 +997,20 @@ class SupabaseAPI {
   }
   async feedbackSend(username, kind, body, token){
     await this._req('/rest/v1/rpc/feedback_send', { method: 'POST', body: { p_username: username, p_kind: kind, p_body: body, p_token: token || null } });
+    return true;
+  }
+  async deviceWarnings(token){
+    try { const d = await this._req('/rest/v1/rpc/moderation_device_warnings', { method: 'POST', body: { p_token: token || null } }); return Array.isArray(d) ? d : []; } catch(e){ return []; }
+  }
+  async warningAck(id, token){
+    try { await this._req('/rest/v1/rpc/moderation_ack', { method: 'POST', body: { p_id: id, p_token: token || null } }); return true; } catch(e){ return false; }
+  }
+  async adminReports(){
+    const d = await this._req('/rest/v1/rpc/admin_reports', { method: 'POST', body: {} });
+    return Array.isArray(d) ? d : [];
+  }
+  async adminCaseAction(id, action){
+    await this._req('/rest/v1/rpc/admin_case_action', { method: 'POST', body: { p_id: id, p_action: action } });
     return true;
   }
   async feedbackInbox(){
@@ -1988,12 +2006,19 @@ async function viewAdmin(){
   if (!S.staff) return '<div class="screen">' + topbar() + '<div class="card empty"><div class="big">🔒</div><h2>الصفحة دي للإدارة</h2></div></div>';
   let rows = S.adminRows;
   if (!rows) { try { rows = await api.adminAccounts(S.adminQ); } catch(e){ rows = []; } S.adminRows = rows; }
+  if (!S.cases) { try { S.cases = await api.adminReports(); } catch(e){ S.cases = []; } }
   const counts = { free: 0, silver: 0, gold: 0, platinum: 0 };
   rows.forEach(r => { counts[r.tier || 'free'] = (counts[r.tier || 'free'] || 0) + 1; });
   return '<div class="screen">' + topbar('<button class="icon-btn" onclick="A.go(\'#/me\')">✕</button>') +
     '<h1 style="font-size:24px">لوحة الإدارة</h1>' +
     '<p class="muted">' + rows.length + ' حساب · ' + counts.silver + ' فضي · ' + counts.gold + ' ذهبي · ' + counts.platinum + ' بلاتيني</p>' +
     '<input class="input" placeholder="دوّر باسم المستخدم" value="' + esc(S.adminQ) + '" oninput="A.adminSearch(this.value)" style="margin:10px 0 16px">' +
+    ((S.cases || []).length ? '<div class="card"><h3>بلاغات مفتوحة (' + S.cases.length + ')</h3>' + S.cases.map(c =>
+      '<div class="msg"><div class="body">' + esc((c.body || c.note || '').slice(0, 200)) + '</div>' +
+      '<div class="meta"><span>' + (c.target_user ? '@' + esc(c.target_user) : 'جهاز') + '</span>' +
+      '<span class="muted">' + c.strikes + ' مخالفة · ' + c.warns + ' إنذار</span>' +
+      '<button class="del" onclick="A.caseAction(' + c.id + ',\'warn\')">إنذار</button>' +
+      '<button class="del" onclick="A.caseAction(' + c.id + ',\'dismiss\')">تجاهل</button></div></div>').join('') + '</div>' : '') +
     (rows.length ? rows.map(r =>
       '<div class="card admin-row">' +
         '<div class="ar-top">' + avHtml(r.display_name, r.avatar_url, 'avatar sm') +
@@ -2105,6 +2130,7 @@ async function viewPublic(username){
   if (p) { try { soc = await api.socialInfo(p.username); } catch(e){ soc = null; } }
   let pwall = [];
   if (p) { try { pwall = await api.profileWall(p.username); } catch(e){ pwall = []; } }
+  if (!S.warnLoaded) { S.warnLoaded = true; try { S.warn = await api.deviceWarnings(device()); } catch(e){ S.warn = []; } }
   if (!p) return '<div class="screen">' + topbar('<button class="icon-btn" onclick="A.go(\'#/\')">✕</button>') +
     '<div class="card empty"><div class="big">🤷</div><h2>مفيش حد بالاسم ده</h2><p class="muted">يمكن اللينك قديم أو مكتوب غلط.</p><button class="btn" onclick="A.go(\'#/\')">رجوع</button></div></div>';
   const mine = S.me && S.me.id === p.id;
@@ -2166,6 +2192,9 @@ async function viewPublic(username){
         '<button class="btn" onclick="A.sentAgain()">ابعت رسالة تانية</button>' +
         '<button class="btn ghost" style="margin-top:10px" onclick="A.go(\'#/join\')">اعمل صفحتك انت كمان</button></div>'
         :
+        ((S.warn || []).filter(w => !w.seen).length ? '<div class="card" style="border-color:#F1C9C9;background:#FFF7F7"><h3 style="color:#B42318;margin-bottom:6px">إنذار</h3>' +
+          '<p class="muted" style="margin:0 0 10px;font-size:13px;line-height:1.7">وصلتنا رسايل من الجهاز ده فيها كلام مسيء. لو اتكرر، الجهاز ممكن يتوقف عن الإرسال. خليها محترمة.</p>' +
+          '<button class="btn small soft" onclick="A.ackWarn(' + (S.warn.filter(w => !w.seen)[0] || {}).id + ')">فهمت</button></div>' : '') +
         '<div class="card"><h3>ابعت رسالة لـ' + esc(p.display_name) + '</h3>' +
         '<p class="muted" style="margin-bottom:14px">مش هيشوف اسمك، فاكتب اللي في نفسك بصراحة. خليها حلوة.</p>' +
         '<form onsubmit="return A.send(event,\'' + esc(p.id) + '\',\'' + esc(p.username) + '\')">' +
@@ -2646,6 +2675,15 @@ const A = {
     api.bagAck();
     const el2 = document.getElementById('achv'); if (el2) el2.remove();
     setTimeout(maybeIntro2, 400);
+  },
+  async ackWarn(id){
+    await api.warningAck(id, device());
+    S.warn = (S.warn || []).map(w => w.id === id ? Object.assign({}, w, { seen: true }) : w);
+    render();
+  },
+  async caseAction(id, action){
+    try { await api.adminCaseAction(id, action); S.cases = null; toast(action === 'warn' ? 'اتبعت إنذار' : 'اتقفلت'); render(); }
+    catch(e){ toast(e.message || 'مش عارفين'); }
   },
   feedbackOpen(username){
     const old = document.getElementById('fbmodal'); if (old) old.remove();
