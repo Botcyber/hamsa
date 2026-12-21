@@ -1825,6 +1825,7 @@ function route(){
   if (parts[0] === 'bag') return { name: 'bag' };
   if (parts[0] === 'statuses') return { name: 'statuses' };
   if (parts[0] === 'subscribe') return { name: 'subscribe' };
+  if (parts[0] === 'notifications') return { name: 'notifications' };
   if (parts[0] === 'me') return { name: 'me' };
   if (parts[0] === 'about') return { name: 'about' };
   return { name: 'home' };
@@ -1901,6 +1902,7 @@ async function render(){
       case 'bag': html = await viewBag(); break;
       case 'statuses': html = await viewStatuses(); break;
       case 'subscribe': html = viewSubscribe(); break;
+      case 'notifications': html = await viewNotifications(); break;
       case 'me': html = await viewMe(); break;
       case 'about': html = viewAbout(); break;
     }
@@ -2021,7 +2023,7 @@ async function viewHome(){
     '<b>' + title + '</b><span>' + sub + '</span></button>';
   return '<div class="screen">' +
     topbar('<div class="head-actions">' +
-      '<button class="icon-btn env" onclick="A.notifOpen()" aria-label="الإشعارات" title="الإشعارات">' + IC.mail +
+      '<button class="icon-btn env" onclick="A.go(\'#/notifications\')" aria-label="الإشعارات" title="الإشعارات">' + IC.mail +
       ((S.ncount || 0) > 0 ? '<span class="badge">' + ((S.ncount > 9) ? '9+' : S.ncount) + '</span>' : '') + '</button>' +
       '<button class="icon-btn" onclick="A.go(\'#/me\')" style="padding:0;overflow:hidden">' + (me.avatar_url ? '<img src="' + esc(me.avatar_url) + '" style="width:100%;height:100%;object-fit:cover">' : esc(me.display_name.charAt(0))) + '</button></div>') +
     '<div class="home-head"><h1>أهلًا ' + esc(me.display_name) + '</h1>' +
@@ -2077,6 +2079,21 @@ function msgCard(m, compact){
 async function viewInbox(){
   let msgs = [];
   try { msgs = await api.listMessages(); } catch(e){}
+  S.msgs = msgs;
+  S.unread = msgs.filter(m => !m.read_at).length;
+  const anon = msgs.filter(m => m.kind !== 'system');
+  const sys = msgs.filter(m => m.kind === 'system');
+  return '<div class="screen">' + topbar('<button class="icon-btn" onclick="A.go(\'#/safety\')" title="الإبلاغات والحجب">' + IC.shield + '</button>') +
+    '<h1 style="font-size:24px">رسايلي</h1>' +
+    '<p class="muted">' + (anon.length ? msgCount(anon.length) + '، كلهم من غير اسم.' + (sys.length ? ' وعندك ' + msgCount(sys.length) + ' من همسة في الإشعارات.' : '') : 'كل اللي حد هيبعتهولك هيبان هنا.') + '</p>' +
+    (anon.length ? anon.map(m => msgCard(m, false)).join('') :
+      '<div class="card flat empty"><div class="big">💌</div><div>لسه مفيش رسايل</div><p class="muted" style="margin-top:10px">ابعت لينك صفحتك لأصحابك وهما هيبدأوا يبعتوا.</p><button class="btn" style="margin-top:8px" onclick="A.share(\'' + esc(profileUrl(S.me.username)) + '\')">شارك صفحتك</button></div>') +
+    '</div>';
+}
+
+async function viewNotifications(){
+  let msgs = [];
+  try { msgs = await api.listMessages(); } catch(e){}
   let cases = [];
   try { cases = await api.myReportCases(); } catch(e){ cases = []; }
   S.msgs = msgs;
@@ -2086,11 +2103,11 @@ async function viewInbox(){
   const ST = { open: 'مفتوح', warned: 'اتاخد إجراء', dismissed: 'اتجاهل' };
   const sec = (title, body, empty) => '<div class="section-title"><h2>' + title + '</h2></div>' +
     (body ? body : '<div class="card flat empty" style="padding:18px"><div class="muted">' + empty + '</div></div>');
-  return '<div class="screen">' + topbar('<button class="icon-btn" onclick="A.go(\'#/safety\')" title="الإبلاغات والحجب">' + IC.shield + '</button>') +
-    '<h1 style="font-size:24px">رسايلي</h1>' +
-    '<p class="muted">' + ((msgs.length || cases.length) ? 'كل رسالة بتتمسح لوحدها بعد 7 أيام.' : 'كل اللي حد هيبعتهولك هيبان هنا.') + '</p>' +
+  return '<div class="screen">' + topbar('<button class="icon-btn" onclick="A.go(\'#/\')" aria-label="اقفل">✕</button>') +
+    '<h1 style="font-size:24px">الإشعارات</h1>' +
+    '<p class="muted">' + ((msgs.length || cases.length) ? 'كل رسالة بتتمسح لوحدها بعد 7 أيام.' : 'مفيش إشعارات لسه.') + '</p>' +
     sec('رسائل جديدة · ' + anon.length, anon.map(m => msgCard(m, false)).join(''),
-      'مفيش رسايل من الناس لسه. ابعت لينك صفحتك لأصحابك.') +
+      'مفيش رسايل من الناس لسه.') +
     sec('بلاغات · ' + cases.length, cases.map(c =>
       '<div class="msg"><div class="anon-row"><span class="anon-tag">' + IC.shield + 'بلاغ</span>' +
       '<span class="anon-new">' + (ST[c.status] || 'مفتوح') + '</span></div>' +
@@ -2102,7 +2119,7 @@ async function viewInbox(){
     '</div>';
 }
 
-/* ---------- message detail ---------- */
+/* ---------- message detail ---------- *//* ---------- message detail ---------- */
 function msgOpen(id){
   const m = (S.msgs || []).find(x => x.id === id);
   if (!m) return;
