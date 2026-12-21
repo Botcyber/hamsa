@@ -1632,6 +1632,13 @@ function baseUrl(){
 }
 const profileUrl = (u) => baseUrl() + '#/u/' + encodeURIComponent(u);
 const quizUrl = (id) => baseUrl() + '#/t/' + id + '/play';
+const DRAFT_KEY = 'hamsa_draft';
+function saveDraft(o){ try { localStorage.setItem(DRAFT_KEY, JSON.stringify(Object.assign({ t: Date.now() }, o))); } catch(e){} }
+function readDraft(){
+  try { const d = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null'); if (d && d.u && (Date.now() - (d.t || 0) < 1800000)) return d; } catch(e){}
+  return null;
+}
+function clearDraft(){ try { localStorage.removeItem(DRAFT_KEY); } catch(e){} }
 function toast(msg){
   const t = el('toast'); t.textContent = msg; t.classList.add('show');
   clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 2400);
@@ -2159,7 +2166,7 @@ async function viewPublic(username){
         '<div class="card"><h3>ابعت رسالة لـ' + esc(p.display_name) + '</h3>' +
         '<p class="muted" style="margin-bottom:14px">مش هيشوف اسمك، فاكتب اللي في نفسك بصراحة. خليها حلوة.</p>' +
         '<form onsubmit="return A.send(event,\'' + esc(p.id) + '\',\'' + esc(p.username) + '\')">' +
-        '<textarea class="input" name="body" maxlength="' + (TIER_MAX[tierOf(p)] || 500) + '" placeholder="اكتب هنا…" oninput="A.count(this)"></textarea>' +
+        '<textarea class="input" name="body" maxlength="' + (TIER_MAX[tierOf(p)] || 500) + '" placeholder="اكتب هنا…" oninput="A.count(this)">' + esc((readDraft() && readDraft().u === p.username) ? readDraft().b : '') + '</textarea>' +
         '<div class="emoji-row">' + ['😍','😂','🥺','💜','🔥','👏','🙏','😅','😭','✨','💔','🤍'].map(e => '<button type="button" class="em" onclick="A.emoji(\'' + e + '\')">' + e + '</button>').join('') + '</div>' +
         '<div id="imgPrev">' + (S.imgData ? '<div class="preview"><img src="' + esc(S.imgData) + '"><button type="button" class="x" onclick="A.clearImg()">✕</button></div>' : '') + '</div>' +
         '<div class="send-row"><label class="attach">📷 صورة<input type="file" accept="image/*" onchange="A.pickImg(event)" hidden></label>' +
@@ -2433,9 +2440,11 @@ const A = {
       if (mode === 'join') {
         const code = newCode();
         S.me = await api.signUp({ username: f.username.value, displayName: f.display.value, password: f.password.value });
+        const dd1 = readDraft(); if (dd1 && dd1.u) { location.hash = '#/u/' + encodeURIComponent(dd1.u); }
         try { await api.setRecovery(code); S.newCode = code; } catch(e){ S.newCode = ''; }
       } else {
         S.me = await api.signIn({ username: f.username.value, password: f.password.value });
+        const dd2 = readDraft(); if (dd2 && dd2.u) { location.hash = '#/u/' + encodeURIComponent(dd2.u); }
       }
       if (!S.me) throw new Error('الحساب مش مظبوط، جرب تاني');
       try { S.staff = await api.isStaff(); } catch(e){ S.staff = false; }
@@ -2472,13 +2481,14 @@ const A = {
     const pub = !!(f.pub && f.pub.checked);
     const btn = f.querySelector('button[type=submit]');
     if (!String(body).trim() && !S.imgFile) { toast('اكتب حاجة أو حط صورة'); return false; }
+    if (!S.me) { saveDraft({ u: username, b: String(body || ''), p: pub }); A.askAccount(); return false; }
     btn.disabled = true; btn.textContent = S.imgFile ? 'بنرفع الصورة…' : 'بيتبعت…';
     try {
       let imageUrl = null;
       if (S.imgFile) imageUrl = await api.uploadImage(await resizeImage(S.imgFile, 1100, 0.82));
       btn.textContent = 'بيتبعت…';
       await api.sendMessage({ toUserId, body, senderToken: device(), imageUrl, publicOk: pub });
-      S.publicSent = username; S.imgFile = null; S.imgData = '';
+      S.publicSent = username; S.imgFile = null; S.imgData = ''; clearDraft();
       toast('وصلت 💜'); render();
     } catch(e) { toast(e.message || 'مش عارفين نبعت'); btn.disabled = false; btn.textContent = 'ابعت من غير اسم'; }
     return false;
@@ -2575,6 +2585,28 @@ const A = {
       S.bag = null;
       render();
     } catch(e){ toast(e.message || 'مش عارفين نظبط اللقب'); }
+  },
+  askAccount(){
+    const old = document.getElementById('askacct'); if (old) old.remove();
+    const box = document.createElement('div');
+    box.id = 'askacct'; box.className = 'achv-back';
+    box.innerHTML = '<div class="achv-card">' +
+      '<div class="achv-emoji">💬</div>' +
+      '<h3 style="margin:8px 0 6px">رسالتك محفوظة</h3>' +
+      '<p class="muted" style="font-size:14px;line-height:1.7;margin:0 0 6px">عشان نبعت رسالتك محتاجين حساب. كلامك هيفضل زي ما هو وترجعله بعد ما تدخل.</p>' +
+      '<div class="achv-btns" style="flex-direction:column">' +
+      '<button class="btn" onclick="A.draftGo(\'#/join\')">اعمل حساب</button>' +
+      '<button class="btn soft" onclick="A.draftGo(\'#/login\')">عندي حساب، أدخل</button>' +
+      '<button class="btn ghost" onclick="A.draftLater()">لاحقًا</button></div></div>';
+    document.body.appendChild(box);
+  },
+  draftGo(hash){
+    const el2 = document.getElementById('askacct'); if (el2) el2.remove();
+    location.hash = hash;
+  },
+  draftLater(){
+    const el2 = document.getElementById('askacct'); if (el2) el2.remove();
+    toast('رسالتك محفوظة، هتلاقيها لما تدخل');
   },
   goSearch(){
     location.hash = '#/search/';
