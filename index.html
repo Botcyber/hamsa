@@ -517,9 +517,9 @@ body.theme-midnight .bagitem{background:#1E2140;border-color:#33365A;color:var(-
 /* ---------- chat ---------- */
 .chat-screen {
   display:flex; flex-direction:column;
-  height: calc(100dvh - 24px);
-  max-height: calc(100dvh - 24px);
-  padding-bottom: 8px;
+  height: calc(100dvh - 44px);
+  max-height: calc(100dvh - 44px);
+  padding-bottom: 6px;
   overflow:hidden;
   background: var(--bg);
 }
@@ -531,6 +531,7 @@ body.theme-midnight .bagitem{background:#1E2140;border-color:#33365A;color:var(-
 .chat-head .icon-btn { font-size:22px; }
 .chat-head a { flex:1; min-width:0; }
 .chead-txt { display:flex; flex-direction:column; gap:2px; min-width:0; }
+.chead-row { display:flex; align-items:center; gap:5px; min-width:0; }
 .chead-txt b { font-size:15px; }
 .gsub { font-size:11px; }
 .chat-body {
@@ -564,7 +565,6 @@ body.theme-midnight .bagitem{background:#1E2140;border-color:#33365A;color:var(-
 /* ---------- chat identity, reactions, group themes ---------- */
 .cav { position:relative; flex:0 0 auto; display:inline-block; }
 .cav svg { position:absolute; inset:-3px; width:calc(100% + 6px); height:calc(100% + 6px); pointer-events:none; }
-.chead-txt { display:flex; align-items:center; gap:5px; flex-wrap:wrap; }
 .cname { font-weight:800; font-size:14px; }
 .cmsg .csender { display:flex; align-items:center; gap:4px; }
 .rxs { display:flex; gap:4px; margin-top:6px; flex-wrap:wrap; }
@@ -573,12 +573,6 @@ body.theme-midnight .bagitem{background:#1E2140;border-color:#33365A;color:var(-
 .rx.add { border:1px dashed var(--line); background:transparent; color:var(--ink-3); cursor:pointer; font-size:11px; padding:0 6px; }
 .rx-pick { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; }
 .rxbtn { font-size:26px; background:#fff; border:1px solid var(--line); border-radius:14px; padding:6px 10px; cursor:pointer; }
-.gtheme-rose { background:linear-gradient(180deg,#FFF1F6,#FFF8FB); }
-.gtheme-mint { background:linear-gradient(180deg,#EDFBF5,#F7FFFB); }
-.gtheme-sand { background:linear-gradient(180deg,#FBF5EA,#FFFCF6); }
-.gtheme-midnight { background:linear-gradient(180deg,#1D2038,#252A47); color:#F3F1FF; }
-.gtheme-midnight .cmsg { background:#2C3154; border-color:#3A4066; color:#F3F1FF; }
-.gtheme-midnight .cmsg.mine { background:linear-gradient(135deg,var(--brand),var(--brand-2)); }
 
 .gtheme-rose { background:#FFF4F8; }
 .gtheme-rose .chat-head, .gtheme-rose .chat-input { background:#FFF4F8; border-color:#F6DCE6; }
@@ -2455,7 +2449,8 @@ async function viewGroupThread(id){
   return '<div class="screen chat-screen' + (d.theme ? ' gtheme-' + d.theme : '') + '">' +
     '<div class="chat-head"><button class="icon-btn" onclick="A.go(\'#/chat\')">‹</button>' +
       '<a href="#/g/' + id + '/info" style="display:flex;gap:8px;align-items:center;text-decoration:none;color:inherit">' +
-      groupAvatar(d) + '<div class="chead-txt"><b>' + esc(d.name) + '</b>' + (d.verified ? vBadge({verified:true}) : '') +
+      groupAvatar(d) + '<div class="chead-txt"><div class="chead-row"><b>' + esc(d.name) + '</b>' +
+      (d.verified ? vBadge({verified:true}) : '') + '</div>' +
       '<div class="sub gsub">' + (d.members || 0) + ' عضو · معلومات</div></div></a></div>' +
     '<div id="chatBody" class="chat-body">' + (body || '<p class="muted center" style="margin-top:30px">ابدأ الكلام…</p>') + '</div>' +
     '<form class="chat-input" onsubmit="return A.gSend(event)">' +
