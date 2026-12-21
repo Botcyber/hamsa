@@ -470,6 +470,8 @@ body.theme-midnight .bagitem{background:#1E2140;border-color:#33365A;color:var(-
 .achv-list{margin:10px 0;font-size:14px;text-align:start;line-height:1.7}
 .achv-btns{display:flex;gap:8px;margin-top:14px}
 .achv-btns .btn{flex:1}
+
+.search-fake{background:var(--card);color:var(--ink-3);font-weight:700;display:flex;align-items:center}
 </style>
 </head>
 <body>
@@ -1895,9 +1897,9 @@ async function viewHome(){
     topbar('<button class="icon-btn" onclick="A.go(\'#/me\')" style="padding:0;overflow:hidden">' + (me.avatar_url ? '<img src="' + esc(me.avatar_url) + '" style="width:100%;height:100%;object-fit:cover">' : esc(me.display_name.charAt(0))) + '</button>') +
     '<div class="home-head"><h1>أهلًا ' + esc(me.display_name) + '</h1>' +
     '<p class="muted">لينك واحد، وأي حد يفتحه يبعتلك اللي في نفسه من غير اسم.</p></div>' +
-    '<form onsubmit="return A.doSearch(event)" style="margin:0 0 12px">' +
-      '<div class="search-row"><input class="input" name="q" placeholder="دوّر على حد بالاسم أو @اليوزرنيم" autocomplete="off">' +
-      '<button class="btn small" type="submit">بحث</button></div></form>' +
+    '<div class="search-row" style="margin:0 0 12px">' +
+      '<button class="input search-fake" onclick="A.goSearch()" type="button" style="text-align:start;cursor:pointer">دوّر على حد بالاسم أو @اليوزرنيم</button>' +
+      '<button class="btn small" type="button" onclick="A.goSearch()">بحث</button></div>' +
     '<div class="card tint link-hero">' +
       '<div class="lh-top">' + avHtml(me.display_name, me.avatar_url, 'avatar sm') +
         '<div class="lh-txt"><b>لينك همستك</b><span dir="ltr">' + esc(url) + '</span></div></div>' +
@@ -2577,6 +2579,10 @@ const A = {
       S.bag = null;
       render();
     } catch(e){ toast(e.message || 'مش عارفين نظبط اللقب'); }
+  },
+  goSearch(){
+    location.hash = '#/search/';
+    setTimeout(() => { const i = document.querySelector('input[name=q]'); if (i) i.focus(); }, 260);
   },
   doSearch(ev){
     ev.preventDefault();
