@@ -2336,7 +2336,7 @@ async function viewMe(){
     '<div class="card"><h3>الخصوصية</h3>' +
     '<div class="row" style="border:0;padding:0"><div class="grow"><div class="title">اسمح للناس تشوف قوائمي</div>' +
     '<div class="sub" style="white-space:normal">أصدقائك واللي بتتابعهم واللي بيتابعوك. لو قفلته، محدش غيرك يشوفهم.</div></div>' +
-    '<button class="btn small' + (S.listsPublic === false ? ' soft' : '') + '" onclick="A.toggleLists()">' + (S.listsPublic === false ? 'مقفول 🔒' : 'مفتوح 👁') + '</button></div></div>' +
+    '<button class="btn small' + (S.listsPublic === false ? ' soft' : '') + '" onclick="A.setListsPublic(' + (S.listsPublic === false ? 'true' : 'false') + ')">' + (S.listsPublic === false ? 'مقفول 🔒' : 'مفتوح 👁') + '</button></div></div>' +
     '<div class="card"><h3>لينك صفحتك</h3>' + linkCard(profileUrl(me.username)) +
     '<div class="share-row"><button class="btn" onclick="A.share(\'' + esc(profileUrl(me.username)) + '\')">شارك</button>' +
     '<button class="btn ghost" onclick="A.go(\'#/u/' + encodeURIComponent(me.username) + '\')">شوفها</button></div></div>' +
@@ -2489,8 +2489,8 @@ const A = {
     } catch(e){ toast(e.message || 'مش عارفين نغيّر التوثيق'); }
   },
 
-  async toggleLists(){
-    const next = !(S.listsPublic !== false);
+  async setListsPublic(value){
+    const next = !!value;
     try {
       const v = await api.setListsPublic(next);
       S.listsPublic = v;
