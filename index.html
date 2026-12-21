@@ -697,6 +697,9 @@ body.theme-midnight .cmsg .rx.add{background:#3A4066;border-color:#4A5183;color:
 .name-frame.nfi-6,.cname.nfi-6{background-image:url('https://nhwxyyqwpvpimobqpmaa.supabase.co/storage/v1/object/public/avatars/frames/name_6.png')}
 .name-frame.nfi-7,.cname.nfi-7{background-image:url('https://nhwxyyqwpvpimobqpmaa.supabase.co/storage/v1/object/public/avatars/frames/name_7.png')}
 .name-frame.nfi-8,.cname.nfi-8{background-image:url('https://nhwxyyqwpvpimobqpmaa.supabase.co/storage/v1/object/public/avatars/frames/name_8.png')}
+.bagitem .bagprev{display:block;width:100%;height:42px;background-size:contain;background-position:center;background-repeat:no-repeat;margin-bottom:6px}
+.bagitem.locked .bagprev{filter:grayscale(1) brightness(.9);opacity:.45}
+
 </style>
 </head>
 <body>
@@ -1784,29 +1787,29 @@ const TITLES = {
 };
 const FRAME_BASE = 'https://nhwxyyqwpvpimobqpmaa.supabase.co/storage/v1/object/public/avatars/frames/';
 const PHOTO_FRAMES = {
-  pf_1: { label: 'إطار 1', cls: 'pfi pfi-1' },
-  pf_2: { label: 'إطار 2', cls: 'pfi pfi-2' },
-  pf_3: { label: 'إطار 3', cls: 'pfi pfi-3' },
-  pf_4: { label: 'إطار 4', cls: 'pfi pfi-4' },
-  pf_5: { label: 'إطار 5', cls: 'pfi pfi-5' },
-  pf_6: { label: 'إطار 6', cls: 'pfi pfi-6' },
-  pf_7: { label: 'إطار 7', cls: 'pfi pfi-7' },
-  pf_8: { label: 'إطار 8', cls: 'pfi pfi-8' },
-  pf_9: { label: 'إطار 9', cls: 'pfi pfi-9' },
-  pf_10: { label: 'إطار 10', cls: 'pfi pfi-10' },
-  pf_11: { label: 'إطار 11', cls: 'pfi pfi-11' },
-  pf_12: { label: 'إطار 12', cls: 'pfi pfi-12' },
-  pf_13: { label: 'إطار 13', cls: 'pfi pfi-13' }
+  pf_1: { label: 'إطار 1', cls: 'pfi pfi-1', url: FRAME_BASE + 'av_1.png' },
+  pf_2: { label: 'إطار 2', cls: 'pfi pfi-2', url: FRAME_BASE + 'av_2.png' },
+  pf_3: { label: 'إطار 3', cls: 'pfi pfi-3', url: FRAME_BASE + 'av_3.png' },
+  pf_4: { label: 'إطار 4', cls: 'pfi pfi-4', url: FRAME_BASE + 'av_4.png' },
+  pf_5: { label: 'إطار 5', cls: 'pfi pfi-5', url: FRAME_BASE + 'av_5.png' },
+  pf_6: { label: 'إطار 6', cls: 'pfi pfi-6', url: FRAME_BASE + 'av_6.png' },
+  pf_7: { label: 'إطار 7', cls: 'pfi pfi-7', url: FRAME_BASE + 'av_7.png' },
+  pf_8: { label: 'إطار 8', cls: 'pfi pfi-8', url: FRAME_BASE + 'av_08.png' },
+  pf_9: { label: 'إطار 9', cls: 'pfi pfi-9', url: FRAME_BASE + 'av_9.png' },
+  pf_10: { label: 'إطار 10', cls: 'pfi pfi-10', url: FRAME_BASE + 'av_10.png' },
+  pf_11: { label: 'إطار 11', cls: 'pfi pfi-11', url: FRAME_BASE + 'av_11.png' },
+  pf_12: { label: 'إطار 12', cls: 'pfi pfi-12', url: FRAME_BASE + 'av_12.png' },
+  pf_13: { label: 'إطار 13', cls: 'pfi pfi-13', url: FRAME_BASE + 'av_13.png' }
 };
 const NAME_FRAMES = {
-  nf_1: { label: 'إطار 1', cls: 'nfi nfi-1' },
-  nf_2: { label: 'إطار 2', cls: 'nfi nfi-2' },
-  nf_3: { label: 'إطار 3', cls: 'nfi nfi-3' },
-  nf_4: { label: 'إطار 4', cls: 'nfi nfi-4' },
-  nf_5: { label: 'إطار 5', cls: 'nfi nfi-5' },
-  nf_6: { label: 'إطار 6', cls: 'nfi nfi-6' },
-  nf_7: { label: 'إطار 7', cls: 'nfi nfi-7' },
-  nf_8: { label: 'إطار 8', cls: 'nfi nfi-8' }
+  nf_1: { label: 'إطار 1', cls: 'nfi nfi-1', url: FRAME_BASE + 'name_1.png' },
+  nf_2: { label: 'إطار 2', cls: 'nfi nfi-2', url: FRAME_BASE + 'name_2.png' },
+  nf_3: { label: 'إطار 3', cls: 'nfi nfi-3', url: FRAME_BASE + 'name_3.png' },
+  nf_4: { label: 'إطار 4', cls: 'nfi nfi-4', url: FRAME_BASE + 'name_4.png' },
+  nf_5: { label: 'إطار 5', cls: 'nfi nfi-5', url: FRAME_BASE + 'name_5.png' },
+  nf_6: { label: 'إطار 6', cls: 'nfi nfi-6', url: FRAME_BASE + 'name_6.png' },
+  nf_7: { label: 'إطار 7', cls: 'nfi nfi-7', url: FRAME_BASE + 'name_7.png' },
+  nf_8: { label: 'إطار 8', cls: 'nfi nfi-8', url: FRAME_BASE + 'name_8.png' }
 };
 const USER_COLORS = {
   uc_a: { label: 'بنفسجي', cls: 'uc-a' },
@@ -3233,12 +3236,12 @@ async function viewBag(){
     const locked = Object.keys(map).filter(id => !have.includes(id));
     return '<div class="card"><h3>' + title + '</h3>' +
       (have.length
-        ? '<div class="bag-grid">' + have.map(id => '<button class="bagitem ' + map[id].cls + (cur === id ? ' on' : '') + '" onclick="A.equipItem(\'' + kind + '\',\'' + id + '\')"><b>' + map[id].label + '</b><span>' + note + '</span></button>').join('') + '</div>' +
+        ? '<div class="bag-grid">' + have.map(id => '<button class="bagitem ' + map[id].cls + (cur === id ? ' on' : '') + '" onclick="A.equipItem(\'' + kind + '\',\'' + id + '\')">' + (map[id].url ? '<span class="bagprev" style="background-image:url(\'' + map[id].url + '\')"></span>' : '') + '<b>' + map[id].label + '</b><span>' + note + '</span></button>').join('') + '</div>' +
           (cur ? '<button class="btn ghost small" style="margin-top:12px" onclick="A.equipItem(\'' + kind + '\',\'\')">شيله</button>' : '')
         : '<p class="muted">' + (kind === 'photo' ? 'مفيش إطارات صور في باقتك' : kind === 'name' ? 'مفيش إطارات اسم في باقتك' : 'مفيش ألوان في باقتك') + '</p>') +
       (locked.length
         ? '<p class="muted" style="margin:12px 0 6px;font-size:12px">مقفول لحد ما يتحقق الشرط</p>' +
-          '<div class="bag-grid">' + locked.map(id => '<div class="bagitem locked"><b>🔒 ' + map[id].label + '</b><span>' + (FRAME_HOW[id] || '') + '</span></div>').join('') + '</div>'
+          '<div class="bag-grid">' + locked.map(id => '<div class="bagitem locked">' + (map[id].url ? '<span class="bagprev" style="background-image:url(\'' + map[id].url + '\')"></span>' : '') + '<b>🔒 ' + map[id].label + '</b><span>' + (FRAME_HOW[id] || '') + '</span></div>').join('') + '</div>'
         : '') +
       '</div>';
   };
