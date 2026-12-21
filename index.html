@@ -524,9 +524,9 @@ body.theme-midnight .bagitem{background:#1E2140;border-color:#33365A;color:var(-
 /* ---------- chat ---------- */
 .chat-screen {
   display:flex; flex-direction:column;
-  height: calc(100dvh - 44px);
-  max-height: calc(100dvh - 44px);
-  padding-bottom: 6px;
+  height: calc(100dvh - 18px);
+  max-height: calc(100dvh - 18px);
+  padding-bottom: 0;
   overflow:hidden;
   background: var(--bg);
 }
@@ -631,6 +631,12 @@ body.theme-midnight .msg .status-cta .btn.small{background:#232746;color:#C7C3FF
 .cfm-btns .btn:focus{outline:none}
 .cfm-btns .btn:focus-visible{outline:2px solid rgba(108,76,241,.45);outline-offset:3px}
 .fab{transition:transform .14s ease}
+
+.app.chat-route{padding-bottom:0}
+.chat-input{padding-bottom:14px}
+.cmsg .rx.add{border:1px solid var(--line);border-radius:9px;padding:1px 7px;line-height:1.6;font-size:11px;background:rgba(108,76,241,.05);color:var(--ink-3)}
+body.theme-midnight .cmsg .rx.add{background:#3A4066;border-color:#4A5183;color:#C9CDF0}
+.gtheme-midnight .cmsg .rx.add{background:#3A4066;border-color:#4A5183;color:#C9CDF0}
 </style>
 </head>
 <body>
@@ -2054,7 +2060,7 @@ async function render(){
   const app = el('app');
   const needAuth = ['inbox', 'chat', 'chatThread', 'groupNew', 'groupThread', 'groupInfo', 'joinGroup', 'safety', 'admin', 'code', 'tests', 'testNew', 'testOwner', 'me', 'couples', 'coupleNew', 'coupleOwner'].includes(r.name);
   if (needAuth && !S.me) { location.hash = '#/login'; return; }
-  app.className = 'app' + (NAV_ROUTES.includes(r.name) ? '' : ' no-nav');
+  app.className = 'app' + (NAV_ROUTES.includes(r.name) ? '' : ' no-nav') + ((r.name === 'chatThread' || r.name === 'groupThread') ? ' chat-route' : '');
   let html = '';
   try {
     switch (r.name) {
