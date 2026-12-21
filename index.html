@@ -2553,7 +2553,7 @@ async function viewMe(){
       PLANS.map(pl => '<div class="row" onclick="A.planPick(\'' + pl.id + '\')" style="cursor:pointer;border:0;padding:10px 0">' +
         '<div class="grow"><div class="title">' + pl.label + ' · ' + pl.price + ' جنيه</div>' +
         '<div class="sub">كل 30 يوم · ' + pl.perks + '</div></div>' +
-        '<span class="btn small">اشتراك</span></div>').join('') +
+        '<button class="btn small" onclick="event.stopPropagation();A.planPick(\'' + pl.id + '\')">اشتراك</button></div>').join('') +
       '<p class="muted" style="margin:10px 0 0;font-size:12px">الاشتراك بيتم بالواتساب، مفيش دفع جوه التطبيق.</p></div>' +
     '<div class="card"><h3>مزايا باقتك</h3>' +
       '<p class="muted" style="margin-bottom:10px">باقتك دلوقتي: ' + ((TIERS[tierOf(me)] || {}).label || 'مجاني') + ' · رسايل لحد ' + (TIER_MAX[tierOf(me)] || 500) + ' حرف</p>' +
