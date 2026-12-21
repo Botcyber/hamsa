@@ -1503,6 +1503,13 @@ const FRAME_SVG = {
     '<path d="M12 50 L20 58 L12 66 L4 58 Z" fill="#B9F2E8" stroke="#0F7F6C" stroke-width="1.2"/>' +
     '<path d="M88 50 L96 58 L88 66 L80 58 Z" fill="#B9F2E8" stroke="#0F7F6C" stroke-width="1.2"/></svg>'
 };
+const SOCIAL_ROWS = [
+  { label: 'تيك توك',    icon: '🎵', url: '' },
+  { label: 'إنستجرام',   icon: '📸', url: '' },
+  { label: 'يوتيوب',     icon: '▶️', url: '' },
+  { label: 'إكس',        icon: '✖️', url: '' },
+  { label: 'فيسبوك',     icon: '📘', url: '' }
+];
 const SOC_LABELS = { friends: 'الأصدقاء', followers: 'متابعين', following: 'بيتابع' };
 function socStats(soc, username, canSee){
   const cell = (key, label, val) => {
@@ -1692,6 +1699,21 @@ function route(){
 }
 const NAV_ROUTES = ['home', 'inbox', 'tests', 'me'];
 
+function maybeIntro2(){
+  if (!S.me) return;
+  if (localStorage.getItem('hamsa_intro2_seen') === '1') return;
+  if (document.getElementById('intro2') || document.getElementById('achv')) return;
+  localStorage.setItem('hamsa_intro2_seen', '1');
+  const box = document.createElement('div');
+  box.id = 'intro2'; box.className = 'achv-back';
+  box.innerHTML = '<div class="achv-card">' +
+    '<div class="achv-emoji">🎁</div>' +
+    '<h3 style="margin:8px 0 6px">في همسة مسابقات</h3>' +
+    '<p class="muted" style="font-size:14px;line-height:1.7;margin:0 0 6px">مسابقات على إطارات وجوايز، وتقدر تتعاون معانا وتاخد العلامة الزرقاء.</p>' +
+    '<div class="achv-btns"><button class="btn" onclick="A.introSocial()">اذهب إلى مواقع التواصل</button>' +
+    '<button class="btn ghost" onclick="A.introLater()">لاحقًا</button></div></div>';
+  document.body.appendChild(box);
+}
 async function maybeAchievements(){
   if (!S.me || S._achvDone) return;
   S._achvDone = true;
@@ -2338,6 +2360,12 @@ async function viewMe(){
     '<div class="row" style="border:0;padding:0"><div class="grow"><div class="title">اسمح للناس تشوف قوائمي</div>' +
     '<div class="sub" style="white-space:normal">أصدقائك واللي بتتابعهم واللي بيتابعوك. لو قفلته، محدش غيرك يشوفهم.</div></div>' +
     '<button class="btn small' + (S.listsPublic === false ? ' soft' : '') + '" onclick="A.setListsPublic(' + (S.listsPublic === false ? 'true' : 'false') + ')">' + (S.listsPublic === false ? 'مقفول 🔒' : 'مفتوح 👁') + '</button></div></div>' +
+    '<div class="card" id="social"><h3>مواقع التواصل الخاصة بنا</h3>' +
+    '<p class="muted" style="margin-bottom:8px;font-size:12px">تابعنا هناك، وهتلاقي مسابقات الإطارات والجوائز أول بأول.</p>' +
+    SOCIAL_ROWS.map(r => '<div class="row" style="border:0;padding:8px 0"><div class="grow"><div class="title">' + r.label + '</div>' +
+      '<div class="sub" style="white-space:normal">' + (r.url ? '<span dir="ltr">' + esc(r.url) + '</span>' : 'اللينك قريب') + '</div></div>' +
+      '<div style="color:var(--ink-3)">' + r.icon + '</div></div>').join('') +
+    '</div>' +
     '<div class="card"><h3>لينك صفحتك</h3>' + linkCard(profileUrl(me.username)) +
     '<div class="share-row"><button class="btn" onclick="A.share(\'' + esc(profileUrl(me.username)) + '\')">شارك</button>' +
     '<button class="btn ghost" onclick="A.go(\'#/u/' + encodeURIComponent(me.username) + '\')">شوفها</button></div></div>' +
@@ -2553,10 +2581,20 @@ const A = {
     api.bagAck();
     const el2 = document.getElementById('achv'); if (el2) el2.remove();
     location.hash = '#/bag';
+    setTimeout(maybeIntro2, 900);
   },
   achLater(){
     api.bagAck();
     const el2 = document.getElementById('achv'); if (el2) el2.remove();
+    setTimeout(maybeIntro2, 400);
+  },
+  introSocial(){
+    const el2 = document.getElementById('intro2'); if (el2) el2.remove();
+    location.hash = '#/me';
+    setTimeout(() => { const c = document.getElementById('social'); if (c) c.scrollIntoView({ block: 'center' }); }, 700);
+  },
+  introLater(){
+    const el2 = document.getElementById('intro2'); if (el2) el2.remove();
   },
   adminSearch(q){
     S.adminQ = q; S.adminRows = null;
