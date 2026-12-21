@@ -38,8 +38,8 @@ body{
 body::before{
   content:''; position:fixed; inset:-20% -10% auto -10%; height:70vh; z-index:-1;
   background:
-    radial-gradient(45% 55% at 80% 0%, rgba(244,91,138,.20), transparent 70%),
-    radial-gradient(50% 60% at 10% 10%, rgba(108,76,241,.22), transparent 70%);
+    radial-gradient(45% 55% at 80% 0%, var(--glow1, rgba(244,91,138,.20)), transparent 70%),
+    radial-gradient(50% 60% at 10% 10%, var(--glow2, rgba(108,76,241,.22)), transparent 70%);
   filter:blur(6px);
 }
 a{color:inherit;text-decoration:none}
@@ -259,12 +259,121 @@ textarea.input{resize:vertical;min-height:104px;line-height:1.7}
 .tile b{font-size:12.5px;font-weight:800;color:var(--ink)}
 .tile span{font-size:10.5px;color:var(--ink-3);text-align:center;line-height:1.4}
 .icon-btn img{border-radius:inherit}
+
+/* v1.3.2 anonymous tag + sent state */
+.anon-row{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.anon-tag{display:inline-flex;align-items:center;gap:6px;background:var(--brand-soft);color:var(--brand);
+  font-size:11.5px;font-weight:800;padding:5px 11px;border-radius:999px;letter-spacing:.2px}
+.anon-tag svg{width:13px;height:13px;stroke-width:2.1}
+.anon-new{background:#FDECEF;color:#E0455F;font-size:10.5px;font-weight:800;padding:3px 8px;border-radius:999px}
+.sent-card{text-align:center;padding:30px 20px 24px}
+.sent-check{width:74px;height:74px;border-radius:50%;background:#E7F7F0;color:#12A67A;display:grid;place-items:center;
+  margin:0 auto 16px;animation:pop .45s cubic-bezier(.2,1.4,.4,1) both}
+.sent-check svg{width:36px;height:36px;stroke-width:2.6}
+@keyframes pop{from{transform:scale(.5);opacity:0}to{transform:scale(1);opacity:1}}
+.sent-card h2{font-size:22px;margin:0 0 8px}
+.sent-line{margin:0 0 6px;font-size:14.5px;color:var(--ink-2)}
+.sent-line b{color:var(--ink);font-weight:800}
+.sent-note{font-size:12.5px;color:var(--ink-3);margin-bottom:20px;line-height:1.7}
+
+/* v1.4 tiers */
+.tier{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:800;padding:3px 9px;border-radius:999px;
+  vertical-align:middle;letter-spacing:.2px}
+.tier.lg{font-size:12px;padding:5px 12px}
+.t-silver{background:#EEF1F6;color:#5B6B85;border:1px solid #DDE3EE}
+.t-gold{background:#FFF6E0;color:#A9761B;border:1px solid #F6E3B4}
+.t-plat{background:#EDF6F4;color:#0F7F6C;border:1px solid #CDE9E2}
+.admin-row{padding:14px}
+.ar-top{display:flex;align-items:center;gap:10px}
+.ar-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.ar-txt b{font-size:14px;font-weight:800;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.ar-txt span{font-size:11.5px;color:var(--ink-3);overflow:hidden;text-overflow:ellipsis}
+.ar-stats{font-size:11px;color:var(--ink-3);font-weight:700;white-space:nowrap}
+.tier-chips{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap}
+.tchip{background:#F7F5FF;border:1.5px solid transparent;border-radius:12px;padding:7px 11px;font-size:12px;
+  font-weight:800;color:var(--ink-2);cursor:pointer;font-family:inherit}
+.tchip.on{background:#fff;border-color:var(--brand);color:var(--brand);box-shadow:var(--shadow-sm)}
+.tchip.on.t-silver{border-color:#8FA3C4;color:#5B6B85}
+.tchip.on.t-gold{border-color:#E0B558;color:#A9761B}
+.tchip.on.t-plat{border-color:#3FA893;color:#0F7F6C}
+
+/* v1.5 themes */
+.theme-rose{--brand:#E0455F;--brand-2:#F4739A;--brand-soft:#FDECEF;--bg:#FFF6F8}
+.theme-mint{--brand:#0E9C74;--brand-2:#39C4A3;--brand-soft:#E6F7F1;--bg:#F4FBF8}
+.theme-sand{--brand:#A9702A;--brand-2:#D9A45B;--brand-soft:#FBF1E1;--bg:#FBF6EE}
+.theme-midnight{--brand:#7C8BFF;--brand-2:#B18BFF;--brand-soft:#232647;--bg:#0E0F1C;--card:#171932;--line:#282B4A;
+  --ink:#F2F0FF;--ink-2:#C7C4E6;--ink-3:#8E8BB6}
+.theme-midnight .topbar,.theme-midnight h1,.theme-midnight h2,.theme-midnight h3{color:var(--ink)}
+.chip.locked{opacity:.55}
+
+/* v1.5.1 themes that actually repaint the app */
+body.theme-rose{--brand:#D93A5C;--brand-2:#F4739A;--brand-soft:#FDE7EC;--bg:#FFF1F4;
+  --glow1:rgba(244,115,154,.26);--glow2:rgba(217,58,92,.18)}
+body.theme-mint{--brand:#0B8F6A;--brand-2:#39C4A3;--brand-soft:#DFF5EE;--bg:#EFFAF6;
+  --glow1:rgba(57,196,163,.24);--glow2:rgba(11,143,106,.18)}
+body.theme-sand{--brand:#9A6620;--brand-2:#D9A45B;--brand-soft:#FAEEDC;--bg:#FBF3E7;
+  --glow1:rgba(217,164,91,.26);--glow2:rgba(154,102,32,.16)}
+body.theme-midnight{--brand:#8B9BFF;--brand-2:#C08BFF;--brand-soft:#242748;--bg:#0C0D18;--card:#161830;
+  --line:#272A48;--ink:#F3F1FF;--ink-2:#C6C3E4;--ink-3:#8B88B4;
+  --glow1:rgba(139,155,255,.22);--glow2:rgba(192,139,255,.18)}
+body.theme-midnight .nav{background:#12142a;border-top:1px solid #272A48}
+body.theme-midnight .topbar .brand{color:#F3F1FF}
+body.theme-midnight .input{background:#1D2038;border-color:#2F3352;color:#F3F1FF}
+
+/* v1.5.2 dark theme contrast: every surface and every text element */
+body.theme-midnight{color:var(--ink)}
+body.theme-midnight .card,
+body.theme-midnight .card.flat,
+body.theme-midnight .card.tint,
+body.theme-midnight .msg,
+body.theme-midnight .msg.new,
+body.theme-midnight .stat,
+body.theme-midnight .tile,
+body.theme-midnight .cat,
+body.theme-midnight .soon{background:#171932;background-image:none;border-color:#2A2D4C;color:var(--ink)}
+body.theme-midnight .linkbox,
+body.theme-midnight .attach,
+body.theme-midnight .tchip,
+body.theme-midnight .tabs,
+body.theme-midnight .opt,
+body.theme-midnight .emoji-row .em{background:#1E2140;border-color:#33365A;color:#DCD9F5}
+body.theme-midnight .opt:hover{border-color:#4B4F80}
+body.theme-midnight h1,
+body.theme-midnight h2,
+body.theme-midnight h3,
+body.theme-midnight .title,
+body.theme-midnight .brand,
+body.theme-midnight .stat b,
+body.theme-midnight .cat b,
+body.theme-midnight .tile b,
+body.theme-midnight .msg .body,
+body.theme-midnight .wall-body,
+body.theme-midnight .sent-line b{color:var(--ink)}
+body.theme-midnight .muted,
+body.theme-midnight .sub,
+body.theme-midnight .stat span,
+body.theme-midnight .cat .cd,
+body.theme-midnight .tile span,
+body.theme-midnight .hint,
+body.theme-midnight .sent-note{color:var(--ink-3)}
+body.theme-midnight .sent-line{color:var(--ink-2)}
+body.theme-midnight .msg .meta,
+body.theme-midnight .msg .del{color:#A9A6CC}
+body.theme-midnight .btn.ghost{background:#1E2140;color:var(--ink);border-color:#33365A}
+body.theme-midnight .btn.soft{background:#242748;color:#CFCBFF}
+body.theme-midnight .nav a{color:#9A97C0}
+body.theme-midnight .nav a.active{color:var(--brand)}
+body.theme-midnight .chip{background:#1E2140;color:#DCD9F5;border-color:#33365A}
+body.theme-midnight .chip.on{background:var(--brand);color:#0C0D18;border-color:var(--brand)}
+body.theme-midnight .anon-tag{background:#242748;color:#B9B4FF}
+body.theme-midnight .footer-note{color:#8B88B4}
+body.theme-midnight .icon-btn{background:#1E2140;color:var(--ink)}
 </style>
 </head>
 <body>
 <div id="app" class="app"></div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
-<script>window.HAMSA_CONFIG = {"appName":"همسة","supabaseUrl":"https://nhwxyyqwpvpimobqpmaa.supabase.co","supabaseAnonKey":"sb_publishable_B0_HFSZiJOO9bxDJj5LBeg_qfJTHk7j"};</script>
+<script>window.HAMSA_CONFIG = {"appName":"همسة","supabaseUrl":"https://nhwxyyqwpvpimobqpmaa.supabase.co","supabaseAnonKey":"sb_publishable_B0_HFSZiJOO9bxDJj5LBeg_qfJTHk7j","publicBase":""};</script>
 <script>/* بنك أسئلة اختبار الصداقة */
 window.HAMSA_QUESTIONS = [
   { q: "لو صحابي اتأخروا عليّا نص ساعة، بعمل إيه؟", options: ["أستنى وأضحك عادي", "أزعل وأقولهم بصراحة", "أمشي وأسيبهم", "أقعد أتريق عليهم طول اليوم"] },
@@ -458,6 +567,25 @@ class LocalAPI {
     if (displayName !== undefined) u.display_name = String(displayName).trim().slice(0, 40) || u.username;
     if (bio !== undefined) u.bio = String(bio).trim().slice(0, 160);
     save(this.db); return this._pub(u);
+  }
+  async trackView(username){ const p = (this.db.profiles || []).find(x => x.username === username); if (p) { p._views = (p._views || 0) + 1; save(this.db); } }
+  async myStats(){ const me = await this.me(); return { views_total: (me && me._views) || 0, views_7d: (me && me._views) || 0, views_today: 0,
+    tests_started: (this.db.attempts || []).filter(a => { const q = (this.db.quizzes || []).find(x => x.id === a.quiz_id); return q && me && q.owner === me.id; }).length,
+    tests_made: (this.db.quizzes || []).filter(q => me && q.owner === me.id).length }; }
+  async changeUsername(name){ const me = await this.me(); if (!me) return {}; me.username = name; save(this.db); return { ok: true, username: name }; }
+  async setTheme(theme){ const me = await this.me(); if (me) { me.theme = theme; save(this.db); } }
+  async setHideBrand(on){ const me = await this.me(); if (me) { me.hide_brand = !!on; save(this.db); } }
+  async isStaff(){ const me = await this.me(); return !!(me && me.username === 'sheko'); }
+  async adminAccounts(search){
+    const q = String(search || '').toLowerCase();
+    return (this.db.profiles || []).filter(p => !q || p.username.includes(q) || String(p.display_name || '').toLowerCase().includes(q))
+      .map(p => ({ id: p.id, username: p.username, display_name: p.display_name, tier: p.tier || 'free', avatar_url: p.avatar_url,
+        created_at: p.created_at, messages: (this.db.messages || []).filter(m => m.to_user === p.id).length,
+        quizzes: (this.db.quizzes || []).filter(x => x.owner === p.id).length }));
+  }
+  async adminSetTier(username, tier){
+    const p = (this.db.profiles || []).find(x => x.username === username);
+    if (p) { p.tier = tier; save(this.db); }
   }
   async uploadImage(blob){
     const fr = new FileReader();
@@ -667,7 +795,7 @@ class SupabaseAPI {
   async init(){ await this._ensure(); }
   async me(){
     const s = await this._ensure(); if (!s || !s.user) return null;
-    const rows = await this._req('/rest/v1/profiles?id=eq.' + s.user.id + '&select=id,username,display_name,bio,avatar_url');
+    const rows = await this._req('/rest/v1/profiles?id=eq.' + s.user.id + '&select=id,username,display_name,bio,avatar_url,tier,theme,hide_brand');
     return rows && rows[0] ? rows[0] : null;
   }
   async signUp({ username, displayName, password }){
@@ -700,7 +828,7 @@ class SupabaseAPI {
   }
   async signOut(){ try { await this._req('/auth/v1/logout', { method: 'POST' }); } catch(e){} this._write(null); }
   async getProfile(username){
-    const rows = await this._req('/rest/v1/profiles?username=eq.' + encodeURIComponent(String(username || '').toLowerCase()) + '&select=id,username,display_name,bio,avatar_url', { auth: false });
+    const rows = await this._req('/rest/v1/profiles?username=eq.' + encodeURIComponent(String(username || '').toLowerCase()) + '&select=id,username,display_name,bio,avatar_url,tier,theme,hide_brand', { auth: false });
     return rows && rows[0] ? rows[0] : null;
   }
   async updateProfile({ displayName, bio }){
@@ -726,6 +854,37 @@ class SupabaseAPI {
       method: 'POST', headers: { apikey: this.key, Authorization: 'Bearer ' + this.key, 'Content-Type': 'image/jpeg' }, body: blob });
     if (!res.ok) throw new Error('مش عارفين نرفع الصورة');
     return this.url + '/storage/v1/object/public/msg/' + path;
+  }
+  async trackView(username){
+    try { await this._req('/rest/v1/rpc/track_view', { method: 'POST', auth: false, body: { p_username: username } }); } catch(e){}
+  }
+  async myStats(){
+    const d = await this._req('/rest/v1/rpc/my_stats', { method: 'POST', body: {} });
+    return d || {};
+  }
+  async changeUsername(name){
+    const d = await this._req('/rest/v1/rpc/change_username', { method: 'POST', body: { p_new: name } });
+    return d || {};
+  }
+  async setTheme(theme){
+    await this._req('/rest/v1/rpc/set_theme', { method: 'POST', body: { p_theme: theme } });
+  }
+  async setHideBrand(on){
+    const s = await this._ensure(); if (!s) return;
+    await this._req('/rest/v1/profiles?id=eq.' + s.user.id, { method: 'PATCH', raw: true, body: { hide_brand: !!on } });
+  }
+  async isStaff(){
+    try {
+      const d = await this._req('/rest/v1/rpc/is_staff', { method: 'POST', body: {} });
+      return d === true;
+    } catch(e){ return false; }
+  }
+  async adminAccounts(search){
+    const d = await this._req('/rest/v1/rpc/admin_accounts', { method: 'POST', body: { p_search: search || null } });
+    return Array.isArray(d) ? d : [];
+  }
+  async adminSetTier(username, tier){
+    await this._req('/rest/v1/rpc/admin_set_tier', { method: 'POST', body: { p_username: username, p_tier: tier } });
   }
   async uploadAvatar(blob){
     const s = await this._ensure(); if (!s) throw new Error('لازم تدخل الأول');
@@ -857,7 +1016,7 @@ function timeAgo(iso){
   if (d < 86400) return 'من ' + Math.floor(d / 3600) + ' ساعة';
   return 'من ' + Math.floor(d / 86400) + ' يوم';
 }
-const baseUrl = () => location.href.split('#')[0].split('?')[0].replace(/index\.html$/, '');
+const baseUrl = () => { const f = String((window.HAMSA_CONFIG || {}).publicBase || '').trim(); if (f) return f.replace(/\/?$/, '/'); return location.href.split('#')[0].split('?')[0].replace(/index\.html$/, ''); };
 const coupleUrl = (id) => baseUrl() + '#/c/' + id + '/join';
 const ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.2s-7.6-4.4-7.6-9.4a4.4 4.4 0 0 1 7.6-3.1 4.4 4.4 0 0 1 7.6 3.1c0 5-7.6 9.4-7.6 9.4Z"/></svg>';
 
@@ -1046,7 +1205,7 @@ const APP = { name: CFG.appName || 'همسة', nameLatin: 'Hamsa', version: '1.2
 const DEMO = !CFG.supabaseUrl;
 const api = DEMO ? new window.LocalAPI() : new window.SupabaseAPI(CFG);
 const QS = window.HAMSA_QUESTIONS || [];
-const S = { me: null, unread: 0, create: null, play: null, authErr: '', publicSent: null, lastUser: '', imgFile: null, imgData: '' };
+const S = { me: null, unread: 0, create: null, play: null, authErr: '', publicSent: null, lastUser: '', imgFile: null, imgData: '', staff: false, adminQ: '', adminRows: null };
 const el = (id) => document.getElementById(id);
 function device(){
   try {
@@ -1074,6 +1233,34 @@ function timeAgo(iso){
   return new Date(iso).toLocaleDateString('ar-EG', { day: 'numeric', month: 'long' });
 }
 function msgCount(n){ return n === 0 ? 'مفيش رسايل' : n === 1 ? 'رسالة واحدة' : n === 2 ? 'رسالتين' : n + ' رسايل'; }
+const TIERS = {
+  free:     { label: 'مجاني',   mark: '', cls: 't-free' },
+  silver:   { label: 'فضي',     mark: '✦', cls: 't-silver' },
+  gold:     { label: 'ذهبي',    mark: '★', cls: 't-gold' },
+  platinum: { label: 'بلاتيني', mark: '◆', cls: 't-plat' }
+};
+const TIER_ORDER = ['free', 'silver', 'gold', 'platinum'];
+const TIER_MAX = { free: 500, silver: 800, gold: 1200, platinum: 2000 };
+const THEMES = [
+  { id: 'default', label: 'الأساسي' },
+  { id: 'rose', label: 'وردي' },
+  { id: 'mint', label: 'نعناعي' },
+  { id: 'sand', label: 'رملي' },
+  { id: 'midnight', label: 'ليلي' }
+];
+const tierOf = (p) => (p && p.tier) || 'free';
+const isPaid = (p) => tierOf(p) !== 'free';
+function themeClass(p){ const t = p && p.theme; return t && t !== 'default' ? 'theme-' + t : ''; }
+function applyTheme(cls){
+  const b = document.body;
+  const next = String(cls || '').split(' ').filter(c => c.startsWith('theme-')).join(' ');
+  b.className = next;
+}
+function tierBadge(tier, big){
+  const t = TIERS[tier] || TIERS.free;
+  if (tier === 'free' || !tier) return '';
+  return '<span class="tier ' + t.cls + (big ? ' lg' : '') + '">' + (t.mark ? t.mark + ' ' : '') + t.label + '</span>';
+}
 function avHtml(name, url, cls){
   const c = cls || 'avatar';
   if (url) return '<div class="' + c + ' has-img"><img src="' + esc(url) + '" alt=""></div>';
@@ -1097,6 +1284,10 @@ function resizeImage(file, max, q){
 }
 function avClass(name){ let h = 0; for (const c of String(name || 'x')) h = (h + c.charCodeAt(0)) % 4; return 'g' + (h + 2); }
 function baseUrl(){
+  // A configured public base wins: inside the Android shell the page has no real
+  // origin, and share links must still be the public https address.
+  const fixed = String(CFG.publicBase || '').trim();
+  if (fixed) return fixed.replace(/\/?$/, '/');
   let p = location.href.split('#')[0].split('?')[0];
   p = p.replace(/index\.html$/, '');
   return p;
@@ -1139,6 +1330,8 @@ const IC = {
   mail: SVG('<rect x="3.2" y="5.6" width="17.6" height="12.8" rx="3.2"/><path d="M4.4 7.4 12 13l7.6-5.6"/>'),
   heart: SVG('<path d="M12 20.2s-7.6-4.4-7.6-9.4a4.4 4.4 0 0 1 7.6-3.1 4.4 4.4 0 0 1 7.6 3.1c0 5-7.6 9.4-7.6 9.4Z"/>'),
   lock: SVG('<rect x="4.5" y="10.2" width="15" height="10.3" rx="3"/><path d="M8.2 10.2V7.9a3.8 3.8 0 0 1 7.6 0v2.3"/>'),
+  mask: SVG('<path d="M4 7.5h16v3.2a2 2 0 0 0 0 3.8v3H4v-3a2 2 0 0 0 0-3.8Z"/><path d="M13.2 7.5 10 17.5"/>'),
+  check: SVG('<path d="M4.5 12.6l4.6 4.6L19.5 6.8"/>'),
   shield: SVG('<path d="M12 3.6l7 2.6v5.3c0 4.4-3 7.4-7 8.9-4-1.5-7-4.5-7-8.9V6.2Z"/><path d="M8.8 12.1l2.2 2.2 4.2-4.3"/>')
 };
 
@@ -1161,6 +1354,7 @@ function route(){
   if (parts[0] === 'c' && parts[1]) return { name: 'coupleOwner', id: parts[1] };
   if (parts[0] === 'safety') return { name: 'safety' };
   if (parts[0] === 'wall') return { name: 'wall' };
+  if (parts[0] === 'admin') return { name: 'admin' };
   if (parts[0] === 'recover') return { name: 'recover' };
   if (parts[0] === 'code') return { name: 'code' };
   if (parts[0] === 'me') return { name: 'me' };
@@ -1172,7 +1366,7 @@ const NAV_ROUTES = ['home', 'inbox', 'tests', 'me'];
 async function render(){
   const r = route();
   const app = el('app');
-  const needAuth = ['inbox', 'safety', 'code', 'tests', 'testNew', 'testOwner', 'me', 'couples', 'coupleNew', 'coupleOwner'].includes(r.name);
+  const needAuth = ['inbox', 'safety', 'admin', 'code', 'tests', 'testNew', 'testOwner', 'me', 'couples', 'coupleNew', 'coupleOwner'].includes(r.name);
   if (needAuth && !S.me) { location.hash = '#/login'; return; }
   app.className = 'app' + (NAV_ROUTES.includes(r.name) ? '' : ' no-nav');
   let html = '';
@@ -1193,15 +1387,18 @@ async function render(){
       case 'coupleJoin': html = await window.COUPLES.viewJoin(r.id); break;
       case 'safety': html = await viewSafety(); break;
       case 'wall': html = await viewWall(); break;
+      case 'admin': html = await viewAdmin(); break;
       case 'recover': html = viewRecover(); break;
       case 'code': html = viewCode(); break;
-      case 'me': html = viewMe(); break;
+      case 'me': html = await viewMe(); break;
       case 'about': html = viewAbout(); break;
     }
   } catch (e) {
     html = '<div class="screen"><div class="card"><h2>حصلت مشكلة</h2><p class="muted">' + esc(e.message || e) + '</p><button class="btn ghost" onclick="A.go(\'#/\')">رجوع</button></div></div>';
   }
   window.__me = S.me;
+  const activeTheme = (r.name === 'public') ? (S.viewTheme || '') : (S.me ? themeClass(S.me) : '');
+  applyTheme(activeTheme);
   app.innerHTML = html + (NAV_ROUTES.includes(r.name) && S.me ? nav(r.name) : '');
   window.scrollTo(0, 0);
   if (r.name === 'inbox' && S.unread) { S.unread = 0; try { await api.markAllRead(); } catch(e){} }
@@ -1337,9 +1534,11 @@ async function quizCount(){ try { return (await api.listQuizzes()).length; } cat
 
 function msgCard(m, compact){
   return '<div class="msg' + (m.read_at ? '' : ' new') + '">' +
+    '<div class="anon-row"><span class="anon-tag">' + IC.mask + 'رسالة من مجهول</span>' +
+    (m.read_at ? '' : '<span class="anon-new">جديدة</span>') + '</div>' +
     (m.body ? '<div class="body">' + esc(m.body) + '</div>' : '') +
     (m.image_url ? '<div class="msg-img"><img src="' + esc(m.image_url) + '" alt=""></div>' : '') +
-    '<div class="meta">' + (m.read_at ? '' : '<span class="newdot"></span>') + '<span>' + timeAgo(m.created_at) + '</span>' +
+    '<div class="meta"><span>' + timeAgo(m.created_at) + '</span>' +
     (compact ? '' : '<button class="del" onclick="A.reportMsg(\'' + m.id + '\')">' + (m.reported_at ? 'اتبلّغ' : 'بلّغ') + '</button>' +
       (m.public_ok ? '<button class="del" onclick="A.' + (m.public_at ? 'unpublish' : 'publish') + '(\'' + m.id + '\')">' + (m.public_at ? 'شيل من الحائط' : 'انشر في الحائط') + '</button>' : '') +
       '<button class="del" onclick="A.blockMsg(\'' + m.id + '\',\'' + esc(m.sender_token || '') + '\')">احظر</button>' +
@@ -1387,6 +1586,33 @@ async function viewSafety(){
     '</div>';
 }
 
+/* ---------- admin: tiers ---------- */
+async function viewAdmin(){
+  if (!S.staff) return '<div class="screen">' + topbar() + '<div class="card empty"><div class="big">🔒</div><h2>الصفحة دي للإدارة</h2></div></div>';
+  let rows = S.adminRows;
+  if (!rows) { try { rows = await api.adminAccounts(S.adminQ); } catch(e){ rows = []; } S.adminRows = rows; }
+  const counts = { free: 0, silver: 0, gold: 0, platinum: 0 };
+  rows.forEach(r => { counts[r.tier || 'free'] = (counts[r.tier || 'free'] || 0) + 1; });
+  return '<div class="screen">' + topbar('<button class="icon-btn" onclick="A.go(\'#/me\')">✕</button>') +
+    '<h1 style="font-size:24px">لوحة الإدارة</h1>' +
+    '<p class="muted">' + rows.length + ' حساب · ' + counts.silver + ' فضي · ' + counts.gold + ' ذهبي · ' + counts.platinum + ' بلاتيني</p>' +
+    '<input class="input" placeholder="دوّر باسم المستخدم" value="' + esc(S.adminQ) + '" oninput="A.adminSearch(this.value)" style="margin:10px 0 16px">' +
+    (rows.length ? rows.map(r =>
+      '<div class="card admin-row">' +
+        '<div class="ar-top">' + avHtml(r.display_name, r.avatar_url, 'avatar sm') +
+          '<div class="ar-txt"><b>' + esc(r.display_name) + ' ' + tierBadge(r.tier) + '</b>' +
+          '<span dir="ltr">@' + esc(r.username) + '</span></div>' +
+          '<div class="ar-stats">' + r.messages + ' رسالة · ' + r.quizzes + ' اختبار' +
+            (r.tier_changed_at ? '<br><span style="font-weight:600">اتغيرت ' + timeAgo(r.tier_changed_at) + '</span>' : '') + '</div>' +
+        '</div>' +
+        '<div class="tier-chips">' + TIER_ORDER.map(t =>
+          '<button class="tchip ' + ((r.tier || 'free') === t ? 'on ' + TIERS[t].cls : '') + '" onclick="A.setTier(\'' + esc(r.username) + '\',\'' + t + '\')">' +
+          (TIERS[t].mark ? TIERS[t].mark + ' ' : '') + TIERS[t].label + '</button>').join('') + '</div>' +
+      '</div>').join('')
+      : '<div class="card empty"><div class="big">👥</div><div>مفيش حسابات بالاسم ده</div></div>') +
+    '</div>';
+}
+
 /* ---------- public wall ---------- */
 async function viewWall(){
   let items = [];
@@ -1408,14 +1634,18 @@ async function viewWall(){
 /* ---------- public profile ---------- */
 async function viewPublic(username){
   const p = await api.getProfile(username);
+  if (p && !(S.me && S.me.id === p.id)) { api.trackView(p.username); }
   if (!p) return '<div class="screen">' + topbar('<button class="icon-btn" onclick="A.go(\'#/\')">✕</button>') +
     '<div class="card empty"><div class="big">🤷</div><h2>مفيش حد بالاسم ده</h2><p class="muted">يمكن اللينك قديم أو مكتوب غلط.</p><button class="btn" onclick="A.go(\'#/\')">رجوع</button></div></div>';
   const mine = S.me && S.me.id === p.id;
   const sent = S.publicSent === p.username;
-  return '<div class="screen">' + topbar(mine ? '<button class="icon-btn" onclick="A.go(\'#/inbox\')">' + IC.chat + '</button>' : '') +
+  const themed = themeClass(p);
+  S.viewTheme = themed;
+  const brand = (!mine && p.hide_brand) ? '' : topbar(mine ? '<button class="icon-btn" onclick="A.go(\'#/inbox\')">' + IC.chat + '</button>' : '');
+  return '<div class="screen">' + brand +
     '<div class="card tint center" style="padding:26px 18px">' +
       '<div style="display:flex;justify-content:center;margin-bottom:12px">' + avHtml(p.display_name, p.avatar_url, 'avatar lg') + '</div>' +
-      '<h2 style="margin-bottom:2px">' + esc(p.display_name) + '</h2>' +
+      '<h2 style="margin-bottom:2px">' + esc(p.display_name) + ' ' + tierBadge(p.tier) + '</h2>' +
       '<div class="muted"><span dir="ltr">@' + esc(p.username) + '</span></div>' +
       (p.bio ? '<p style="margin-top:12px">' + esc(p.bio) + '</p>' : '') +
     '</div>' +
@@ -1424,18 +1654,22 @@ async function viewPublic(username){
       '<button class="btn" style="margin-top:12px" onclick="A.share(\'' + esc(profileUrl(p.username)) + '\')">شارك اللينك</button></div>'
       :
       (sent ?
-        '<div class="card center" style="padding:28px 18px"><div style="font-size:40px">💜</div><h2>وصلت</h2><p class="muted">رسالتك وصلت لـ' + esc(p.display_name) + ' من غير اسم. شكرًا إنك قلت حاجة حلوة.</p>' +
-        '<button class="btn ghost" onclick="A.sentAgain()">ابعت رسالة تانية</button>' +
-        '<button class="btn soft" style="margin-top:10px" onclick="A.go(\'#/join\')">اعمل صفحتك انت كمان</button></div>'
+        '<div class="card sent-card">' +
+        '<div class="sent-check">' + IC.check + '</div>' +
+        '<h2>رسالتك وصلت</h2>' +
+        '<p class="sent-line">وصلت لـ <b>' + esc(p.display_name) + '</b> من غير اسم.</p>' +
+        '<div class="sent-note">محدش هيعرف إنك اللي بعتها، ومش هتوصلك أي إشعار.</div>' +
+        '<button class="btn" onclick="A.sentAgain()">ابعت رسالة تانية</button>' +
+        '<button class="btn ghost" style="margin-top:10px" onclick="A.go(\'#/join\')">اعمل صفحتك انت كمان</button></div>'
         :
         '<div class="card"><h3>ابعت رسالة لـ' + esc(p.display_name) + '</h3>' +
         '<p class="muted" style="margin-bottom:14px">مش هيشوف اسمك، فاكتب اللي في نفسك بصراحة. خليها حلوة.</p>' +
         '<form onsubmit="return A.send(event,\'' + esc(p.id) + '\',\'' + esc(p.username) + '\')">' +
-        '<textarea class="input" name="body" maxlength="500" placeholder="اكتب هنا…" oninput="A.count(this)"></textarea>' +
+        '<textarea class="input" name="body" maxlength="' + (TIER_MAX[tierOf(p)] || 500) + '" placeholder="اكتب هنا…" oninput="A.count(this)"></textarea>' +
         '<div class="emoji-row">' + ['😍','😂','🥺','💜','🔥','👏','🙏','😅','😭','✨','💔','🤍'].map(e => '<button type="button" class="em" onclick="A.emoji(\'' + e + '\')">' + e + '</button>').join('') + '</div>' +
         '<div id="imgPrev">' + (S.imgData ? '<div class="preview"><img src="' + esc(S.imgData) + '"><button type="button" class="x" onclick="A.clearImg()">✕</button></div>' : '') + '</div>' +
         '<div class="send-row"><label class="attach">📷 صورة<input type="file" accept="image/*" onchange="A.pickImg(event)" hidden></label>' +
-        '<span class="hint" id="counter">500 حرف كحد أقصى</span></div>' +
+        '<span class="hint" id="counter">' + (TIER_MAX[tierOf(p)] || 500) + ' حرف كحد أقصى</span></div>' +
         '<label class="check"><input type="checkbox" name="pub"> اوافق تظهر رسالتي في حائط همسة من غير اسمي</label>' +
         '<button class="btn" style="margin-top:12px" type="submit">ابعت من غير اسم</button></form></div>' +
         (S.me ? '' : '<p class="center muted" style="margin-top:16px">عايز رسايل انت كمان؟ <a href="#/join" style="color:var(--brand);font-weight:700">اعمل صفحتك</a></p>'))) +
@@ -1571,13 +1805,14 @@ function viewCouplesOld(){
 }
 
 /* ---------- me ---------- */
-function viewMe(){
+async function viewMe(){
   const me = S.me;
+  if (!S.stats) { try { S.stats = await api.myStats(); } catch(e){ S.stats = null; } }
   return '<div class="screen">' + topbar() +
     '<div class="card tint center" style="padding:24px 18px">' +
     '<div class="av-wrap" style="margin:0 auto 12px">' + avHtml(me.display_name, me.avatar_url, 'avatar lg') +
     '<label class="av-cam" title="غيّر الصورة">📷<input type="file" accept="image/*" hidden onchange="A.uploadAvatar(event)"></label></div>' +
-    '<h2 style="margin-bottom:2px">' + esc(me.display_name) + '</h2><div class="muted"><span dir="ltr">@' + esc(me.username) + '</span></div></div>' +
+    '<h2 style="margin-bottom:2px">' + esc(me.display_name) + ' ' + tierBadge(me.tier) + '</h2><div class="muted"><span dir="ltr">@' + esc(me.username) + '</span></div></div>' +
     '<form class="card" onsubmit="return A.saveProfile(event)">' +
     '<h3>بياناتك</h3>' +
     '<div class="field"><label>الاسم اللي بيظهر</label><input class="input" name="display" maxlength="40" value="' + esc(me.display_name) + '"></div>' +
@@ -1586,6 +1821,22 @@ function viewMe(){
     '<div class="card"><h3>لينك صفحتك</h3>' + linkCard(profileUrl(me.username)) +
     '<div class="share-row"><button class="btn" onclick="A.share(\'' + esc(profileUrl(me.username)) + '\')">شارك</button>' +
     '<button class="btn ghost" onclick="A.go(\'#/u/' + encodeURIComponent(me.username) + '\')">شوفها</button></div></div>' +
+    (S.stats ? '<div class="card"><h3>أرقامك</h3><div class="stats" style="margin-top:6px">' +
+      '<div class="stat"><b>' + (S.stats.views_total || 0) + '</b><span>فتحوا لينكك</span></div>' +
+      '<div class="stat"><b>' + (S.stats.tests_started || 0) + '</b><span>بدأوا اختبار</span></div>' +
+      '<div class="stat"><b>' + (S.stats.views_today || 0) + '</b><span>النهاردة</span></div>' +
+      '</div><p class="muted" style="margin-top:10px;font-size:12px">أرقام بس، من غير أي أسماء.</p></div>' : '') +
+    '<div class="card"><h3>مزايا باقتك</h3>' +
+      '<p class="muted" style="margin-bottom:10px">باقتك دلوقتي: ' + ((TIERS[tierOf(me)] || {}).label || 'مجاني') + ' · رسايل لحد ' + (TIER_MAX[tierOf(me)] || 500) + ' حرف</p>' +
+      '<label style="font-size:13px;font-weight:700;color:var(--ink-2)">ثيم صفحتك</label>' +
+      '<div class="chip-list">' + THEMES.map(t => '<button class="chip ' + ((me.theme || 'default') === t.id ? 'on' : '') + (isPaid(me) ? '' : ' locked') + '" onclick="A.pickTheme(\'' + t.id + '\')">' + t.label + (isPaid(me) || t.id === 'default' ? '' : ' 🔒') + '</button>').join('') + '</div>' +
+      '<div class="row" style="margin-top:14px;padding:0;border:0"><div class="grow"><div class="title">شيل اسم همسة من صفحتك</div><div class="sub">' + (isPaid(me) ? 'الصفحة تبقى باسمك انت بس' : 'متاح من الباقة الفضية') + '</div></div>' +
+      '<button class="btn small soft" onclick="A.toggleBrand()">' + (me.hide_brand ? 'رجّعه' : 'شيله') + '</button></div>' +
+      '<div class="field" style="margin-top:14px"><label>لينك صفحتك (الباقة الذهبية والبلاتينية)</label>' +
+      '<div class="row" style="border:0;padding:0;gap:8px"><input class="input" id="slugInput" maxlength="20" value="' + esc(me.username) + '" dir="ltr" style="flex:1">' +
+      '<button class="btn small" onclick="A.saveSlug()">حفظ</button></div></div>' +
+    '</div>' +
+    (S.staff ? '<div class="card flat"><div class="row" onclick="A.go(\'#/admin\')" style="cursor:pointer"><div class="grow"><div class="title">لوحة الإدارة</div><div class="sub">الباقات والحسابات</div></div><div style="color:var(--ink-3)">‹</div></div></div>' : '') +
     '<div class="card flat"><div class="row" onclick="A.go(\'#/safety\')" style="cursor:pointer"><div class="grow"><div class="title">الإبلاغات والحجب</div><div class="sub">الرسايل اللي بلّغت عنها والأجهزة المحظورة</div></div><div style="color:var(--ink-3)">‹</div></div>' +
     '<div class="row" onclick="A.go(\'#/about\')" style="cursor:pointer"><div class="grow"><div class="title">عن ' + esc(APP.name) + '</div><div class="sub">النسخة ' + APP.version + '</div></div><div style="color:var(--ink-3)">‹</div></div>' +
     '<div class="row" onclick="A.logout()" style="cursor:pointer"><div class="grow"><div class="title" style="color:var(--bad)">تسجيل الخروج</div></div></div></div>' +
@@ -1622,6 +1873,7 @@ const A = {
         S.me = await api.signIn({ username: f.username.value, password: f.password.value });
       }
       if (!S.me) throw new Error('الحساب مش مظبوط، جرب تاني');
+      try { S.staff = await api.isStaff(); } catch(e){ S.staff = false; }
       toast('أهلًا ' + S.me.display_name + ' 💜');
       location.hash = (mode === 'join' && S.newCode) ? '#/code' : '#/';
       render();
@@ -1669,13 +1921,13 @@ const A = {
 
   count(el){
     const c = document.getElementById('counter');
-    if (c) c.textContent = (500 - el.value.length) + ' حرف فاضل';
+    if (c) c.textContent = ((el.maxLength > 0 ? el.maxLength : 500) - el.value.length) + ' حرف فاضل';
   },
   emoji(e){
     const t = document.querySelector('textarea[name=body]');
     if (!t) return;
     const start = t.selectionStart || 0, end = t.selectionEnd || 0;
-    if (t.value.length >= 500) return;
+    if (t.value.length >= (t.maxLength > 0 ? t.maxLength : 500)) return;
     t.value = t.value.slice(0, start) + e + t.value.slice(end);
     t.selectionStart = t.selectionEnd = start + e.length;
     t.focus(); A.count(t);
@@ -1706,6 +1958,53 @@ const A = {
       S.me = Object.assign({}, S.me, { avatar_url: url });
       toast('صورة البروفايل اتغيرت ✅'); render();
     } catch(e){ toast(e.message || 'مش عارفين نرفع الصورة'); }
+  },
+
+  adminSearch(q){
+    S.adminQ = q; S.adminRows = null;
+    clearTimeout(A._t);
+    A._t = setTimeout(async () => {
+      try { S.adminRows = await api.adminAccounts(S.adminQ); } catch(e){ S.adminRows = []; }
+      if (route().name === 'admin') render();
+    }, 300);
+  },
+  async setTier(username, tier){
+    try {
+      await api.adminSetTier(username, tier);
+      toast('الباقة اتغيرت لـ ' + (TIERS[tier] || {}).label);
+      S.adminRows = null;
+      if (S.me && S.me.username === username) { S.me = Object.assign({}, S.me, { tier }); }
+      render();
+    } catch(e){ toast(e.message || 'مش عارفين نغير الباقة'); }
+  },
+
+  async pickTheme(id){
+    if (!isPaid(S.me) && id !== 'default') { toast('الثيمات من الباقة الفضية'); return; }
+    try {
+      await api.setTheme(id);
+      S.me = Object.assign({}, S.me, { theme: id });
+      toast('الثيم اتغير'); render();
+    } catch(e){ toast(e.message || 'مش عارفين نغير الثيم'); }
+  },
+  async toggleBrand(){
+    if (!isPaid(S.me)) { toast('الميزة دي من الباقة الفضية'); return; }
+    try {
+      const next = !S.me.hide_brand;
+      await api.setHideBrand(next);
+      S.me = Object.assign({}, S.me, { hide_brand: next });
+      toast(next ? 'شيلنا اسم همسة من صفحتك' : 'رجّعنا الاسم'); render();
+    } catch(e){ toast('مش عارفين نغيرها'); }
+  },
+  async saveSlug(){
+    const elx = document.getElementById('slugInput');
+    if (!elx) return;
+    const v = String(elx.value || '').trim().toLowerCase();
+    if (v === S.me.username) return;
+    try {
+      const r = await api.changeUsername(v);
+      S.me = Object.assign({}, S.me, { username: r.username || v });
+      toast('لينكك بقى @' + S.me.username); render();
+    } catch(e){ toast(e.message || 'مش عارفين نغير اللينك'); }
   },
 
   async publish(id){
@@ -1800,6 +2099,7 @@ const A = {
 /* ---------- boot ---------- */
 async function boot(){
   try { await api.init(); S.me = await api.me(); } catch(e){ S.me = null; }
+  if (S.me) { try { S.staff = await api.isStaff(); } catch(e){ S.staff = false; } }
   window.addEventListener('hashchange', render);
   document.addEventListener('input', (e) => {
     if (e.target.name === 'body' && e.target.maxLength > 0) {
