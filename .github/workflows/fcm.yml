@@ -1,0 +1,27 @@
+name: hamsa fcm
+
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: hamsa-fcm
+  cancel-in-progress: false
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: send queued notifications to android
+        run: node tools/fcm-send.mjs
+        env:
+          SUPABASE_URL: https://nhwxyyqwpvpimobqpmaa.supabase.co
+          SUPABASE_ANON_KEY: sb_publishable_B0_HFSZiJOO9bxDJj5LBeg_qfJTHk7j
+          PUSH_KEY: ${{ secrets.PUSH_KEY }}
+          FCM_SERVICE_ACCOUNT: ${{ secrets.FCM_SERVICE_ACCOUNT }}
