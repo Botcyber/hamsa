@@ -762,6 +762,8 @@ class LocalAPI {
   async deviceWarnings(token){ return []; }
   async warningAck(id, token){ return true; }
   async adminReports(){ return []; }
+  async adminFeedback(){ return []; }
+  async adminFeedbackAction(id, action){ return true; }
   async adminCaseAction(id, action){ return true; }
   async feedbackSend(username, kind, body, token){ this._fb = this._fb || []; this._fb.push({ username, kind, body, token, at: Date.now() }); return true; }
   async feedbackInbox(){ return this._fb || []; }
@@ -1060,6 +1062,14 @@ class SupabaseAPI {
     const d = await this._req('/rest/v1/rpc/admin_reports', { method: 'POST', body: {} });
     return Array.isArray(d) ? d : [];
   }
+  async adminFeedback(){
+    const d = await this._req('/rest/v1/rpc/admin_feedback', { method: 'POST', body: {} });
+    return Array.isArray(d) ? d : [];
+  }
+  async adminFeedbackAction(id, action){
+    await this._req('/rest/v1/rpc/admin_feedback_action', { method: 'POST', body: { p_id: id, p_action: action } });
+    return true;
+  }
   async adminCaseAction(id, action){
     await this._req('/rest/v1/rpc/admin_case_action', { method: 'POST', body: { p_id: id, p_action: action } });
     return true;
@@ -1200,7 +1210,7 @@ class SupabaseAPI {
 
   /* ---------- safety ---------- */
   async reportMessage(id){
-    await this._req('/rest/v1/messages?id=eq.' + encodeURIComponent(id), { method: 'PATCH', raw: true, body: { reported_at: new Date().toISOString() } });
+    await this._req('/rest/v1/rpc/report_message', { method: 'POST', body: { p_id: id, p_note: null } });
   }
   async blockSender(id, token){
     const s = await this._ensure(); if (!s || !token) return;
@@ -2099,18 +2109,33 @@ async function viewAdmin(){
   let rows = S.adminRows;
   if (!rows) { try { rows = await api.adminAccounts(S.adminQ); } catch(e){ rows = []; } S.adminRows = rows; }
   if (!S.cases) { try { S.cases = await api.adminReports(); } catch(e){ S.cases = []; } }
+  if (!S.fbAll) { try { S.fbAll = await api.adminFeedback(); } catch(e){ S.fbAll = []; } }
   const counts = { free: 0, silver: 0, gold: 0, platinum: 0 };
   rows.forEach(r => { counts[r.tier || 'free'] = (counts[r.tier || 'free'] || 0) + 1; });
   return '<div class="screen">' + topbar('<button class="icon-btn" onclick="A.go(\'#/me\')">✕</button>') +
     '<h1 style="font-size:24px">لوحة الإدارة</h1>' +
     '<p class="muted">' + rows.length + ' حساب · ' + counts.silver + ' فضي · ' + counts.gold + ' ذهبي · ' + counts.platinum + ' بلاتيني</p>' +
     '<input class="input" placeholder="دوّر باسم المستخدم" value="' + esc(S.adminQ) + '" oninput="A.adminSearch(this.value)" style="margin:10px 0 16px">' +
-    ((S.cases || []).length ? '<div class="card"><h3>بلاغات مفتوحة (' + S.cases.length + ')</h3>' + S.cases.map(c =>
-      '<div class="msg"><div class="body">' + esc((c.body || c.note || '').slice(0, 200)) + '</div>' +
-      '<div class="meta"><span>' + (c.target_user ? '@' + esc(c.target_user) : 'جهاز') + '</span>' +
-      '<span class="muted">' + c.strikes + ' مخالفة · ' + c.warns + ' إنذار</span></div>' +
-      '<div class="btn-row" style="margin-top:12px"><button class="btn small" onclick="A.caseAction(' + c.id + ',\'warn\')">إنذار</button>' +
-      '<button class="btn small ghost" onclick="A.caseAction(' + c.id + ',\'dismiss\')">تجاهل</button></div></div>').join('') + '</div>' : '') +
+    ((S.cases || []).length ? '<div class="card"><h3>البلاغات (' + (S.cases || []).filter(c => c.status === 'open').length + ' مفتوح من ' + S.cases.length + ')</h3>' + S.cases.map(c => {
+      const open = c.status === 'open';
+      const st = c.status === 'warned' ? 'اتاخد إجراء' : (c.status === 'dismissed' ? 'اتجاهل' : 'مفتوح');
+      return '<div class="msg"' + (open ? '' : ' style="opacity:.65"') + '><div class="body">' + esc((c.body || c.note || '').slice(0, 200)) + '</div>' +
+        '<div class="meta"><span>' + (c.target_user ? '@' + esc(c.target_user) : 'جهاز') + '</span>' +
+        (c.reporter ? '<span class="muted">بلّغ عنها @' + esc(c.reporter) + '</span>' : '') +
+        '<span class="muted">' + c.strikes + ' مخالفة · ' + c.warns + ' إنذار</span>' +
+        '<span class="muted">' + st + ' · ' + timeAgo(c.created_at) + '</span></div>' +
+        (open ? '<div class="btn-row" style="margin-top:12px"><button class="btn small" onclick="A.caseAction(' + c.id + ',\'warn\')">إنذار</button>' +
+          '<button class="btn small ghost" onclick="A.caseAction(' + c.id + ',\'dismiss\')">تجاهل</button></div>' : '') + '</div>';
+      }).join('') + '</div>' : '') +
+    ((S.fbAll || []).length ? '<div class="card"><h3>الشكاوي والاقتراحات (' + (S.fbAll || []).filter(f => f.status === 'open').length + ' جديد)</h3>' + S.fbAll.map(f =>
+      '<div class="msg"' + (f.status === 'open' ? '' : ' style="opacity:.65"') + '><div class="body">' + esc(f.body) + '</div>' +
+      '<div class="meta"><span>' + (f.kind === 'complaint' ? 'شكوى' : 'اقتراح') + '</span>' +
+      '<span class="muted">' + (f.guest ? 'زائر' : (f.from_name || '@' + f.from_user)) + '</span>' +
+      (f.page ? '<span class="muted">لصفحة @' + esc(f.page) + '</span>' : '') +
+      '<span class="muted">' + timeAgo(f.created_at) + '</span>' +
+      (f.status === 'open'
+        ? '<button class="del" onclick="A.fbDone(' + f.id + ')">تم</button>'
+        : '<span class="muted">اتقفلت</span>') + '</div></div>').join('') + '</div>' : '') +
     (rows.length ? rows.map(r =>
       '<div class="card admin-row">' +
         '<div class="ar-top">' + avHtml(r.display_name, r.avatar_url, 'avatar sm') +
@@ -2970,6 +2995,10 @@ const A = {
     await api.warningAck(id, device());
     S.warn = (S.warn || []).map(w => w.id === id ? Object.assign({}, w, { seen: true }) : w);
     render();
+  },
+  async fbDone(id){
+    try { await api.adminFeedbackAction(id, 'done'); S.fbAll = null; toast('اتقفلت'); render(); }
+    catch(e){ toast(e.message || 'مش عارفين'); }
   },
   async caseAction(id, action){
     try { await api.adminCaseAction(id, action); S.cases = null; toast(action === 'warn' ? 'اتبعت إنذار' : 'اتقفلت'); render(); }
