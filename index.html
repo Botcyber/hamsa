@@ -518,7 +518,7 @@ body.theme-midnight .bagitem{background:#1E2140;border-color:#33365A;color:var(-
 <body>
 <div id="app" class="app"></div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
-<script>window.HAMSA_CONFIG = {"appName":"همسة","supabaseUrl":"https://nhwxyyqwpvpimobqpmaa.supabase.co","supabaseAnonKey":"sb_publishable_B0_HFSZiJOO9bxDJj5LBeg_qfJTHk7j","publicBase":"https://hamsaapp.duckdns.org"};</script>
+<script>window.HAMSA_CONFIG = {"appName":"همسة","supabaseUrl":"https://nhwxyyqwpvpimobqpmaa.supabase.co","supabaseAnonKey":"sb_publishable_B0_HFSZiJOO9bxDJj5LBeg_qfJTHk7j","publicBase":"https://hamsaapp.duckdns.org","vapidPublic":"BJqC2hdiZAJ9OjqtnS-BRUBb1t7dKmKjKP-yNqoUiBB3aapJLKWDHVKR1M0z_YIcTaAgSv9kkVJtX_q-TvRAxLU"};</script>
 <script>/* بنك أسئلة اختبار الصداقة */
 window.HAMSA_QUESTIONS = [
   { q: "لو صحابي اتأخروا عليّا نص ساعة، بعمل إيه؟", options: ["أستنى وأضحك عادي", "أزعل وأقولهم بصراحة", "أمشي وأسيبهم", "أقعد أتريق عليهم طول اليوم"] },
@@ -798,6 +798,7 @@ class LocalAPI {
     this.db.messages.forEach(m => { if (m.to_user === me.id && !m.read_at) m.read_at = now(); });
     save(this.db);
   }
+  async savePushSub(sub){ /* الإشعارات الحقيقية على النسخة المتصلة بالسيرفر بس */ }
   async markMessageRead(id){
     const me = await this.me(); if (!me || !id) return;
     const m = this.db.messages.find(x => x.id === id && x.to_user === me.id);
@@ -938,11 +939,12 @@ class SupabaseAPI {
   _write(s){ this.session = s; try { s ? localStorage.setItem(SKEY, JSON.stringify(s)) : localStorage.removeItem(SKEY); } catch(e){} }
   _email(username){ return String(username).toLowerCase().trim() + '@users.hamsa.app'; }
 
-  async _req(path, { method = 'GET', body, auth = true, raw = false, base } = {}){
+  async _req(path, { method = 'GET', body, auth = true, raw = false, base, prefer } = {}){
     const headers = { apikey: this.key, 'Content-Type': 'application/json' };
     const tok = auth && this.session ? this.session.access_token : this.key;
     headers.Authorization = 'Bearer ' + tok;
-    if (method === 'POST' && !raw) headers.Prefer = 'return=representation';
+    if (prefer) headers.Prefer = prefer;
+    else if (method === 'POST' && !raw) headers.Prefer = 'return=representation';
     const res = await fetch((base || this.url) + path, { method, headers, body: body ? JSON.stringify(body) : undefined });
     const text = await res.text();
     let data = null; try { data = text ? JSON.parse(text) : null; } catch(e){ data = text; }
@@ -1197,6 +1199,12 @@ class SupabaseAPI {
   async markAllRead(){
     const s = await this._ensure(); if (!s) return;
     await this._req('/rest/v1/messages?to_user=eq.' + s.user.id + '&read_at=is.null', { method: 'PATCH', raw: true, body: { read_at: new Date().toISOString() } });
+  }
+  async savePushSub(sub){
+    const s = await this._ensure(); if (!s) return;
+    await this._req('/rest/v1/push_subs?on_conflict=endpoint', { method: 'POST', raw: true,
+      prefer: 'resolution=merge-duplicates',
+      body: { user_id: s.user.id, endpoint: sub.endpoint, p256dh: sub.p256dh, auth: sub.auth, ua: sub.ua || null } });
   }
   async markMessageRead(id){
     const s = await this._ensure(); if (!s || !id) return;
@@ -2015,6 +2023,40 @@ function viewAuth(mode){
     '</div>';
 }
 
+/* ---------- web push ---------- */
+const VAPID_PUBLIC = String(CFG.vapidPublic || '');
+function pushSupported(){ return ('serviceWorker' in navigator) && ('PushManager' in window) && ('Notification' in window); }
+function pushState(){
+  if (!pushSupported() || !VAPID_PUBLIC) return 'unsupported';
+  try { return Notification.permission; } catch(e){ return 'unsupported'; }
+}
+function urlB64ToUint8Array(s){
+  const pad = '='.repeat((4 - s.length % 4) % 4);
+  const b = (s + pad).replace(/-/g, '+').replace(/_/g, '/');
+  const raw = atob(b); const out = new Uint8Array(raw.length);
+  for (let i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
+  return out;
+}
+async function ensurePush(){
+  if (pushState() !== 'granted') return false;
+  try {
+    const reg = await navigator.serviceWorker.ready;
+    let sub = await reg.pushManager.getSubscription();
+    if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlB64ToUint8Array(VAPID_PUBLIC) });
+    const j = sub.toJSON();
+    await api.savePushSub({ endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth, ua: String(navigator.userAgent).slice(0, 140) });
+    S.pushOn = true;
+    return true;
+  } catch(e) { S.pushOn = false; return false; }
+}
+function pushCard(){
+  if (pushState() !== 'default' || S.pushDismiss) return '';
+  return '<div class="card" id="pushcard"><h3>الإشعارات على موبايلك</h3>' +
+    '<p class="muted" style="margin-bottom:10px;line-height:1.7">فعّلها مرة واحدة عشان الرسايل والبلاغات توصلك في شريط إشعارات الموبايل حتى لو التطبيق مقفول.</p>' +
+    '<div class="btn-row"><button class="btn" onclick="A.pushAsk()">فعّل الإشعارات</button>' +
+    '<button class="btn ghost" onclick="A.pushLater()">بعدين</button></div></div>';
+}
+
 /* ---------- unread badge on the bell ---------- */
 function bellBadgeHtml(){
   const n = S.ncount || 0;
@@ -2038,6 +2080,7 @@ async function viewHome(){
   S.unread = unread;
   const latest = msgs.slice(0, 2);
   try { S.ncount = await api.notificationsCount(); } catch(e){ S.ncount = 0; }
+  if (pushState() === 'granted' && !S.pushOn) { Promise.resolve(ensurePush()).catch(function(){}); }
   const qc = await quizCount();
   const tile = (href, icon, title, sub, cls) =>
     '<button class="tile" onclick="A.go(\'' + href + '\')"><span class="ti ' + (cls || '') + '">' + icon + '</span>' +
@@ -2049,6 +2092,7 @@ async function viewHome(){
       '<button class="icon-btn" onclick="A.go(\'#/me\')" style="padding:0;overflow:hidden">' + (me.avatar_url ? '<img src="' + esc(me.avatar_url) + '" style="width:100%;height:100%;object-fit:cover">' : esc(me.display_name.charAt(0))) + '</button></div>') +
     '<div class="home-head"><h1>أهلًا ' + esc(me.display_name) + '</h1>' +
     '<p class="muted">لينك واحد، وأي حد يفتحه يبعتلك اللي في نفسه من غير اسم.</p></div>' +
+    pushCard() +
     '<div class="search-row" style="margin:0 0 12px">' +
       '<button class="input search-fake" onclick="A.goSearch()" type="button" style="text-align:start;cursor:pointer">دوّر على حد بالاسم أو @اليوزرنيم</button>' +
       '<button class="btn small" type="button" onclick="A.goSearch()">بحث</button></div>' +
@@ -2686,6 +2730,7 @@ async function viewMe(){
       '<div class="stat"><b>' + (S.stats.tests_started || 0) + '</b><span>بدأوا اختبار</span></div>' +
       '<div class="stat"><b>' + (S.stats.views_today || 0) + '</b><span>النهاردة</span></div>' +
       '</div><p class="muted" style="margin-top:10px;font-size:12px">أرقام بس، من غير أي أسماء.</p></div>' : '') +
+    '<div class="card flat"><div class="row" onclick="A.pushAsk()" style="cursor:pointer"><div class="grow"><div class="title">إشعارات الموبايل</div><div class="sub">' + (pushState() === 'granted' ? 'مفعّلة · الرسايل توصلك في شريط الإشعارات' : pushState() === 'denied' ? 'مقفولة من إعدادات المتصفح' : pushState() === 'unsupported' ? 'المتصفح ده مش بيدعم الإشعارات' : 'مقفولة · دوس لتفعيلها') + '</div></div><div style="color:var(--ink-3)">‹</div></div></div>' +
     '<div class="card flat"><div class="row" onclick="A.go(\'#/bag\')" style="cursor:pointer"><div class="grow"><div class="title">حقيبتك</div><div class="sub">الألقاب وإطارات الصورة والاسم ولون اليوزرنيم</div></div><div style="color:var(--ink-3)">‹</div></div></div>' +
     '<div class="card flat"><div class="row" onclick="A.go(\'#/subscribe\')" style="cursor:pointer"><div class="grow"><div class="title">الاشتراك</div><div class="sub">الباقات والمزايا · فضي وذهبي وبلاتيني</div></div><div style="color:var(--ink-3)">‹</div></div></div>' +
     '<div class="card"><h3>مزايا باقتك</h3>' +
@@ -2721,6 +2766,16 @@ const A = {
   copy(u){ copyText(u); },
   share(u, t){ shareLink(u, t); },
   sentAgain(){ S.publicSent = null; render(); },
+  async pushAsk(){
+    if (!pushSupported()) { toast('المتصفح ده مش بيدعم الإشعارات'); return; }
+    try {
+      const p = await Notification.requestPermission();
+      if (p === 'granted') { const ok = await ensurePush(); toast(ok ? 'تم تفعيل الإشعارات 💜' : 'الإذن اتاخد بس التسجيل فشل، جرب تاني'); }
+      else { toast('من غير إذن مفيش إشعارات'); }
+    } catch(e) { toast('مش عارفين نفعّل الإشعارات'); }
+    render();
+  },
+  pushLater(){ S.pushDismiss = true; render(); },
   syncBellBadge(){ syncBellBadge(); },
 
   async auth(ev, mode){
