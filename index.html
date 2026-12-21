@@ -1936,7 +1936,9 @@ async function viewPublic(username){
           '<div class="stat"><b>' + (soc.followers || 0) + '</b><span>متابعين</span></div>' +
           '<div class="stat"><b>' + (soc.following || 0) + '</b><span>بيتابع</span></div>' +
         '</div>' +
-        (mine ? '' : '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px">' + socialButtons(p, soc.relation) + '</div>') +
+        (mine ? '' : (S.me
+          ? '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px">' + socialButtons(p, soc.relation) + '</div>'
+          : '<p class="muted" style="margin-top:10px;font-size:12px">اعمل حسابك عشان تضيفه صديق أو تتابعه.</p>')) +
         '</div>'
       : '') +
     (mine ?
