@@ -2578,7 +2578,13 @@ const A = {
   },
   goSearch(){
     location.hash = '#/search/';
-    setTimeout(() => { const i = document.querySelector('input[name=q]'); if (i) i.focus(); }, 260);
+    let n = 0;
+    const tryFocus = () => {
+      const i = document.querySelector('input[name=q]');
+      if (i) { i.focus(); if (document.activeElement === i) return; }
+      if (n++ < 14) setTimeout(tryFocus, 120);
+    };
+    setTimeout(tryFocus, 120);
   },
   doSearch(ev){
     ev.preventDefault();
