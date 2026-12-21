@@ -2044,8 +2044,6 @@ async function viewStatuses(){
   try { feed = await api.statusFeed(); } catch(e){}
   S.statusFeedCache = feed || [];
   const others = (feed || []).filter(s => !s.mine);
-  let marked = 0;
-  for (const s of others) { if (!s.seen && marked < 6) { marked++; try { await api.statusView(s.id); } catch(e){} } }
   const AUD = { all: 'الكل', followers: 'المتابعين', friends: 'الأصدقاء', private: 'خاص' };
   const left = (s) => {
     const ms = new Date(s.expires_at).getTime() - Date.now();
@@ -2868,7 +2866,7 @@ const A = {
     box.id = 'sv'; box.className = 'sv-back';
     box.innerHTML = '<div class="sv-top"><div class="grow"><b>' + esc(s.owner_name || s.owner) + '</b>' +
         '<div style="opacity:.8" dir="ltr">@' + esc(s.owner) + '</div></div>' +
-        '<span style="opacity:.8">' + (v.i + 1) + ' / ' + v.list.length + '</span>' +
+        '<span style="opacity:.8" dir="ltr">' + (v.i + 1) + ' / ' + v.list.length + '</span>' +
         '<button class="sv-x" onclick="A.viewerClose()">✕</button></div>' +
       '<div class="sv-stage">' +
         '<div class="sv-text">' + (s.body ? esc(s.body) : '') + (s.image_url ? '<img class="sv-img" src="' + esc(s.image_url) + '">' : '') + '</div>' +
