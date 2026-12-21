@@ -2050,7 +2050,21 @@ async function ensurePush(){
   } catch(e) { S.pushOn = false; return false; }
 }
 function pushCard(){
-  if (pushState() !== 'default' || S.pushDismiss) return '';
+  const st = pushState();
+  if (st === 'granted') {
+    return '<div class="card" id="pushcard"><h3>الإشعارات مفعّلة</h3>' +
+      '<p class="muted" style="margin-bottom:10px;line-height:1.7">هتوصلك رسالة في شريط إشعارات الموبايل أول ما حد يبعتلك، حتى لو التطبيق مقفول.</p>' +
+      '<div class="btn-row"><button class="btn ghost" onclick="A.pushTest()">جرّب إشعار</button></div></div>';
+  }
+  if (st === 'denied') {
+    return '<div class="card" id="pushcard"><h3>الإشعارات مقفولة</h3>' +
+      '<p class="muted" style="margin-bottom:10px;line-height:1.7">المتصفح قافل الإشعارات لموقع همسة. افتح إعدادات الموقع في كروم (القفل جنب اللينك) وفكّ «الإشعارات»، وبعدها ارجع هنا.</p>' +
+      '<div class="btn-row"><button class="btn" onclick="A.pushAsk()">جرّب تفتحها تاني</button></div></div>';
+  }
+  if (st === 'unsupported') {
+    return '<div class="card" id="pushcard"><h3>الإشعارات مش متاحة هنا</h3>' +
+      '<p class="muted" style="margin-bottom:10px;line-height:1.7">المتصفح اللي فاتح بيه همسة دلوقتي مش بيدعم إشعارات الويب. افتح همسة من كروم على الأندرويد عشان تفعّلها.</p></div>';
+  }
   return '<div class="card" id="pushcard"><h3>الإشعارات على موبايلك</h3>' +
     '<p class="muted" style="margin-bottom:10px;line-height:1.7">فعّلها مرة واحدة عشان الرسايل والبلاغات توصلك في شريط إشعارات الموبايل حتى لو التطبيق مقفول.</p>' +
     '<div class="btn-row"><button class="btn" onclick="A.pushAsk()">فعّل الإشعارات</button>' +
@@ -2776,6 +2790,13 @@ const A = {
     render();
   },
   pushLater(){ S.pushDismiss = true; render(); },
+  async pushTest(){
+    try {
+      const reg = await navigator.serviceWorker.ready;
+      await reg.showNotification('همسة', { body: 'الإشعارات شغالة 💜', icon: 'icon-192.png', dir: 'rtl', lang: 'ar', tag: 'hamsa-test' });
+      toast('بعتنالك إشعار تجربة');
+    } catch(e) { toast('المتصفح رفض الإشعار التجريبي'); }
+  },
   syncBellBadge(){ syncBellBadge(); },
 
   async auth(ev, mode){
