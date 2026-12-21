@@ -2441,6 +2441,7 @@ const A = {
         S.me = await api.signIn({ username: f.username.value, password: f.password.value });
       }
       if (!S.me) throw new Error('الحساب مش مظبوط، جرب تاني');
+      A.resetPerUser();
       try { S.staff = await api.isStaff(); } catch(e){ S.staff = false; }
       let back = '#/';
       const dd = readDraft(); if (dd && dd.u) back = '#/u/' + encodeURIComponent(dd.u);
@@ -2469,7 +2470,8 @@ const A = {
     return false;
   },
 
-  async logout(){ try { await api.signOut(); } catch(e){} S.me = null; location.hash = '#/'; render(); },
+  async logout(){ try { await api.signOut(); } catch(e){} S.me = null; A.resetPerUser(); location.hash = '#/'; render(); },
+  resetPerUser(){ S.stats = null; S.bag = null; S.fbInbox = null; S.listsPublic = null; S._achvDone = false; },
 
   async send(ev, toUserId, username){
     ev.preventDefault();
