@@ -720,6 +720,8 @@ class LocalAPI {
     const m = (this.db.messages || []).find(x => x.id === id && x.to_user === me.id);
     if (m) { m.public_at = null; save(this.db); }
   }
+  async feedbackSend(username, kind, body, token){ this._fb = this._fb || []; this._fb.push({ username, kind, body, token, at: Date.now() }); return true; }
+  async feedbackInbox(){ return this._fb || []; }
   async sendMessage({ toUserId, body, senderToken, imageUrl, publicOk }){
     body = String(body || '').trim();
     if (body.length < 1) throw new Error('اكتب حاجة الأول');
@@ -989,8 +991,8 @@ class SupabaseAPI {
     const d = await this._req('/rest/v1/rpc/social_info', { method: 'POST', body: { p_username: username } });
     return d || {};
   }
-  async feedbackSend(username, kind, body){
-    await this._req('/rest/v1/rpc/feedback_send', { method: 'POST', body: { p_username: username, p_kind: kind, p_body: body } });
+  async feedbackSend(username, kind, body, token){
+    await this._req('/rest/v1/rpc/feedback_send', { method: 'POST', body: { p_username: username, p_kind: kind, p_body: body, p_token: token || null } });
     return true;
   }
   async feedbackInbox(){
@@ -2377,7 +2379,7 @@ async function viewMe(){
           '<div class="row" style="border:0;padding:10px 0;align-items:flex-start"><div class="grow">' +
           '<div class="title">' + (f.kind === 'complaint' ? 'شكوى' : 'اقتراح') + ' · ' + timeAgo(f.created_at) + '</div>' +
           '<div class="sub" style="white-space:normal">' + esc(f.body) + '</div>' +
-          '<div class="sub" style="margin-top:4px">من @' + esc(f.from_user) + '</div></div></div>').join('') + '</div>'
+          '<div class="sub" style="margin-top:4px">' + (f.guest || !f.from_user ? 'من زائر' : 'من @' + esc(f.from_user)) + '</div></div></div>').join('') + '</div>'
       : '') +
     '<div class="card" id="social"><h3>مواقع التواصل الخاصة بنا</h3>' +
     '<p class="muted" style="margin-bottom:8px;font-size:12px">تابعنا هناك، وهتلاقي مسابقات الإطارات والجوائز أول بأول.</p>' +
@@ -2646,12 +2648,12 @@ const A = {
     setTimeout(maybeIntro2, 400);
   },
   feedbackOpen(username){
-    if (!S.me) { toast('لازم تدخل الأول'); location.hash = '#/login'; return; }
     const old = document.getElementById('fbmodal'); if (old) old.remove();
     const box = document.createElement('div');
     box.id = 'fbmodal'; box.className = 'achv-back';
     box.innerHTML = '<div class="achv-card" style="text-align:start">' +
       '<h3 style="margin:0 0 8px">اقتراح ولا شكوى؟</h3>' +
+      (S.me ? '' : '<p class="muted" style="font-size:13px;margin:0 0 10px">مش محتاج حساب، اكتب وابعت.</p>') +
       '<div class="chip-list" style="margin-bottom:10px">' +
         '<button class="chip" id="fbk-c" onclick="A.feedbackKind(\'complaint\')">شكوى</button>' +
         '<button class="chip on" id="fbk-s" onclick="A.feedbackKind(\'suggestion\')">اقتراح</button></div>' +
@@ -2673,7 +2675,7 @@ const A = {
     const body = t ? t.value.trim() : '';
     if (!body) { toast('اكتب رسالتك الأول'); return; }
     try {
-      await api.feedbackSend(username, S.fbKind || 'suggestion', body);
+      await api.feedbackSend(username, S.fbKind || 'suggestion', body, device());
       A.feedbackClose();
       toast('وصلت ✅');
     } catch(e){ toast(e.message || 'مش عارفين نبعتها'); }
