@@ -542,7 +542,7 @@ body.theme-midnight .bagitem{background:#1E2140;border-color:#33365A;color:var(-
 .chead-txt b { font-size:15px; }
 .gsub { font-size:11px; }
 .chat-body {
-  flex:1 1 auto; min-height:0; overflow-y:auto;
+  flex:1 1 auto; min-height:0; overflow-y:auto; overflow-x:hidden;
   padding:12px 2px; display:flex; flex-direction:column; gap:10px;
   align-items:stretch; background:inherit;
 }
@@ -650,6 +650,12 @@ body.theme-midnight .cmsg .rx.add{background:#3A4066;border-color:#4A5183;color:
 .sheet-btns{display:flex;flex-direction:column;gap:10px}
 .sheet-btns .btn{width:100%}
 .achv-card.sheet{padding:20px 18px 16px}
+
+.chat-body{overflow-x:hidden}
+.crow{min-width:0}
+.cmsg{min-width:0}
+.cmsg .csender{max-width:100%}
+.cmsg .cuname{overflow:hidden;text-overflow:ellipsis;max-width:96px;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -2410,8 +2416,8 @@ function chatAvatar(p){
   const frame = photoFrameSvg(p || {});
   return '<div class="cav' + photoFrameClass(p || {}) + '">' + avHtml((p && (p.name || p.username)) || '?', p && p.avatar, 'avatar sm') + frame + '</div>';
 }
-function chatName(p){
-  return '<span class="cname' + nameFrameClass(p || {}) + userColorClass(p || {}) + '">' + esc((p && (p.name || p.username)) || '') + '</span>' + vBadge(p || {}) + titleChip(p || {});
+function chatName(p, plain){
+  return '<span class="cname' + nameFrameClass(p || {}) + userColorClass(p || {}) + '">' + esc((p && (p.name || p.username)) || '') + '</span>' + vBadge(p || {}) + (plain ? '' : titleChip(p || {}));
 }
 function chatWho(o){
   o = o || {};
@@ -2671,7 +2677,8 @@ async function viewChatThread(id){
   return '<div class="screen chat-screen">' +
     '<div class="chat-head"><button class="icon-btn" onclick="A.go(\'#/chat\')">‹</button>' +
       '<a href="#/u/' + encodeURIComponent(d.username) + '" style="display:flex;gap:8px;align-items:center;text-decoration:none;color:inherit">' +
-      chatAvatar(S.chat.peer) + '<div class="chead-txt">' + chatName(S.chat.peer) + '</div></a></div>' +
+      chatAvatar(S.chat.peer) + '<div class="chead-txt"><div class="chead-row">' + chatName(S.chat.peer, true) + '</div>' +
+      '<div class="sub gsub" dir="ltr">@' + esc(d.username || '') + '</div></div></a></div>' +
     '<div id="chatBody" class="chat-body">' + (body || '<p class="muted center" style="margin-top:30px">ابدأ الكلام…</p>') + '</div>' +
     '<form class="chat-input" onsubmit="return A.chatSend(event)">' +
       '<input class="input" name="body" placeholder="اكتب رسالة…" autocomplete="off" maxlength="2000">' +
