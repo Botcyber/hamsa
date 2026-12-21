@@ -2423,9 +2423,12 @@ function chatName(p, plain){
 }
 function chatWho(o){
   o = o || {};
-  return { name: o.name, username: o.username, avatar: o.avatar, verified: o.verified,
-           equipped_photo_frame: o.photo_frame, equipped_name_frame: o.name_frame,
-           equipped_title: o.title, username_color: o.color || o.user_color };
+  return { name: o.name || o.display_name, username: o.username,
+           avatar: o.avatar || o.avatar_url, verified: o.verified,
+           equipped_photo_frame: o.equipped_photo_frame || o.photo_frame,
+           equipped_name_frame: o.equipped_name_frame || o.name_frame,
+           equipped_title: o.equipped_title || o.title,
+           username_color: o.username_color || o.color || o.user_color };
 }
 function msgRow(m, who, scope, canAll){
   const del = !!m.deleted;
