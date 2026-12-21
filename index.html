@@ -963,6 +963,10 @@ class SupabaseAPI {
     const d = await this._req('/rest/v1/rpc/social_do', { method: 'POST', body: { p_username: username, p_action: action } });
     return d || {};
   }
+  async profileWall(username){
+    const d = await this._req('/rest/v1/rpc/profile_wall', { method: 'POST', auth: false, body: { p_username: username, p_limit: 30 } });
+    return Array.isArray(d) ? d : [];
+  }
   async profileInfo(username){
     const d = await this._req('/rest/v1/rpc/profile_info', { method: 'POST', auth: false, body: { p_username: username } });
     return d || {};
@@ -1782,7 +1786,7 @@ function msgCard(m, compact){
     (m.image_url ? '<div class="msg-img"><img src="' + esc(m.image_url) + '" alt=""></div>' : '') +
     '<div class="meta"><span>' + timeAgo(m.created_at) + '</span>' +
     (compact ? '' : '<button class="del" onclick="A.reportMsg(\'' + m.id + '\')">' + (m.reported_at ? 'اتبلّغ' : 'بلّغ') + '</button>' +
-      (m.public_ok ? '<button class="del" onclick="A.' + (m.public_at ? 'unpublish' : 'publish') + '(\'' + m.id + '\')">' + (m.public_at ? 'شيل من الحائط' : 'انشر في الحائط') + '</button>' : '') +
+      (m.public_ok ? '<button class="del" onclick="A.' + (m.public_at ? 'unpublish' : 'publish') + '(\'' + m.id + '\')">' + (m.public_at ? 'شيلها من صفحتك' : 'انشرها في صفحتك') + '</button>' : '') +
       '<button class="del" onclick="A.blockMsg(\'' + m.id + '\',\'' + esc(m.sender_token || '') + '\')">احظر</button>' +
       '<button class="del" onclick="A.delMsg(\'' + m.id + '\')">مسح</button>') + '</div></div>';
 }
@@ -1901,6 +1905,8 @@ async function viewPublic(username){
   if (p) { try { info = await api.profileInfo(p.username); } catch(e){ info = null; } }
   let soc = null;
   if (p) { try { soc = await api.socialInfo(p.username); } catch(e){ soc = null; } }
+  let pwall = [];
+  if (p) { try { pwall = await api.profileWall(p.username); } catch(e){ pwall = []; } }
   if (!p) return '<div class="screen">' + topbar('<button class="icon-btn" onclick="A.go(\'#/\')">✕</button>') +
     '<div class="card empty"><div class="big">🤷</div><h2>مفيش حد بالاسم ده</h2><p class="muted">يمكن اللينك قديم أو مكتوب غلط.</p><button class="btn" onclick="A.go(\'#/\')">رجوع</button></div></div>';
   const mine = S.me && S.me.id === p.id;
@@ -1939,6 +1945,14 @@ async function viewPublic(username){
         (mine ? '' : (S.me
           ? '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px">' + socialButtons(p, soc.relation) + '</div>'
           : '<p class="muted" style="margin-top:10px;font-size:12px">اعمل حسابك عشان تضيفه صديق أو تتابعه.</p>')) +
+        '</div>'
+      : '') +
+    (pwall && pwall.length
+      ? '<div class="card"><h3>كلام وصله ونشره</h3>' +
+        pwall.map(m => '<div class="msg" style="margin-top:10px">' +
+          (m.image_url ? '<img src="' + esc(m.image_url) + '" style="width:100%;border-radius:12px;margin-bottom:8px">' : '') +
+          '<div class="msg-body">' + esc(m.body) + '</div>' +
+          '<div class="muted" style="font-size:11px;margin-top:6px">' + esc(timeAgo(m.created_at)) + '</div></div>').join('') +
         '</div>'
       : '') +
     (mine ?
