@@ -761,6 +761,7 @@ class LocalAPI {
     const m = (this.db.messages || []).find(x => x.id === id && x.to_user === me.id);
     if (m) { m.public_at = null; save(this.db); }
   }
+  async myReportCases(){ return []; }
   async notificationsFeed(){ return []; }
   async notificationsCount(){ return 0; }
   async noticeRead(id){ return true; }
@@ -1051,6 +1052,7 @@ class SupabaseAPI {
     await this._req('/rest/v1/rpc/feedback_send', { method: 'POST', body: { p_username: username, p_kind: kind, p_body: body, p_token: token || null } });
     return true;
   }
+  async myReportCases(){ try { const d = await this._req('/rest/v1/rpc/my_report_cases', { method: 'POST', body: {} }); return Array.isArray(d) ? d : []; } catch(e){ return []; } }
   async notificationsFeed(){ try { const d = await this._req('/rest/v1/rpc/notifications_feed', { method: 'POST', body: {} }); return Array.isArray(d) ? d : []; } catch(e){ return []; } }
   async notificationsCount(){ try { return (await this._req('/rest/v1/rpc/notifications_count', { method: 'POST', body: {} })) || 0; } catch(e){ return 0; } }
   async noticeRead(id){ try { await this._req('/rest/v1/rpc/notice_read', { method: 'POST', body: { p_id: id } }); return true; } catch(e){ return false; } }
@@ -1184,6 +1186,7 @@ class SupabaseAPI {
   }
   async listMessages(){
     const s = await this._ensure(); if (!s) return [];
+    try { await this._req('/rest/v1/rpc/purge_old_messages', { method: 'POST', body: {} }); } catch(e){}
     return await this._req('/rest/v1/messages?to_user=eq.' + s.user.id + '&select=id,body,created_at,read_at,sender_token,reported_at,image_url,public_ok,public_at,kind&order=created_at.desc&limit=200') || [];
   }
   async markAllRead(){
@@ -2067,30 +2070,62 @@ function msgCard(m, compact){
     (compact ? '' : '<button class="del" onclick="A.reportMsg(\'' + m.id + '\')">' + (m.reported_at ? 'اتبلّغ' : 'بلّغ') + '</button>' +
       (m.public_ok ? '<button class="del" onclick="A.' + (m.public_at ? 'unpublish' : 'publish') + '(\'' + m.id + '\')">' + (m.public_at ? 'شيلها من صفحتك' : 'انشرها في صفحتك') + '</button>' : '') +
       '<button class="del" onclick="A.blockMsg(\'' + m.id + '\',\'' + esc(m.sender_token || '') + '\')">احظر</button>' +
-      '<button class="del" onclick="A.delMsg(\'' + m.id + '\')">مسح</button>') + '</div></div>';
+      '<button class="del" onclick="event.stopPropagation();A.delMsg(\'' + m.id + '\')">مسح</button>') + '</div></div>';
 }
 
 /* ---------- inbox ---------- */
 async function viewInbox(){
   let msgs = [];
   try { msgs = await api.listMessages(); } catch(e){}
+  let cases = [];
+  try { cases = await api.myReportCases(); } catch(e){ cases = []; }
   S.msgs = msgs;
   S.unread = msgs.filter(m => !m.read_at).length;
+  const anon = msgs.filter(m => m.kind !== 'system');
+  const sys = msgs.filter(m => m.kind === 'system');
+  const ST = { open: 'مفتوح', warned: 'اتاخد إجراء', dismissed: 'اتجاهل' };
+  const sec = (title, body, empty) => '<div class="section-title"><h2>' + title + '</h2></div>' +
+    (body ? body : '<div class="card flat empty" style="padding:18px"><div class="muted">' + empty + '</div></div>');
   return '<div class="screen">' + topbar('<button class="icon-btn" onclick="A.go(\'#/safety\')" title="الإبلاغات والحجب">' + IC.shield + '</button>') +
     '<h1 style="font-size:24px">رسايلي</h1>' +
-    '<p class="muted">' + (function(){
-      const anon = msgs.filter(m => m.kind !== 'system').length;
-      const sys = msgs.length - anon;
-      if (!msgs.length) return 'كل اللي حد هيبعتهولك هيبان هنا.';
-      if (!anon) return 'مفيش رسايل من الناس لسه، ومعاك ' + msgCount(sys) + ' من همسة.';
-      return msgCount(anon) + '، كلهم من غير اسم.' + (sys ? ' ومعاهم رسايل من همسة.' : '');
-    })() + '</p>' +
-    (msgs.length ? msgs.map(m => msgCard(m, false)).join('') :
-      '<div class="card flat empty"><div class="big">💌</div><div>لسه مفيش رسايل</div><p class="muted" style="margin-top:10px">ابعت لينك صفحتك لأصحابك وهما هيبدأوا يبعتوا.</p><button class="btn" style="margin-top:8px" onclick="A.share(\'' + esc(profileUrl(S.me.username)) + '\')">شارك صفحتك</button></div>') +
+    '<p class="muted">' + ((msgs.length || cases.length) ? 'كل رسالة بتتمسح لوحدها بعد 7 أيام.' : 'كل اللي حد هيبعتهولك هيبان هنا.') + '</p>' +
+    sec('رسائل جديدة · ' + anon.length, anon.map(m => msgCard(m, false)).join(''),
+      'مفيش رسايل من الناس لسه. ابعت لينك صفحتك لأصحابك.') +
+    sec('بلاغات · ' + cases.length, cases.map(c =>
+      '<div class="msg"><div class="anon-row"><span class="anon-tag">' + IC.shield + 'بلاغ</span>' +
+      '<span class="anon-new">' + (ST[c.status] || 'مفتوح') + '</span></div>' +
+      (c.body ? '<div class="body">' + esc(c.body) + '</div>' : '<div class="body muted">الرسالة دي اتمسحت بعد 7 أيام</div>') +
+      '<div class="meta"><span>' + timeAgo(c.created_at) + '</span></div></div>').join(''),
+      'مفيش بلاغات. لو رسالة ضايقتك، اضغط «بلّغ» عليها.') +
+    sec('رسائل من النظام · ' + sys.length, sys.map(m => msgCard(m, false)).join(''),
+      'مفيش رسايل من النظام.') +
     '</div>';
 }
 
-/* ---------- safety: reports + blocked ---------- */
+/* ---------- message detail ---------- */
+function msgOpen(id){
+  const m = (S.msgs || []).find(x => x.id === id);
+  if (!m) return;
+  const old = document.getElementById('msgmodal'); if (old) old.remove();
+  const isSys = m.kind === 'system';
+  const box = document.createElement('div');
+  box.id = 'msgmodal'; box.className = 'achv-back';
+  box.innerHTML = '<div class="achv-card" style="text-align:right;max-height:88vh;display:flex;flex-direction:column">' +
+    '<div class="row" style="border:0;padding:0;align-items:center"><div class="grow"><h3 style="margin:0">' + (isSys ? 'رسالة من همسة' : 'رسالة من مجهول') + '</h3>' +
+    '<div class="sub">' + timeAgo(m.created_at) + '</div></div>' +
+    '<button class="icon-btn" onclick="A.msgClose()" aria-label="اقفل">✕</button></div>' +
+    '<div style="overflow:auto;flex:1;min-height:0;margin-top:12px">' +
+    (m.body ? '<div style="font-size:15px;line-height:1.9;white-space:pre-wrap;word-break:break-word">' + esc(m.body) + '</div>' : '') +
+    (m.image_url ? '<div class="msg-img" style="margin-top:10px"><img src="' + esc(m.image_url) + '" alt=""></div>' : '') +
+    '</div>' +
+    (isSys ? '' : '<div class="btn-row" style="margin-top:14px"><button class="btn small" onclick="A.msgStory(\'' + m.id + '\')">تنزيل ستوري</button>' +
+      '<button class="btn small ghost" onclick="A.msgReport(\'' + m.id + '\')">بلّغ</button></div>' +
+      '<div class="btn-row" style="margin-top:8px"><button class="btn small ghost" onclick="A.msgDelete(\'' + m.id + '\')">مسح</button></div>') +
+    '</div>';
+  document.body.appendChild(box);
+}
+
+/* ---------- safety: reports + blocked ---------- *//* ---------- safety: reports + blocked ---------- */
 function devTag(t){
   if (!t) return 'من غير معرّف';
   return 'جهاز ' + String(t).replace(/[^a-z0-9]/gi, '').slice(-4).toUpperCase();
@@ -3195,6 +3230,10 @@ const A = {
 
   async delMsg(id){ if (!confirm('تمسح الرسالة دي؟')) return; try { await api.deleteMessage(id); render(); } catch(e){ toast('مش عارفين نمسحها'); } },
 
+  msgClose(){ const b = document.getElementById('msgmodal'); if (b) b.remove(); },
+  msgStory(id){ A.msgClose(); A.statusFrom(id); },
+  msgReport(id){ A.msgClose(); A.reportMsg(id); },
+  msgDelete(id){ A.msgClose(); A.delMsg(id); },
   async reportMsg(id){
     try { await api.reportMessage(id); toast('وصلنا البلاغ، شكرًا 💜'); render(); }
     catch(e){ toast('مش عارفين نبلّغ دلوقتي'); }
