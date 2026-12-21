@@ -400,6 +400,24 @@ body.theme-midnight .icon-btn{background:#1E2140;color:var(--ink)}
 .bagitem span{font-size:10.5px;color:var(--ink-3)}
 .bagitem.on{border-color:var(--brand);box-shadow:var(--shadow-sm)}
 body.theme-midnight .bagitem{background:#1E2140;border-color:#33365A;color:var(--ink)}
+
+/* ===== bag: photo frames, name frames, username colours ===== */
+.av-wrap{position:relative;display:inline-block;border-radius:26px}
+.av-wrap.pf-a{box-shadow:0 0 0 3px #C9BDFF}
+.av-wrap.pf-b{box-shadow:0 0 0 3px #E7C173}
+.av-wrap.pf-c{box-shadow:0 0 0 3px #5FCBB1}
+.av-wrap.pf-d{box-shadow:0 0 0 3px #F19AC0,0 0 0 7px rgba(241,154,192,.22)}
+.av-wrap.pf-e{box-shadow:0 0 0 3px #fff,0 0 0 6px #6C4CF1}
+.name-frame.nf-a{border-color:#C9BDFF;background:rgba(201,189,255,.18)}
+.name-frame.nf-b{border-style:dashed;border-color:#9B8BFF}
+.name-frame.nf-c{border-color:#E7C173;background:rgba(231,193,115,.16)}
+.name-frame.nf-d{border-color:#5FCBB1;background:rgba(95,203,177,.16)}
+.name-frame.nf-e{background:linear-gradient(135deg,#6C4CF1,#F19AC0);color:#fff;border-color:transparent}
+.uname.uc-a{color:#6C4CF1;font-weight:800}
+.uname.uc-b{color:#E2557F;font-weight:800}
+.uname.uc-c{color:#0F7F6C;font-weight:800}
+.uname.uc-d{color:#A97C1B;font-weight:800}
+.uname.uc-e{color:#1B1730;font-weight:800}
 </style>
 </head>
 <body>
@@ -602,6 +620,7 @@ class LocalAPI {
   }
   async myBag(){ const me = await this.me(); return { earned: [], equipped_title: me && me.equipped_title, equipped_frame: me && me.equipped_frame, messages: 0, days: 0 }; }
   async equipTitle(id){ const me = await this.me(); if (me) { me.equipped_title = id || null; save(this.db); } }
+  async equipItem(kind, id){ const me = await this.me(); if (me) { const k = kind==='photo'?'equipped_photo_frame':kind==='name'?'equipped_name_frame':'username_color'; me[k] = id || null; save(this.db); } }
   async searchProfiles(q){
     const s = String(q || '').trim().toLowerCase();
     if (!s) return [];
@@ -901,6 +920,9 @@ class SupabaseAPI {
   }
   async equipTitle(id){
     await this._req('/rest/v1/rpc/equip_title', { method: 'POST', body: { p_id: id || null } });
+  }
+  async equipItem(kind, id){
+    await this._req('/rest/v1/rpc/equip_item', { method: 'POST', body: { p_kind: kind, p_id: id || null } });
   }
   async searchProfiles(q){
     const d = await this._req('/rest/v1/rpc/search_profiles', { method: 'POST', auth: false, body: { p_q: q, p_limit: 40 } });
@@ -1304,6 +1326,30 @@ const TITLES = {
   tier_gold:  { label: 'ذهبي',         how: 'باقة ذهبية', cls: 'tt-gold' },
   tier_plat:  { label: 'بلاتيني',      how: 'باقة بلاتينية', cls: 'tt-plat' }
 };
+const PHOTO_FRAMES = {
+  pf_a: { label: 'بنفسجي', cls: 'pf-a' },
+  pf_b: { label: 'ذهبي',   cls: 'pf-b' },
+  pf_c: { label: 'تركواز', cls: 'pf-c' },
+  pf_d: { label: 'وردي',   cls: 'pf-d' },
+  pf_e: { label: 'مزدوج',  cls: 'pf-e' }
+};
+const NAME_FRAMES = {
+  nf_a: { label: 'بنفسجي', cls: 'nf-a' },
+  nf_b: { label: 'منقّط',  cls: 'nf-b' },
+  nf_c: { label: 'ذهبي',   cls: 'nf-c' },
+  nf_d: { label: 'تركواز', cls: 'nf-d' },
+  nf_e: { label: 'تدرّج',  cls: 'nf-e' }
+};
+const USER_COLORS = {
+  uc_a: { label: 'بنفسجي', cls: 'uc-a' },
+  uc_b: { label: 'وردي',   cls: 'uc-b' },
+  uc_c: { label: 'تركواز', cls: 'uc-c' },
+  uc_d: { label: 'ذهبي',   cls: 'uc-d' },
+  uc_e: { label: 'أسود',   cls: 'uc-e' }
+};
+function photoFrameClass(p){ const id = p && p.equipped_photo_frame; return id && PHOTO_FRAMES[id] ? ' ' + PHOTO_FRAMES[id].cls : ''; }
+function nameFrameClass(p){ const id = p && p.equipped_name_frame; return id && NAME_FRAMES[id] ? ' ' + NAME_FRAMES[id].cls : frameClass(p); }
+function userColorClass(p){ const id = p && p.username_color; return id && USER_COLORS[id] ? ' ' + USER_COLORS[id].cls : ''; }
 function titleChip(p){
   const id = p && p.equipped_title;
   if (!id || !TITLES[id]) return '';
@@ -1430,6 +1476,7 @@ function route(){
   if (parts[0] === 'admin') return { name: 'admin' };
   if (parts[0] === 'recover') return { name: 'recover' };
   if (parts[0] === 'code') return { name: 'code' };
+  if (parts[0] === 'bag') return { name: 'bag' };
   if (parts[0] === 'me') return { name: 'me' };
   if (parts[0] === 'about') return { name: 'about' };
   return { name: 'home' };
@@ -1464,6 +1511,7 @@ async function render(){
       case 'admin': html = await viewAdmin(); break;
       case 'recover': html = viewRecover(); break;
       case 'code': html = viewCode(); break;
+      case 'bag': html = await viewBag(); break;
       case 'me': html = await viewMe(); break;
       case 'about': html = viewAbout(); break;
     }
@@ -1741,10 +1789,10 @@ async function viewPublic(username){
   const brand = (!mine && p.hide_brand) ? '' : topbar(mine ? '<button class="icon-btn" onclick="A.go(\'#/inbox\')">' + IC.chat + '</button>' : '');
   return '<div class="screen">' + brand +
     '<div class="card tint center" style="padding:26px 18px">' +
-      '<div style="display:flex;justify-content:center;margin-bottom:12px">' + avHtml(p.display_name, p.avatar_url, 'avatar lg') + '</div>' +
-      '<h2 class="name-frame' + frameClass(p) + '" style="margin-bottom:2px">' + esc(p.display_name) + ' ' + tierBadge(p.tier) + '</h2>' +
+      '<div style="display:flex;justify-content:center;margin-bottom:12px"><div class="av-wrap' + photoFrameClass(p) + '">' + avHtml(p.display_name, p.avatar_url, 'avatar lg') + '</div></div>' +
+      '<h2 class="name-frame' + nameFrameClass(p) + '" style="margin-bottom:2px">' + esc(p.display_name) + ' ' + tierBadge(p.tier) + '</h2>' +
       (titleChip(p) ? '<div style="margin-top:6px">' + titleChip(p) + '</div>' : '') +
-      '<div class="muted"><span dir="ltr">@' + esc(p.username) + '</span></div>' +
+      '<div class="muted"><span dir="ltr" class="uname' + userColorClass(p) + '">@' + esc(p.username) + '</span></div>' +
       (p.bio ? '<p style="margin-top:12px">' + esc(p.bio) + '</p>' : '') +
     '</div>' +
     (mine ?
@@ -1902,6 +1950,42 @@ function viewCouplesOld(){
     '</div>';
 }
 
+/* ---------- bag ---------- */
+async function viewBag(){
+  if (!S.bag) { try { S.bag = await api.myBag(); } catch(e){ S.bag = null; } }
+  const me = S.me || {};
+  const b = S.bag || {};
+  const sec = (title, ids, map, cur, kind, note) => {
+    const list = (ids || []).filter(id => map[id]);
+    return '<div class="card"><h3>' + title + '</h3>' +
+      (list.length
+        ? '<div class="bag-grid">' + list.map(id => '<button class="bagitem ' + map[id].cls + (cur === id ? ' on' : '') + '" onclick="A.equipItem(\'' + kind + '\',\'' + id + '\')"><b>' + map[id].label + '</b><span>' + note + '</span></button>').join('') + '</div>' +
+          (cur ? '<button class="btn ghost small" style="margin-top:12px" onclick="A.equipItem(\'' + kind + '\',\'\')">شيله</button>' : '')
+        : '<p class="muted">' + (kind === 'photo' ? 'مفيش إطارات صور في باقتك' : kind === 'name' ? 'مفيش إطارات اسم في باقتك' : 'مفيش ألوان في باقتك') + '</p>') +
+      '</div>';
+  };
+  const titles = (b.earned || []).filter(id => TITLES[id]);
+  return '<div class="screen">' + topbar('<button class="icon-btn" onclick="A.go(\'#/me\')">‹</button>') +
+    '<h1 style="font-size:24px">حقيبتك</h1>' +
+    '<p class="muted">كل اللي معاك في مكان واحد. اختار اللي يعجبك، والباقي بيتفتح مع باقتك.</p>' +
+    '<div class="card tint center" style="padding:20px 16px">' +
+      '<div class="av-wrap' + photoFrameClass(me) + '" style="margin:0 auto 10px">' + avHtml(me.display_name, me.avatar_url, 'avatar lg') + '</div>' +
+      '<h2 class="name-frame' + nameFrameClass(me) + '" style="margin-bottom:2px">' + esc(me.display_name) + '</h2>' +
+      (titleChip(me) ? '<div style="margin-top:6px">' + titleChip(me) + '</div>' : '') +
+      '<div class="muted" style="margin-top:6px"><span dir="ltr" class="uname' + userColorClass(me) + '">@' + esc(me.username) + '</span></div>' +
+    '</div>' +
+    '<div class="card"><h3>الألقاب</h3>' +
+      (titles.length
+        ? '<div class="bag-grid">' + titles.map(id => '<button class="bagitem ' + TITLES[id].cls + ((b.equipped_title === id) ? ' on' : '') + '" onclick="A.equip(\'' + id + '\')"><b>' + TITLES[id].label + '</b><span>' + TITLES[id].how + '</span></button>').join('') + '</div>' +
+          (b.equipped_title ? '<button class="btn ghost small" style="margin-top:12px" onclick="A.equip(\'\')">شيل اللقب</button>' : '')
+        : '<p class="muted">لسه مفيش ألقاب. اللقب بييجي مع الرسايل اللي توصلك، ومع الوقت في همسة، ومع باقتك.</p>') +
+    '</div>' +
+    sec('إطارات الصورة', b.photo_frames, PHOTO_FRAMES, b.equipped_photo_frame, 'photo', 'إطار صورة') +
+    sec('إطارات الاسم', b.name_frames, NAME_FRAMES, b.equipped_name_frame, 'name', 'إطار اسم') +
+    sec('لون اليوزرنيم', b.username_colors, USER_COLORS, b.username_color, 'color', 'لون') +
+    '</div>';
+}
+
 /* ---------- me ---------- */
 async function viewMe(){
   const me = S.me;
@@ -1909,11 +1993,11 @@ async function viewMe(){
   if (!S.bag) { try { S.bag = await api.myBag(); } catch(e){ S.bag = null; } }
   return '<div class="screen">' + topbar() +
     '<div class="card tint center" style="padding:24px 18px">' +
-    '<div class="av-wrap" style="margin:0 auto 12px">' + avHtml(me.display_name, me.avatar_url, 'avatar lg') +
+    '<div class="av-wrap' + photoFrameClass(me) + '" style="margin:0 auto 12px">' + avHtml(me.display_name, me.avatar_url, 'avatar lg') +
     '<label class="av-cam" title="غيّر الصورة">📷<input type="file" accept="image/*" hidden onchange="A.uploadAvatar(event)"></label></div>' +
-    '<h2 class="name-frame' + frameClass(me) + '" style="margin-bottom:2px">' + esc(me.display_name) + ' ' + tierBadge(me.tier) + '</h2>' +
+    '<h2 class="name-frame' + nameFrameClass(me) + '" style="margin-bottom:2px">' + esc(me.display_name) + ' ' + tierBadge(me.tier) + '</h2>' +
     (titleChip(me) ? '<div style="margin-top:6px">' + titleChip(me) + '</div>' : '') +
-    '<div class="muted"><span dir="ltr">@' + esc(me.username) + '</span></div></div>' +
+    '<div class="muted"><span dir="ltr" class="uname' + userColorClass(me) + '">@' + esc(me.username) + '</span></div></div>' +
     '<form class="card" onsubmit="return A.saveProfile(event)">' +
     '<h3>بياناتك</h3>' +
     '<div class="field"><label>الاسم اللي بيظهر</label><input class="input" name="display" maxlength="40" value="' + esc(me.display_name) + '"></div>' +
@@ -1927,14 +2011,7 @@ async function viewMe(){
       '<div class="stat"><b>' + (S.stats.tests_started || 0) + '</b><span>بدأوا اختبار</span></div>' +
       '<div class="stat"><b>' + (S.stats.views_today || 0) + '</b><span>النهاردة</span></div>' +
       '</div><p class="muted" style="margin-top:10px;font-size:12px">أرقام بس، من غير أي أسماء.</p></div>' : '') +
-    '<div class="card"><h3>حقيبتك</h3>' +
-      (S.bag && S.bag.earned && S.bag.earned.length
-        ? '<p class="muted" style="margin-bottom:10px">اختار اللقب اللي تحبه، والإطار بيجي معاه.</p><div class="bag-grid">' +
-          S.bag.earned.map(id => TITLES[id] ? '<button class="bagitem ' + TITLES[id].cls + ((S.me.equipped_title === id) ? ' on' : '') + '" onclick="A.equip(\'' + id + '\')">' +
-            '<b>' + TITLES[id].label + '</b><span>' + TITLES[id].how + '</span></button>' : '').join('') + '</div>' +
-          (S.me.equipped_title ? '<button class="btn ghost small" style="margin-top:12px" onclick="A.equip(\'\')">شيل اللقب</button>' : '')
-        : '<p class="muted">لسه مفيش ألقاب. اللقب بييجي مع الرسايل اللي توصلك، ومع الوقت في همسة، ومع باقتك.</p>') +
-    '</div>' +
+    '<div class="card flat"><div class="row" onclick="A.go(\'#/bag\')" style="cursor:pointer"><div class="grow"><div class="title">حقيبتك</div><div class="sub">الألقاب وإطارات الصورة والاسم ولون اليوزرنيم</div></div><div style="color:var(--ink-3)">‹</div></div></div>' +
     '<div class="card"><h3>مزايا باقتك</h3>' +
       '<p class="muted" style="margin-bottom:10px">باقتك دلوقتي: ' + ((TIERS[tierOf(me)] || {}).label || 'مجاني') + ' · رسايل لحد ' + (TIER_MAX[tierOf(me)] || 500) + ' حرف</p>' +
       '<label style="font-size:13px;font-weight:700;color:var(--ink-2)">ثيم صفحتك</label>' +
@@ -2067,6 +2144,17 @@ const A = {
       S.me = Object.assign({}, S.me, { avatar_url: url });
       toast('صورة البروفايل اتغيرت ✅'); render();
     } catch(e){ toast(e.message || 'مش عارفين نرفع الصورة'); }
+  },
+
+  async equipItem(kind, id){
+    try {
+      await api.equipItem(kind, id);
+      const k = kind === 'photo' ? 'equipped_photo_frame' : kind === 'name' ? 'equipped_name_frame' : 'username_color';
+      S.me = Object.assign({}, S.me, { [k]: id || null });
+      toast(id ? 'اتظبط ✅' : 'شيلناه');
+      S.bag = null;
+      render();
+    } catch(e){ toast(e.message || 'مش عارفين نظبطه'); }
   },
 
   async equip(id){
