@@ -508,6 +508,11 @@ body.theme-midnight .bagitem{background:#1E2140;border-color:#33365A;color:var(-
 .perks li:before{content:'✓';position:absolute;inset-inline-start:0;top:0;color:#12A594;font-weight:800}
 .msg.sys-msg{background:#F6F3FF;border:1px solid #E4DDFB}
 .msg.sys-msg .anon-tag{color:var(--brand)}
+
+.sv-menu{position:fixed;top:58px;inset-inline-start:14px;z-index:120;background:#fff;border-radius:14px;
+  box-shadow:0 12px 30px rgba(0,0,0,.28);overflow:hidden;min-width:130px}
+.sv-menu button{display:block;width:100%;padding:14px 26px;border:0;background:#fff;color:#B42318;
+  font-weight:800;font-size:15px;cursor:pointer;text-align:start;font-family:inherit}
 </style>
 </head>
 <body>
@@ -2037,7 +2042,6 @@ async function viewHome(){
       tile('#/tests', IC.star, 'الاختبارات', 'صداقة، أهل، شلة وأكتر', 'g2') +
       tile('#/couples', IC.heart, 'المرتبطين', 'اختبار للاتنين', 'g3') +
       tile('#/wall', IC.chat, 'الحائط', 'رسايل الكل', 'g4') +
-      tile('#/statuses', IC.star, 'الستوري', '24 ساعة وبعدها تختفي', 'g2') +
     '</div>' +
     '<div class="section-title"><h2>أحدث الرسايل</h2><span class="link" onclick="A.go(\'#/inbox\')">كل الرسايل</span></div>' +
     (latest.length ? latest.map(m => msgCard(m, true)).join('') : '<div class="card flat empty"><div class="big">📭</div><div>لسه مفيش رسايل. ابعت اللينك لصحابك الأول.</div></div>') +
@@ -2572,6 +2576,8 @@ async function viewMe(){
     (titleChip(me) ? '<div style="margin-top:6px">' + titleChip(me) + '</div>' : '') +
     '<div class="muted"><span dir="ltr" class="uname' + userColorClass(me) + '">@' + esc(me.username) + '</span></div>' +
     (soc ? socStats(soc, me.username, true) : '') + '</div>' +
+    '<div class="card flat"><div class="row" onclick="A.go(\'#/statuses\')" style="cursor:pointer"><div class="grow"><div class="title">الستوري</div>' +
+    '<div class="sub">حالاتك اللي نزلتها · بتفضل 24 ساعة وبعدها تختفي</div></div><div style="color:var(--ink-3)">‹</div></div></div>' +
     '<div class="card"><h3>الخصوصية</h3>' +
     '<div class="row" style="border:0;padding:0"><div class="grow"><div class="title">اسمح للناس تشوف قوائمي</div>' +
     '<div class="sub" style="white-space:normal">أصدقائك واللي بتتابعهم واللي بيتابعوك. لو قفلته، محدش غيرك يشوفهم.</div></div>' +
@@ -2983,6 +2989,7 @@ const A = {
     box.innerHTML = '<div class="sv-top"><div class="grow"><b>' + esc(s.owner_name || s.owner) + '</b>' +
         '<div style="opacity:.8" dir="ltr">@' + esc(s.owner) + '</div></div>' +
         '<span style="opacity:.8" dir="ltr">' + (v.i + 1) + ' / ' + v.list.length + '</span>' +
+        (s.mine ? '<button class="sv-x" onclick="A.statusMenu(event)" aria-label="خيارات">⋯</button>' : '') +
         '<button class="sv-x" onclick="A.viewerClose()">✕</button></div>' +
       '<div class="sv-stage">' +
         '<div class="sv-text">' + (s.body ? esc(s.body) : '') + (s.image_url ? '<img class="sv-img" src="' + esc(s.image_url) + '">' : '') + '</div>' +
@@ -2991,6 +2998,26 @@ const A = {
       '</div>' +
       '<div class="sv-foot"><span>' + AUD[s.audience] + '</span><span>' + timeAgo(s.created_at) + '</span></div>';
     document.body.appendChild(box);
+  },
+  statusMenu(ev){
+    if (ev && ev.stopPropagation) ev.stopPropagation();
+    const old = document.getElementById('svmenu'); if (old) { old.remove(); return; }
+    const m = document.createElement('div');
+    m.id = 'svmenu'; m.className = 'sv-menu';
+    m.innerHTML = '<button onclick="A.statusDeleteNow()">حذف</button>';
+    document.body.appendChild(m);
+  },
+  statusDeleteNow(){
+    const v = S.viewer; const s = v && v.list[v.i];
+    if (!s) return;
+    api.statusDelete(s.id).then(() => {
+      const mm = document.getElementById('svmenu'); if (mm) mm.remove();
+      v.list = v.list.filter(x => x.id !== s.id);
+      toast('اتمسحت');
+      if (!v.list.length) { A.viewerClose(); return; }
+      if (v.i >= v.list.length) v.i = v.list.length - 1;
+      A.viewerRender();
+    }).catch(e => toast(e.message || 'مش عارفين نمسح'));
   },
   viewerNext(){ const v = S.viewer; if (!v) return; if (v.i + 1 >= v.list.length) { A.viewerClose(); return; } v.i++; A.viewerRender(); },
   viewerPrev(){ const v = S.viewer; if (!v) return; if (v.i > 0) v.i--; A.viewerRender(); },
