@@ -537,6 +537,25 @@ body.theme-midnight .bagitem{background:#1E2140;border-color:#33365A;color:var(-
 .gphoto img { width:100%; height:100%; object-fit:cover; }
 .cmsg .csender { font-size:11px; font-weight:700; opacity:.75; margin-bottom:3px; }
 .avatar.lg { width:84px; height:84px; font-size:30px; margin:0 auto; display:grid; place-items:center; border-radius:26px; }
+
+/* ---------- chat identity, reactions, group themes ---------- */
+.cav { position:relative; flex:0 0 auto; display:inline-block; }
+.cav svg { position:absolute; inset:-3px; width:calc(100% + 6px); height:calc(100% + 6px); pointer-events:none; }
+.chead-txt { display:flex; align-items:center; gap:5px; flex-wrap:wrap; }
+.cname { font-weight:800; font-size:14px; }
+.cmsg .csender { display:flex; align-items:center; gap:4px; }
+.rxs { display:flex; gap:4px; margin-top:6px; flex-wrap:wrap; }
+.rx { font-size:11px; background:rgba(108,76,241,.10); border-radius:10px; padding:1px 6px; }
+.rx.mine { background:rgba(244,91,138,.18); }
+.rx.add { border:1px dashed var(--line); background:transparent; color:var(--ink-3); cursor:pointer; font-size:11px; padding:0 6px; }
+.rx-pick { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; }
+.rxbtn { font-size:26px; background:#fff; border:1px solid var(--line); border-radius:14px; padding:6px 10px; cursor:pointer; }
+.gtheme-rose { background:linear-gradient(180deg,#FFF1F6,#FFF8FB); }
+.gtheme-mint { background:linear-gradient(180deg,#EDFBF5,#F7FFFB); }
+.gtheme-sand { background:linear-gradient(180deg,#FBF5EA,#FFFCF6); }
+.gtheme-midnight { background:linear-gradient(180deg,#1D2038,#252A47); color:#F3F1FF; }
+.gtheme-midnight .cmsg { background:#2C3154; border-color:#3A4066; color:#F3F1FF; }
+.gtheme-midnight .cmsg.mine { background:linear-gradient(135deg,var(--brand),var(--brand-2)); }
 </style>
 </head>
 <body>
@@ -797,6 +816,8 @@ class LocalAPI {
   async statusDelete(id){ return true; }
   async deviceWarnings(token){ return []; }
   async warningAck(id, token){ return true; }
+  async react(){ }
+  async groupSetTheme(){ }
   async groupList(){ return []; }
   async groupCreate(){ throw new Error('الجروبات محتاجة اتصال بالسيرفر'); }
   async groupInfo(){ throw new Error('الجروبات محتاجة اتصال بالسيرفر'); }
@@ -1118,6 +1139,8 @@ class SupabaseAPI {
   async warningAck(id, token){
     try { await this._req('/rest/v1/rpc/moderation_ack', { method: 'POST', body: { p_id: id, p_token: token || null } }); return true; } catch(e){ return false; }
   }
+  async react(scope, id, emoji){ return await this._req('/rest/v1/rpc/react', { method: 'POST', body: { p_scope: scope, p_message_id: id, p_emoji: emoji } }); }
+  async groupSetTheme(id, theme){ return await this._req('/rest/v1/rpc/group_set_theme', { method: 'POST', body: { p_group: id, p_theme: theme } }); }
   async groupList(){ try { return (await this._req('/rest/v1/rpc/group_list', { method: 'POST', body: {} })) || []; } catch(e){ return []; } }
   async groupCreate(name, photo, users){ return await this._req('/rest/v1/rpc/group_create', { method: 'POST', body: { p_name: name, p_photo: photo || null, p_usernames: users || [] } }); }
   async groupInfo(id){ return await this._req('/rest/v1/rpc/group_info', { method: 'POST', body: { p_group: id } }); }
@@ -2280,6 +2303,21 @@ async function viewInbox(){
     '</div>';
 }
 
+/* ---------- chat identity + reactions ---------- */
+function chatAvatar(p){
+  const frame = photoFrameSvg(p || {});
+  return '<div class="cav' + photoFrameClass(p || {}) + '">' + avHtml((p && (p.name || p.username)) || '?', p && p.avatar, 'avatar sm') + frame + '</div>';
+}
+function chatName(p){
+  return '<span class="cname' + nameFrameClass(p || {}) + userColorClass(p || {}) + '">' + esc((p && (p.name || p.username)) || '') + '</span>' + vBadge(p || {}) + titleChip(p || {});
+}
+function reactChips(list, scope, id){
+  const arr = (list || []).filter(r => r && r.count > 0);
+  return '<div class="rxs">' + arr.map(r =>
+    '<span class="rx' + (r.mine ? ' mine' : '') + '">' + esc(r.emoji) + (r.count > 1 ? ' ' + r.count : '') + '</span>').join('') +
+    '<button class="rx add" onclick="A.reactPick(\'' + scope + '\',' + id + ')">＋</button></div>';
+}
+
 /* ---------- chat ---------- */
 function chatTime(iso){
   const d = new Date(iso), now = new Date();
@@ -2366,15 +2404,18 @@ async function viewGroupThread(id){
     const dd = chatDay(m.created_at);
     const sep = dd !== day ? '<div class="chat-day">' + dd + '</div>' : '';
     day = dd;
-    return sep + '<div class="crow ' + (m.mine ? 'mine' : '') + '"><div class="cmsg ' + (m.mine ? 'mine' : '') + '">' +
-      (m.mine ? '' : '<div class="csender">' + esc(m.sender || '') + '</div>') +
+    const who = { name: m.sender, username: m.sender_username, avatar: m.sender_avatar, verified: m.sender_verified, title: m.sender_title, photo_frame: m.sender_photo_frame };
+    return sep + '<div class="crow ' + (m.mine ? 'mine' : '') + '">' +
+      (m.mine ? '' : chatAvatar(who)) + '<div class="cmsg ' + (m.mine ? 'mine' : '') + '">' +
+      (m.mine ? '' : '<div class="csender">' + chatName(who) + '</div>') +
       '<div class="ctext">' + esc(m.body) + '</div>' +
-      '<div class="ctime">' + chatTime(m.created_at) + (m.mine ? ' · اتبعتت' : '') + '</div></div></div>';
+      '<div class="ctime">' + chatTime(m.created_at) + (m.mine ? ' · اتبعتت' : '') + '</div>' +
+      reactChips(m.reactions, 'group', m.id) + '</div></div>';
   }).join('');
-  return '<div class="screen chat-screen">' +
+  return '<div class="screen chat-screen' + (d.theme ? ' gtheme-' + d.theme : '') + '">' +
     '<div class="chat-head"><button class="icon-btn" onclick="A.go(\'#/chat\')">‹</button>' +
       '<a href="#/g/' + id + '/info" style="display:flex;gap:8px;align-items:center;text-decoration:none;color:inherit">' +
-      groupAvatar(d) + '<div><b>' + esc(d.name) + '</b><div class="sub">' + (d.members || 0) + ' عضو · معلومات</div></div></a></div>' +
+      groupAvatar(d) + '<div class="chead-txt"><b>' + esc(d.name) + '</b><div class="sub">' + (d.members || 0) + ' عضو · معلومات</div></div></a></div>' +
     '<div id="chatBody" class="chat-body">' + (body || '<p class="muted center" style="margin-top:30px">ابدأ الكلام…</p>') + '</div>' +
     '<form class="chat-input" onsubmit="return A.gSend(event)">' +
       '<input class="input" name="body" placeholder="اكتب في الجروب…" autocomplete="off" maxlength="2000">' +
@@ -2398,11 +2439,14 @@ async function viewGroupInfo(id){
       '<div class="btn-row" style="margin-top:10px"><button class="btn small" onclick="A.gCopy()">انسخ اللينك</button>' +
       (g.is_admin ? '<button class="btn small ghost" onclick="A.gNewInvite()">لينك جديد</button>' : '') + '</div>' +
       '<p class="muted" style="margin-top:8px;font-size:12px">أي حد يفتح اللينك يدخل الجروب. لو عملت لينك جديد، القديم بيقف.</p></div>' +
+    (g.is_admin ? '<div class="card"><h3>ثيم الجروب</h3><div class="chip-list">' +
+      THEMES.map(t => '<button class="chip ' + ((g.theme || 'default') === t.id ? 'on' : '') + '" onclick="A.gTheme(\'' + t.id + '\')">' + t.label + '</button>').join('') +
+      '</div></div>' : '') +
     '<div class="card"><h3>الأعضاء</h3>' +
       (g.members || []).map(m =>
         '<div class="row" style="border:0;padding:8px 0">' +
-          avHtml(m.name || m.username, m.avatar, 'avatar sm') +
-          '<div class="grow" style="margin-inline-start:10px"><div class="title">' + esc(m.name || m.username) + (m.is_me ? ' (إنت)' : '') + '</div>' +
+          chatAvatar(m) +
+          '<div class="grow" style="margin-inline-start:10px"><div class="title">' + chatName(m) + (m.is_me ? ' (إنت)' : '') + '</div>' +
           '<div class="sub">@' + esc(m.username) + ' · ' + (ROLE[m.role] || 'عضو') + '</div></div>' +
           (m.role === 'owner' ? '' :
             (g.is_admin && m.role === 'member' ? '<button class="btn small ghost" onclick="A.gRole(\'' + esc(m.username) + '\',\'admin\')">أدمن</button>' : '') +
@@ -2435,12 +2479,14 @@ async function viewChatThread(id){
     day = dd;
     return sep + '<div class="crow ' + (m.mine ? 'mine' : '') + '"><div class="cmsg ' + (m.mine ? 'mine' : '') + '">' +
       '<div class="ctext">' + esc(m.body) + '</div>' +
-      '<div class="ctime">' + chatTime(m.created_at) + (m.mine ? (m.read ? ' · اتقرت' : ' · اتبعتت') : '') + '</div></div></div>';
+      '<div class="ctime">' + chatTime(m.created_at) + (m.mine ? (m.read ? ' · اتقرت' : ' · اتبعتت') : '') + '</div>' +
+      reactChips(m.reactions, 'chat', m.id) + '</div></div>';
   }).join('');
+  S.chat.peer = { name: d.name, username: d.username, avatar: d.avatar, verified: d.verified, title: d.title, photo_frame: d.photo_frame, name_frame: d.name_frame, user_color: d.user_color };
   return '<div class="screen chat-screen">' +
     '<div class="chat-head"><button class="icon-btn" onclick="A.go(\'#/chat\')">‹</button>' +
       '<a href="#/u/' + encodeURIComponent(d.username) + '" style="display:flex;gap:8px;align-items:center;text-decoration:none;color:inherit">' +
-      avHtml(d.name || d.username, d.avatar, 'avatar sm') + '<b>' + esc(d.name || d.username) + '</b></a></div>' +
+      chatAvatar(S.chat.peer) + '<div class="chead-txt">' + chatName(S.chat.peer) + '</div></a></div>' +
     '<div id="chatBody" class="chat-body">' + (body || '<p class="muted center" style="margin-top:30px">ابدأ الكلام…</p>') + '</div>' +
     '<form class="chat-input" onsubmit="return A.chatSend(event)">' +
       '<input class="input" name="body" placeholder="اكتب رسالة…" autocomplete="off" maxlength="2000">' +
@@ -3645,6 +3691,26 @@ const A = {
   async delMsg(id){ if (!confirm('تمسح الرسالة دي؟')) return; try { await api.deleteMessage(id); render(); } catch(e){ toast('مش عارفين نمسحها'); } },
 
   openMsg(id){ msgOpen(id); },
+  reactPick(scope, id){
+    const EMOJI = ['❤️','😂','😮','😢','👍','🔥'];
+    const old = document.getElementById('rxsheet'); if (old) old.remove();
+    const box = document.createElement('div');
+    box.id = 'rxsheet'; box.className = 'achv-back';
+    box.innerHTML = '<div class="achv-card" style="text-align:center"><h3 style="margin:0 0 10px">اختار ريأكت</h3>' +
+      '<div class="rx-pick">' + EMOJI.map(e => '<button class="rxbtn" onclick="A.reactDo(\'' + scope + '\',' + id + ',\'' + e + '\')">' + e + '</button>').join('') + '</div>' +
+      '<button class="btn ghost" style="margin-top:14px" onclick="document.getElementById(\'rxsheet\').remove()">إلغاء</button></div>';
+    document.body.appendChild(box);
+  },
+  async reactDo(scope, id, emoji){
+    const sheet = document.getElementById('rxsheet'); if (sheet) sheet.remove();
+    try { await api.react(scope, id, emoji); render(); }
+    catch(e){ toast(e.message || 'مش عارفين'); }
+  },
+  async gTheme(t){
+    if (!S.ginfo) return;
+    try { await api.groupSetTheme(S.ginfo.id, t); S.ginfo.theme = t; toast('اتغير ثيم الجروب'); render(); }
+    catch(e){ toast(e.message || 'مش مسموح'); }
+  },
   async gPhotoPick(ev){
     const f = ev.target.files && ev.target.files[0];
     if (!f) return;
