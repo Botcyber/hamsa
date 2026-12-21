@@ -2016,9 +2016,9 @@ async function viewAdmin(){
     ((S.cases || []).length ? '<div class="card"><h3>بلاغات مفتوحة (' + S.cases.length + ')</h3>' + S.cases.map(c =>
       '<div class="msg"><div class="body">' + esc((c.body || c.note || '').slice(0, 200)) + '</div>' +
       '<div class="meta"><span>' + (c.target_user ? '@' + esc(c.target_user) : 'جهاز') + '</span>' +
-      '<span class="muted">' + c.strikes + ' مخالفة · ' + c.warns + ' إنذار</span>' +
-      '<button class="del" onclick="A.caseAction(' + c.id + ',\'warn\')">إنذار</button>' +
-      '<button class="del" onclick="A.caseAction(' + c.id + ',\'dismiss\')">تجاهل</button></div></div>').join('') + '</div>' : '') +
+      '<span class="muted">' + c.strikes + ' مخالفة · ' + c.warns + ' إنذار</span></div>' +
+      '<div class="btn-row" style="margin-top:12px"><button class="btn small" onclick="A.caseAction(' + c.id + ',\'warn\')">إنذار</button>' +
+      '<button class="btn small ghost" onclick="A.caseAction(' + c.id + ',\'dismiss\')">تجاهل</button></div></div>').join('') + '</div>' : '') +
     (rows.length ? rows.map(r =>
       '<div class="card admin-row">' +
         '<div class="ar-top">' + avHtml(r.display_name, r.avatar_url, 'avatar sm') +
