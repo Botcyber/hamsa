@@ -966,6 +966,14 @@ class SupabaseAPI {
     const d = await this._req('/rest/v1/rpc/social_info', { method: 'POST', body: { p_username: username } });
     return d || {};
   }
+  async socialList(username, kind){
+    const d = await this._req('/rest/v1/rpc/social_list', { method: 'POST', auth: false, body: { p_username: username, p_kind: kind } });
+    return d || { ok: false, items: [] };
+  }
+  async setListsPublic(value){
+    const d = await this._req('/rest/v1/rpc/set_lists_public', { method: 'POST', body: { p_value: !!value } });
+    return !!(d && d.lists_public);
+  }
   async socialDo(username, action){
     const d = await this._req('/rest/v1/rpc/social_do', { method: 'POST', body: { p_username: username, p_action: action } });
     return d || {};
@@ -1438,6 +1446,16 @@ const FRAME_SVG = {
     '<path d="M12 50 L20 58 L12 66 L4 58 Z" fill="#B9F2E8" stroke="#0F7F6C" stroke-width="1.2"/>' +
     '<path d="M88 50 L96 58 L88 66 L80 58 Z" fill="#B9F2E8" stroke="#0F7F6C" stroke-width="1.2"/></svg>'
 };
+const SOC_LABELS = { friends: 'الأصدقاء', followers: 'متابعين', following: 'بيتابع' };
+function socStats(soc, username, canSee){
+  const cell = (key, label, val) => {
+    const inner = '<b>' + (val || 0) + '</b><span>' + label + '</span>';
+    if (!canSee) return '<div class="stat">' + inner + '</div>';
+    return '<div class="stat" style="cursor:pointer" onclick="A.go(\'#/u/' + encodeURIComponent(username) + '/' + key + '\')">' + inner + '</div>';
+  };
+  return '<div class="stats" style="margin-top:14px">' +
+    cell('friends', 'أصدقاء', soc.friends) + cell('followers', 'متابعين', soc.followers) + cell('following', 'بيتابع', soc.following) + '</div>';
+}
 function photoFrameClass(p){ const id = p && p.equipped_photo_frame; return id && PHOTO_FRAMES[id] ? ' ' + PHOTO_FRAMES[id].cls : ''; }
 function photoFrameSvg(p){ const id = p && p.equipped_photo_frame; return (id && FRAME_SVG[id]) ? FRAME_SVG[id] : ''; }
 function nameFrameClass(p){ const id = p && p.equipped_name_frame; return id && NAME_FRAMES[id] ? ' ' + NAME_FRAMES[id].cls : frameClass(p); }
@@ -1591,6 +1609,7 @@ function route(){
   if (parts[0] === 'inbox') return { name: 'inbox' };
   if (parts[0] === 'tests' && parts[1] === 'new') return { name: 'testNew' };
   if (parts[0] === 'tests') return { name: 'tests' };
+  if (parts[0] === 'u' && parts[1] && parts[2]) return { name: 'list', username: decodeURIComponent(parts[1]), kind: parts[2] };
   if (parts[0] === 'u' && parts[1]) return { name: 'public', username: decodeURIComponent(parts[1]) };
   if (parts[0] === 't' && parts[1] && parts[2] === 'play') return { name: 'play', id: parts[1] };
   if (parts[0] === 't' && parts[1]) return { name: 'testOwner', id: parts[1] };
@@ -1625,6 +1644,7 @@ async function render(){
       case 'login': html = viewAuth('login'); break;
       case 'inbox': html = await viewInbox(); break;
       case 'public': html = await viewPublic(r.username); break;
+      case 'list': html = await viewList(r.username, r.kind); break;
       case 'tests': html = await viewTests(); break;
       case 'testNew': html = await viewTestNew(); break;
       case 'testOwner': html = await viewTestOwner(r.id); break;
@@ -1905,6 +1925,32 @@ async function viewWall(){
     '</div>';
 }
 
+/* ---------- friends / followers / following lists ---------- */
+async function viewList(username, kind){
+  const label = SOC_LABELS[kind] || 'قائمة';
+  const back = '#/u/' + encodeURIComponent(username);
+  const head = topbar('<button class="icon-btn" onclick="A.go(\'' + back + '\')">‹</button>');
+  const p = await api.getProfile(username);
+  if (!p) return '<div class="screen">' + head + '<div class="card empty"><div class="big">🤷</div><h2>مفيش حد بالاسم ده</h2><button class="btn" onclick="A.go(\'#/\')">رجوع</button></div></div>';
+  let d = null;
+  try { d = await api.socialList(p.username, kind); } catch(e){ d = null; }
+  if (!d || d.ok === false) return '<div class="screen">' + head + '<div class="card empty"><div class="big">😕</div><h2>مش عارفين نجيب القائمة</h2><p class="muted">جرّب تاني.</p><button class="btn" onclick="A.go(\'' + back + '\')">رجوع</button></div></div>';
+  const rows = Array.isArray(d.items) ? d.items : [];
+  const mine = S.me && S.me.username === p.username;
+  return '<div class="screen">' + head +
+    '<h1 style="font-size:24px">' + label + '</h1>' +
+    '<p class="muted">' + (mine ? 'قوائمك' : label + ' ' + esc(p.display_name)) + ' · ' + rows.length + '</p>' +
+    (d.hidden
+      ? '<div class="card empty"><div class="big">🔒</div><div>القوائم مخفية</div><p class="muted" style="margin-top:10px">' + esc(p.display_name) + ' قفل القوائم على الناس.</p><button class="btn" onclick="A.go(\'' + back + '\')">رجوع لصفحته</button></div>'
+      : (rows.length
+        ? rows.map(r => '<div class="card flat" style="margin-bottom:10px;cursor:pointer" onclick="A.go(\'#/u/' + encodeURIComponent(r.username) + '\')">' +
+            '<div class="row" style="border:0;padding:0"><div class="av-wrap' + photoFrameClass(r) + '" style="margin:0">' + avHtml(r.display_name, r.avatar_url, 'avatar sm') + '</div>' +
+            '<div class="grow"><div class="title">' + esc(r.display_name) + ' ' + tierBadge(r.tier) + '</div>' +
+            '<div class="sub" dir="ltr"><span class="uname' + userColorClass(r) + '">@' + esc(r.username) + '</span></div></div><div style="color:var(--ink-3)">‹</div></div></div>').join('')
+        : '<div class="card empty"><div class="big">🫥</div><div>لسه مفيش حد هنا</div><p class="muted" style="margin-top:10px">' + (kind === 'friends' ? 'مفيش أصدقاء لسه.' : kind === 'followers' ? 'مفيش حد بيتابعه لسه.' : 'مش متابع حد لسه.') + '</p></div>')) +
+    '</div>';
+}
+
 /* ---------- public profile ---------- */
 async function viewPublic(username){
   const p = await api.getProfile(username);
@@ -1945,11 +1991,8 @@ async function viewPublic(username){
       : '') +
     (soc && soc.relation
       ? '<div class="card"><h3>الأصدقاء والمتابعة</h3>' +
-        '<div class="stats" style="margin-top:8px">' +
-          '<div class="stat"><b>' + (soc.friends || 0) + '</b><span>أصدقاء</span></div>' +
-          '<div class="stat"><b>' + (soc.followers || 0) + '</b><span>متابعين</span></div>' +
-          '<div class="stat"><b>' + (soc.following || 0) + '</b><span>بيتابع</span></div>' +
-        '</div>' +
+        socStats(soc, p.username, soc.can_see_lists !== false) +
+        (soc.can_see_lists === false ? '<p class="muted" style="margin-top:8px;font-size:12px">القوائم مخفية صاحب الصفحة.</p>' : '') +
         (mine ? '' : (S.me
           ? '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px">' + socialButtons(p, soc.relation) + '</div>'
           : '<p class="muted" style="margin-top:10px;font-size:12px">اعمل حسابك عشان تضيفه صديق أو تتابعه.</p>')) +
@@ -2161,6 +2204,7 @@ async function viewMe(){
   if (!S.bag) { try { S.bag = await api.myBag(); } catch(e){ S.bag = null; } }
   let soc = null;
   if (me && me.username) { try { soc = await api.socialInfo(me.username); } catch(e){ soc = null; } }
+  S.listsPublic = soc ? (soc.lists_public !== false) : true;
   return '<div class="screen">' + topbar() +
     '<div class="card tint center" style="padding:24px 18px">' +
     '<div class="av-wrap' + photoFrameClass(me) + '" style="margin:0 auto 12px">' + avHtml(me.display_name, me.avatar_url, 'avatar lg') + photoFrameSvg(me) +
@@ -2168,16 +2212,16 @@ async function viewMe(){
     '<h2 class="name-frame' + nameFrameClass(me) + '" style="margin-bottom:2px">' + esc(me.display_name) + ' ' + tierBadge(me.tier) + '</h2>' +
     (titleChip(me) ? '<div style="margin-top:6px">' + titleChip(me) + '</div>' : '') +
     '<div class="muted"><span dir="ltr" class="uname' + userColorClass(me) + '">@' + esc(me.username) + '</span></div>' +
-    (soc ? '<div class="stats" style="margin-top:14px">' +
-      '<div class="stat"><b>' + (soc.friends || 0) + '</b><span>أصدقاء</span></div>' +
-      '<div class="stat"><b>' + (soc.followers || 0) + '</b><span>متابعين</span></div>' +
-      '<div class="stat"><b>' + (soc.following || 0) + '</b><span>بتتابع</span></div>' +
-    '</div>' : '') + '</div>' +
+    (soc ? socStats(soc, me.username, true) : '') + '</div>' +
     '<form class="card" onsubmit="return A.saveProfile(event)">' +
     '<h3>بياناتك</h3>' +
     '<div class="field"><label>الاسم اللي بيظهر</label><input class="input" name="display" maxlength="40" value="' + esc(me.display_name) + '"></div>' +
     '<div class="field"><label>نبذة قصيرة</label><textarea class="input" name="bio" maxlength="160" style="min-height:80px">' + esc(me.bio || '') + '</textarea></div>' +
     '<button class="btn" type="submit">حفظ</button></form>' +
+    '<div class="card"><h3>الخصوصية</h3>' +
+    '<div class="row" style="border:0;padding:0"><div class="grow"><div class="title">اسمح للناس تشوف قوائمي</div>' +
+    '<div class="sub">أصدقائك واللي بتتابعهم واللي بيتابعوك. لو قفلته، محدش غيرك يشوفهم.</div></div>' +
+    '<button class="btn small' + (S.listsPublic === false ? ' soft' : '') + '" onclick="A.toggleLists()">' + (S.listsPublic === false ? 'مقفول 🔒' : 'مفتوح 👁') + '</button></div></div>' +
     '<div class="card"><h3>لينك صفحتك</h3>' + linkCard(profileUrl(me.username)) +
     '<div class="share-row"><button class="btn" onclick="A.share(\'' + esc(profileUrl(me.username)) + '\')">شارك</button>' +
     '<button class="btn ghost" onclick="A.go(\'#/u/' + encodeURIComponent(me.username) + '\')">شوفها</button></div></div>' +
@@ -2319,6 +2363,16 @@ const A = {
       S.me = Object.assign({}, S.me, { avatar_url: url });
       toast('صورة البروفايل اتغيرت ✅'); render();
     } catch(e){ toast(e.message || 'مش عارفين نرفع الصورة'); }
+  },
+
+  async toggleLists(){
+    const next = !(S.listsPublic !== false);
+    try {
+      const v = await api.setListsPublic(next);
+      S.listsPublic = v;
+      toast(v ? 'قوائمك بقت مفتوحة للكل' : 'قوائمك بقت مخفية عن الكل');
+      render();
+    } catch(e){ toast(e.message || 'مش عارفين نغيّرها'); }
   },
 
   async social(action, username){
