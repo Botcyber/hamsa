@@ -2060,16 +2060,16 @@ function msgCard(m, compact){
       '<div class="body">' + esc(m.body) + '</div>' +
       '<div class="meta"><span>' + timeAgo(m.created_at) + '</span></div></div>';
   }
-  return '<div class="msg' + (m.read_at ? '' : ' new') + '">' +
+  return '<div class="msg' + (m.read_at ? '' : ' new') + '"' + (compact ? '' : ' onclick="A.openMsg(\'' + m.id + '\')" style="cursor:pointer"') + '>' +
     '<div class="anon-row"><span class="anon-tag">' + IC.mask + 'رسالة من مجهول</span>' +
     (m.read_at ? '' : '<span class="anon-new">جديدة</span>') + '</div>' +
     (m.body ? '<div class="body">' + esc(m.body) + '</div>' : '') +
     (m.image_url ? '<div class="msg-img"><img src="' + esc(m.image_url) + '" alt=""></div>' : '') +
-    (compact ? '' : '<div class="status-cta"><button class="btn small" onclick="A.statusFrom(\'' + m.id + '\')">تنزيل ستوري</button></div>') +
+    (compact ? '' : '<div class="status-cta"><button class="btn small" onclick="event.stopPropagation();A.statusFrom(\'' + m.id + '\')">تنزيل ستوري</button></div>') +
     '<div class="meta"><span>' + timeAgo(m.created_at) + '</span>' +
-    (compact ? '' : '<button class="del" onclick="A.reportMsg(\'' + m.id + '\')">' + (m.reported_at ? 'اتبلّغ' : 'بلّغ') + '</button>' +
+    (compact ? '' : '<button class="del" onclick="event.stopPropagation();A.reportMsg(\'' + m.id + '\')">' + (m.reported_at ? 'اتبلّغ' : 'بلّغ') + '</button>' +
       (m.public_ok ? '<button class="del" onclick="A.' + (m.public_at ? 'unpublish' : 'publish') + '(\'' + m.id + '\')">' + (m.public_at ? 'شيلها من صفحتك' : 'انشرها في صفحتك') + '</button>' : '') +
-      '<button class="del" onclick="A.blockMsg(\'' + m.id + '\',\'' + esc(m.sender_token || '') + '\')">احظر</button>' +
+      '<button class="del" onclick="event.stopPropagation();A.blockMsg(\'' + m.id + '\',\'' + esc(m.sender_token || '') + '\')">احظر</button>' +
       '<button class="del" onclick="event.stopPropagation();A.delMsg(\'' + m.id + '\')">مسح</button>') + '</div></div>';
 }
 
@@ -3230,6 +3230,7 @@ const A = {
 
   async delMsg(id){ if (!confirm('تمسح الرسالة دي؟')) return; try { await api.deleteMessage(id); render(); } catch(e){ toast('مش عارفين نمسحها'); } },
 
+  openMsg(id){ msgOpen(id); },
   msgClose(){ const b = document.getElementById('msgmodal'); if (b) b.remove(); },
   msgStory(id){ A.msgClose(); A.statusFrom(id); },
   msgReport(id){ A.msgClose(); A.reportMsg(id); },
