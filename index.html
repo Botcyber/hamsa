@@ -1674,6 +1674,7 @@ const IC = {
   user: SVG('<circle cx="12" cy="8.2" r="3.7"/><path d="M4.8 20.2c.6-3.4 3.6-5.6 7.2-5.6s6.6 2.2 7.2 5.6"/>'),
   mail: SVG('<rect x="3.2" y="5.6" width="17.6" height="12.8" rx="3.2"/><path d="M4.4 7.4 12 13l7.6-5.6"/>'),
   heart: SVG('<path d="M12 20.2s-7.6-4.4-7.6-9.4a4.4 4.4 0 0 1 7.6-3.1 4.4 4.4 0 0 1 7.6 3.1c0 5-7.6 9.4-7.6 9.4Z"/>'),
+  pencil: SVG('<path d="M4 20h4l10.5-10.5a2.8 2.8 0 0 0-4-4L4 16v4Z"/><path d="M13.6 6.4l4 4"/>'),
   lock: SVG('<rect x="4.5" y="10.2" width="15" height="10.3" rx="3"/><path d="M8.2 10.2V7.9a3.8 3.8 0 0 1 7.6 0v2.3"/>'),
   mask: SVG('<path d="M4 7.5h16v3.2a2 2 0 0 0 0 3.8v3H4v-3a2 2 0 0 0 0-3.8Z"/><path d="M13.2 7.5 10 17.5"/>'),
   check: SVG('<path d="M4.5 12.6l4.6 4.6L19.5 6.8"/>'),
@@ -1847,7 +1848,7 @@ function viewCode(){
     '<p class="muted">لو نسيت كلمة السر، الكود ده هو اللي هيرجعك لحسابك. صوّره أو انسخه دلوقتي، مش هيظهر تاني.</p>' +
     '<div class="card center" style="padding:22px"><div class="codebox" dir="ltr">' + esc(c) + '</div>' +
     '<button class="btn small soft" style="margin-top:14px" onclick="A.copy(\'' + esc(c) + '\')">انسخ الكود</button></div>' +
-    '<button class="btn" onclick="A.go(\'#/\')">حفظته، يلا نكمل</button>' +
+    '<button class="btn" onclick="A.codeDone()">حفظته، يلا نكمل</button>' +
     '</div>';
 }
 function viewRecover(){
@@ -2359,7 +2360,7 @@ async function viewMe(){
   if (me && me.username) { try { soc = await api.socialInfo(me.username); } catch(e){ soc = null; } }
   S.listsPublic = soc ? (soc.lists_public !== false) : true;
   if (!S.fbInbox) { try { S.fbInbox = await api.feedbackInbox(); } catch(e){ S.fbInbox = []; } }
-  return '<div class="screen">' + topbar() +
+  return '<div class="screen">' + topbar('<button class="icon-btn" id="editProfileBtn" title="تعديل بياناتك" aria-label="تعديل بياناتك" onclick="A.editProfile()">' + IC.pencil + '</button>') +
     '<div class="card tint center" style="padding:24px 18px">' +
     '<div class="av-wrap' + photoFrameClass(me) + '" style="margin:0 auto 12px">' + avHtml(me.display_name, me.avatar_url, 'avatar lg') + photoFrameSvg(me) +
     '<label class="av-cam" title="غيّر الصورة">📷<input type="file" accept="image/*" hidden onchange="A.uploadAvatar(event)"></label></div>' +
@@ -2367,11 +2368,6 @@ async function viewMe(){
     (titleChip(me) ? '<div style="margin-top:6px">' + titleChip(me) + '</div>' : '') +
     '<div class="muted"><span dir="ltr" class="uname' + userColorClass(me) + '">@' + esc(me.username) + '</span></div>' +
     (soc ? socStats(soc, me.username, true) : '') + '</div>' +
-    '<form class="card" onsubmit="return A.saveProfile(event)">' +
-    '<h3>بياناتك</h3>' +
-    '<div class="field"><label>الاسم اللي بيظهر</label><input class="input" name="display" maxlength="40" value="' + esc(me.display_name) + '"></div>' +
-    '<div class="field"><label>نبذة قصيرة</label><textarea class="input" name="bio" maxlength="160" style="min-height:80px">' + esc(me.bio || '') + '</textarea></div>' +
-    '<button class="btn" type="submit">حفظ</button></form>' +
     '<div class="card"><h3>الخصوصية</h3>' +
     '<div class="row" style="border:0;padding:0"><div class="grow"><div class="title">اسمح للناس تشوف قوائمي</div>' +
     '<div class="sub" style="white-space:normal">أصدقائك واللي بتتابعهم واللي بيتابعوك. لو قفلته، محدش غيرك يشوفهم.</div></div>' +
@@ -2440,16 +2436,17 @@ const A = {
       if (mode === 'join') {
         const code = newCode();
         S.me = await api.signUp({ username: f.username.value, displayName: f.display.value, password: f.password.value });
-        const dd1 = readDraft(); if (dd1 && dd1.u) { location.hash = '#/u/' + encodeURIComponent(dd1.u); }
         try { await api.setRecovery(code); S.newCode = code; } catch(e){ S.newCode = ''; }
       } else {
         S.me = await api.signIn({ username: f.username.value, password: f.password.value });
-        const dd2 = readDraft(); if (dd2 && dd2.u) { location.hash = '#/u/' + encodeURIComponent(dd2.u); }
       }
       if (!S.me) throw new Error('الحساب مش مظبوط، جرب تاني');
       try { S.staff = await api.isStaff(); } catch(e){ S.staff = false; }
+      let back = '#/';
+      const dd = readDraft(); if (dd && dd.u) back = '#/u/' + encodeURIComponent(dd.u);
+      S.afterCode = back;
       toast('أهلًا ' + S.me.display_name + ' 💜');
-      location.hash = (mode === 'join' && S.newCode) ? '#/code' : '#/';
+      location.hash = (mode === 'join' && S.newCode) ? '#/code' : back;
       render();
     } catch(e) {
       S.authErr = e.message || 'حصلت مشكلة'; btn.disabled = false; render();
@@ -2767,6 +2764,35 @@ const A = {
     catch(e){ toast('مش عارفين نشيل الحظر'); }
   },
 
+  codeDone(){ const h = S.afterCode || '#/'; S.afterCode = null; A.go(h); },
+  editProfile(){
+    const old = document.getElementById('editprof'); if (old) old.remove();
+    const me = S.me || {};
+    const box = document.createElement('div');
+    box.id = 'editprof'; box.className = 'achv-back';
+    box.innerHTML = '<div class="achv-card" style="text-align:right">' +
+      '<div class="row" style="border:0;padding:0;align-items:center"><div class="grow"><h3 style="margin:0">تعديل بياناتك</h3></div>' +
+      '<button class="icon-btn" onclick="A.closeEdit()" aria-label="اقفل">✕</button></div>' +
+      '<div class="center" style="margin:16px 0 4px"><div class="av-wrap' + photoFrameClass(me) + '" style="margin:0 auto">' + avHtml(me.display_name, me.avatar_url, 'avatar lg') + photoFrameSvg(me) +
+      '<label class="av-cam" title="غيّر الصورة">📷<input type="file" accept="image/*" hidden onchange="A.uploadAvatar(event)"></label></div></div>' +
+      '<form onsubmit="return A.saveProfileSheet(event)">' +
+      '<div class="field"><label>الاسم اللي بيظهر</label><input class="input" name="display" maxlength="40" value="' + esc(me.display_name) + '"></div>' +
+      '<div class="field"><label>نبذة قصيرة</label><textarea class="input" name="bio" maxlength="160" style="min-height:80px">' + esc(me.bio || '') + '</textarea></div>' +
+      '<div class="achv-btns" style="flex-direction:column"><button class="btn" type="submit">حفظ</button>' +
+      '<button class="btn ghost" type="button" onclick="A.closeEdit()">إلغاء</button></div></form></div>';
+    document.body.appendChild(box);
+  },
+  closeEdit(){ const b = document.getElementById('editprof'); if (b) b.remove(); },
+  async saveProfileSheet(ev){
+    ev.preventDefault();
+    const f = ev.target;
+    const btn = f.querySelector('button[type=submit]'); btn.disabled = true; btn.textContent = 'بيتحفظ…';
+    try {
+      const p = await api.updateProfile({ displayName: f.display.value, bio: f.bio.value });
+      S.me = Object.assign({}, S.me, p); A.closeEdit(); toast('اتحفظ ✅'); render();
+    } catch(e){ toast(e.message || 'مش عارفين نحفظ'); btn.disabled = false; btn.textContent = 'حفظ'; }
+    return false;
+  },
   async saveProfile(ev){
     ev.preventDefault();
     try {
