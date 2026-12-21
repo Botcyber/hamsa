@@ -1637,7 +1637,8 @@ async function render(){
       case 'about': html = viewAbout(); break;
     }
   } catch (e) {
-    html = '<div class="screen"><div class="card"><h2>حصلت مشكلة</h2><p class="muted">' + esc(e.message || e) + '</p><button class="btn ghost" onclick="A.go(\'#/\')">رجوع</button></div></div>';
+    try { console.error('[hamsa] render failed:', e); } catch(_){}
+    html = '<div class="screen"><div class="card"><h2>حصلت مشكلة</h2><p class="muted">جرّب تاني، ولو فضلت قول لنا.</p><button class="btn" onclick="A.reload()">جرّب تاني</button><button class="btn ghost" style="margin-top:8px" onclick="A.go(\'#/\')">رجوع</button></div></div>';
   }
   window.__me = S.me;
   const activeTheme = (r.name === 'public') ? (S.viewTheme || '') : (S.me ? themeClass(S.me) : '');
@@ -2113,8 +2114,6 @@ function viewCouplesOld(){
 /* ---------- bag ---------- */
 async function viewBag(){
   if (!S.bag) { try { S.bag = await api.myBag(); } catch(e){ S.bag = null; } }
-  let soc = null;
-  try { soc = await api.socialInfo(me.username); } catch(e){ soc = null; }
   const me = S.me || {};
   const b = S.bag || {};
   const sec = (title, ids, map, cur, kind, note) => {
@@ -2153,6 +2152,8 @@ async function viewMe(){
   const me = S.me;
   if (!S.stats) { try { S.stats = await api.myStats(); } catch(e){ S.stats = null; } }
   if (!S.bag) { try { S.bag = await api.myBag(); } catch(e){ S.bag = null; } }
+  let soc = null;
+  if (me && me.username) { try { soc = await api.socialInfo(me.username); } catch(e){ soc = null; } }
   return '<div class="screen">' + topbar() +
     '<div class="card tint center" style="padding:24px 18px">' +
     '<div class="av-wrap' + photoFrameClass(me) + '" style="margin:0 auto 12px">' + avHtml(me.display_name, me.avatar_url, 'avatar lg') + photoFrameSvg(me) +
@@ -2320,6 +2321,7 @@ const A = {
       render();
     } catch(e){ toast(e.message || 'مش عارفين نعمل ده'); }
   },
+  reload(){ location.reload(); },
   focusComposer(){
     const t = document.querySelector('textarea[name=body]');
     if (t) { t.scrollIntoView({ block: 'center' }); t.focus(); }
