@@ -530,6 +530,13 @@ body.theme-midnight .bagitem{background:#1E2140;border-color:#33365A;color:var(-
 .chat-input { display:flex; gap:8px; padding:10px 0 4px; align-items:center; }
 .chat-input .input { flex:1 1 auto; width:auto; min-width:0; margin:0; }
 .chat-input .btn { flex:0 0 auto; width:auto; padding-inline:18px; }
+
+/* ---------- groups ---------- */
+.fab { position:fixed; inset-inline-start:18px; bottom:88px; width:54px; height:54px; border-radius:50%; border:0; background:linear-gradient(135deg,var(--brand),var(--brand-2)); color:#fff; font-size:28px; line-height:1; box-shadow:0 10px 24px rgba(108,76,241,.35); cursor:pointer; z-index:30; }
+.gphoto { width:64px; height:64px; border-radius:20px; background:#F1ECFF; display:grid; place-items:center; font-size:22px; overflow:hidden; cursor:pointer; flex:0 0 auto; }
+.gphoto img { width:100%; height:100%; object-fit:cover; }
+.cmsg .csender { font-size:11px; font-weight:700; opacity:.75; margin-bottom:3px; }
+.avatar.lg { width:84px; height:84px; font-size:30px; margin:0 auto; display:grid; place-items:center; border-radius:26px; }
 </style>
 </head>
 <body>
@@ -790,6 +797,16 @@ class LocalAPI {
   async statusDelete(id){ return true; }
   async deviceWarnings(token){ return []; }
   async warningAck(id, token){ return true; }
+  async groupList(){ return []; }
+  async groupCreate(){ throw new Error('الجروبات محتاجة اتصال بالسيرفر'); }
+  async groupInfo(){ throw new Error('الجروبات محتاجة اتصال بالسيرفر'); }
+  async groupAdd(){ return 0; }
+  async groupSetRole(){}
+  async groupRemove(){}
+  async groupNewInvite(){ return ''; }
+  async groupJoin(){ throw new Error('الجروبات محتاجة اتصال بالسيرفر'); }
+  async groupFetch(){ return { messages: [] }; }
+  async groupSend(){ throw new Error('الجروبات محتاجة اتصال بالسيرفر'); }
   async chatList(){ return []; }
   async chatOpen(){ throw new Error('الشات محتاج اتصال بالسيرفر'); }
   async chatFetch(){ return { messages: [] }; }
@@ -1101,6 +1118,16 @@ class SupabaseAPI {
   async warningAck(id, token){
     try { await this._req('/rest/v1/rpc/moderation_ack', { method: 'POST', body: { p_id: id, p_token: token || null } }); return true; } catch(e){ return false; }
   }
+  async groupList(){ try { return (await this._req('/rest/v1/rpc/group_list', { method: 'POST', body: {} })) || []; } catch(e){ return []; } }
+  async groupCreate(name, photo, users){ return await this._req('/rest/v1/rpc/group_create', { method: 'POST', body: { p_name: name, p_photo: photo || null, p_usernames: users || [] } }); }
+  async groupInfo(id){ return await this._req('/rest/v1/rpc/group_info', { method: 'POST', body: { p_group: id } }); }
+  async groupAdd(id, users){ return await this._req('/rest/v1/rpc/group_add', { method: 'POST', body: { p_group: id, p_usernames: users } }); }
+  async groupSetRole(id, username, role){ return await this._req('/rest/v1/rpc/group_set_role', { method: 'POST', body: { p_group: id, p_username: username, p_role: role } }); }
+  async groupRemove(id, username){ return await this._req('/rest/v1/rpc/group_remove', { method: 'POST', body: { p_group: id, p_username: username } }); }
+  async groupNewInvite(id){ return await this._req('/rest/v1/rpc/group_new_invite', { method: 'POST', body: { p_group: id } }); }
+  async groupJoin(code){ return await this._req('/rest/v1/rpc/group_join', { method: 'POST', body: { p_code: code } }); }
+  async groupFetch(id, after){ return await this._req('/rest/v1/rpc/group_fetch', { method: 'POST', body: { p_group: id, p_after: after || null } }); }
+  async groupSend(id, body){ return await this._req('/rest/v1/rpc/group_send', { method: 'POST', body: { p_group: id, p_body: body } }); }
   async chatList(){ try { return (await this._req('/rest/v1/rpc/chat_list', { method: 'POST', body: {} })) || []; } catch(e){ return []; } }
   async chatOpen(username){ return await this._req('/rest/v1/rpc/chat_open', { method: 'POST', body: { p_username: username } }); }
   async chatFetch(id, after){ return await this._req('/rest/v1/rpc/chat_fetch', { method: 'POST', body: { p_chat: id, p_after: after || null } }); }
@@ -1854,6 +1881,10 @@ function route(){
   if (parts[0] === 'join') return { name: 'join' };
   if (parts[0] === 'login') return { name: 'login' };
   if (parts[0] === 'inbox') return { name: 'inbox' };
+  if (parts[0] === 'join-group' && parts[1]) return { name: 'joinGroup', code: decodeURIComponent(parts[1]) };
+  if (parts[0] === 'g' && parts[1] === 'new') return { name: 'groupNew' };
+  if (parts[0] === 'g' && parts[1] && parts[2] === 'info') return { name: 'groupInfo', id: parts[1] };
+  if (parts[0] === 'g' && parts[1]) return { name: 'groupThread', id: parts[1] };
   if (parts[0] === 'chat' && parts[1]) return { name: 'chatThread', id: parts[1] };
   if (parts[0] === 'chat') return { name: 'chat' };
   if (parts[0] === 'tests' && parts[1] === 'new') return { name: 'testNew' };
@@ -1923,7 +1954,7 @@ function showAchievements(keys){
 async function render(){
   const r = route();
   const app = el('app');
-  const needAuth = ['inbox', 'chat', 'chatThread', 'safety', 'admin', 'code', 'tests', 'testNew', 'testOwner', 'me', 'couples', 'coupleNew', 'coupleOwner'].includes(r.name);
+  const needAuth = ['inbox', 'chat', 'chatThread', 'groupNew', 'groupThread', 'groupInfo', 'joinGroup', 'safety', 'admin', 'code', 'tests', 'testNew', 'testOwner', 'me', 'couples', 'coupleNew', 'coupleOwner'].includes(r.name);
   if (needAuth && !S.me) { location.hash = '#/login'; return; }
   app.className = 'app' + (NAV_ROUTES.includes(r.name) ? '' : ' no-nav');
   let html = '';
@@ -1934,6 +1965,10 @@ async function render(){
       case 'login': html = viewAuth('login'); break;
       case 'inbox': html = await viewInbox(); break;
       case 'chat': html = await viewChat(); break;
+      case 'groupNew': html = await viewGroupNew(); break;
+      case 'groupThread': html = await viewGroupThread(r.id); break;
+      case 'groupInfo': html = await viewGroupInfo(r.id); break;
+      case 'joinGroup': html = await viewJoinGroup(r.code); break;
       case 'chatThread': html = await viewChatThread(r.id); break;
       case 'public': html = await viewPublic(r.username); break;
       case 'list': html = await viewList(r.username, r.kind); break;
@@ -1976,6 +2011,23 @@ let chatTimer = null;
 function chatPoll(r){
   if (chatTimer) { clearInterval(chatTimer); chatTimer = null; }
   if (!S.me) return;
+  if (r.name === 'groupThread' && S.group && S.group.id === r.id) {
+    const box = document.getElementById('chatBody');
+    if (box) box.scrollTop = box.scrollHeight;
+    chatTimer = setInterval(async () => {
+      if (route().name !== 'groupThread' || !S.group) return;
+      try {
+        const d = await api.groupFetch(S.group.id, S.group.lastId || 0);
+        const fresh = (d && d.messages) ? d.messages : [];
+        if (fresh.length) {
+          fresh.forEach(m => S.group.messages.push(m));
+          S.group.lastId = fresh[fresh.length - 1].id;
+          A.gAppend(fresh);
+        }
+      } catch(e){}
+    }, 4000);
+    return;
+  }
   if (r.name === 'chatThread' && S.chat && S.chat.id === r.id) {
     const box = document.getElementById('chatBody');
     if (box) box.scrollTop = box.scrollHeight;
@@ -2246,8 +2298,10 @@ function chatDay(iso){
   return d.getDate() + '/' + (d.getMonth() + 1) + '/' + d.getFullYear();
 }
 async function viewChat(){
-  let rows = [];
+  let rows = [], groups = [];
   try { rows = await api.chatList(); } catch(e){ rows = []; }
+  try { groups = await api.groupList(); } catch(e){ groups = []; }
+  rows = (rows || []).concat(groups || []).sort((a, b) => String(b.last_at || '').localeCompare(String(a.last_at || '')));
   S.chats = rows;
   const unread = rows.reduce((n, r) => n + (r.unread || 0), 0);
   return '<div class="screen">' + topbar() +
@@ -2257,17 +2311,116 @@ async function viewChat(){
       '<input class="input" id="chatUser" placeholder="ابدأ شات: اكتب @اليوزرنيم" dir="ltr">' +
       '<button class="btn small" onclick="A.chatStart()">ابدأ</button></div>' +
     (rows.length ? rows.map(r =>
-      '<div class="row" onclick="A.go(\'#/chat/' + r.id + '\')" style="cursor:pointer;padding:12px 0">' +
-        avHtml(r.name || r.username, r.avatar, 'avatar sm') +
+      '<div class="row" onclick="A.go(\'' + (r.is_group ? '#/g/' : '#/chat/') + r.id + '\')" style="cursor:pointer;padding:12px 0">' +
+        avHtml(r.name || r.username, r.photo || r.avatar, 'avatar sm') +
         '<div class="grow" style="margin-inline-start:10px;min-width:0">' +
           '<div class="title" style="display:flex;gap:6px;align-items:center">' + esc(r.name || r.username) +
+          (r.is_group ? '<span class="sub">· ' + (r.members || 0) + ' عضو</span>' : '') +
           (r.unread ? '<span class="anon-new" style="margin:0">' + r.unread + '</span>' : '') + '</div>' +
           '<div class="sub" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' +
-            (r.last_body ? ((r.last_mine ? 'إنت: ' : '') + esc(r.last_body)) : 'لسه مفيش رسايل') + '</div></div>' +
+            (r.last_body ? ((r.is_group ? esc(r.last_name || '') + ': ' : (r.last_mine ? 'إنت: ' : '')) + esc(r.last_body)) : (r.is_group ? 'جروب جديد' : 'لسه مفيش رسايل')) + '</div></div>' +
         '<div class="sub" style="white-space:nowrap">' + (r.last_body ? chatTime(r.last_at) : '') + '</div>' +
       '</div>').join('')
-      : '<div class="card flat empty"><div class="big">💬</div><div>مفيش شاتات لسه</div><p class="muted" style="margin-top:10px">اكتب يوزرنيم صاحبك فوق وابدأ تكلمه.</p></div>') +
+      : '<div class="card flat empty"><div class="big">💬</div><div>مفيش شاتات لسه</div><p class="muted" style="margin-top:10px">اكتب يوزرنيم صاحبك فوق وابدأ تكلمه، أو اعمل جروب بالزرار اللي تحت.</p></div>') +
+    '<button class="fab" onclick="A.go(\'#/g/new\')" aria-label="جروب جديد">+</button>' +
     '</div>';
+}
+
+/* ---------- groups ---------- */
+function groupAvatar(g, cls){
+  const s = cls || 'avatar sm';
+  return g && g.photo ? '<span class="' + s + '"><img src="' + esc(g.photo) + '" alt=""></span>'
+    : avHtml(g ? (g.name || 'جروب') : 'جروب', null, s);
+}
+async function viewGroupNew(){
+  let friends = [];
+  try { const d = await api.socialList(S.me.username, 'friends'); friends = (d && d.items) || []; } catch(e){ friends = []; }
+  return '<div class="screen">' + topbar('<button class="icon-btn" onclick="A.go(\'#/chat\')">✕</button>') +
+    '<h1 style="font-size:24px">جروب جديد</h1>' +
+    '<div class="card">' +
+      '<div class="row" style="border:0;padding:0;gap:12px;align-items:center">' +
+        '<label class="gphoto">' + (S.gPhoto ? '<img src="' + esc(S.gPhoto) + '" alt="">' : '📷') +
+          '<input type="file" accept="image/*" onchange="A.gPhotoPick(event)" hidden></label>' +
+        '<div class="grow"><input class="input" id="gName" placeholder="اسم الجروب" maxlength="60" value="' + esc(S.gName || '') + '"></div>' +
+      '</div>' +
+      '<p class="muted" style="margin:14px 0 6px">ضيف من أصحابك</p>' +
+      (friends.length ? friends.map(f =>
+        '<label class="row" style="border:0;padding:8px 0;cursor:pointer">' +
+          avHtml(f.display_name || f.name || f.username, f.avatar_url, 'avatar sm') +
+          '<div class="grow" style="margin-inline-start:10px"><div class="title">' + esc(f.display_name || f.name || f.username) + '</div>' +
+          '<div class="sub">@' + esc(f.username) + '</div></div>' +
+          '<input type="checkbox" class="gpick" value="' + esc(f.username) + '" style="width:20px;height:20px">' +
+        '</label>').join('')
+        : '<p class="muted">لسه مفيش أصحاب. تقدر تضيف أعضاء بعدين من معلومات الجروب.</p>') +
+      '<button class="btn" style="margin-top:14px" onclick="A.gCreate()">اعمل الجروب</button>' +
+    '</div></div>';
+}
+async function viewGroupThread(id){
+  let d = null;
+  try { d = await api.groupFetch(id, null); } catch(e){ d = null; }
+  if (!d || !d.id) return '<div class="screen">' + topbar('<button class="icon-btn" onclick="A.go(\'#/chat\')">✕</button>') +
+    '<div class="card empty"><div class="big">👥</div><h2>الجروب مش موجود</h2></div></div>';
+  S.group = { id: id, messages: d.messages || [], lastId: (d.messages && d.messages.length) ? d.messages[d.messages.length - 1].id : 0 };
+  let day = '';
+  const body = (d.messages || []).map(m => {
+    const dd = chatDay(m.created_at);
+    const sep = dd !== day ? '<div class="chat-day">' + dd + '</div>' : '';
+    day = dd;
+    return sep + '<div class="crow ' + (m.mine ? 'mine' : '') + '"><div class="cmsg ' + (m.mine ? 'mine' : '') + '">' +
+      (m.mine ? '' : '<div class="csender">' + esc(m.sender || '') + '</div>') +
+      '<div class="ctext">' + esc(m.body) + '</div>' +
+      '<div class="ctime">' + chatTime(m.created_at) + (m.mine ? ' · اتبعتت' : '') + '</div></div></div>';
+  }).join('');
+  return '<div class="screen chat-screen">' +
+    '<div class="chat-head"><button class="icon-btn" onclick="A.go(\'#/chat\')">‹</button>' +
+      '<a href="#/g/' + id + '/info" style="display:flex;gap:8px;align-items:center;text-decoration:none;color:inherit">' +
+      groupAvatar(d) + '<div><b>' + esc(d.name) + '</b><div class="sub">' + (d.members || 0) + ' عضو · معلومات</div></div></a></div>' +
+    '<div id="chatBody" class="chat-body">' + (body || '<p class="muted center" style="margin-top:30px">ابدأ الكلام…</p>') + '</div>' +
+    '<form class="chat-input" onsubmit="return A.gSend(event)">' +
+      '<input class="input" name="body" placeholder="اكتب في الجروب…" autocomplete="off" maxlength="2000">' +
+      '<button class="btn" type="submit">ابعت</button></form>' +
+    '</div>';
+}
+async function viewGroupInfo(id){
+  let g = null;
+  try { g = await api.groupInfo(id); } catch(e){ g = null; }
+  if (!g || !g.id) return '<div class="screen">' + topbar('<button class="icon-btn" onclick="A.go(\'#/chat\')">✕</button>') +
+    '<div class="card empty"><div class="big">👥</div><h2>الجروب مش موجود</h2></div></div>';
+  S.ginfo = g;
+  const link = 'https://hamsaapp.duckdns.org/#/join-group/' + g.invite_code;
+  const ROLE = { owner: 'صاحب الجروب', admin: 'أدمن', member: 'عضو' };
+  return '<div class="screen">' + topbar('<button class="icon-btn" onclick="A.go(\'#/g/' + id + '\')">✕</button>') +
+    '<div class="card" style="text-align:center">' + groupAvatar(g, 'avatar lg') +
+      '<h2 style="margin:10px 0 2px">' + esc(g.name) + '</h2>' +
+      '<div class="sub">' + (g.members || []).length + ' عضو</div></div>' +
+    '<div class="card"><h3>لينك الدعوة</h3>' +
+      '<div class="sub" style="word-break:break-all" dir="ltr">' + esc(link) + '</div>' +
+      '<div class="btn-row" style="margin-top:10px"><button class="btn small" onclick="A.gCopy()">انسخ اللينك</button>' +
+      (g.is_admin ? '<button class="btn small ghost" onclick="A.gNewInvite()">لينك جديد</button>' : '') + '</div>' +
+      '<p class="muted" style="margin-top:8px;font-size:12px">أي حد يفتح اللينك يدخل الجروب. لو عملت لينك جديد، القديم بيقف.</p></div>' +
+    '<div class="card"><h3>الأعضاء</h3>' +
+      (g.members || []).map(m =>
+        '<div class="row" style="border:0;padding:8px 0">' +
+          avHtml(m.name || m.username, m.avatar, 'avatar sm') +
+          '<div class="grow" style="margin-inline-start:10px"><div class="title">' + esc(m.name || m.username) + (m.is_me ? ' (إنت)' : '') + '</div>' +
+          '<div class="sub">@' + esc(m.username) + ' · ' + (ROLE[m.role] || 'عضو') + '</div></div>' +
+          (m.role === 'owner' ? '' :
+            (g.is_admin && m.role === 'member' ? '<button class="btn small ghost" onclick="A.gRole(\'' + esc(m.username) + '\',\'admin\')">أدمن</button>' : '') +
+            (g.my_role === 'owner' && m.role === 'admin' ? '<button class="btn small ghost" onclick="A.gRole(\'' + esc(m.username) + '\',\'member\')">شيل الأدمن</button>' : '') +
+            ((g.is_admin && !(m.role === 'admin' && g.my_role !== 'owner')) ? '<button class="del" onclick="A.gRemove(\'' + esc(m.username) + '\')">شيل</button>' : '')) +
+        '</div>').join('') +
+      '<button class="btn ghost" style="margin-top:12px" onclick="A.gAddOpen()">ضيف أعضاء</button>' +
+      (S.gAdd ? '<div style="margin-top:10px"><input class="input" id="gAddUser" placeholder="@اليوزرنيم" dir="ltr">' +
+        '<button class="btn small" style="margin-top:8px" onclick="A.gAdd()">ضيف</button></div>' : '') +
+    '</div></div>';
+}
+async function viewJoinGroup(code){
+  let gid = null, err = '';
+  try { gid = await api.groupJoin(code); } catch(e){ err = e.message || 'اللينك مش شغال'; }
+  if (gid) { setTimeout(() => A.go('#/g/' + gid), 50); }
+  return '<div class="screen">' + topbar('<button class="icon-btn" onclick="A.go(\'#/chat\')">✕</button>') +
+    (gid ? '<div class="card empty"><div class="big">👥</div><h2>دخلت الجروب</h2><p class="muted">بنجهزهولك…</p></div>'
+         : '<div class="card empty"><div class="big">🔗</div><h2>مش عارفين ندخلك</h2><p class="muted">' + esc(err) + '</p></div>') + '</div>';
 }
 async function viewChatThread(id){
   let d = null;
@@ -3492,6 +3645,78 @@ const A = {
   async delMsg(id){ if (!confirm('تمسح الرسالة دي؟')) return; try { await api.deleteMessage(id); render(); } catch(e){ toast('مش عارفين نمسحها'); } },
 
   openMsg(id){ msgOpen(id); },
+  async gPhotoPick(ev){
+    const f = ev.target.files && ev.target.files[0];
+    if (!f) return;
+    try { const url = await api.uploadImage(await resizeImage(f, 600, 0.8)); S.gPhoto = url; render(); }
+    catch(e){ toast('مش عارفين نرفع الصورة'); }
+  },
+  async gCreate(){
+    const n = document.getElementById('gName');
+    S.gName = n ? n.value : '';
+    const picks = Array.from(document.querySelectorAll('.gpick')).filter(x => x.checked).map(x => x.value);
+    if (!String(S.gName).trim()) { toast('اكتب اسم الجروب'); return; }
+    try {
+      const id = await api.groupCreate(String(S.gName).trim(), S.gPhoto || null, picks);
+      S.gName = ''; S.gPhoto = null;
+      toast('الجروب اتعمل');
+      A.go('#/g/' + id);
+    } catch(e){ toast(e.message || 'مش عارفين نعمل الجروب'); }
+  },
+  async gSend(ev){
+    ev.preventDefault();
+    const f = ev.target, input = f.querySelector('input[name=body]');
+    const body = input.value.trim();
+    if (!body || !S.group) return false;
+    input.value = '';
+    try {
+      const m = await api.groupSend(S.group.id, body);
+      S.group.messages.push(m); S.group.lastId = m.id;
+      A.gAppend([m]);
+    } catch(e){ toast(e.message || 'مش عارفين نبعت'); input.value = body; }
+    return false;
+  },
+  gAppend(list){
+    const box = document.getElementById('chatBody');
+    if (!box || !list || !list.length) return;
+    const html = list.map(m =>
+      '<div class="crow ' + (m.mine ? 'mine' : '') + '"><div class="cmsg ' + (m.mine ? 'mine' : '') + '">' +
+      (m.mine ? '' : '<div class="csender">' + esc(m.sender || '') + '</div>') +
+      '<div class="ctext">' + esc(m.body) + '</div>' +
+      '<div class="ctime">' + chatTime(m.created_at) + (m.mine ? ' · اتبعتت' : '') + '</div></div></div>').join('');
+    const wasEmpty = box.querySelector('.muted');
+    if (wasEmpty) box.innerHTML = '';
+    box.insertAdjacentHTML('beforeend', html);
+    box.scrollTop = box.scrollHeight;
+  },
+  gCopy(){
+    if (!S.ginfo) return;
+    copyText('https://hamsaapp.duckdns.org/#/join-group/' + S.ginfo.invite_code);
+  },
+  async gNewInvite(){
+    if (!S.ginfo) return;
+    try { const c = await api.groupNewInvite(S.ginfo.id); S.ginfo.invite_code = c; toast('بقى فيه لينك جديد'); render(); }
+    catch(e){ toast(e.message || 'مش عارفين'); }
+  },
+  gAddOpen(){ S.gAdd = true; render(); },
+  async gAdd(){
+    if (!S.ginfo) return;
+    const el = document.getElementById('gAddUser');
+    const u = el ? el.value.trim() : '';
+    if (!u) { toast('اكتب اليوزرنيم'); return; }
+    try { await api.groupAdd(S.ginfo.id, [u]); S.gAdd = false; toast('اتضاف'); render(); }
+    catch(e){ toast(e.message || 'مش عارفين نضيف'); }
+  },
+  async gRole(username, role){
+    if (!S.ginfo) return;
+    try { await api.groupSetRole(S.ginfo.id, username, role); toast(role === 'admin' ? 'بقى أدمن' : 'بقى عضو'); render(); }
+    catch(e){ toast(e.message || 'مش مسموح'); }
+  },
+  async gRemove(username){
+    if (!S.ginfo) return;
+    try { await api.groupRemove(S.ginfo.id, username); toast('اتشال من الجروب'); render(); }
+    catch(e){ toast(e.message || 'مش مسموح'); }
+  },
   async chatWith(username){
     try { const id = await api.chatOpen(username); A.go('#/chat/' + id); }
     catch(e){ toast(e.message || 'مش عارفين نفتح الشات'); }
