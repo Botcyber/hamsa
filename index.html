@@ -637,6 +637,19 @@ body.theme-midnight .msg .status-cta .btn.small{background:#232746;color:#C7C3FF
 .cmsg .rx.add{border:1px solid var(--line);border-radius:9px;padding:1px 7px;line-height:1.6;font-size:11px;background:rgba(108,76,241,.05);color:var(--ink-3)}
 body.theme-midnight .cmsg .rx.add{background:#3A4066;border-color:#4A5183;color:#C9CDF0}
 .gtheme-midnight .cmsg .rx.add{background:#3A4066;border-color:#4A5183;color:#C9CDF0}
+
+/* ---------- message identity + delete ---------- */
+.cmsg .csender{display:flex;align-items:center;gap:5px;flex-wrap:wrap;font-size:11px;font-weight:800;opacity:.8;margin-bottom:4px}
+.cmsg .cuname{font-size:10px;font-weight:600;opacity:.65;direction:ltr}
+.cmsg .cdel{margin-inline-start:auto;background:transparent;border:0;color:inherit;opacity:.45;font-size:15px;line-height:1;padding:0 2px;cursor:pointer}
+.cmsg .cdel:active{opacity:.9}
+.cmsg.mine .csender{color:#fff;opacity:.95}
+.cmsg.gone{opacity:.7}
+.cmsg .gone-txt{font-style:italic;opacity:.7}
+.crow .cav{align-self:flex-end}
+.sheet-btns{display:flex;flex-direction:column;gap:10px}
+.sheet-btns .btn{width:100%}
+.achv-card.sheet{padding:20px 18px 16px}
 </style>
 </head>
 <body>
@@ -909,6 +922,10 @@ class LocalAPI {
   async groupJoin(){ throw new Error('الجروبات محتاجة اتصال بالسيرفر'); }
   async groupFetch(){ return { messages: [] }; }
   async groupSend(){ throw new Error('الجروبات محتاجة اتصال بالسيرفر'); }
+  async chatMsgDelete(){ throw new Error('الشات محتاج اتصال بالسيرفر'); }
+  async groupMsgDelete(){ throw new Error('الجروبات محتاجة اتصال بالسيرفر'); }
+  async chatDelete(){ throw new Error('الشات محتاج اتصال بالسيرفر'); }
+  async groupLeave(){ throw new Error('الجروبات محتاجة اتصال بالسيرفر'); }
   async chatList(){ return []; }
   async chatOpen(){ throw new Error('الشات محتاج اتصال بالسيرفر'); }
   async chatFetch(){ return { messages: [] }; }
@@ -1231,6 +1248,10 @@ class SupabaseAPI {
   async groupNewInvite(id){ return await this._req('/rest/v1/rpc/group_new_invite', { method: 'POST', body: { p_group: id } }); }
   async groupJoin(code){ return await this._req('/rest/v1/rpc/group_join', { method: 'POST', body: { p_code: code } }); }
   async groupFetch(id, after){ return await this._req('/rest/v1/rpc/group_fetch', { method: 'POST', body: { p_group: id, p_after: after || null } }); }
+  async chatMsgDelete(id, scope){ return await this._req('/rest/v1/rpc/chat_msg_delete', { method: 'POST', body: { p_id: id, p_scope: scope || 'me' } }); }
+  async groupMsgDelete(id, scope){ return await this._req('/rest/v1/rpc/group_msg_delete', { method: 'POST', body: { p_id: id, p_scope: scope || 'me' } }); }
+  async chatDelete(id){ return await this._req('/rest/v1/rpc/chat_delete', { method: 'POST', body: { p_chat: id } }); }
+  async groupLeave(id){ return await this._req('/rest/v1/rpc/group_leave', { method: 'POST', body: { p_group: id } }); }
   async groupSend(id, body){ return await this._req('/rest/v1/rpc/group_send', { method: 'POST', body: { p_group: id, p_body: body } }); }
   async chatList(){ try { return (await this._req('/rest/v1/rpc/chat_list', { method: 'POST', body: {} })) || []; } catch(e){ return []; } }
   async chatOpen(username){ return await this._req('/rest/v1/rpc/chat_open', { method: 'POST', body: { p_username: username } }); }
@@ -2392,12 +2413,53 @@ function chatAvatar(p){
 function chatName(p){
   return '<span class="cname' + nameFrameClass(p || {}) + userColorClass(p || {}) + '">' + esc((p && (p.name || p.username)) || '') + '</span>' + vBadge(p || {}) + titleChip(p || {});
 }
+function chatWho(o){
+  o = o || {};
+  return { name: o.name, username: o.username, avatar: o.avatar, verified: o.verified,
+           equipped_photo_frame: o.photo_frame, equipped_name_frame: o.name_frame,
+           equipped_title: o.title, username_color: o.color || o.user_color };
+}
+function msgRow(m, who, scope, canAll){
+  const del = !!m.deleted;
+  const avatar = chatAvatar(who);
+  const bubble = '<div class="cmsg' + (m.mine ? ' mine' : '') + (del ? ' gone' : '') + '" data-lp="msg" data-scope="' + scope + '" data-id="' + m.id + '" data-all="' + (canAll ? 1 : 0) + '">' +
+    '<div class="csender">' + chatName(who) +
+      '<span class="cuname" dir="ltr">@' + esc(who.username || '') + '</span>' +
+      '<button class="cdel" onclick="event.stopPropagation();A.lpOpen(\'' + scope + '\',' + m.id + ',' + (canAll ? 1 : 0) + ')" aria-label="خيارات">⋯</button></div>' +
+    (del ? '<div class="ctext gone-txt">اتمسحت الرسالة</div>' : '<div class="ctext">' + esc(m.body) + '</div>') +
+    '<div class="cfoot"><div class="ctime">' + chatTime(m.created_at) +
+      (m.mine ? (m.read ? ' · اتقرت' : ' · اتبعتت') : '') + '</div>' +
+      (del ? '' : reactChips(m.reactions, scope, m.id)) + '</div></div>';
+  return '<div class="crow' + (m.mine ? ' mine' : '') + '">' + (m.mine ? avatar + bubble : bubble + avatar) + '</div>';
+}
 function reactChips(list, scope, id){
   const arr = (list || []).filter(r => r && r.count > 0);
   return '<div class="rxs">' + arr.map(r =>
     '<span class="rx' + (r.mine ? ' mine' : '') + '">' + esc(r.emoji) + (r.count > 1 ? ' ' + r.count : '') + '</span>').join('') +
     '<button class="rx add" onclick="A.reactPick(\'' + scope + '\',' + id + ')">＋</button></div>';
 }
+
+/* ---------- long press ---------- */
+let _lpTimer = null, _lpFired = false;
+document.addEventListener('pointerdown', function(e){
+  const el = e.target.closest && e.target.closest('[data-lp]');
+  if (!el) return;
+  clearTimeout(_lpTimer);
+  _lpTimer = setTimeout(function(){
+    _lpTimer = null;
+    _lpFired = true;
+    const k = el.getAttribute('data-lp');
+    if (k === 'msg') A.lpOpen(el.getAttribute('data-scope'), Number(el.getAttribute('data-id')), el.getAttribute('data-all') === '1');
+    else if (k === 'row') A.chatMenu(el.getAttribute('data-kind'), el.getAttribute('data-id'), el.getAttribute('data-name') || '');
+    setTimeout(function(){ _lpFired = false; }, 700);
+  }, 520);
+});
+['pointerup', 'pointercancel', 'pointermove'].forEach(function(ev){
+  document.addEventListener(ev, function(){ if (_lpTimer) { clearTimeout(_lpTimer); _lpTimer = null; } }, true);
+});
+document.addEventListener('click', function(e){
+  if (_lpFired) { e.stopPropagation(); e.preventDefault(); }
+}, true);
 
 /* ---------- in-app confirm (بدون ديالوج المتصفح) ---------- */
 function confirmBox(opts){
@@ -2467,7 +2529,7 @@ async function viewChat(){
       '<input class="input" id="chatUser" placeholder="ابدأ شات: اكتب @اليوزرنيم" dir="ltr">' +
       '<button class="btn small" onclick="A.chatStart()">ابدأ</button></div>' +
     (rows.length ? rows.map(r =>
-      '<div class="row" onclick="A.go(\'' + (r.is_group ? '#/g/' : '#/chat/') + r.id + '\')" style="cursor:pointer;padding:12px 0">' +
+      '<div class="row" onclick="A.go(\'' + (r.is_group ? '#/g/' : '#/chat/') + r.id + '\')" data-lp="row" data-kind="' + (r.is_group ? 'group' : 'chat') + '" data-id="' + r.id + '" data-name="' + esc(r.name || r.username || '') + '" style="cursor:pointer;padding:12px 0">' +
         avHtml(r.name || r.username, r.photo || r.avatar, 'avatar sm') +
         '<div class="grow" style="margin-inline-start:10px;min-width:0">' +
           '<div class="title" style="display:flex;gap:6px;align-items:center">' + esc(r.name || r.username) +
@@ -2518,18 +2580,16 @@ async function viewGroupThread(id){
   if (!d || !d.id) return '<div class="screen">' + topbar('<button class="icon-btn" onclick="A.go(\'#/chat\')">✕</button>') +
     '<div class="card empty"><div class="big">👥</div><h2>الجروب مش موجود</h2></div></div>';
   S.group = { id: id, messages: d.messages || [], lastId: (d.messages && d.messages.length) ? d.messages[d.messages.length - 1].id : 0 };
+  S.group.me = chatWho(d.me || (S.me || {}));
   let day = '';
   const body = (d.messages || []).map(m => {
     const dd = chatDay(m.created_at);
     const sep = dd !== day ? '<div class="chat-day">' + dd + '</div>' : '';
     day = dd;
-    const who = { name: m.sender, username: m.sender_username, avatar: m.sender_avatar, verified: m.sender_verified, title: m.sender_title, photo_frame: m.sender_photo_frame };
-    return sep + '<div class="crow ' + (m.mine ? 'mine' : '') + '">' +
-      (m.mine ? '' : chatAvatar(who)) + '<div class="cmsg ' + (m.mine ? 'mine' : '') + '">' +
-      (m.mine ? '' : '<div class="csender">' + chatName(who) + '</div>') +
-      '<div class="ctext">' + esc(m.body) + '</div>' +
-      '<div class="cfoot"><div class="ctime">' + chatTime(m.created_at) + (m.mine ? ' · اتبعتت' : '') + '</div>' +
-      reactChips(m.reactions, 'group', m.id) + '</div></div></div>';
+    const who = m.mine ? S.group.me : chatWho({ name: m.sender, username: m.sender_username, avatar: m.sender_avatar,
+      verified: m.sender_verified, title: m.sender_title, photo_frame: m.sender_photo_frame,
+      name_frame: m.sender_name_frame, color: m.sender_color });
+    return sep + msgRow(m, who, 'group', m.mine);
   }).join('');
   return '<div class="screen chat-screen' + (d.theme ? ' gtheme-' + d.theme : '') + '">' +
     '<div class="chat-head"><button class="icon-btn" onclick="A.go(\'#/chat\')">‹</button>' +
@@ -2557,12 +2617,14 @@ async function viewGroupInfo(id){
       (g.description ? '<p class="gdesc">' + esc(g.description) + '</p>' : '') +
       '<div class="sub">' + (g.members || []).length + ' عضو</div></div>' +
     (g.locked
-      ? '<div class="card"><h3>الدخول</h3><p class="muted" style="margin:0">الجروب ده مقفول: مفيش لينك دعوة ومحدش يقدر يدخل. الأعضاء اللي جواه بس هما اللي بيشوفوه.</p></div>'
-      : '<div class="card"><h3>لينك الدعوة</h3>' +
+      ? (g.my_role === 'owner'
+          ? '<div class="card"><h3>الدخول</h3><p class="muted" style="margin:0">الجروب ده مقفول: مفيش لينك دعوة ومحدش يقدر يدخل. الأعضاء اللي جواه بس هما اللي بيشوفوه.</p></div>'
+          : '')
+      : (g.my_role !== 'owner' ? '' : '<div class="card"><h3>لينك الدعوة</h3>' +
         '<div class="sub" style="word-break:break-all" dir="ltr">' + esc(link) + '</div>' +
         '<div class="btn-row" style="margin-top:10px"><button class="btn small" onclick="A.gCopy()">انسخ اللينك</button>' +
         (g.is_admin ? '<button class="btn small ghost" onclick="A.gNewInvite()">لينك جديد</button>' : '') + '</div>' +
-        '<p class="muted" style="margin-top:8px;font-size:12px">أي حد يفتح اللينك يدخل الجروب. لو عملت لينك جديد، القديم بيقف.</p></div>') +
+        '<p class="muted" style="margin-top:8px;font-size:12px">أي حد يفتح اللينك يدخل الجروب. لو عملت لينك جديد، القديم بيقف.</p></div>')) +
     (g.is_admin ? '<div class="card"><h3>ثيم الجروب</h3><div class="chip-list">' +
       THEMES.map(t => '<button class="chip ' + ((g.theme || 'default') === t.id ? 'on' : '') + '" onclick="A.gTheme(\'' + t.id + '\')">' + t.label + '</button>').join('') +
       '</div></div>' : '') +
@@ -2596,17 +2658,16 @@ async function viewChatThread(id){
   if (!d || !d.id) return '<div class="screen">' + topbar('<button class="icon-btn" onclick="A.go(\'#/chat\')">✕</button>') +
     '<div class="card empty"><div class="big">💬</div><h2>الشات مش موجود</h2></div></div>';
   S.chat = { id: id, messages: d.messages || [], lastId: (d.messages && d.messages.length) ? d.messages[d.messages.length - 1].id : 0 };
+  S.chat.peer = chatWho({ name: d.name, username: d.username, avatar: d.avatar, verified: d.verified,
+    title: d.title, photo_frame: d.photo_frame, name_frame: d.name_frame, user_color: d.user_color });
+  S.chat.me = chatWho(d.me || (S.me || {}));
   let day = '';
   const body = (d.messages || []).map(m => {
     const dd = chatDay(m.created_at);
     const sep = dd !== day ? '<div class="chat-day">' + dd + '</div>' : '';
     day = dd;
-    return sep + '<div class="crow ' + (m.mine ? 'mine' : '') + '"><div class="cmsg ' + (m.mine ? 'mine' : '') + '">' +
-      '<div class="ctext">' + esc(m.body) + '</div>' +
-      '<div class="cfoot"><div class="ctime">' + chatTime(m.created_at) + (m.mine ? (m.read ? ' · اتقرت' : ' · اتبعتت') : '') + '</div>' +
-      reactChips(m.reactions, 'chat', m.id) + '</div></div></div>';
+    return sep + msgRow(m, m.mine ? S.chat.me : S.chat.peer, 'chat', m.mine);
   }).join('');
-  S.chat.peer = { name: d.name, username: d.username, avatar: d.avatar, verified: d.verified, title: d.title, photo_frame: d.photo_frame, name_frame: d.name_frame, user_color: d.user_color };
   return '<div class="screen chat-screen">' +
     '<div class="chat-head"><button class="icon-btn" onclick="A.go(\'#/chat\')">‹</button>' +
       '<a href="#/u/' + encodeURIComponent(d.username) + '" style="display:flex;gap:8px;align-items:center;text-decoration:none;color:inherit">' +
@@ -3872,15 +3933,59 @@ const A = {
   gAppend(list){
     const box = document.getElementById('chatBody');
     if (!box || !list || !list.length) return;
-    const html = list.map(m =>
-      '<div class="crow ' + (m.mine ? 'mine' : '') + '"><div class="cmsg ' + (m.mine ? 'mine' : '') + '">' +
-      (m.mine ? '' : '<div class="csender">' + esc(m.sender || '') + '</div>') +
-      '<div class="ctext">' + esc(m.body) + '</div>' +
-      '<div class="ctime">' + chatTime(m.created_at) + (m.mine ? ' · اتبعتت' : '') + '</div></div></div>').join('');
+    const html = list.map(m => msgRow(m, m.mine ? (S.group.me || chatWho(S.me || {})) : chatWho(S.chat && S.chat.peer), 'group', m.mine)).join('');
     const wasEmpty = box.querySelector('.muted');
     if (wasEmpty) box.innerHTML = '';
     box.insertAdjacentHTML('beforeend', html);
     box.scrollTop = box.scrollHeight;
+  },
+  lpOpen(scope, id, canAll){
+    const old = document.getElementById('msgsheet'); if (old) old.remove();
+    const box = document.createElement('div');
+    box.id = 'msgsheet'; box.className = 'achv-back';
+    box.innerHTML = '<div class="achv-card sheet" style="text-align:center">' +
+      '<h3 style="margin:0 0 4px">الرسالة</h3>' +
+      '<p class="muted" style="margin:0 0 14px;font-size:12px">اختار تعمل إيه</p>' +
+      '<div class="sheet-btns">' +
+        '<button class="btn ghost" onclick="A.msgDel(\'' + scope + '\',' + id + ',\'me\')">حذف عندي</button>' +
+        (canAll ? '<button class="btn danger" onclick="A.msgDel(\'' + scope + '\',' + id + ',\'all\')">حذف عند الكل</button>' : '') +
+        '<button class="btn ghost" onclick="A.sheetClose()">إلغاء</button>' +
+      '</div></div>';
+    document.body.appendChild(box);
+  },
+  sheetClose(){ const b = document.getElementById('msgsheet'); if (b) b.remove(); },
+  async msgDel(scope, id, which){
+    A.sheetClose();
+    const ok = await confirmBox({
+      icon: '🗑️',
+      title: which === 'all' ? 'تحذف عند الكل؟' : 'تحذف عندك؟',
+      body: which === 'all'
+        ? 'الرسالة هتتشال عندك وعند الطرف التاني (وكل أعضاء الجروب لو جروب).'
+        : 'الرسالة هتتشال من عندك بس، وهتفضل عند الطرف التاني.',
+      ok: 'احذف'
+    });
+    if (!ok) return;
+    try {
+      if (scope === 'chat') await api.chatMsgDelete(id, which); else await api.groupMsgDelete(id, which);
+      toast(which === 'all' ? 'اتمسحت عند الكل' : 'اتمسحت عندك');
+      render();
+    } catch(e){ toast(e.message || 'مش عارفين نحذف'); }
+  },
+  async chatMenu(kind, id, name){
+    const ok = await confirmBox({
+      icon: '🗑️',
+      title: kind === 'group' ? 'تحذف الجروب من شاتاتك؟' : 'تحذف الشات ده؟',
+      body: kind === 'group'
+        ? ('«' + (name || 'الجروب') + '» هيتشال من قايمة شاتاتك نهائي، وهتخرج منه.')
+        : ('الشات' + (name ? ' مع ' + name : '') + ' هيتشال من قايمة شاتاتك نهائي.'),
+      ok: 'احذف'
+    });
+    if (!ok) return;
+    try {
+      if (kind === 'group') await api.groupLeave(id); else await api.chatDelete(id);
+      toast('اتحذف');
+      A.go('#/chat'); render();
+    } catch(e){ toast(e.message || 'مش عارفين نحذف'); }
   },
   gCopy(){
     if (!S.ginfo) return;
