@@ -2098,7 +2098,6 @@ async function viewHome(){
   S.unread = unread;
   const latest = msgs.slice(0, 2);
   try { S.ncount = await api.notificationsCount(); } catch(e){ S.ncount = 0; }
-  if (pushState() === 'granted' && !S.pushOn) { Promise.resolve(ensurePush()).catch(function(){}); }
   const qc = await quizCount();
   const tile = (href, icon, title, sub, cls) =>
     '<button class="tile" onclick="A.go(\'' + href + '\')"><span class="ti ' + (cls || '') + '">' + icon + '</span>' +
@@ -2110,7 +2109,6 @@ async function viewHome(){
       '<button class="icon-btn" onclick="A.go(\'#/me\')" style="padding:0;overflow:hidden">' + (me.avatar_url ? '<img src="' + esc(me.avatar_url) + '" style="width:100%;height:100%;object-fit:cover">' : esc(me.display_name.charAt(0))) + '</button></div>') +
     '<div class="home-head"><h1>أهلًا ' + esc(me.display_name) + '</h1>' +
     '<p class="muted">لينك واحد، وأي حد يفتحه يبعتلك اللي في نفسه من غير اسم.</p></div>' +
-    pushCard() +
     '<div class="search-row" style="margin:0 0 12px">' +
       '<button class="input search-fake" onclick="A.goSearch()" type="button" style="text-align:start;cursor:pointer">دوّر على حد بالاسم أو @اليوزرنيم</button>' +
       '<button class="btn small" type="button" onclick="A.goSearch()">بحث</button></div>' +
@@ -2759,7 +2757,6 @@ async function viewMe(){
       '<div class="stat"><b>' + (S.stats.tests_started || 0) + '</b><span>بدأوا اختبار</span></div>' +
       '<div class="stat"><b>' + (S.stats.views_today || 0) + '</b><span>النهاردة</span></div>' +
       '</div><p class="muted" style="margin-top:10px;font-size:12px">أرقام بس، من غير أي أسماء.</p></div>' : '') +
-    '<div class="card flat"><div class="row" onclick="A.pushAsk()" style="cursor:pointer"><div class="grow"><div class="title">إشعارات الموبايل</div><div class="sub">' + (pushState() === 'granted' ? 'مفعّلة · الرسايل توصلك في شريط الإشعارات' : pushState() === 'denied' ? 'مقفولة من إعدادات المتصفح' : pushState() === 'unsupported' ? 'المتصفح ده مش بيدعم الإشعارات' : 'مقفولة · دوس لتفعيلها') + '</div></div><div style="color:var(--ink-3)">‹</div></div></div>' +
     '<div class="card flat"><div class="row" onclick="A.go(\'#/bag\')" style="cursor:pointer"><div class="grow"><div class="title">حقيبتك</div><div class="sub">الألقاب وإطارات الصورة والاسم ولون اليوزرنيم</div></div><div style="color:var(--ink-3)">‹</div></div></div>' +
     '<div class="card flat"><div class="row" onclick="A.go(\'#/subscribe\')" style="cursor:pointer"><div class="grow"><div class="title">الاشتراك</div><div class="sub">الباقات والمزايا · فضي وذهبي وبلاتيني</div></div><div style="color:var(--ink-3)">‹</div></div></div>' +
     '<div class="card"><h3>مزايا باقتك</h3>' +
