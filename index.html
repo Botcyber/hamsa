@@ -2074,8 +2074,13 @@ async function viewInbox(){
   S.unread = msgs.filter(m => !m.read_at).length;
   return '<div class="screen">' + topbar('<button class="icon-btn" onclick="A.go(\'#/safety\')" title="الإبلاغات والحجب">' + IC.shield + '</button>') +
     '<h1 style="font-size:24px">رسايلي</h1>' +
-    '<p class="muted">' + (msgs.length ? msgCount(msgs.filter(m => m.kind !== 'system').length) + '، كلهم من غير اسم.' +
-      (msgs.some(m => m.kind === 'system') ? ' ومعاهم رسايل من همسة.' : '') : 'كل اللي حد هيبعتهولك هيبان هنا.') + '</p>' +
+    '<p class="muted">' + (function(){
+      const anon = msgs.filter(m => m.kind !== 'system').length;
+      const sys = msgs.length - anon;
+      if (!msgs.length) return 'كل اللي حد هيبعتهولك هيبان هنا.';
+      if (!anon) return 'مفيش رسايل من الناس لسه، ومعاك ' + msgCount(sys) + ' من همسة.';
+      return msgCount(anon) + '، كلهم من غير اسم.' + (sys ? ' ومعاهم رسايل من همسة.' : '');
+    })() + '</p>' +
     (msgs.length ? msgs.map(m => msgCard(m, false)).join('') :
       '<div class="card flat empty"><div class="big">💌</div><div>لسه مفيش رسايل</div><p class="muted" style="margin-top:10px">ابعت لينك صفحتك لأصحابك وهما هيبدأوا يبعتوا.</p><button class="btn" style="margin-top:8px" onclick="A.share(\'' + esc(profileUrl(S.me.username)) + '\')">شارك صفحتك</button></div>') +
     '</div>';
