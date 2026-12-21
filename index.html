@@ -2687,9 +2687,10 @@ async function viewGroupInfo(id){
     '<div class="card"><h3>الأعضاء</h3>' +
       (g.members || []).map(m =>
         '<div class="row" style="border:0;padding:8px 0">' +
+          '<a href="#/u/' + encodeURIComponent(m.username) + '" style="display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit;flex:1;min-width:0" onclick="event.stopPropagation()">' +
           chatAvatar(m) +
           '<div class="grow" style="margin-inline-start:10px"><div class="title">' + chatName(m) + (m.is_me ? ' (إنت)' : '') + '</div>' +
-          '<div class="sub">@' + esc(m.username) + ' · ' + (ROLE[m.role] || 'عضو') + '</div></div>' +
+          '<div class="sub">@' + esc(m.username) + ' · ' + (ROLE[m.role] || 'عضو') + '</div></div></a>' +
           (m.role === 'owner' ? '' :
             (g.is_admin && m.role === 'member' ? '<button class="btn small ghost" onclick="A.gRole(\'' + esc(m.username) + '\',\'admin\')">أدمن</button>' : '') +
             (g.my_role === 'owner' && m.role === 'admin' ? '<button class="btn small ghost" onclick="A.gRole(\'' + esc(m.username) + '\',\'member\')">شيل الأدمن</button>' : '') +
@@ -4313,6 +4314,6 @@ window.A = A;
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxxwunz6';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxxwyu1a';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
 </body>
 </html>
