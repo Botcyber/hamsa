@@ -798,6 +798,11 @@ class LocalAPI {
     this.db.messages.forEach(m => { if (m.to_user === me.id && !m.read_at) m.read_at = now(); });
     save(this.db);
   }
+  async markMessageRead(id){
+    const me = await this.me(); if (!me || !id) return;
+    const m = this.db.messages.find(x => x.id === id && x.to_user === me.id);
+    if (m && !m.read_at) { m.read_at = now(); save(this.db); }
+  }
   async deleteMessage(id){
     const me = await this.me(); if (!me) return;
     this.db.messages = this.db.messages.filter(m => !(m.id === id && m.to_user === me.id));
@@ -1192,6 +1197,10 @@ class SupabaseAPI {
   async markAllRead(){
     const s = await this._ensure(); if (!s) return;
     await this._req('/rest/v1/messages?to_user=eq.' + s.user.id + '&read_at=is.null', { method: 'PATCH', raw: true, body: { read_at: new Date().toISOString() } });
+  }
+  async markMessageRead(id){
+    const s = await this._ensure(); if (!s || !id) return;
+    await this._req('/rest/v1/messages?id=eq.' + encodeURIComponent(id) + '&to_user=eq.' + s.user.id, { method: 'PATCH', raw: true, body: { read_at: new Date().toISOString() } });
   }
   async deleteMessage(id){
     await this._req('/rest/v1/messages?id=eq.' + encodeURIComponent(id), { method: 'DELETE', raw: true });
@@ -1916,7 +1925,6 @@ async function render(){
   app.innerHTML = html + (NAV_ROUTES.includes(r.name) && S.me ? nav(r.name) : '');
   window.scrollTo(0, 0);
   if (S.me) setTimeout(maybeAchievements, 700);
-  if (r.name === 'inbox' && S.unread) { S.unread = 0; try { await api.markAllRead(); } catch(e){} }
 }
 
 function nav(active){
@@ -2007,6 +2015,19 @@ function viewAuth(mode){
     '</div>';
 }
 
+/* ---------- unread badge on the bell ---------- */
+function bellBadgeHtml(){
+  const n = S.ncount || 0;
+  return '<span class="badge" id="bellBadge"' + (n > 0 ? '' : ' style="display:none"') + '>' + (n > 9 ? '9+' : n) + '</span>';
+}
+function syncBellBadge(){
+  const el = document.getElementById('bellBadge');
+  if (!el) return;
+  const n = S.ncount || 0;
+  el.textContent = n > 9 ? '9+' : String(n);
+  el.style.display = n > 0 ? '' : 'none';
+}
+
 /* ---------- home (signed in) ---------- */
 async function viewHome(){
   const me = S.me;
@@ -2024,7 +2045,7 @@ async function viewHome(){
   return '<div class="screen">' +
     topbar('<div class="head-actions">' +
       '<button class="icon-btn env" onclick="A.go(\'#/notifications\')" aria-label="الإشعارات" title="الإشعارات">' + IC.mail +
-      ((S.ncount || 0) > 0 ? '<span class="badge">' + ((S.ncount > 9) ? '9+' : S.ncount) + '</span>' : '') + '</button>' +
+      bellBadgeHtml() + '</button>' +
       '<button class="icon-btn" onclick="A.go(\'#/me\')" style="padding:0;overflow:hidden">' + (me.avatar_url ? '<img src="' + esc(me.avatar_url) + '" style="width:100%;height:100%;object-fit:cover">' : esc(me.display_name.charAt(0))) + '</button></div>') +
     '<div class="home-head"><h1>أهلًا ' + esc(me.display_name) + '</h1>' +
     '<p class="muted">لينك واحد، وأي حد يفتحه يبعتلك اللي في نفسه من غير اسم.</p></div>' +
@@ -2098,6 +2119,7 @@ async function viewNotifications(){
   try { cases = await api.myReportCases(); } catch(e){ cases = []; }
   S.msgs = all;
   S.unread = all.filter(m => !m.read_at).length;
+  try { S.ncount = await api.notificationsCount(); } catch(e){}
   // الإشعارات بس هي اللي بتتشال بعد 7 أيام. الرسايل نفسها بتفضل في رسايلي.
   const cutoff = Date.now() - 7 * 86400000;
   const msgs = all.filter(m => new Date(m.created_at).getTime() >= cutoff);
@@ -2126,6 +2148,12 @@ async function viewNotifications(){
 function msgOpen(id){
   const m = (S.msgs || []).find(x => x.id === id);
   if (!m) return;
+  if (!m.read_at) {
+    m.read_at = new Date().toISOString();
+    S.ncount = Math.max(0, (S.ncount || 0) - 1);
+    syncBellBadge();
+    Promise.resolve(api.markMessageRead(id)).catch(function(){});
+  }
   const old = document.getElementById('msgmodal'); if (old) old.remove();
   const isSys = m.kind === 'system';
   const box = document.createElement('div');
@@ -2693,6 +2721,7 @@ const A = {
   copy(u){ copyText(u); },
   share(u, t){ shareLink(u, t); },
   sentAgain(){ S.publicSent = null; render(); },
+  syncBellBadge(){ syncBellBadge(); },
 
   async auth(ev, mode){
     ev.preventDefault();
