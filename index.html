@@ -1,0 +1,1849 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>همسة — رسايل من غير اسم واختبارات</title>
+<meta name="description" content="همسة: رسايل مجهولة، واختبارات للصداقة والأخوات والأهل والشلة والزمايل واللي بتحبه." />
+<meta name="theme-color" content="#F4F1FF" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="همسة" />
+<link rel="apple-touch-icon" href="icon-192.png" />
+<link rel="icon" href="icon-192.png" />
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Noto+Color+Emoji&display=swap" rel="stylesheet" />
+<style>*,*::before,*::after{box-sizing:border-box}
+:root{
+  --bg:#F4F1FF; --bg2:#FFF7FB;
+  --ink:#171233; --ink-2:#5C5580; --ink-3:#8F89AC;
+  --card:#FFFFFF; --line:#ECE7FB;
+  --brand:#6C4CF1; --brand-2:#F45B8A; --brand-soft:#EFEAFE;
+  --ok:#12A67A; --warn:#E8853D; --bad:#E0455F;
+  --r-lg:26px; --r-md:18px; --r-sm:12px;
+  --shadow:0 10px 30px rgba(70,45,150,.10);
+  --shadow-sm:0 4px 14px rgba(70,45,150,.07);
+  --nav-h:76px;
+}
+html,body{margin:0;padding:0}
+body{
+  font-family:'Cairo','Noto Color Emoji','Noto Kufi Arabic','Segoe UI',system-ui,sans-serif;
+  background:var(--bg); color:var(--ink);
+  -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+  min-height:100dvh; overflow-x:hidden;
+}
+body::before{
+  content:''; position:fixed; inset:-20% -10% auto -10%; height:70vh; z-index:-1;
+  background:
+    radial-gradient(45% 55% at 80% 0%, rgba(244,91,138,.20), transparent 70%),
+    radial-gradient(50% 60% at 10% 10%, rgba(108,76,241,.22), transparent 70%);
+  filter:blur(6px);
+}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit}
+.app{max-width:520px;margin:0 auto;padding:18px 18px calc(var(--nav-h) + 26px);min-height:100dvh}
+.app.no-nav{padding-bottom:26px}
+.screen{animation:rise .28s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+.topbar{display:flex;align-items:center;gap:12px;margin:6px 0 18px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:900;font-size:20px;letter-spacing:-.2px}
+.brand .dot{width:34px;height:34px;border-radius:12px;background:linear-gradient(135deg,var(--brand),var(--brand-2));display:grid;place-items:center;color:#fff;font-size:18px;box-shadow:0 6px 16px rgba(108,76,241,.35)}
+.topbar .spacer{flex:1}
+.icon-btn{width:42px;height:42px;border-radius:14px;border:1px solid var(--line);background:#fff;display:grid;place-items:center;font-size:18px;cursor:pointer;box-shadow:var(--shadow-sm);color:var(--ink)}
+.icon-btn:active{transform:scale(.96)}
+
+h1{font-size:28px;line-height:1.35;margin:0 0 8px;font-weight:900;letter-spacing:-.4px}
+h2{font-size:20px;margin:0 0 10px;font-weight:800}
+h3{font-size:16px;margin:0 0 6px;font-weight:700}
+p{margin:0 0 12px;color:var(--ink-2);line-height:1.8;font-size:15px}
+.muted{color:var(--ink-3);font-size:13.5px;line-height:1.7}
+.center{text-align:center}
+.section-title{display:flex;align-items:center;justify-content:space-between;margin:26px 4px 12px}
+.section-title h2{margin:0;font-size:17px}
+.section-title .link{color:var(--brand);font-weight:700;font-size:13.5px;cursor:pointer}
+
+.card{background:var(--card);border-radius:var(--r-lg);padding:18px;box-shadow:var(--shadow);border:1px solid rgba(255,255,255,.7)}
+.card + .card{margin-top:14px}
+.card.flat{box-shadow:var(--shadow-sm)}
+.card.tint{background:linear-gradient(160deg,#fff,#FBF8FF)}
+
+.btn{
+  display:flex;align-items:center;justify-content:center;gap:8px;width:100%;
+  border:0;border-radius:16px;padding:15px 18px;font-size:16px;font-weight:800;
+  background:linear-gradient(135deg,var(--brand),var(--brand-2));color:#fff;
+  box-shadow:0 10px 22px rgba(108,76,241,.30);cursor:pointer;
+  transition:transform .12s ease, opacity .12s ease;
+}
+.btn:active{transform:scale(.985)}
+.btn:disabled{opacity:.55;box-shadow:none;cursor:default}
+.btn.ghost{background:#fff;color:var(--ink);border:1.5px solid var(--line);box-shadow:none}
+.btn.soft{background:var(--brand-soft);color:var(--brand);box-shadow:none}
+.btn.small{padding:11px 14px;font-size:14px;border-radius:13px;width:auto}
+.btn.danger{background:#FDECEF;color:var(--bad);box-shadow:none}
+.btn-row{display:flex;gap:10px;margin-top:12px}
+.btn-row .btn{width:auto;flex:1}
+
+.field{margin-bottom:14px}
+.field label{display:block;font-size:13.5px;font-weight:700;color:var(--ink-2);margin-bottom:7px}
+.input,textarea.input,select.input{
+  width:100%;border:1.5px solid var(--line);background:#FBFAFF;border-radius:15px;
+  padding:14px 15px;font-size:16px;font-family:inherit;color:var(--ink);outline:none;
+  transition:border-color .15s, background .15s;
+}
+.input:focus{border-color:var(--brand);background:#fff}
+textarea.input{resize:vertical;min-height:104px;line-height:1.7}
+.hint{font-size:12.5px;color:var(--ink-3);margin-top:6px}
+.err{background:#FDECEF;color:#B0233B;border-radius:12px;padding:10px 12px;font-size:13.5px;margin-bottom:12px;font-weight:600}
+
+.avatar{width:56px;height:56px;border-radius:20px;display:grid;place-items:center;font-weight:900;font-size:22px;color:#fff;background:linear-gradient(135deg,var(--brand),var(--brand-2));flex:none}
+.avatar.sm{width:42px;height:42px;border-radius:14px;font-size:17px}
+.avatar.lg{width:78px;height:78px;border-radius:26px;font-size:30px}
+.avatar.g2{background:linear-gradient(135deg,#2BB3A3,#5B8DEF)}
+.avatar.g3{background:linear-gradient(135deg,#F2994A,#EB5757)}
+.avatar.g4{background:linear-gradient(135deg,#9B51E0,#56CCF2)}
+.avatar.g5{background:linear-gradient(135deg,#F2C94C,#F2994A)}
+
+.row{display:flex;align-items:center;gap:13px;padding:13px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .grow{flex:1;min-width:0}
+.row .title{font-weight:700;font-size:15.5px;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .sub{font-size:13px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.badge{min-width:22px;height:22px;padding:0 7px;border-radius:11px;background:var(--brand-2);color:#fff;font-size:12px;font-weight:800;display:grid;place-items:center}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:999px;background:var(--brand-soft);color:var(--brand);font-size:12.5px;font-weight:800}
+.pill.green{background:#E6F7F1;color:var(--ok)}
+.pill.amber{background:#FFF2E4;color:var(--warn)}
+.pill.gray{background:#F1EFF7;color:var(--ink-3)}
+
+.msg{background:#fff;border-radius:20px;padding:15px 16px;box-shadow:var(--shadow-sm);border:1px solid var(--line);margin-bottom:12px;position:relative}
+.msg.new{border-color:#E2D9FF;background:linear-gradient(160deg,#fff,#FCFAFF)}
+.msg .body{font-size:15.5px;line-height:1.85;color:var(--ink);white-space:pre-wrap;word-break:break-word}
+.msg .meta{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:12px;color:var(--ink-3)}
+.msg .del{margin-inline-start:auto;background:none;border:0;color:var(--ink-3);font-size:13px;cursor:pointer;padding:4px}
+.msg .newdot{width:8px;height:8px;border-radius:4px;background:var(--brand-2);display:inline-block}
+
+.linkbox{display:flex;gap:8px;align-items:center;background:#F7F5FF;border:1.5px dashed #DAD2FA;border-radius:15px;padding:11px 12px;margin-top:12px}
+.linkbox .url{flex:1;font-size:12.5px;color:var(--brand);font-weight:700;direction:ltr;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.stat{background:#fff;border-radius:18px;padding:13px 10px;text-align:center;box-shadow:var(--shadow-sm);border:1px solid var(--line)}
+.stat b{display:block;font-size:22px;font-weight:900;letter-spacing:-.5px}
+.stat span{font-size:11.5px;color:var(--ink-3);font-weight:700}
+
+.hero{padding:14px 4px 4px}
+.hero h1 span{background:linear-gradient(120deg,var(--brand),var(--brand-2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .art{margin:18px 0 6px;display:grid;place-items:center}
+.bubble{position:relative;width:100%;max-width:330px;aspect-ratio:1/.78;border-radius:30px;background:linear-gradient(150deg,#EDE7FF,#FFE9F1);display:grid;place-items:center;overflow:hidden;box-shadow:var(--shadow)}
+.bubble .b1,.bubble .b2,.bubble .b3{position:absolute;background:#fff;border-radius:18px;box-shadow:0 8px 20px rgba(90,60,180,.12);padding:12px 14px;font-size:13px;font-weight:700;color:var(--ink-2);animation:float 4s ease-in-out infinite}
+.bubble .b1{top:14%;right:8%}
+.bubble .b2{top:44%;left:6%;animation-delay:.7s}
+.bubble .b3{bottom:12%;right:16%;animation-delay:1.4s}
+.bubble .heart{font-size:46px}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;justify-content:center;pointer-events:none}
+.nav-inner{pointer-events:auto;width:100%;max-width:520px;margin:0 14px 14px;background:rgba(255,255,255,.92);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:22px;box-shadow:0 -2px 24px rgba(70,45,150,.10);display:flex;padding:8px;gap:4px}
+.nav a{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 4px;border-radius:16px;color:var(--ink-3);font-size:11px;font-weight:700;position:relative}
+.nav a .ic{font-size:19px;line-height:1}
+.nav a.active{background:var(--brand-soft);color:var(--brand)}
+.nav a .dotb{position:absolute;top:6px;left:calc(50% - 16px);width:8px;height:8px;border-radius:4px;background:var(--brand-2)}
+
+.empty{text-align:center;padding:34px 18px;color:var(--ink-3)}
+.empty .big{font-size:40px;margin-bottom:8px}
+.toast{position:fixed;left:50%;bottom:calc(var(--nav-h) + 24px);transform:translate(-50%,20px);background:#1D1738;color:#fff;padding:12px 18px;border-radius:14px;font-size:14px;font-weight:700;opacity:0;pointer-events:none;transition:.25s;z-index:99;max-width:88vw;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.progress{height:7px;border-radius:4px;background:#EDE9FA;overflow:hidden;margin:10px 0 4px}
+.progress i{display:block;height:100%;background:linear-gradient(90deg,var(--brand),var(--brand-2));border-radius:4px;transition:width .3s}
+.opt{display:flex;align-items:center;gap:11px;width:100%;text-align:right;background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:14px 15px;font-size:15px;font-weight:600;color:var(--ink);cursor:pointer;margin-bottom:10px;transition:.15s}
+.opt:hover{border-color:#D9CFFB}
+.opt.sel{border-color:var(--brand);background:#F8F5FF;box-shadow:0 0 0 3px rgba(108,76,241,.10)}
+.opt .k{width:26px;height:26px;border-radius:9px;background:var(--brand-soft);color:var(--brand);display:grid;place-items:center;font-size:12.5px;font-weight:900;flex:none}
+.opt.right{border-color:#BDEBD9;background:#F2FBF7}
+.opt.wrong{border-color:#F7C9D2;background:#FEF5F7}
+.score{font-size:56px;font-weight:900;letter-spacing:-2px;line-height:1;background:linear-gradient(120deg,var(--brand),var(--brand-2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.divider{height:1px;background:var(--line);margin:16px 0}
+.share-row{display:flex;gap:10px;margin-top:12px}
+.share-row .btn{flex:1}
+.chip-list{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chip{padding:9px 13px;border-radius:12px;background:#F7F5FF;border:1.5px solid var(--line);font-size:13px;font-weight:700;color:var(--ink-2);cursor:pointer}
+.chip.on{background:var(--brand-soft);border-color:#D6C9FF;color:var(--brand)}
+.skel{background:linear-gradient(90deg,#F1EEFB,#F8F6FF,#F1EEFB);background-size:200% 100%;animation:sh 1.2s infinite;border-radius:14px}
+@keyframes sh{0%{background-position:0 0}100%{background-position:-200% 0}}
+.footer-note{text-align:center;font-size:11.5px;color:var(--ink-3);margin-top:26px;line-height:1.9}
+.soon{display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,#FFF6FA,#F5F1FF);border:1.5px dashed #E4DBFB;border-radius:20px;padding:16px;margin-top:12px}
+.soon .big{font-size:26px}
+.tabs{display:flex;gap:6px;background:#EFEBFB;border-radius:14px;padding:5px;margin-bottom:16px}
+.tabs button{flex:1;border:0;background:none;padding:9px;border-radius:10px;font-size:13.5px;font-weight:800;color:var(--ink-3);cursor:pointer}
+.tabs button.on{background:#fff;color:var(--brand);box-shadow:var(--shadow-sm)}
+@media (min-width:560px){ .app{padding-top:26px} }
+
+/* ---------- svg icons ---------- */
+.ic svg{width:21px;height:21px;display:block}
+.brand .dot svg{width:19px;height:19px}
+.avatar svg{width:23px;height:23px}
+.avatar.sm svg{width:19px;height:19px}
+.avatar.lg svg{width:34px;height:34px}
+.icon-btn svg{width:20px;height:20px}
+.bubble .heart svg{width:52px;height:52px;color:var(--brand);stroke-width:1.6}
+.row .avatar svg,.msg svg{display:block}
+
+/* recovery code */
+.codebox{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:24px;font-weight:900;letter-spacing:2px;
+  color:var(--brand);background:#F7F5FF;border:1.5px dashed #DAD2FA;border-radius:16px;padding:18px 10px;user-select:all}
+
+/* v1.3: photos, catalog, wall, composer */
+.avatar.has-img{padding:0;overflow:hidden;background:#EEE9FF}
+.avatar img{width:100%;height:100%;object-fit:cover;display:block}
+.av-wrap{position:relative;width:fit-content}
+.av-cam{position:absolute;inset-inline-end:-4px;bottom:-4px;width:34px;height:34px;border-radius:50%;
+  background:#fff;box-shadow:var(--shadow-sm);display:flex;align-items:center;justify-content:center;
+  font-size:16px;cursor:pointer;border:1px solid var(--line)}
+.cat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 8px}
+.cat{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:start;background:#fff;border:1px solid var(--line);
+  border-radius:18px;padding:14px 12px;box-shadow:var(--shadow-sm);cursor:pointer;font-family:inherit}
+.cat .ce{font-size:22px}
+.cat b{font-size:14px;font-weight:800;color:var(--ink)}
+.cat .cd{font-size:11.5px;color:var(--ink-3);line-height:1.5}
+.emoji-row{display:flex;gap:6px;overflow-x:auto;padding:10px 2px 4px;margin-top:6px}
+.emoji-row .em{background:#F7F5FF;border:1px solid var(--line);border-radius:12px;font-size:18px;line-height:1;
+  padding:7px 9px;cursor:pointer}
+.send-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px}
+.attach{display:inline-flex;align-items:center;gap:6px;background:#F7F5FF;border:1.5px dashed #DAD2FA;border-radius:14px;
+  padding:9px 12px;font-size:13px;font-weight:700;color:var(--brand);cursor:pointer}
+.check{display:flex;align-items:flex-start;gap:8px;font-size:12.5px;color:var(--ink-2);margin-top:12px;line-height:1.6}
+.check input{margin-top:3px;accent-color:var(--brand)}
+.preview{position:relative;margin-top:10px;border-radius:16px;overflow:hidden;border:1px solid var(--line)}
+.preview img{width:100%;display:block;max-height:260px;object-fit:cover}
+.preview .x{position:absolute;top:8px;inset-inline-end:8px;background:rgba(0,0,0,.55);color:#fff;border:0;border-radius:50%;
+  width:28px;height:28px;font-size:14px;cursor:pointer}
+.msg-img{margin-top:8px;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+.msg-img img{width:100%;display:block;max-height:320px;object-fit:cover}
+.wall-card{padding:16px}
+.wall-body{font-size:15.5px;line-height:1.9;white-space:pre-wrap;word-break:break-word}
+.wall-meta{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:12px;color:var(--ink-3);font-weight:700}
+.av-dot{width:26px;height:26px;border-radius:50%;background:var(--brand-soft);color:var(--brand);display:flex;align-items:center;
+  justify-content:center;font-size:12px;font-weight:900;overflow:hidden}
+.av-dot img{width:100%;height:100%;object-fit:cover}
+
+/* v1.3 polish */
+.wall-card{text-align:start}
+.wall-body{text-align:start}
+.msg .body{text-align:start}
+.card h3{margin-bottom:6px}
+.hero h1{line-height:1.35}
+.section-title{margin-top:22px}
+
+/* v1.3.1 home polish */
+.home-head{margin:2px 0 14px}
+.home-head h1{font-size:26px;margin:0 0 6px;letter-spacing:-.4px}
+.home-head p{margin:0;font-size:13.5px;line-height:1.7}
+.link-hero{padding:16px}
+.lh-top{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+.lh-txt{min-width:0;display:flex;flex-direction:column;gap:2px}
+.lh-txt b{font-size:14px}
+.lh-txt span{font-size:11.5px;color:var(--ink-3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}
+.link-hero .linkbox{margin-top:10px}
+.link-hero .share-row{margin-top:12px;gap:8px}
+.link-hero .share-row .btn{flex:1;padding:11px 8px;font-size:13.5px}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.tile{display:flex;flex-direction:column;align-items:center;gap:6px;background:#fff;border:1px solid var(--line);
+  border-radius:18px;padding:14px 8px;box-shadow:var(--shadow-sm);cursor:pointer;font-family:inherit}
+.tile .ti{width:38px;height:38px;border-radius:13px;display:grid;place-items:center;background:var(--brand-soft);color:var(--brand)}
+.tile .ti svg{width:19px;height:19px}
+.tile .ti.g2{background:#E7F6F3;color:#12907A}
+.tile .ti.g3{background:#FDECEF;color:#E0455F}
+.tile .ti.g4{background:#EEF1FE;color:#4B62D8}
+.tile b{font-size:12.5px;font-weight:800;color:var(--ink)}
+.tile span{font-size:10.5px;color:var(--ink-3);text-align:center;line-height:1.4}
+.icon-btn img{border-radius:inherit}
+
+/* v1.3.2 anonymous tag + sent state */
+.anon-row{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.anon-tag{display:inline-flex;align-items:center;gap:6px;background:var(--brand-soft);color:var(--brand);
+  font-size:11.5px;font-weight:800;padding:5px 11px;border-radius:999px;letter-spacing:.2px}
+.anon-tag svg{width:13px;height:13px;stroke-width:2.1}
+.anon-new{background:#FDECEF;color:#E0455F;font-size:10.5px;font-weight:800;padding:3px 8px;border-radius:999px}
+.sent-card{text-align:center;padding:30px 20px 24px}
+.sent-check{width:74px;height:74px;border-radius:50%;background:#E7F7F0;color:#12A67A;display:grid;place-items:center;
+  margin:0 auto 16px;animation:pop .45s cubic-bezier(.2,1.4,.4,1) both}
+.sent-check svg{width:36px;height:36px;stroke-width:2.6}
+@keyframes pop{from{transform:scale(.5);opacity:0}to{transform:scale(1);opacity:1}}
+.sent-card h2{font-size:22px;margin:0 0 8px}
+.sent-line{margin:0 0 6px;font-size:14.5px;color:var(--ink-2)}
+.sent-line b{color:var(--ink);font-weight:800}
+.sent-note{font-size:12.5px;color:var(--ink-3);margin-bottom:20px;line-height:1.7}
+</style>
+</head>
+<body>
+<div id="app" class="app"></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script>window.HAMSA_CONFIG = {"appName":"همسة","supabaseUrl":"https://nhwxyyqwpvpimobqpmaa.supabase.co","supabaseAnonKey":"sb_publishable_B0_HFSZiJOO9bxDJj5LBeg_qfJTHk7j","publicBase":""};</script>
+<script>/* بنك أسئلة اختبار الصداقة */
+window.HAMSA_QUESTIONS = [
+  { q: "لو صحابي اتأخروا عليّا نص ساعة، بعمل إيه؟", options: ["أستنى وأضحك عادي", "أزعل وأقولهم بصراحة", "أمشي وأسيبهم", "أقعد أتريق عليهم طول اليوم"] },
+  { q: "أكتر حاجة بتعصبني في الناس؟", options: ["الكذب", "التبطيل والمواعيد", "الكلام من ورا الضهر", "اللي بيتكلم ومش بيسمع"] },
+  { q: "لو معايا يوم فاضي لوحدي، بعمله إيه؟", options: ["أنام طول اليوم", "أخرج أتمشى لوحدي", "أقعد على الموبايل", "أذاكر أو أشتغل على حاجة"] },
+  { q: "أكتر حاجة بتحسسني إني مبسوط؟", options: ["فلوس", "أصحابي", "إني أعمل حاجة أنا شاطر فيها", "أكل حلو"] },
+  { q: "لو حد زعّلني، بتصرف إزاي؟", options: ["بسكت وباكل في نفسي", "بتكلم في ساعتها", "ببعد فترة وبعدها أرجع", "بنسى بسرعة"] },
+  { q: "أنا في القعدة بكون إيه؟", options: ["اللي بيتكلم كتير", "اللي بيسمع أكتر", "اللي بيضحّك الناس", "اللي قاعد في نص القعدة وخلاص"] },
+  { q: "أكتر نوع أفلام/مسلسلات بتابعه؟", options: ["أكشن", "كوميدي", "دراما", "رعب أو جريمة"] },
+  { q: "لو صحابي اختلفوا معايا في رأي، بعمل إيه؟", options: ["بتمسك في رأيي", "بسمع وبغيّر رأيي لو اقتنعت", "بسكت وأنا زعلان", "بخليهم يقتنعوا برأيي"] },
+  { q: "الحاجة اللي مستحيل أتنازل عنها؟", options: ["احترامي", "وقتي", "أصحابي", "شغلي أو دراستي"] },
+  { q: "أكتر حاجة بتخوفني؟", options: ["إني أفشل", "إني أخسر اللي بحبهم", "الكلام قدام الناس", "المجهول والوحدة"] },
+  { q: "لو كسبت مبلغ كبير، أول حاجة بعملها إيه؟", options: ["أسافر", "أساعد أهلي", "أشتري حاجة نفسي فيها", "أحوشه"] },
+  { q: "إيه أكتر حاجة الناس بتغلط فيها فيّ؟", options: ["إنهم بيفتكروني زعلان", "إنهم بيفتكروني ساهل", "إنهم بيفتكروني مش بسمع", "إنهم بيفتكروني دايماً مشغول"] },
+  { q: "أنا بفضّل أصحاب إزاي؟", options: ["اللي بيتكلموا صريح", "اللي بيفهموا من غير كلام", "اللي بيهزروا دايماً", "اللي بيساندوا في الشدة"] },
+  { q: "لو صحابي عملوا خطة ومش عاجباني، بعمل إيه؟", options: ["أقولهم وأقترح غيرها", "أمشي معاهم برضه", "أعتذر ومروحش", "أقعد وأنا مش مبسوط"] },
+  { q: "أكتر حاجة بتخليكي/بتخليك تثق في حد؟", options: ["إنه بيحفظ السر", "إنه موجود في وقت الزنقة", "إنه صريح معايا", "إنه مبيوعدش كتير"] },
+  { q: "الوقت المفضل عندي في اليوم؟", options: ["الصبح", "العصر", "بالليل", "بعد نص الليل"] }
+];
+
+;
+/* كتالوج الاختبارات — كل نوع بيستخدم نفس المحرك (إنشاء، لينك، إجابات، نتيجة) */
+(function () {
+  const F = window.HAMSA_QUESTIONS || [];
+  window.HAMSA_TESTS = [
+    {
+      id: 'friendship', emoji: '💜', name: 'اختبار الصداقة',
+      desc: 'شوف مين من صحابك بيعرفك بجد', title: 'اختبار الصداقة', questions: F
+    },
+    {
+      id: 'siblings', emoji: '👭', name: 'اختبار الأخوات',
+      desc: 'إنت وأخوك أو أختك — مين فيكم فاهم التاني؟', title: 'اختبار الأخوات',
+      questions: [
+        { q: 'لما نتخانق، مين بيبدأ يصالح؟', options: ['أنا دايماً', 'هو/هي', 'بنقعد كتير ونرجع لوحدنا', 'محدش بيصالح ومحدش بيسيب'] },
+        { q: 'أكتر حاجة بنتخانق عليها؟', options: ['الموبايل', 'الأكل', 'الهدوم', 'مين بيشيل شغل البيت'] },
+        { q: 'لما تحتاج حاجة ومش عايز تقول لأهلك، بتروح لمين؟', options: ['أخويا/أختي', 'صاحبي', 'بخبيها في نفسي', 'بقول لأمي في الآخر'] },
+        { q: 'أكتر حاجة بتعملوها مع بعض؟', options: ['نتفرج على حاجة', 'نضحك على الناس', 'نخرج', 'نتخانق وخلاص'] },
+        { q: 'لو أخوك الكبير زعّلك، بتعمل إيه؟', options: ['بقول لماما', 'بسكت وأنا زعلان', 'برد عليه في ساعتها', 'بنسى بعد ساعة'] },
+        { q: 'أخوك الصغير بيعمل حاجة غلط، بتعمل إيه؟', options: ['أغطيه', 'أقول لأمي', 'أعنّفه', 'أساعده يصلّحها'] },
+        { q: 'مين بياخد حاجتك من غير ما يسأل؟', options: ['أخويا/أختي', 'ماما', 'بابا', 'محدش'] },
+        { q: 'لما حد يسألك عن أخوك، بتقول إيه؟', options: ['أغلى حد عندي', 'مجنون بس بحبه', 'مش طايقين بعض', 'مش بنتكلم كتير'] }
+      ]
+    },
+    {
+      id: 'parents', emoji: '🏠', name: 'اختبار الأهل',
+      desc: 'أهلك فاهمينك ولا لسه؟', title: 'اختبار الأهل',
+      questions: [
+        { q: 'لما تعمل حاجة غلط، أهلك بيعرفوا إزاي؟', options: ['بحكيلهم أنا', 'بيحسوا من تصرفاتي', 'حد يقولهم', 'مبيعرفوش'] },
+        { q: 'أكتر حاجة أهلك بيقلقوا منها؟', options: ['الموبايل والنت', 'الخروج بالليل', 'الدراسة', 'الصحاب'] },
+        { q: 'لما تزعل، بتروح لمين؟', options: ['ماما', 'بابا', 'أخويا/أختي', 'بقعد لوحدي'] },
+        { q: 'أكتر حاجة بتعملها مع أهلك؟', options: ['نتفرج على حاجة', 'نسهر ونتكلم', 'نخرج نأكل', 'مفيش وقت'] },
+        { q: 'أهلك بيوصفوك إزاي؟', options: ['الهادي', 'المشاغب', 'اللي بيسأل كتير', 'اللي بيعمل اللي هو عايزه'] },
+        { q: 'لو أهلك قالوا لأ على حاجة إنت عايزها؟', options: ['بسكت وأعملها برضه', 'بحاول أقنعهم', 'بزعل وأقعد في أوضتي', 'بقتنع وأنا مش مقتنع'] },
+        { q: 'أكتر حاجة بتعملها عشان أهلك؟', options: ['أساعد في البيت', 'أذاكر', 'أشوف طلباتهم', 'بحاول أبقى موجود'] },
+        { q: 'لو اتخانقت معاهم، بترجع إمتى؟', options: ['في نفس اليوم', 'بعد يومين', 'لما يحتاجوني', 'بعد ما حد يصالحني'] }
+      ]
+    },
+    {
+      id: 'squad', emoji: '🎉', name: 'اختبار الشلة',
+      desc: 'الشلة عارفة عنك قد إيه؟', title: 'اختبار الشلة',
+      questions: [
+        { q: 'في الشلة انت مين؟', options: ['اللي بيجمعنا', 'اللي بيعمل بلان', 'اللي بيسمع', 'اللي بيسيب كل فترة'] },
+        { q: 'الشلة بتعمل إيه أكتر حاجة؟', options: ['قعدة على قهوة', 'خروجة', 'أونلاين طول اليوم', 'سفر لو في فرصة'] },
+        { q: 'لما حد في الشلة يزعل منك؟', options: ['بكلمه على طول', 'بستنى هو يبدأ', 'بسأل صحابنا', 'مش بيفرق معايا'] },
+        { q: 'أكتر حاجة بتضايقك في القعدة؟', options: ['حد بيتكلم عن حد', 'حد بيمسك الموبايل', 'حد بيتأخر', 'حد مبيجيش'] },
+        { q: 'لو الشلة عملوا بلان وإنت مش قادر؟', options: ['بقولهم على طول', 'بوعد وأعتذر في الآخر', 'بقعد ساكت', 'بروح برضه'] },
+        { q: 'مين بيدفع الحساب؟', options: ['بالتبادل', 'اللي عنده', 'دايماً نفس الشخص', 'بنتقاسم'] },
+        { q: 'لو صاحبك في الشلة محتاج فلوس؟', options: ['أديله', 'أسأله كام وأديله', 'أقول مش معايا', 'أشوف حد تاني'] },
+        { q: 'الشلة بتعرف عنك إيه؟', options: ['كل حاجة', 'اللي بحكيه بس', 'تقريباً مفيش', 'أكتر من أهلي'] }
+      ]
+    },
+    {
+      id: 'work', emoji: '💼', name: 'اختبار الزمايل',
+      desc: 'زمايلك في الشغل أو الكلية عارفينك؟', title: 'اختبار الزمايل',
+      questions: [
+        { q: 'في الشغل أو الكلية انت مين؟', options: ['اللي بيسأل عن كل حاجة', 'اللي بيخلص بدري', 'اللي بيساعد الناس', 'اللي بيمشي في حاله'] },
+        { q: 'لما حد يطلب منك حاجة مش شغلك؟', options: ['بعملها', 'بقول مش شغلي', 'بعملها وأزعل', 'بساعد لو فاضي'] },
+        { q: 'أكتر حاجة بتضايقك؟', options: ['الاجتماعات الفارغة', 'اللي بياخد الكريدت', 'المواعيد', 'الشغل الزيادة'] },
+        { q: 'لو حد من الزمايل غلط في حقك؟', options: ['بكلمه لوحده', 'بقول للمدير', 'بسكت', 'برد عليه قدام الناس'] },
+        { q: 'بتشرب إيه في الشغل؟', options: ['قهوة كتير', 'شاي', 'مية وخلاص', 'حاجة ساقعة'] },
+        { q: 'الشغل بتحبه؟', options: ['بحبه', 'بحبه بس مرهق', 'بعمله عشان لازم', 'بدور على غيره'] },
+        { q: 'أحسن حاجة حصلتلك في الشغل؟', options: ['ترقية أو شكر', 'إني اتعلمت حاجة', 'صحاب', 'مفيش لسه'] },
+        { q: 'لو مديرك قال رأيه في شغلك؟', options: ['بسمع وأصلح', 'بزعل', 'بدافع عن نفسي', 'بطنش'] }
+      ]
+    },
+    {
+      id: 'love', emoji: '❤️', name: 'اختبار اللي بتحبه',
+      desc: 'اللي في قلبك بيعرفك ولا بيخمّن؟', title: 'اختبار اللي بتحبه',
+      questions: [
+        { q: 'أول حاجة لفتتك فيه؟', options: ['ضحكته', 'كلامه', 'طريقة تعامله مع الناس', 'شكله'] },
+        { q: 'لما بتزعل، هو بيعمل إيه؟', options: ['بيسأل وبيقعد معايا', 'بيسيبني لوحدي', 'بيضحكني', 'مش بيعرف'] },
+        { q: 'أكتر حاجة بتخليك مبسوط معاه؟', options: ['إننا نتكلم', 'إننا نسكت', 'نخرج', 'إنه يفتكرني'] },
+        { q: 'أكتر حاجة بتتخانقوا عليها؟', options: ['الوقت', 'الغيرة', 'الكلام مع ناس تانية', 'حاجات صغيرة'] },
+        { q: 'مين بيقول «بحبك» أكتر؟', options: ['أنا', 'هو', 'بنقولها بالتبادل', 'مبنقولهاش'] },
+        { q: 'لو حصلت مشكلة كبيرة بينكم؟', options: ['بنتكلم على طول', 'بناخد وقت', 'حد يتوسط', 'بنكبر الموضوع'] },
+        { q: 'إيه الحاجة اللي نفسك تغيرها فيه؟', options: ['العصبية', 'النسيان', 'الكلام القليل', 'مفيش'] },
+        { q: 'شايف نفسك معاه بعد ٥ سنين؟', options: ['أيوة أكيد', 'أتمنى', 'مش متأكد', 'لأ'] }
+      ]
+    }
+  ];
+  window.HAMSA_TEST_BY_ID = (id) => window.HAMSA_TESTS.find(t => t.id === id) || window.HAMSA_TESTS[0];
+})();
+
+;
+/* ============ Local demo backend (no server) ============
+   Same interface as SupabaseAPI. Used when no backend is configured,
+   so the app can be tried offline and rendered for screenshots. */
+(function(){
+const KEY = 'hamsa_local_v1';
+const uid = () => 'l_' + Math.random().toString(36).slice(2, 10);
+const now = () => new Date().toISOString();
+const Q = () => window.HAMSA_QUESTIONS;
+
+function seed(){
+  const qs = Q().slice(0, 8).map((q, i) => ({ q: q.q, options: q.options, answer: (i * 3 + 1) % 4 }));
+  return {
+    users: [
+      { id: 'l_sheko', username: 'sheko', display_name: 'شيكو', bio: 'لو عايز تقولي حاجة ومش قادر، ابعتها هنا.', password: 'demo1234', created_at: now() },
+      { id: 'l_nour', username: 'nour', display_name: 'نور', bio: 'أنا نور ✨', password: 'demo1234', created_at: now() },
+      { id: 'l_omar', username: 'omar', display_name: 'عمر', bio: '', password: 'demo1234', created_at: now() }
+    ],
+    messages: [
+      { id: uid(), to_user: 'l_sheko', body: 'انت من أحسن الناس اللي عرفتهم بجد، ومش بقولك كده عشان مجاملة.', created_at: new Date(Date.now() - 36e5 * 2).toISOString(), read_at: null },
+      { id: uid(), to_user: 'l_sheko', body: 'في حاجة صغيرة كنت عايز أقولها من زمان: ضحكتك بتغيّر يوم حد.', created_at: new Date(Date.now() - 36e5 * 20).toISOString(), read_at: null },
+      { id: uid(), to_user: 'l_sheko', body: 'كنت بزعل منك مرة بس معدتش أفتكر ليه 😅', created_at: new Date(Date.now() - 36e5 * 52).toISOString(), read_at: new Date().toISOString() }
+    ],
+    quizzes: [
+      { id: 'q_demo1', owner: 'l_nour', title: 'اختبار الصداقة — نور', questions: qs, created_at: now() }
+    ],
+    attempts: [
+      { id: uid(), quiz_id: 'q_demo1', guesser_name: 'منة', answers: [1,1,0,1,1,1,0,1], score: 6, total: 8, created_at: new Date(Date.now() - 36e5 * 6).toISOString() },
+      { id: uid(), quiz_id: 'q_demo1', guesser_name: 'أحمد', answers: [1,0,0,1,1,1,1,1], score: 5, total: 8, created_at: new Date(Date.now() - 36e5 * 30).toISOString() }
+    ],
+    session: null
+  };
+}
+function load(){
+  try { const raw = localStorage.getItem(KEY); if (raw) return JSON.parse(raw); } catch(e){}
+  const db = seed(); save(db); return db;
+}
+function save(db){ try { localStorage.setItem(KEY, JSON.stringify(db)); } catch(e){} }
+
+class LocalAPI {
+  constructor(){ this.db = load(); }
+  _u(id){ return this.db.users.find(u => u.id === id) || null; }
+  _pub(u){ return u ? { id: u.id, username: u.username, display_name: u.display_name, bio: u.bio } : null; }
+
+  async init(){ await wait(60); }
+  async me(){
+    const s = this.db.session; if (!s) return null;
+    return this._pub(this._u(s.userId));
+  }
+  async signUp({ username, displayName, password }){
+    username = String(username || '').toLowerCase().trim();
+    if (!/^[a-z0-9_]{3,20}$/.test(username)) throw new Error('الاسم لازم يكون حروف إنجليزي وأرقام، من 3 لـ 20 حرف');
+    if (this.db.users.some(u => u.username === username)) throw new Error('الاسم ده محجوز، جرّب غيره');
+    if (!password || password.length < 6) throw new Error('كلمة السر لازم 6 حروف على الأقل');
+    const u = { id: uid(), username, display_name: (displayName || '').trim() || username, bio: '', password, created_at: now() };
+    this.db.users.push(u); this.db.session = { userId: u.id }; save(this.db);
+    return this._pub(u);
+  }
+  async signIn({ username, password }){
+    username = String(username || '').toLowerCase().trim();
+    const u = this.db.users.find(x => x.username === username);
+    if (!u || u.password !== password) throw new Error('الاسم أو كلمة السر غلط');
+    this.db.session = { userId: u.id }; save(this.db);
+    return this._pub(u);
+  }
+  async setRecovery(code){
+    const me = await this.me(); if (!me) return;
+    this.db.recovery = this.db.recovery || {};
+    this.db.recovery[me.id] = String(code || '').toUpperCase();
+    save(this.db);
+  }
+  async resetPassword({ username, code, password }){
+    if (!password || password.length < 6) throw new Error('كلمة السر لازم ٦ حروف على الأقل');
+    const u = (this.db.users || []).find(x => x.username === String(username || '').toLowerCase().trim());
+    if (!u) throw new Error('الاسم أو الكود غلط');
+    this.db.recovery = this.db.recovery || {};
+    if ((this.db.recovery[u.id] || '') !== String(code || '').toUpperCase()) throw new Error('الاسم أو الكود غلط');
+    u.password = password; save(this.db);
+  }
+  async signOut(){ this.db.session = null; save(this.db); }
+  async getProfile(username){
+    const u = this.db.users.find(x => x.username === String(username || '').toLowerCase());
+    return u ? this._pub(u) : null;
+  }
+  async updateProfile({ displayName, bio }){
+    const me = await this.me(); if (!me) throw new Error('لازم تدخل الأول');
+    const u = this._u(me.id);
+    if (displayName !== undefined) u.display_name = String(displayName).trim().slice(0, 40) || u.username;
+    if (bio !== undefined) u.bio = String(bio).trim().slice(0, 160);
+    save(this.db); return this._pub(u);
+  }
+  async uploadImage(blob){
+    const fr = new FileReader();
+    const url = await new Promise((res, rej) => { fr.onload = () => res(fr.result); fr.onerror = rej; fr.readAsDataURL(blob); });
+    return url;
+  }
+  async uploadAvatar(blob){ return await this.uploadImage(blob); }
+  async wall(){
+    return (this.db.messages || []).filter(m => m.public_at).sort((a, b) => (a.public_at < b.public_at ? 1 : -1))
+      .map(m => { const p = (this.db.profiles || []).find(x => x.id === m.to_user) || {}; return { id: m.id, body: m.body, image_url: m.image_url, created_at: m.public_at, to_name: p.display_name, to_user: p.username, to_avatar: p.avatar_url }; });
+  }
+  async publishMessage(id){
+    const me = await this.me(); if (!me) return;
+    const m = (this.db.messages || []).find(x => x.id === id && x.to_user === me.id);
+    if (m && m.public_ok) { m.public_at = now(); save(this.db); }
+  }
+  async unpublishMessage(id){
+    const me = await this.me(); if (!me) return;
+    const m = (this.db.messages || []).find(x => x.id === id && x.to_user === me.id);
+    if (m) { m.public_at = null; save(this.db); }
+  }
+  async sendMessage({ toUserId, body, senderToken, imageUrl, publicOk }){
+    body = String(body || '').trim();
+    if (body.length < 1) throw new Error('اكتب حاجة الأول');
+    if (body.length > 500) throw new Error('الرسالة طويلة أوي، 500 حرف بحد أقصى');
+    this.db.blocked = this.db.blocked || [];
+    if (senderToken && this.db.blocked.some(b => b.owner === toUserId && b.token === senderToken)) throw new Error('مش قادرين نبعت الرسالة دي');
+    this.db.messages.push({ id: uid(), to_user: toUserId, body, sender_token: senderToken || null, created_at: now(), read_at: null,
+      image_url: imageUrl || null, public_ok: !!publicOk, public_at: null });
+    save(this.db); return true;
+  }
+  async listMessages(){
+    const me = await this.me(); if (!me) return [];
+    return this.db.messages.filter(m => m.to_user === me.id).sort((a, b) => b.created_at.localeCompare(a.created_at));
+  }
+  async markAllRead(){
+    const me = await this.me(); if (!me) return;
+    this.db.messages.forEach(m => { if (m.to_user === me.id && !m.read_at) m.read_at = now(); });
+    save(this.db);
+  }
+  async deleteMessage(id){
+    const me = await this.me(); if (!me) return;
+    this.db.messages = this.db.messages.filter(m => !(m.id === id && m.to_user === me.id));
+    save(this.db);
+  }
+  async createQuiz({ title, questions, kind }){
+    const me = await this.me(); if (!me) throw new Error('لازم تدخل الأول');
+    const q = { id: uid(), owner: me.id, title: String(title || 'اختبار الصداقة').slice(0, 60), questions, created_at: now() };
+    this.db.quizzes.push(q); save(this.db); return q.id;
+  }
+  async listQuizzes(){
+    const me = await this.me(); if (!me) return [];
+    return this.db.quizzes.filter(q => q.owner === me.id).sort((a, b) => b.created_at.localeCompare(a.created_at))
+      .map(q => ({ id: q.id, title: q.title, created_at: q.created_at, count: q.questions.length,
+        attempts: this.db.attempts.filter(a => a.quiz_id === q.id).length }));
+  }
+  async getQuizPublic(id){
+    const q = this.db.quizzes.find(x => x.id === id); if (!q) return null;
+    const o = this._u(q.owner);
+    return { id: q.id, title: q.title, owner_name: o ? o.display_name : 'حد', owner_username: o ? o.username : '',
+      questions: q.questions.map(x => ({ q: x.q, options: x.options })) };
+  }
+  async submitAttempt({ quizId, name, answers }){
+    const q = this.db.quizzes.find(x => x.id === quizId); if (!q) throw new Error('الاختبار مش موجود');
+    let score = 0; const correct = q.questions.map((x, i) => { const ok = Number(answers[i]) === Number(x.answer); if (ok) score++; return ok; });
+    this.db.attempts.push({ id: uid(), quiz_id: quizId, guesser_name: String(name || 'حد').slice(0, 40), answers, score, total: q.questions.length, created_at: now() });
+    save(this.db);
+    return { score, total: q.questions.length, correct };
+  }
+  async getQuizResults(id){
+    const me = await this.me(); const q = this.db.quizzes.find(x => x.id === id);
+    if (!q || !me || q.owner !== me.id) return null;
+    return { quiz: { id: q.id, title: q.title }, attempts: this.db.attempts.filter(a => a.quiz_id === id).sort((a, b) => b.created_at.localeCompare(a.created_at)) };
+  }
+  async deleteQuiz(id){
+    const me = await this.me(); if (!me) return;
+    this.db.quizzes = this.db.quizzes.filter(q => !(q.id === id && q.owner === me.id));
+    this.db.attempts = this.db.attempts.filter(a => a.quiz_id !== id);
+    save(this.db);
+  }
+
+  /* ---------- safety ---------- */
+  async reportMessage(id){
+    const me = await this.me(); if (!me) return;
+    const m = this.db.messages.find(x => x.id === id && x.to_user === me.id);
+    if (m) { m.reported_at = now(); save(this.db); }
+  }
+  async listReports(){
+    const me = await this.me(); if (!me) return [];
+    return this.db.messages.filter(m => m.to_user === me.id && m.reported_at);
+  }
+  async listBlocked(){
+    const me = await this.me(); if (!me) return [];
+    this.db.blocked = this.db.blocked || [];
+    return this.db.blocked.filter(b => b.owner === me.id);
+  }
+  async unblockSender(token){
+    const me = await this.me(); if (!me || !token) return;
+    this.db.blocked = (this.db.blocked || []).filter(b => !(b.owner === me.id && b.token === token));
+    save(this.db);
+  }
+  async blockSender(id, token){
+    const me = await this.me(); if (!me) return;
+    if (!token) return;
+    this.db.blocked = this.db.blocked || [];
+    if (!this.db.blocked.some(b => b.owner === me.id && b.token === token)) this.db.blocked.push({ owner: me.id, token });
+    this.db.messages = this.db.messages.filter(m => !(m.id === id && m.to_user === me.id));
+    save(this.db);
+  }
+  /* ---------- couples ---------- */
+  async createCouple({ title, questions, answers }){
+    const me = await this.me(); if (!me) throw new Error('لازم تدخل الأول');
+    this.db.couples = this.db.couples || []; this.db.coupleAnswers = this.db.coupleAnswers || [];
+    const c = { id: 'c_' + uid(), owner: me.id, title: String(title || 'المرتبطين').slice(0, 60), questions, owner_answers: answers, created_at: now() };
+    this.db.couples.push(c); save(this.db); return c.id;
+  }
+  async listCouples(){
+    const me = await this.me(); if (!me) return [];
+    this.db.couples = this.db.couples || []; this.db.coupleAnswers = this.db.coupleAnswers || [];
+    return this.db.couples.filter(c => c.owner === me.id).map(c => {
+      const as = this.db.coupleAnswers.filter(a => a.couple_id === c.id);
+      return { id: c.id, title: c.title, created_at: c.created_at, count: c.questions.length,
+        answers_count: as.length, best: as.length ? Math.max.apply(null, as.map(a => a.score)) : null };
+    }).sort((a, b) => b.created_at.localeCompare(a.created_at));
+  }
+  async getCouplePublic(id){
+    this.db.couples = this.db.couples || [];
+    const c = this.db.couples.find(x => x.id === id); if (!c) return null;
+    const o = this._u(c.owner);
+    return { id: c.id, title: c.title, owner_name: o ? o.display_name : 'حد', owner_username: o ? o.username : '',
+      questions: c.questions.map(x => ({ q: x.q, options: x.options })) };
+  }
+  async submitCoupleAnswers({ id, name, answers }){
+    this.db.couples = this.db.couples || []; this.db.coupleAnswers = this.db.coupleAnswers || [];
+    const c = this.db.couples.find(x => x.id === id); if (!c) throw new Error('الدعوة مش موجودة');
+    let score = 0; const matches = c.questions.map((q, i) => { const ok = Number(answers[i]) === Number(c.owner_answers[i]); if (ok) score++; return ok; });
+    this.db.coupleAnswers.push({ id: uid(), couple_id: id, name: String(name || 'حد').slice(0, 40), answers, score, total: c.questions.length, created_at: now() });
+    save(this.db);
+    const o = this._u(c.owner);
+    return { score, total: c.questions.length, matches, owner_name: o ? o.display_name : 'حد' };
+  }
+  async getCoupleResults(id){
+    const me = await this.me(); this.db.couples = this.db.couples || []; this.db.coupleAnswers = this.db.coupleAnswers || [];
+    const c = this.db.couples.find(x => x.id === id);
+    if (!c || !me || c.owner !== me.id) return null;
+    return { couple: { id: c.id, title: c.title }, answers: this.db.coupleAnswers.filter(a => a.couple_id === id).sort((a, b) => b.created_at.localeCompare(a.created_at)) };
+  }
+  async deleteCouple(id){
+    const me = await this.me(); if (!me) return;
+    this.db.couples = (this.db.couples || []).filter(c => !(c.id === id && c.owner === me.id));
+    this.db.coupleAnswers = (this.db.coupleAnswers || []).filter(a => a.couple_id !== id);
+    save(this.db);
+  }
+}
+function wait(ms){ return new Promise(r => setTimeout(r, ms)); }
+window.LocalAPI = LocalAPI;
+})();
+
+;
+/* ============ Supabase backend ============
+   Auth + Postgres over the REST API, no SDK needed.
+   Usernames map to an internal email so people never have to give one. */
+(function(){
+const SKEY = 'hamsa_session_v1';
+
+class SupabaseAPI {
+  constructor(cfg){
+    this.url = String(cfg.supabaseUrl || '').replace(/\/+$/, '');
+    this.key = cfg.supabaseAnonKey || '';
+    this.session = this._read();
+  }
+  _read(){ try { return JSON.parse(localStorage.getItem(SKEY) || 'null'); } catch(e){ return null; } }
+  _write(s){ this.session = s; try { s ? localStorage.setItem(SKEY, JSON.stringify(s)) : localStorage.removeItem(SKEY); } catch(e){} }
+  _email(username){ return String(username).toLowerCase().trim() + '@users.hamsa.app'; }
+
+  async _req(path, { method = 'GET', body, auth = true, raw = false, base } = {}){
+    const headers = { apikey: this.key, 'Content-Type': 'application/json' };
+    const tok = auth && this.session ? this.session.access_token : this.key;
+    headers.Authorization = 'Bearer ' + tok;
+    if (method === 'POST' && !raw) headers.Prefer = 'return=representation';
+    const res = await fetch((base || this.url) + path, { method, headers, body: body ? JSON.stringify(body) : undefined });
+    const text = await res.text();
+    let data = null; try { data = text ? JSON.parse(text) : null; } catch(e){ data = text; }
+    if (!res.ok) {
+      const msg = (data && (data.msg || data.message || data.error_description || data.error)) || ('خطأ ' + res.status);
+      const err = new Error(translate(msg)); err.status = res.status; err.data = data; throw err;
+    }
+    return data;
+  }
+  _sessionFrom(data){
+    if (!data || !data.access_token) return null;
+    const s = { access_token: data.access_token, refresh_token: data.refresh_token,
+      expires_at: Date.now() + (data.expires_in || 3600) * 1000, user: data.user || (data.session && data.session.user) };
+    this._write(s); return s;
+  }
+  async _ensure(){
+    if (!this.session) return null;
+    if (this.session.expires_at && Date.now() > this.session.expires_at - 60000 && this.session.refresh_token){
+      try {
+        const d = await this._req('/auth/v1/token?grant_type=refresh_token', { method: 'POST', body: { refresh_token: this.session.refresh_token }, auth: false, base: this.url });
+        this._sessionFrom(d);
+      } catch(e){ this._write(null); return null; }
+    }
+    return this.session;
+  }
+
+  async init(){ await this._ensure(); }
+  async me(){
+    const s = await this._ensure(); if (!s || !s.user) return null;
+    const rows = await this._req('/rest/v1/profiles?id=eq.' + s.user.id + '&select=id,username,display_name,bio,avatar_url');
+    return rows && rows[0] ? rows[0] : null;
+  }
+  async signUp({ username, displayName, password }){
+    username = String(username || '').toLowerCase().trim();
+    if (!/^[a-z0-9_]{3,20}$/.test(username)) throw new Error('الاسم لازم يكون حروف إنجليزي وأرقام، من ٣ لـ ٢٠ حرف');
+    if (!password || password.length < 6) throw new Error('كلمة السر لازم ٦ حروف على الأقل');
+    const taken = await this._req('/rest/v1/profiles?username=eq.' + encodeURIComponent(username) + '&select=id', { auth: false });
+    if (taken && taken.length) throw new Error('الاسم ده محجوز، جرّب غيره');
+    const d = await this._req('/auth/v1/signup', { method: 'POST', auth: false,
+      body: { email: this._email(username), password, data: { username, display_name: displayName } } });
+    const s = this._sessionFrom(d) || this._sessionFrom(d && d.session);
+    if (!s || !s.user) throw new Error('الحساب اتعمل بس محتاج تأكيد إيميل من إعدادات السيرفر.');
+    await this._req('/rest/v1/profiles', { method: 'POST',
+      body: { id: s.user.id, username, display_name: (displayName || '').trim().slice(0, 40) || username, bio: '' } });
+    return { id: s.user.id, username, display_name: (displayName || '').trim() || username, bio: '' };
+  }
+  async signIn({ username, password }){
+    const d = await this._req('/auth/v1/token?grant_type=password', { method: 'POST', auth: false,
+      body: { email: this._email(username), password } });
+    if (!this._sessionFrom(d)) throw new Error('مش عارفين ندخلك، جرّب تاني');
+    return this.me();
+  }
+  async setRecovery(code){
+    await this._req('/rest/v1/rpc/set_recovery', { method: 'POST', body: { p_code: code } });
+  }
+  async resetPassword({ username, code, password }){
+    if (!password || password.length < 6) throw new Error('كلمة السر لازم ٦ حروف على الأقل');
+    await this._req('/rest/v1/rpc/reset_password', { method: 'POST', auth: false,
+      body: { p_username: username, p_code: code, p_new: password } });
+  }
+  async signOut(){ try { await this._req('/auth/v1/logout', { method: 'POST' }); } catch(e){} this._write(null); }
+  async getProfile(username){
+    const rows = await this._req('/rest/v1/profiles?username=eq.' + encodeURIComponent(String(username || '').toLowerCase()) + '&select=id,username,display_name,bio,avatar_url', { auth: false });
+    return rows && rows[0] ? rows[0] : null;
+  }
+  async updateProfile({ displayName, bio }){
+    const s = await this._ensure(); if (!s) throw new Error('لازم تدخل الأول');
+    const patch = {};
+    if (displayName !== undefined) patch.display_name = String(displayName).trim().slice(0, 40);
+    if (bio !== undefined) patch.bio = String(bio).trim().slice(0, 160);
+    const rows = await this._req('/rest/v1/profiles?id=eq.' + s.user.id, { method: 'PATCH', body: patch });
+    return rows && rows[0];
+  }
+  async sendMessage({ toUserId, body, senderToken, imageUrl, publicOk }){
+    body = String(body || '').trim();
+    if (!body && !imageUrl) throw new Error('اكتب حاجة الأول');
+    if (body.length > 500) throw new Error('الرسالة طويلة أوي، ٥٠٠ حرف بحد أقصى');
+    await this._req('/rest/v1/rpc/send_message', { method: 'POST', body: {
+      p_to: toUserId, p_body: body, p_token: senderToken || null,
+      p_image: imageUrl || null, p_public: !!publicOk } });
+    return true;
+  }
+  async uploadImage(blob){
+    const path = 'm/' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10) + '.jpg';
+    const res = await fetch(this.url + '/storage/v1/object/msg/' + path, {
+      method: 'POST', headers: { apikey: this.key, Authorization: 'Bearer ' + this.key, 'Content-Type': 'image/jpeg' }, body: blob });
+    if (!res.ok) throw new Error('مش عارفين نرفع الصورة');
+    return this.url + '/storage/v1/object/public/msg/' + path;
+  }
+  async uploadAvatar(blob){
+    const s = await this._ensure(); if (!s) throw new Error('لازم تدخل الأول');
+    const path = s.user.id + '/a-' + Date.now() + '.jpg';
+    const res = await fetch(this.url + '/storage/v1/object/avatars/' + path, {
+      method: 'POST', headers: { apikey: this.key, Authorization: 'Bearer ' + s.access_token, 'Content-Type': 'image/jpeg', 'x-upsert': 'true' }, body: blob });
+    if (!res.ok) throw new Error('مش عارفين نرفع الصورة');
+    const url = this.url + '/storage/v1/object/public/avatars/' + path + '?v=' + Date.now();
+    await this._req('/rest/v1/profiles?id=eq.' + s.user.id, { method: 'PATCH', raw: true, body: { avatar_url: url } });
+    return url;
+  }
+  async wall(){
+    const d = await this._req('/rest/v1/rpc/wall', { method: 'POST', auth: false, body: { p_limit: 60 } });
+    return Array.isArray(d) ? d : [];
+  }
+  async publishMessage(id){
+    await this._req('/rest/v1/rpc/publish_message', { method: 'POST', body: { p_id: id } });
+  }
+  async unpublishMessage(id){
+    await this._req('/rest/v1/rpc/unpublish_message', { method: 'POST', body: { p_id: id } });
+  }
+  async listMessages(){
+    const s = await this._ensure(); if (!s) return [];
+    return await this._req('/rest/v1/messages?to_user=eq.' + s.user.id + '&select=id,body,created_at,read_at,sender_token,reported_at,image_url,public_ok,public_at&order=created_at.desc&limit=200') || [];
+  }
+  async markAllRead(){
+    const s = await this._ensure(); if (!s) return;
+    await this._req('/rest/v1/messages?to_user=eq.' + s.user.id + '&read_at=is.null', { method: 'PATCH', raw: true, body: { read_at: new Date().toISOString() } });
+  }
+  async deleteMessage(id){
+    await this._req('/rest/v1/messages?id=eq.' + encodeURIComponent(id), { method: 'DELETE', raw: true });
+  }
+  async createQuiz({ title, questions, kind }){
+    const s = await this._ensure(); if (!s) throw new Error('لازم تدخل الأول');
+    const rows = await this._req('/rest/v1/quizzes', { method: 'POST', body: { owner: s.user.id, title: String(title || 'اختبار').slice(0, 60), questions, kind: kind || 'friendship' } });
+    return rows && rows[0] ? rows[0].id : null;
+  }
+  async listQuizzes(){
+    const d = await this._req('/rest/v1/rpc/my_quizzes', { method: 'POST', body: {} });
+    return Array.isArray(d) ? d : [];
+  }
+  async getQuizPublic(id){
+    return await this._req('/rest/v1/rpc/get_quiz_public', { method: 'POST', body: { p_quiz: id } });
+  }
+  async submitAttempt({ quizId, name, answers }){
+    return await this._req('/rest/v1/rpc/submit_attempt', { method: 'POST', body: { p_quiz: quizId, p_name: name, p_answers: answers } });
+  }
+  async getQuizResults(id){
+    const s = await this._ensure(); if (!s) return null;
+    const q = await this._req('/rest/v1/quizzes?id=eq.' + encodeURIComponent(id) + '&select=id,title');
+    if (!q || !q[0]) return null;
+    const attempts = await this._req('/rest/v1/attempts?quiz_id=eq.' + encodeURIComponent(id) + '&select=guesser_name,score,total,created_at&order=created_at.desc&limit=200');
+    return { quiz: q[0], attempts: attempts || [] };
+  }
+  async deleteQuiz(id){
+    await this._req('/rest/v1/quizzes?id=eq.' + encodeURIComponent(id), { method: 'DELETE', raw: true });
+  }
+
+  /* ---------- safety ---------- */
+  async reportMessage(id){
+    await this._req('/rest/v1/messages?id=eq.' + encodeURIComponent(id), { method: 'PATCH', raw: true, body: { reported_at: new Date().toISOString() } });
+  }
+  async blockSender(id, token){
+    const s = await this._ensure(); if (!s || !token) return;
+    await this._req('/rest/v1/blocked_senders', { method: 'POST', raw: true, body: { owner: s.user.id, token } });
+    if (id) await this.deleteMessage(id);
+  }
+  async listReports(){
+    const d = await this._req('/rest/v1/rpc/my_reports', { method: 'POST', body: {} });
+    return Array.isArray(d) ? d : [];
+  }
+  async listBlocked(){
+    const d = await this._req('/rest/v1/rpc/my_blocked', { method: 'POST', body: {} });
+    return Array.isArray(d) ? d : [];
+  }
+  async unblockSender(token){
+    if (!token) return;
+    await this._req('/rest/v1/rpc/unblock_sender', { method: 'POST', body: { p_token: token } });
+  }
+  /* ---------- couples ---------- */
+  async createCouple({ title, questions, answers }){
+    const s = await this._ensure(); if (!s) throw new Error('لازم تدخل الأول');
+    const rows = await this._req('/rest/v1/couples', { method: 'POST', body: { owner: s.user.id, title: String(title || 'المرتبطين').slice(0, 60), questions, owner_answers: answers } });
+    return rows && rows[0] ? rows[0].id : null;
+  }
+  async listCouples(){
+    const d = await this._req('/rest/v1/rpc/my_couples', { method: 'POST', body: {} });
+    return Array.isArray(d) ? d : [];
+  }
+  async getCouplePublic(id){
+    return await this._req('/rest/v1/rpc/get_couple_public', { method: 'POST', body: { p_id: id } });
+  }
+  async submitCoupleAnswers({ id, name, answers }){
+    return await this._req('/rest/v1/rpc/submit_couple_answers', { method: 'POST', body: { p_id: id, p_name: name, p_answers: answers } });
+  }
+  async getCoupleResults(id){
+    const s = await this._ensure(); if (!s) return null;
+    const d = await this._req('/rest/v1/rpc/couple_results', { method: 'POST', body: { p_id: id } });
+    if (!d || !d.couple) return null;
+    return { couple: d.couple, answers: d.answers || [] };
+  }
+  async deleteCouple(id){
+    await this._req('/rest/v1/couples?id=eq.' + encodeURIComponent(id), { method: 'DELETE', raw: true });
+  }
+}
+function translate(msg){
+  const m = String(msg);
+  if (/already registered|already exists/i.test(m)) return 'الاسم ده محجوز، جرّب غيره';
+  if (/invalid login credentials/i.test(m)) return 'الاسم أو كلمة السر غلط';
+  if (/password should be/i.test(m)) return 'كلمة السر قصيرة، لازم ٦ حروف على الأقل';
+  if (/rate limit|too many/i.test(m)) return 'محاولات كتير، استنى دقيقة وجرب تاني';
+  return m;
+}
+window.SupabaseAPI = SupabaseAPI;
+})();
+
+;
+/* ================= المرتبطين (couples) ================= */
+(function(){
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const el = (id) => document.getElementById(id);
+const api = () => window.HAMSA_API;
+function toast(msg){ const t = el('toast'); if (!t) return; t.textContent = msg; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 2400); }
+function go(h){ if (location.hash === h) location.reload(); else location.hash = h; }
+function timeAgo(iso){
+  const d = (Date.now() - new Date(iso).getTime()) / 1000;
+  if (d < 60) return 'دلوقتي';
+  if (d < 3600) return 'من ' + Math.floor(d / 60) + ' دقيقة';
+  if (d < 86400) return 'من ' + Math.floor(d / 3600) + ' ساعة';
+  return 'من ' + Math.floor(d / 86400) + ' يوم';
+}
+const baseUrl = () => { const f = String((window.HAMSA_CONFIG || {}).publicBase || '').trim(); if (f) return f.replace(/\/?$/, '/'); return location.href.split('#')[0].split('?')[0].replace(/index\.html$/, ''); };
+const coupleUrl = (id) => baseUrl() + '#/c/' + id + '/join';
+const ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.2s-7.6-4.4-7.6-9.4a4.4 4.4 0 0 1 7.6-3.1 4.4 4.4 0 0 1 7.6 3.1c0 5-7.6 9.4-7.6 9.4Z"/></svg>';
+
+const QS = [
+  { q: 'مين بيزعل الأول بعد الخناقة؟', options: ['أنا', 'هو/هي', 'اللي بيكلم التاني', 'محدش بيعتذر بسرعة'] },
+  { q: 'إيه أكتر حاجة بتخليكم تتخانقوا؟', options: ['المواعيد', 'الغيرة', 'الكلام وقت الزعل', 'المسؤوليات والبيت'] },
+  { q: 'مين بيقول "بحبك" أكتر؟', options: ['أنا', 'هو/هي', 'بالتبادل', 'بنقولها بالأفعال مش بالكلام'] },
+  { q: 'إيه أحسن حاجة في العلاقة دي؟', options: ['إني بحس بأمان', 'إني بضحك', 'إني مفهوم', 'إني محبوب زي ما أنا'] },
+  { q: 'لو زعلت، هو/هي بيعرف من غير ما تقول؟', options: ['دايماً', 'أغلب الوقت', 'لازم أقول', 'مش بيعرف خالص'] },
+  { q: 'إيه أكتر حاجة نفسك تتغير؟', options: ['الوقت اللي بنقضيه', 'طريقة الكلام وقت الخلاف', 'الاهتمام بالتفاصيل', 'مفيش، حلو كده'] },
+  { q: 'مين بياخد القرارات؟', options: ['أنا', 'هو/هي', 'بنقرر سوا', 'بنلف وندور'] },
+  { q: 'لو سافرت مع حد واحد بس؟', options: ['هو/هي', 'صحابي', 'عيلتي', 'لوحدي'] }
+];
+
+const CS = { create: null, join: null };
+
+function verdict(score, total){
+  const p = total ? score / total : 0;
+  if (p === 1) return { t: 'انتو على نفس الموجة 💞', d: 'كل إجابة زي التانية. ده نادر.' };
+  if (p >= .7) return { t: 'فاهمين بعض كويس 💜', d: 'أغلب الحاجات متطابقة، والاختلافات صغيرة.' };
+  if (p >= .4) return { t: 'نص الطريق 🙂', d: 'فيه حاجات متطابقة وحاجات محتاجة كلام.' };
+  return { t: 'محتاجين قعدة 🤔', d: 'الاختلاف مش مشكلة، بس الكلام عنه هو الحل.' };
+}
+
+async function viewList(){
+  let list = [];
+  try { list = await api().listCouples(); } catch(e){}
+  return '<div class="screen">' +
+    '<div class="topbar"><div class="brand"><span class="dot">' + ICON + '</span>المرتبطين</div></div>' +
+    '<h1 style="font-size:24px">المرتبطين 💞</h1>' +
+    '<p class="muted">جاوب انت عن الأسئلة، وابعت اللينك لشريكك يجاوب هو كمان — والنتيجة بتوريكم انتو متفقين قد إيه. مفيش تسطيب ومفيش حساب مطلوب.</p>' +
+    '<button class="btn" style="margin:10px 0 18px" onclick="A.coupleNew()">+ اعمل دعوة جديدة</button>' +
+    (list.length ? list.map(c =>
+      '<div class="card flat" style="margin-bottom:12px;cursor:pointer" onclick="A.go(\'#/c/' + c.id + '\')">' +
+      '<div class="row" style="border:0;padding:0"><div class="avatar sm g3">' + ICON + '</div><div class="grow">' +
+      '<div class="title">' + esc(c.title) + '</div><div class="sub">' + (c.answers_count ? c.answers_count + ' رد · أعلى توافق ' + c.best + '/' + c.count : 'مستني رد شريكك') + '</div></div>' +
+      '<div style="color:var(--ink-3)">‹</div></div></div>').join('')
+      : '<div class="card flat empty"><div class="big">💞</div><div>لسه مفيش دعوات</div><p class="muted" style="margin-top:10px">اعمل أول دعوة وابعت اللينك لشريكك.</p></div>') +
+    '</div>';
+}
+
+async function viewNew(){
+  if (!CS.create) CS.create = { step: 'pick', count: 6, qs: [], answers: [], idx: 0, title: '' };
+  const c = CS.create;
+  if (c.step === 'pick') {
+    return '<div class="screen">' +
+      '<div class="topbar"><div class="brand"><span class="dot">' + ICON + '</span>المرتبطين</div><div class="spacer"></div><button class="icon-btn" onclick="A.coupleCancel()">✕</button></div>' +
+      '<h1 style="font-size:23px">دعوة جديدة</h1>' +
+      '<p class="muted">اختار عدد الأسئلة، وبعدها جاوب انت. شريكك هيفتح اللينك ويجاوب نفس الأسئلة، والنتيجة بتظهر للاتنين.</p>' +
+      '<div class="card">' +
+      '<div class="field"><label>عنوان الدعوة</label><input class="input" id="coupleTitle" maxlength="60" placeholder="مثال: أنا و…"></div>' +
+      '<label style="font-size:13.5px;font-weight:700;color:var(--ink-2)">عدد الأسئلة</label>' +
+      '<div class="chip-list">' + [4, 6, 8].map(n => '<button class="chip ' + (c.count === n ? 'on' : '') + '" onclick="A.coupleSetCount(' + n + ')">' + n + ' أسئلة</button>').join('') + '</div>' +
+      '<button class="btn" style="margin-top:18px" onclick="A.coupleStart()">يلا نجاوب</button></div></div>';
+  }
+  const q = c.qs[c.idx];
+  const pct = Math.round((c.idx / c.qs.length) * 100);
+  return '<div class="screen">' +
+    '<div class="topbar"><div class="brand"><span class="dot">' + ICON + '</span>المرتبطين</div><div class="spacer"></div><button class="icon-btn" onclick="A.coupleCancel()">✕</button></div>' +
+    '<div class="muted">سؤال ' + (c.idx + 1) + ' من ' + c.qs.length + '</div>' +
+    '<div class="progress"><i style="width:' + pct + '%"></i></div>' +
+    '<h2 style="margin-top:20px;font-size:20px;line-height:1.6">' + esc(q.q) + '</h2>' +
+    '<p class="muted" style="margin-bottom:14px">جاوب بصراحة عن علاقتكم. مفيش إجابة غلط.</p>' +
+    q.options.map((o, i) => '<button class="opt ' + (c.answers[c.idx] === i ? 'sel' : '') + '" onclick="A.couplePick(' + i + ')"><span class="k">' + (i + 1) + '</span>' + esc(o) + '</button>').join('') +
+    '<button class="btn" ' + (c.answers[c.idx] === undefined ? 'disabled' : '') + ' onclick="A.coupleNext()">' + (c.idx === c.qs.length - 1 ? 'اعمل الدعوة' : 'التالي') + '</button></div>';
+}
+
+async function viewOwner(id){
+  const res = await api().getCoupleResults(id);
+  if (!res) return '<div class="screen"><div class="card empty"><div class="big">🤷</div><h2>الدعوة مش موجودة</h2><button class="btn" onclick="A.go(\'#/couples\')">رجوع</button></div></div>';
+  const url = coupleUrl(id);
+  const best = res.answers.slice().sort((a, b) => b.score - a.score)[0];
+  return '<div class="screen">' +
+    '<div class="topbar"><div class="brand"><span class="dot">' + ICON + '</span>المرتبطين</div><div class="spacer"></div><button class="icon-btn" onclick="A.go(\'#/couples\')">✕</button></div>' +
+    '<h1 style="font-size:23px">' + esc(res.couple.title) + '</h1>' +
+    '<p class="muted">' + (res.answers.length ? res.answers.length + ' رد لحد دلوقتي.' : 'ابعت اللينك لشريكك، والنتيجة هتظهر هنا.') + '</p>' +
+    '<div class="card tint"><h3>لينك الدعوة</h3><p class="muted" style="font-size:13px">شريكك يفتحه من أي موبايل، مفيش تسطيب ولا حساب.</p>' +
+    '<div class="linkbox"><div class="url">' + esc(url) + '</div><button class="btn small soft" onclick="A.copy(\'' + esc(url) + '\')">نسخ</button></div>' +
+    '<div class="share-row"><button class="btn" onclick="A.share(\'' + esc(url) + '\',\'' + esc(res.couple.title) + '\')">شارك</button>' +
+    '<button class="btn ghost" onclick="A.go(\'#/c/' + id + '/join\')">جرّبه بنفسك</button></div></div>' +
+    (best ? '<div class="card"><div class="muted">أعلى توافق</div><div style="display:flex;align-items:baseline;gap:8px;margin-top:6px"><span class="score" style="font-size:38px" dir="ltr">' + best.score + '</span><span class="muted">من ' + best.total + ' · ' + esc(best.name) + '</span></div></div>' : '') +
+    '<div class="section-title"><h2>الردود</h2></div>' +
+    (res.answers.length ? '<div class="card">' + res.answers.map(a =>
+      '<div class="row"><div class="avatar sm g3">' + esc((a.name || '؟').charAt(0)) + '</div><div class="grow"><div class="title">' + esc(a.name) + '</div><div class="sub">' + timeAgo(a.created_at) + '</div></div>' +
+      '<span class="pill ' + (a.score / a.total >= .7 ? 'green' : a.score / a.total >= .4 ? 'amber' : 'gray') + '">' + a.score + '/' + a.total + '</span></div>').join('') + '</div>'
+      : '<div class="card flat empty"><div class="big">📨</div><div>لسه محدش رد</div></div>') +
+    '<button class="btn danger" style="margin-top:18px" onclick="A.coupleDelete(\'' + id + '\')">امسح الدعوة</button></div>';
+}
+
+async function viewJoin(id){
+  if (!CS.join || CS.join.id !== id) {
+    CS.join = { id, data: null, step: 'intro', name: '', answers: [], idx: 0, result: null };
+    try { CS.join.data = await api().getCouplePublic(id); } catch(e){ CS.join.data = null; }
+  }
+  const j = CS.join;
+  if (!j.data) return '<div class="screen"><div class="card empty"><div class="big">🤷</div><h2>الدعوة مش موجودة</h2><p class="muted">يمكن صاحبها مسحها.</p><button class="btn" onclick="A.go(\'#/\')">رجوع</button></div></div>';
+  if (j.step === 'intro') {
+    return '<div class="screen">' +
+      '<div class="topbar"><div class="brand"><span class="dot">' + ICON + '</span>المرتبطين</div></div>' +
+      '<div class="card tint center" style="padding:26px 18px"><div class="avatar lg g3" style="margin:0 auto 12px">' + ICON + '</div>' +
+      '<h2>' + esc(j.data.title) + '</h2><p class="muted">دعوة من ' + esc(j.data.owner_name) + ' · ' + j.data.questions.length + ' أسئلة</p></div>' +
+      '<div class="card"><form onsubmit="return A.joinStart(event)">' +
+      '<div class="field"><label>اسمك إيه؟</label><input class="input" name="name" maxlength="30" placeholder="اكتب اسمك" required></div>' +
+      '<p class="muted" style="font-size:13px">' + esc(j.data.owner_name) + ' جاوب الأول، وانت هتجاوب على نفس الأسئلة. النتيجة بتقيس انتو متفقين قد إيه، مش مين صح.</p>' +
+      '<button class="btn" type="submit">يلا نبدأ</button></form></div></div>';
+  }
+  if (j.step === 'q') {
+    const q = j.data.questions[j.idx];
+    const pct = Math.round((j.idx / j.data.questions.length) * 100);
+    return '<div class="screen">' +
+      '<div class="topbar"><div class="brand"><span class="dot">' + ICON + '</span>المرتبطين</div></div>' +
+      '<div class="muted">سؤال ' + (j.idx + 1) + ' من ' + j.data.questions.length + '</div>' +
+      '<div class="progress"><i style="width:' + pct + '%"></i></div>' +
+      '<h2 style="margin-top:20px;font-size:20px;line-height:1.6">' + esc(q.q) + '</h2>' +
+      '<p class="muted" style="margin-bottom:14px">إجابتك انت عن العلاقة.</p>' +
+      q.options.map((o, i) => '<button class="opt ' + (j.answers[j.idx] === i ? 'sel' : '') + '" onclick="A.joinPick(' + i + ')"><span class="k">' + (i + 1) + '</span>' + esc(o) + '</button>').join('') +
+      '<button class="btn" ' + (j.answers[j.idx] === undefined ? 'disabled' : '') + ' onclick="A.joinNext()">' + (j.idx === j.data.questions.length - 1 ? 'شوف النتيجة' : 'التالي') + '</button></div>';
+  }
+  const r = j.result || { score: 0, total: j.data.questions.length, matches: [] };
+  const v = verdict(r.score, r.total);
+  return '<div class="screen">' +
+    '<div class="topbar"><div class="brand"><span class="dot">' + ICON + '</span>المرتبطين</div></div>' +
+    '<div class="card center" style="padding:28px 18px"><div class="muted">توافقك مع ' + esc(j.data.owner_name) + '</div>' +
+    '<div class="score" style="margin:10px 0" dir="ltr">' + r.score + '<span style="font-size:22px;color:var(--ink-3)">/' + r.total + '</span></div>' +
+    '<h2>' + v.t + '</h2><p class="muted">' + v.d + '</p></div>' +
+    '<div class="card"><h3>سؤال بسؤال</h3>' + j.data.questions.map((q, i) => {
+      const ok = r.matches ? r.matches[i] : false;
+      return '<div class="row"><div class="avatar sm" style="background:' + (ok ? '#E6F7F1' : '#FDECEF') + ';color:' + (ok ? '#12A67A' : '#E0455F') + '">' + (ok ? '✓' : '✕') + '</div><div class="grow"><div class="title" style="font-weight:600;font-size:14px">' + esc(q.q) + '</div><div class="sub">' + (ok ? 'نفس الإجابة' : 'اخترتوا إجابتين مختلفين') + '</div></div></div>';
+    }).join('') + '</div>' +
+    '<button class="btn" style="margin-top:16px" onclick="A.go(\'#/couples\')">اعمل دعوتك انت كمان</button>' +
+    '<button class="btn ghost" style="margin-top:10px" onclick="A.go(\'#/\')">رجوع للرئيسية</button></div>';
+}
+
+const actions = {
+  coupleNew(){ CS.create = { step: 'pick', count: 6, qs: [], answers: [], idx: 0 }; go('#/couples/new'); },
+  coupleSetCount(n){ CS.create.count = n; window.__rerender(); },
+  coupleStart(){
+    const c = CS.create;
+    const t = el('coupleTitle');
+    c.title = (t && t.value.trim()) || ('دعوة من ' + (window.__me ? window.__me.display_name : ''));
+    const pool = QS.slice();
+    for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const tmp = pool[i]; pool[i] = pool[j]; pool[j] = tmp; }
+    c.qs = pool.slice(0, Math.min(c.count, pool.length));
+    c.answers = new Array(c.qs.length).fill(undefined);
+    c.idx = 0; c.step = 'answer'; window.__rerender();
+  },
+  couplePick(i){ CS.create.answers[CS.create.idx] = i; window.__rerender(); },
+  async coupleNext(){
+    const c = CS.create;
+    if (c.idx < c.qs.length - 1) { c.idx++; window.__rerender(); return; }
+    try {
+      const id = await api().createCouple({ title: c.title, questions: c.qs.map(q => ({ q: q.q, options: q.options })), answers: c.answers });
+      CS.create = null; toast('الدعوة جاهزة 💞'); go('#/c/' + id);
+    } catch(e){ toast(e.message || 'مش عارفين نعمل الدعوة'); }
+  },
+  coupleCancel(){ CS.create = null; go('#/couples'); },
+  async coupleDelete(id){ if (!confirm('تمسح الدعوة دي؟')) return; try { await api().deleteCouple(id); toast('اتمسحت'); go('#/couples'); } catch(e){ toast('مش عارفين نمسحها'); } },
+  joinStart(ev){
+    ev.preventDefault();
+    const n = ev.target.name.value.trim(); if (!n) return false;
+    CS.join.name = n.slice(0, 30); CS.join.step = 'q'; CS.join.idx = 0;
+    CS.join.answers = new Array(CS.join.data.questions.length).fill(undefined);
+    window.__rerender(); return false;
+  },
+  joinPick(i){ CS.join.answers[CS.join.idx] = i; window.__rerender(); },
+  async joinNext(){
+    const j = CS.join;
+    if (j.idx < j.data.questions.length - 1) { j.idx++; window.__rerender(); return; }
+    try {
+      const r = await api().submitCoupleAnswers({ id: j.id, name: j.name, answers: j.answers });
+      j.result = r; j.step = 'done'; window.__rerender();
+    } catch(e){ toast(e.message || 'مش عارفين نحسب النتيجة'); }
+  }
+};
+
+window.COUPLES = { viewList, viewNew, viewOwner, viewJoin, actions, questions: QS };
+})();
+
+;
+/* ================= همسة — app ================= */
+(function(){
+'use strict';
+const CFG = window.HAMSA_CONFIG || {};
+const APP = { name: CFG.appName || 'همسة', nameLatin: 'Hamsa', version: '1.2.0',
+  tagline: 'رسايل من غير اسم، واختبار يقولك مين بيعرفك بجد.' };
+const DEMO = !CFG.supabaseUrl;
+const api = DEMO ? new window.LocalAPI() : new window.SupabaseAPI(CFG);
+const QS = window.HAMSA_QUESTIONS || [];
+const S = { me: null, unread: 0, create: null, play: null, authErr: '', publicSent: null, lastUser: '', imgFile: null, imgData: '' };
+const el = (id) => document.getElementById(id);
+function device(){
+  try {
+    let t = localStorage.getItem('hamsa_device');
+    if (!t) { t = 'd' + Math.random().toString(36).slice(2, 12) + Date.now().toString(36); localStorage.setItem('hamsa_device', t); }
+    return t;
+  } catch(e){ return 'd_nodevice'; }
+}
+
+/* ---------- helpers ---------- */
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const nowMs = () => Date.now();
+function arNum(n, one, two, few, many){
+  if (n === 1) return one;
+  if (n === 2) return two;
+  if (n >= 3 && n <= 10) return n + ' ' + few;
+  return n + ' ' + many;
+}
+function timeAgo(iso){
+  const d = (nowMs() - new Date(iso).getTime()) / 1000;
+  if (d < 60) return 'دلوقتي';
+  if (d < 3600) return 'من ' + arNum(Math.floor(d / 60), 'دقيقة', 'دقيقتين', 'دقايق', 'دقيقة');
+  if (d < 86400) return 'من ' + arNum(Math.floor(d / 3600), 'ساعة', 'ساعتين', 'ساعات', 'ساعة');
+  if (d < 86400 * 30) return 'من ' + arNum(Math.floor(d / 86400), 'يوم', 'يومين', 'أيام', 'يوم');
+  return new Date(iso).toLocaleDateString('ar-EG', { day: 'numeric', month: 'long' });
+}
+function msgCount(n){ return n === 0 ? 'مفيش رسايل' : n === 1 ? 'رسالة واحدة' : n === 2 ? 'رسالتين' : n + ' رسايل'; }
+function avHtml(name, url, cls){
+  const c = cls || 'avatar';
+  if (url) return '<div class="' + c + ' has-img"><img src="' + esc(url) + '" alt=""></div>';
+  return '<div class="' + c + ' ' + avClass(name) + '">' + esc(String(name || '?').charAt(0)) + '</div>';
+}
+function resizeImage(file, max, q){
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    const src = URL.createObjectURL(file);
+    img.onload = () => {
+      const scale = Math.min(1, max / Math.max(img.width, img.height));
+      const w = Math.max(1, Math.round(img.width * scale)), h = Math.max(1, Math.round(img.height * scale));
+      const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+      cv.getContext('2d').drawImage(img, 0, 0, w, h);
+      URL.revokeObjectURL(src);
+      cv.toBlob(b => b ? resolve(b) : reject(new Error('مش عارفين نجهز الصورة')), 'image/jpeg', q || 0.85);
+    };
+    img.onerror = () => { URL.revokeObjectURL(src); reject(new Error('الصورة مش مقروءة')); };
+    img.src = src;
+  });
+}
+function avClass(name){ let h = 0; for (const c of String(name || 'x')) h = (h + c.charCodeAt(0)) % 4; return 'g' + (h + 2); }
+function baseUrl(){
+  // A configured public base wins: inside the Android shell the page has no real
+  // origin, and share links must still be the public https address.
+  const fixed = String(CFG.publicBase || '').trim();
+  if (fixed) return fixed.replace(/\/?$/, '/');
+  let p = location.href.split('#')[0].split('?')[0];
+  p = p.replace(/index\.html$/, '');
+  return p;
+}
+const profileUrl = (u) => baseUrl() + '#/u/' + encodeURIComponent(u);
+const quizUrl = (id) => baseUrl() + '#/t/' + id + '/play';
+function toast(msg){
+  const t = el('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 2400);
+}
+async function copyText(txt){
+  try { await navigator.clipboard.writeText(txt); toast('اتنسخ ✅'); }
+  catch(e){
+    const ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta);
+    ta.select(); try { document.execCommand('copy'); toast('اتنسخ ✅'); } catch(_) { toast('انسخ اللينك يدوي'); }
+    ta.remove();
+  }
+}
+async function shareLink(url, title){
+  if (navigator.share) { try { await navigator.share({ title: title || APP.name, url }); return; } catch(e){} }
+  copyText(url);
+}
+function verdict(score, total){
+  const p = total ? score / total : 0;
+  if (p === 1) return { t: 'توأم فكري 😳', d: 'جاوبت كل حاجة صح. ده مش صدفة.' };
+  if (p >= .75) return { t: 'صحاب بجد 💜', d: 'بتعرفني كويس، وفيه حاجات صغيرة لسه.' };
+  if (p >= .5) return { t: 'تعرفني نص نص 🙂', d: 'نص الطريق، محتاجين قعدة كمان.' };
+  if (p >= .25) return { t: 'لسه بنتعرّف 🤔', d: 'في حاجات كتير عني مش واضحة، عادي.' };
+  return { t: 'إحنا لسه محتاجين نتعرف 😅', d: 'النتيجة دي بداية، مش نهاية.' };
+}
+
+
+/* ---------- icons (inline SVG, no emoji dependency) ---------- */
+const SVG = (d) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
+const IC = {
+  home: SVG('<path d="M3.5 10.8 12 3.6l8.5 7.2"/><path d="M5.8 9.6V20h12.4V9.6"/><path d="M9.8 20v-5.6h4.4V20"/>'),
+  chat: SVG('<path d="M20.5 11.7c0 4-3.8 7.2-8.5 7.2-1 0-2-.15-2.9-.42L4.5 20.5l1.25-3.5C4.4 15.9 3.5 13.9 3.5 11.7c0-4 3.8-7.2 8.5-7.2s8.5 3.2 8.5 7.2Z"/>'),
+  star: SVG('<path d="M12 3.6l2.5 5.1 5.6.8-4 3.9 1 5.6-5.1-2.7-5.1 2.7 1-5.6-4-3.9 5.6-.8Z"/>'),
+  user: SVG('<circle cx="12" cy="8.2" r="3.7"/><path d="M4.8 20.2c.6-3.4 3.6-5.6 7.2-5.6s6.6 2.2 7.2 5.6"/>'),
+  mail: SVG('<rect x="3.2" y="5.6" width="17.6" height="12.8" rx="3.2"/><path d="M4.4 7.4 12 13l7.6-5.6"/>'),
+  heart: SVG('<path d="M12 20.2s-7.6-4.4-7.6-9.4a4.4 4.4 0 0 1 7.6-3.1 4.4 4.4 0 0 1 7.6 3.1c0 5-7.6 9.4-7.6 9.4Z"/>'),
+  lock: SVG('<rect x="4.5" y="10.2" width="15" height="10.3" rx="3"/><path d="M8.2 10.2V7.9a3.8 3.8 0 0 1 7.6 0v2.3"/>'),
+  mask: SVG('<path d="M4 7.5h16v3.2a2 2 0 0 0 0 3.8v3H4v-3a2 2 0 0 0 0-3.8Z"/><path d="M13.2 7.5 10 17.5"/>'),
+  check: SVG('<path d="M4.5 12.6l4.6 4.6L19.5 6.8"/>'),
+  shield: SVG('<path d="M12 3.6l7 2.6v5.3c0 4.4-3 7.4-7 8.9-4-1.5-7-4.5-7-8.9V6.2Z"/><path d="M8.8 12.1l2.2 2.2 4.2-4.3"/>')
+};
+
+/* ---------- router ---------- */
+function route(){
+  const h = (location.hash || '#/').replace(/^#/, '');
+  const parts = h.split('/').filter(Boolean);
+  if (!parts.length) return { name: 'home' };
+  if (parts[0] === 'join') return { name: 'join' };
+  if (parts[0] === 'login') return { name: 'login' };
+  if (parts[0] === 'inbox') return { name: 'inbox' };
+  if (parts[0] === 'tests' && parts[1] === 'new') return { name: 'testNew' };
+  if (parts[0] === 'tests') return { name: 'tests' };
+  if (parts[0] === 'u' && parts[1]) return { name: 'public', username: decodeURIComponent(parts[1]) };
+  if (parts[0] === 't' && parts[1] && parts[2] === 'play') return { name: 'play', id: parts[1] };
+  if (parts[0] === 't' && parts[1]) return { name: 'testOwner', id: parts[1] };
+  if (parts[0] === 'couples' && parts[1] === 'new') return { name: 'coupleNew' };
+  if (parts[0] === 'couples') return { name: 'couples' };
+  if (parts[0] === 'c' && parts[1] && parts[2] === 'join') return { name: 'coupleJoin', id: parts[1] };
+  if (parts[0] === 'c' && parts[1]) return { name: 'coupleOwner', id: parts[1] };
+  if (parts[0] === 'safety') return { name: 'safety' };
+  if (parts[0] === 'wall') return { name: 'wall' };
+  if (parts[0] === 'recover') return { name: 'recover' };
+  if (parts[0] === 'code') return { name: 'code' };
+  if (parts[0] === 'me') return { name: 'me' };
+  if (parts[0] === 'about') return { name: 'about' };
+  return { name: 'home' };
+}
+const NAV_ROUTES = ['home', 'inbox', 'tests', 'me'];
+
+async function render(){
+  const r = route();
+  const app = el('app');
+  const needAuth = ['inbox', 'safety', 'code', 'tests', 'testNew', 'testOwner', 'me', 'couples', 'coupleNew', 'coupleOwner'].includes(r.name);
+  if (needAuth && !S.me) { location.hash = '#/login'; return; }
+  app.className = 'app' + (NAV_ROUTES.includes(r.name) ? '' : ' no-nav');
+  let html = '';
+  try {
+    switch (r.name) {
+      case 'home': html = S.me ? await viewHome() : viewLanding(); break;
+      case 'join': html = viewAuth('join'); break;
+      case 'login': html = viewAuth('login'); break;
+      case 'inbox': html = await viewInbox(); break;
+      case 'public': html = await viewPublic(r.username); break;
+      case 'tests': html = await viewTests(); break;
+      case 'testNew': html = await viewTestNew(); break;
+      case 'testOwner': html = await viewTestOwner(r.id); break;
+      case 'play': html = await viewPlay(r.id); break;
+      case 'couples': html = await window.COUPLES.viewList(); break;
+      case 'coupleNew': html = await window.COUPLES.viewNew(); break;
+      case 'coupleOwner': html = await window.COUPLES.viewOwner(r.id); break;
+      case 'coupleJoin': html = await window.COUPLES.viewJoin(r.id); break;
+      case 'safety': html = await viewSafety(); break;
+      case 'wall': html = await viewWall(); break;
+      case 'recover': html = viewRecover(); break;
+      case 'code': html = viewCode(); break;
+      case 'me': html = viewMe(); break;
+      case 'about': html = viewAbout(); break;
+    }
+  } catch (e) {
+    html = '<div class="screen"><div class="card"><h2>حصلت مشكلة</h2><p class="muted">' + esc(e.message || e) + '</p><button class="btn ghost" onclick="A.go(\'#/\')">رجوع</button></div></div>';
+  }
+  window.__me = S.me;
+  app.innerHTML = html + (NAV_ROUTES.includes(r.name) && S.me ? nav(r.name) : '');
+  window.scrollTo(0, 0);
+  if (r.name === 'inbox' && S.unread) { S.unread = 0; try { await api.markAllRead(); } catch(e){} }
+}
+
+function nav(active){
+  const item = (href, ic, label, key) => '<a href="' + href + '" class="' + (active === key ? 'active' : '') + '"><span class="ic">' + ic + '</span>' + label + '</a>';
+  return '<nav class="nav"><div class="nav-inner">' +
+    item('#/', IC.home, 'الرئيسية', 'home') +
+    item('#/inbox', IC.chat, 'رسايلي', 'inbox') +
+    item('#/tests', IC.star, 'اختباراتي', 'tests') +
+    item('#/me', IC.user, 'حسابي', 'me') +
+    '</div></nav>';
+}
+
+/* ---------- shared blocks ---------- */
+function topbar(right){
+  return '<div class="topbar"><div class="brand"><span class="dot">' + IC.chat + '</span>' + esc(APP.name) + '</div><div class="spacer"></div>' + (right || '') + '</div>';
+}
+function linkCard(url){
+  return '<div class="linkbox"><div class="url">' + esc(url) + '</div>' +
+    '<button class="btn small soft" onclick="A.copy(\'' + esc(url) + '\')">نسخ</button></div>';
+}
+
+/* ---------- landing ---------- */
+function viewLanding(){
+  return '<div class="screen">' +
+    topbar() +
+    '<div class="hero">' +
+      '<h1>كل اللي نفسك تقوله،<br><span>من غير ما حد يعرف مين انت.</span></h1>' +
+      '<p>اعمل صفحتك على ' + esc(APP.name) + '، ابعت اللينك لصحابك، واستقبل رسايل من غير اسم. وبعدها اعمل اختبار صداقة وشوف مين بيعرفك بجد.</p>' +
+      '<div class="art"><div class="bubble"><div class="b1">انت شخص جميل ✨</div><div class="b2">كنت عايز أقولك…</div><div class="b3">بجد شكرًا 💜</div><span class="heart">' + IC.mail + '</span></div></div>' +
+      '<button class="btn" onclick="A.go(\'#/join\')">اعمل حسابك في دقيقة</button>' +
+      '<button class="btn ghost" style="margin-top:10px" onclick="A.go(\'#/login\')">عندي حساب بالفعل</button>' +
+    '</div>' +
+    '<div class="section-title"><h2>إيه اللي هتلاقيه في ' + esc(APP.name) + '</h2></div>' +
+    '<div class="card flat"><div class="row"><div class="avatar sm">' + IC.mail + '</div><div class="grow"><div class="title">رسايل من غير اسم</div><div class="sub">لينك همستك، وأي حد يبعتلك اللي في نفسه من غير اسم</div></div></div>' +
+    '<div class="row"><div class="avatar sm g2">' + IC.star + '</div><div class="grow"><div class="title">اختبارات لكل حد</div><div class="sub">صداقة، أخوات، أهل، شلة، زمايل، واللي بتحبه — جاوب وابعت اللينك</div></div></div>' +
+    '<div class="row"><div class="avatar sm g3">' + IC.heart + '</div><div class="grow"><div class="title">المرتبطين</div><div class="sub">اختبار للاتنين اللي بينهم حاجة، من غير حساب</div></div></div>' +
+    '<div class="row" onclick="A.go(\'#/wall\')" style="cursor:pointer"><div class="avatar sm g4">' + IC.chat + '</div><div class="grow"><div class="title">حائط همسة</div><div class="sub">رسايل وافق أصحابها تظهر للكل</div></div><div style="color:var(--ink-3)">‹</div></div></div>' +
+    '<p class="footer-note">' + esc(APP.name) + ' · النسخة ' + APP.version + (DEMO ? ' · نسخة تجريبية' : '') + '</p>' +
+    '</div>';
+}
+
+/* ---------- recovery ---------- */
+function newCode(){
+  const AL = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const pick = (n) => Array.from({ length: n }, () => AL[Math.floor(Math.random() * AL.length)]).join('');
+  return 'HMSA-' + pick(4) + '-' + pick(4);
+}
+function viewCode(){
+  const c = S.newCode || '';
+  return '<div class="screen">' + topbar() +
+    '<h1 style="font-size:24px">كود الاستعادة بتاعك</h1>' +
+    '<p class="muted">لو نسيت كلمة السر، الكود ده هو اللي هيرجعك لحسابك. صوّره أو انسخه دلوقتي، مش هيظهر تاني.</p>' +
+    '<div class="card center" style="padding:22px"><div class="codebox" dir="ltr">' + esc(c) + '</div>' +
+    '<button class="btn small soft" style="margin-top:14px" onclick="A.copy(\'' + esc(c) + '\')">انسخ الكود</button></div>' +
+    '<button class="btn" onclick="A.go(\'#/\')">حفظته، يلا نكمل</button>' +
+    '</div>';
+}
+function viewRecover(){
+  return '<div class="screen">' + topbar('<button class="icon-btn" onclick="A.go(\'#/login\')">✕</button>') +
+    '<h1 style="font-size:24px">نسيت كلمة السر؟</h1>' +
+    '<p class="muted">دخل اسم المستخدم وكود الاستعادة اللي ظهرلك وقت التسجيل، واختار كلمة سر جديدة.</p>' +
+    (S.authErr ? '<div class="err">' + esc(S.authErr) + '</div>' : '') +
+    '<form class="card" onsubmit="return A.recover(event)">' +
+      '<div class="field"><label>اسم المستخدم</label><input class="input" name="username" autocapitalize="none" autocorrect="off" placeholder="مثال: sheko" value="' + esc(S.lastUser || '') + '"></div>' +
+      '<div class="field"><label>كود الاستعادة</label><input class="input" name="code" dir="ltr" placeholder="HMSA-XXXX-XXXX"></div>' +
+      '<div class="field"><label>كلمة السر الجديدة</label><input class="input" type="password" name="password" placeholder="6 حروف على الأقل"></div>' +
+      '<button class="btn" type="submit">غيّر كلمة السر</button></form>' +
+    '<p class="center muted" style="margin-top:16px">الكود بيظهر مرة واحدة وقت التسجيل. لو ضاع، اعمل حساب جديد باسم تاني.</p>' +
+    '</div>';
+}
+
+/* ---------- auth ---------- */
+function viewAuth(mode){
+  const join = mode === 'join';
+  return '<div class="screen">' + topbar('<button class="icon-btn" onclick="A.go(\'#/\')">✕</button>') +
+    '<h1>' + (join ? 'اعمل حسابك' : 'أهلًا بيك تاني') + '</h1>' +
+    '<p class="muted">' + (join ? 'اسم مستخدم وكلمة سر وخلاص. مش محتاج إيميل ولا رقم.' : 'دخل باسم المستخدم وكلمة السر.') + '</p>' +
+    (S.authErr ? '<div class="err">' + esc(S.authErr) + '</div>' : '') +
+    '<form class="card" onsubmit="return A.auth(event,\'' + mode + '\')">' +
+      '<div class="field"><label>اسم المستخدم</label><input class="input" name="username" autocapitalize="none" autocorrect="off" placeholder="مثال: sheko" value="' + esc(S.lastUser || '') + '"></div>' +
+      (join ? '<div class="field"><label>اسمك اللي هيظهر</label><input class="input" name="display" placeholder="مثال: شيكو" maxlength="40"></div>' : '') +
+      '<div class="field"><label>كلمة السر</label><input class="input" type="password" name="password" placeholder="6 حروف على الأقل"></div>' +
+      '<button class="btn" type="submit">' + (join ? 'يلا نبدأ' : 'دخول') + '</button>' +
+    '</form>' +
+    '<p class="center muted" style="margin-top:16px">' + (join ? 'عندك حساب؟ <a href="#/login" style="color:var(--brand);font-weight:700">ادخل من هنا</a>' : 'لسه ماعندكش حساب؟ <a href="#/join" style="color:var(--brand);font-weight:700">اعمل واحد</a>') + '</p>' +
+    (join ? '' : '<p class="center muted" style="margin-top:8px"><a href="#/recover" style="color:var(--brand);font-weight:700">نسيت كلمة السر؟</a></p>') +
+    (DEMO ? '<div class="card flat" style="margin-top:20px"><div class="muted">نسخة تجريبية: البيانات بتتحفظ على الجهاز بس. جرب <b>sheko</b> / <b>demo1234</b>.</div></div>' : '') +
+    '</div>';
+}
+
+/* ---------- home (signed in) ---------- */
+async function viewHome(){
+  const me = S.me;
+  const url = profileUrl(me.username);
+  let msgs = [];
+  try { msgs = await api.listMessages(); } catch(e){}
+  const unread = msgs.filter(m => !m.read_at).length;
+  S.unread = unread;
+  const latest = msgs.slice(0, 2);
+  const qc = await quizCount();
+  const tile = (href, icon, title, sub, cls) =>
+    '<button class="tile" onclick="A.go(\'' + href + '\')"><span class="ti ' + (cls || '') + '">' + icon + '</span>' +
+    '<b>' + title + '</b><span>' + sub + '</span></button>';
+  return '<div class="screen">' +
+    topbar('<button class="icon-btn" onclick="A.go(\'#/me\')" style="padding:0;overflow:hidden">' + (me.avatar_url ? '<img src="' + esc(me.avatar_url) + '" style="width:100%;height:100%;object-fit:cover">' : esc(me.display_name.charAt(0))) + '</button>') +
+    '<div class="home-head"><h1>أهلًا ' + esc(me.display_name) + '</h1>' +
+    '<p class="muted">لينك واحد، وأي حد يفتحه يبعتلك اللي في نفسه من غير اسم.</p></div>' +
+    '<div class="card tint link-hero">' +
+      '<div class="lh-top">' + avHtml(me.display_name, me.avatar_url, 'avatar sm') +
+        '<div class="lh-txt"><b>لينك همستك</b><span dir="ltr">' + esc(url) + '</span></div></div>' +
+      '<div class="share-row"><button class="btn" onclick="A.share(\'' + esc(url) + '\')">شارك اللينك</button>' +
+      '<button class="btn ghost" onclick="A.copy(\'' + esc(url) + '\')">انسخ</button>' +
+      '<button class="btn ghost" onclick="A.go(\'#/u/' + encodeURIComponent(me.username) + '\')">شوفها</button></div>' +
+    '</div>' +
+    '<div class="stats">' +
+      '<div class="stat"><b>' + msgs.length + '</b><span>رسايل</span></div>' +
+      '<div class="stat"><b>' + unread + '</b><span>جديدة</span></div>' +
+      '<div class="stat"><b>' + qc + '</b><span>اختبار</span></div>' +
+    '</div>' +
+    '<div class="tiles">' +
+      tile('#/tests', IC.star, 'الاختبارات', 'صداقة، أهل، شلة وأكتر', 'g2') +
+      tile('#/couples', IC.heart, 'المرتبطين', 'اختبار للاتنين', 'g3') +
+      tile('#/wall', IC.chat, 'الحائط', 'رسايل الكل', 'g4') +
+    '</div>' +
+    '<div class="section-title"><h2>أحدث الرسايل</h2><span class="link" onclick="A.go(\'#/inbox\')">كل الرسايل</span></div>' +
+    (latest.length ? latest.map(m => msgCard(m, true)).join('') : '<div class="card flat empty"><div class="big">📭</div><div>لسه مفيش رسايل. ابعت اللينك لصحابك الأول.</div></div>') +
+    '</div>';
+}
+async function quizCount(){ try { return (await api.listQuizzes()).length; } catch(e){ return 0; } }
+
+function msgCard(m, compact){
+  return '<div class="msg' + (m.read_at ? '' : ' new') + '">' +
+    '<div class="anon-row"><span class="anon-tag">' + IC.mask + 'رسالة من مجهول</span>' +
+    (m.read_at ? '' : '<span class="anon-new">جديدة</span>') + '</div>' +
+    (m.body ? '<div class="body">' + esc(m.body) + '</div>' : '') +
+    (m.image_url ? '<div class="msg-img"><img src="' + esc(m.image_url) + '" alt=""></div>' : '') +
+    '<div class="meta"><span>' + timeAgo(m.created_at) + '</span>' +
+    (compact ? '' : '<button class="del" onclick="A.reportMsg(\'' + m.id + '\')">' + (m.reported_at ? 'اتبلّغ' : 'بلّغ') + '</button>' +
+      (m.public_ok ? '<button class="del" onclick="A.' + (m.public_at ? 'unpublish' : 'publish') + '(\'' + m.id + '\')">' + (m.public_at ? 'شيل من الحائط' : 'انشر في الحائط') + '</button>' : '') +
+      '<button class="del" onclick="A.blockMsg(\'' + m.id + '\',\'' + esc(m.sender_token || '') + '\')">احظر</button>' +
+      '<button class="del" onclick="A.delMsg(\'' + m.id + '\')">مسح</button>') + '</div></div>';
+}
+
+/* ---------- inbox ---------- */
+async function viewInbox(){
+  let msgs = [];
+  try { msgs = await api.listMessages(); } catch(e){}
+  S.unread = msgs.filter(m => !m.read_at).length;
+  return '<div class="screen">' + topbar('<button class="icon-btn" onclick="A.go(\'#/safety\')" title="الإبلاغات والحجب">' + IC.shield + '</button>') +
+    '<h1 style="font-size:24px">رسايلي</h1>' +
+    '<p class="muted">' + (msgs.length ? msgCount(msgs.length) + '، كلهم من غير اسم.' : 'كل اللي حد هيبعتهولك هيبان هنا.') + '</p>' +
+    (msgs.length ? msgs.map(m => msgCard(m, false)).join('') :
+      '<div class="card flat empty"><div class="big">💌</div><div>لسه مفيش رسايل</div><p class="muted" style="margin-top:10px">ابعت لينك صفحتك لأصحابك وهما هيبدأوا يبعتوا.</p><button class="btn" style="margin-top:8px" onclick="A.share(\'' + esc(profileUrl(S.me.username)) + '\')">شارك صفحتك</button></div>') +
+    '</div>';
+}
+
+/* ---------- safety: reports + blocked ---------- */
+function devTag(t){
+  if (!t) return 'من غير معرّف';
+  return 'جهاز ' + String(t).replace(/[^a-z0-9]/gi, '').slice(-4).toUpperCase();
+}
+async function viewSafety(){
+  let reports = [], blocked = [];
+  try { reports = await api.listReports(); } catch(e){}
+  try { blocked = await api.listBlocked(); } catch(e){}
+  return '<div class="screen">' + topbar('<button class="icon-btn" onclick="A.go(\'#/inbox\')">✕</button>') +
+    '<h1 style="font-size:24px">الإبلاغات والحجب</h1>' +
+    '<p class="muted">الرسايل اللي بلّغت عنها، والأجهزة اللي حظرتها من صفحتك.</p>' +
+    '<div class="card"><h3>رسايل بلّغت عنها</h3>' +
+    (reports.length ? reports.map(m =>
+      '<div class="msg"><div class="body">' + esc(m.body) + '</div><div class="meta"><span>' + timeAgo(m.created_at) + '</span>' +
+      '<span class="muted">' + devTag(m.sender_token) + '</span>' +
+      (m.sender_token ? '<button class="del" onclick="A.blockReported(\'' + esc(m.sender_token) + '\')">احظر الجهاز ده</button>' : '') +
+      '<button class="del" onclick="A.delMsg(\'' + m.id + '\')">مسح</button></div></div>').join('')
+      : '<p class="muted">مفيش بلاغات. لو حد بعتلك حاجة وحشة، اضغط «بلّغ» على الرسالة نفسها.</p>') + '</div>' +
+    '<div class="card"><h3>أجهزة محظورة</h3>' +
+    (blocked.length ? blocked.map(b =>
+      '<div class="row"><div class="grow"><div class="title">' + devTag(b.token) + '</div>' +
+      '<div class="sub">مش هيقدر يبعتلك من الجهاز ده</div></div>' +
+      '<button class="btn small soft" onclick="A.unblock(\'' + esc(b.token) + '\')">شيل الحظر</button></div>').join('')
+      : '<p class="muted">مفيش حد محظور.</p>') + '</div>' +
+    '</div>';
+}
+
+/* ---------- public wall ---------- */
+async function viewWall(){
+  let items = [];
+  try { items = await api.wall(); } catch(e){}
+  return '<div class="screen">' + topbar('<button class="icon-btn" onclick="A.go(\'#/\')">✕</button>') +
+    '<h1 style="font-size:24px">حائط همسة</h1>' +
+    '<p class="muted">رسايل مجهولة، أصحابها وافقوا تظهر للكل. مفيش أسماء.</p>' +
+    (items.length ? items.map(m =>
+      '<div class="card wall-card">' +
+        (m.body ? '<div class="wall-body">' + esc(m.body) + '</div>' : '') +
+        (m.image_url ? '<div class="msg-img"><img src="' + esc(m.image_url) + '" alt=""></div>' : '') +
+        '<div class="wall-meta"><span class="av-dot">' + (m.to_avatar ? '<img src="' + esc(m.to_avatar) + '">' : esc(String(m.to_name || '?').charAt(0))) + '</span>' +
+        'لـ ' + esc(m.to_name || 'حد') + ' · ' + timeAgo(m.created_at) + '</div>' +
+      '</div>').join('')
+      : '<div class="card empty"><div class="big">🕊️</div><div>الحائط لسه فاضي</div><p class="muted" style="margin-top:10px">لما حد يبعت رسالة ويوافق تظهر، هتلاقيها هنا.</p></div>') +
+    '</div>';
+}
+
+/* ---------- public profile ---------- */
+async function viewPublic(username){
+  const p = await api.getProfile(username);
+  if (!p) return '<div class="screen">' + topbar('<button class="icon-btn" onclick="A.go(\'#/\')">✕</button>') +
+    '<div class="card empty"><div class="big">🤷</div><h2>مفيش حد بالاسم ده</h2><p class="muted">يمكن اللينك قديم أو مكتوب غلط.</p><button class="btn" onclick="A.go(\'#/\')">رجوع</button></div></div>';
+  const mine = S.me && S.me.id === p.id;
+  const sent = S.publicSent === p.username;
+  return '<div class="screen">' + topbar(mine ? '<button class="icon-btn" onclick="A.go(\'#/inbox\')">' + IC.chat + '</button>' : '') +
+    '<div class="card tint center" style="padding:26px 18px">' +
+      '<div style="display:flex;justify-content:center;margin-bottom:12px">' + avHtml(p.display_name, p.avatar_url, 'avatar lg') + '</div>' +
+      '<h2 style="margin-bottom:2px">' + esc(p.display_name) + '</h2>' +
+      '<div class="muted"><span dir="ltr">@' + esc(p.username) + '</span></div>' +
+      (p.bio ? '<p style="margin-top:12px">' + esc(p.bio) + '</p>' : '') +
+    '</div>' +
+    (mine ?
+      '<div class="card"><h3>دي صفحتك</h3><p class="muted">أي حد يفتح اللينك ده يقدر يبعتلك رسالة من غير اسم.</p>' + linkCard(profileUrl(p.username)) +
+      '<button class="btn" style="margin-top:12px" onclick="A.share(\'' + esc(profileUrl(p.username)) + '\')">شارك اللينك</button></div>'
+      :
+      (sent ?
+        '<div class="card sent-card">' +
+        '<div class="sent-check">' + IC.check + '</div>' +
+        '<h2>رسالتك وصلت</h2>' +
+        '<p class="sent-line">وصلت لـ <b>' + esc(p.display_name) + '</b> من غير اسم.</p>' +
+        '<div class="sent-note">محدش هيعرف إنك اللي بعتها، ومش هتوصلك أي إشعار.</div>' +
+        '<button class="btn" onclick="A.sentAgain()">ابعت رسالة تانية</button>' +
+        '<button class="btn ghost" style="margin-top:10px" onclick="A.go(\'#/join\')">اعمل صفحتك انت كمان</button></div>'
+        :
+        '<div class="card"><h3>ابعت رسالة لـ' + esc(p.display_name) + '</h3>' +
+        '<p class="muted" style="margin-bottom:14px">مش هيشوف اسمك، فاكتب اللي في نفسك بصراحة. خليها حلوة.</p>' +
+        '<form onsubmit="return A.send(event,\'' + esc(p.id) + '\',\'' + esc(p.username) + '\')">' +
+        '<textarea class="input" name="body" maxlength="500" placeholder="اكتب هنا…" oninput="A.count(this)"></textarea>' +
+        '<div class="emoji-row">' + ['😍','😂','🥺','💜','🔥','👏','🙏','😅','😭','✨','💔','🤍'].map(e => '<button type="button" class="em" onclick="A.emoji(\'' + e + '\')">' + e + '</button>').join('') + '</div>' +
+        '<div id="imgPrev">' + (S.imgData ? '<div class="preview"><img src="' + esc(S.imgData) + '"><button type="button" class="x" onclick="A.clearImg()">✕</button></div>' : '') + '</div>' +
+        '<div class="send-row"><label class="attach">📷 صورة<input type="file" accept="image/*" onchange="A.pickImg(event)" hidden></label>' +
+        '<span class="hint" id="counter">500 حرف كحد أقصى</span></div>' +
+        '<label class="check"><input type="checkbox" name="pub"> اوافق تظهر رسالتي في حائط همسة من غير اسمي</label>' +
+        '<button class="btn" style="margin-top:12px" type="submit">ابعت من غير اسم</button></form></div>' +
+        (S.me ? '' : '<p class="center muted" style="margin-top:16px">عايز رسايل انت كمان؟ <a href="#/join" style="color:var(--brand);font-weight:700">اعمل صفحتك</a></p>'))) +
+    '</div>';
+}
+
+/* ---------- tests list ---------- */
+async function viewTests(){
+  const list = await api.listQuizzes();
+  const cat = window.HAMSA_TESTS || [];
+  return '<div class="screen">' + topbar() +
+    '<h1 style="font-size:24px">الاختبارات</h1>' +
+    '<p class="muted">اختار نوع الاختبار، جاوب عن نفسك، وابعت اللينك. اللي يفتحه يجاوب من غير حساب ويشوف نتيجته.</p>' +
+    '<div class="cat-grid">' + cat.map(t =>
+      '<button class="cat" onclick="A.newTest(\'' + t.id + '\')"><span class="ce">' + t.emoji + '</span>' +
+      '<b>' + esc(t.name) + '</b><span class="cd">' + esc(t.desc) + '</span></button>').join('') + '</div>' +
+    '<div class="section-title"><h2>اختباراتي</h2></div>' +
+    (list.length ? list.map(q =>
+      '<div class="card flat" style="margin-bottom:12px;cursor:pointer" onclick="A.go(\'#/t/' + q.id + '\')">' +
+        '<div class="row" style="border:0;padding:0"><div class="avatar sm g2">' + IC.star + '</div><div class="grow">' +
+        '<div class="title">' + esc(q.title) + '</div><div class="sub">' + q.count + ' سؤال · ' + q.attempts + ' حد عمله · ' + timeAgo(q.created_at) + '</div></div>' +
+        '<div style="color:var(--ink-3)">‹</div></div></div>').join('')
+      : '<div class="card flat empty"><div class="big">🧠</div><div>لسه مفيش اختبارات</div><p class="muted" style="margin-top:10px">اعمل أول اختبار وابعته لأصحابك.</p></div>') +
+    '</div>';
+}
+
+/* ---------- create test ---------- */
+async function viewTestNew(){
+  if (!S.create) S.create = { step: 'pick', count: 8, qs: [], answers: [], idx: 0, title: '' };
+  const c = S.create;
+  if (c.step === 'pick') {
+    return '<div class="screen">' + topbar('<button class="icon-btn" onclick="A.cancelCreate()">✕</button>') +
+      '<h1 style="font-size:24px">' + esc(window.HAMSA_TEST_BY_ID(c.kind).name) + '</h1>' +
+      '<p class="muted">اختار عدد الأسئلة، وبعدها جاوب انت عنها. اللي هيجاوب الاختبار هيجاوب نفس الأسئلة ويشوف جاب كام.</p>' +
+      '<div class="card">' +
+        '<label style="font-size:13.5px;font-weight:700;color:var(--ink-2)">نوع الاختبار</label>' +
+        '<div class="chip-list" style="margin-bottom:14px">' + (window.HAMSA_TESTS || []).map(t => '<button class="chip ' + (c.kind === t.id ? 'on' : '') + '" onclick="A.pickKind(\'' + t.id + '\')">' + t.emoji + ' ' + esc(t.name.replace('اختبار ', '')) + '</button>').join('') + '</div>' +
+        '<div class="field"><label>عنوان الاختبار</label><input class="input" id="quizTitle" maxlength="60" placeholder="' + esc(window.HAMSA_TEST_BY_ID(c.kind).name) + ' — ' + esc(S.me.display_name) + '"></div>' +
+        '<label style="font-size:13.5px;font-weight:700;color:var(--ink-2)">عدد الأسئلة</label>' +
+        '<div class="chip-list">' + [5, 8, 10, 15].map(n => '<button class="chip ' + (c.count === n ? 'on' : '') + '" onclick="A.setCount(' + n + ')">' + n + ' أسئلة</button>').join('') + '</div>' +
+        '<button class="btn" style="margin-top:18px" onclick="A.startCreate()">يلا نجاوب</button>' +
+      '</div></div>';
+  }
+  const q = c.qs[c.idx];
+  const pct = Math.round((c.idx / c.qs.length) * 100);
+  return '<div class="screen">' + topbar('<button class="icon-btn" onclick="A.cancelCreate()">✕</button>') +
+    '<div class="muted">سؤال ' + (c.idx + 1) + ' من ' + c.qs.length + '</div>' +
+    '<div class="progress"><i style="width:' + pct + '%"></i></div>' +
+    '<h2 style="margin-top:20px;font-size:20px;line-height:1.6">' + esc(q.q) + '</h2>' +
+    '<p class="muted" style="margin-bottom:14px">جاوب عن نفسك انت، دي الإجابات اللي أصحابك هيحاولوا يخمنوها.</p>' +
+    q.options.map((o, i) => '<button class="opt ' + (c.answers[c.idx] === i ? 'sel' : '') + '" onclick="A.pick(' + i + ')"><span class="k">' + (i + 1) + '</span>' + esc(o) + '</button>').join('') +
+    '<button class="btn" ' + (c.answers[c.idx] === undefined ? 'disabled' : '') + ' onclick="A.nextCreate()">' + (c.idx === c.qs.length - 1 ? 'انشر الاختبار' : 'التالي') + '</button>' +
+    '</div>';
+}
+
+/* ---------- test owner view ---------- */
+async function viewTestOwner(id){
+  const res = await api.getQuizResults(id);
+  if (!res) return '<div class="screen">' + topbar('<button class="icon-btn" onclick="A.go(\'#/tests\')">✕</button>') +
+    '<div class="card empty"><div class="big">🤷</div><h2>الاختبار مش موجود</h2></div></div>';
+  const url = quizUrl(id);
+  const best = res.attempts.slice().sort((a, b) => b.score - a.score)[0];
+  return '<div class="screen">' + topbar('<button class="icon-btn" onclick="A.go(\'#/tests\')">✕</button>') +
+    '<h1 style="font-size:23px">' + esc(res.quiz.title) + '</h1>' +
+    '<p class="muted">' + (res.attempts.length ? res.attempts.length + ' حد عمل الاختبار لحد دلوقتي.' : 'لسه محدش عمله. ابعت اللينك وابدأ.') + '</p>' +
+    '<div class="card tint"><h3>لينك الاختبار</h3><p class="muted" style="font-size:13px">ابعت اللينك ده لأصحابك، وكل واحد هيشوف نتيجته في الآخر.</p>' +
+    linkCard(url) +
+    '<div class="share-row"><button class="btn" onclick="A.share(\'' + esc(url) + '\',\'' + esc(res.quiz.title) + '\')">شارك</button>' +
+    '<button class="btn ghost" onclick="A.go(\'#/t/' + id + '/play\')">جرّبه بنفسك</button></div></div>' +
+    (best ? '<div class="card"><div class="muted">أعلى نتيجة</div><div style="display:flex;align-items:baseline;gap:8px;margin-top:6px"><span class="score" style="font-size:38px">' + best.score + '</span><span class="muted">من ' + best.total + ' · ' + esc(best.guesser_name) + '</span></div></div>' : '') +
+    '<div class="section-title"><h2>اللي عملوه</h2></div>' +
+    (res.attempts.length ? '<div class="card">' + res.attempts.map(a =>
+      '<div class="row"><div class="avatar sm ' + avClass(a.guesser_name) + '">' + esc(a.guesser_name.charAt(0)) + '</div>' +
+      '<div class="grow"><div class="title">' + esc(a.guesser_name) + '</div><div class="sub">' + timeAgo(a.created_at) + '</div></div>' +
+      '<span class="pill ' + (a.score / a.total >= .75 ? 'green' : a.score / a.total >= .5 ? 'amber' : 'gray') + '">' + a.score + '/' + a.total + '</span></div>').join('') + '</div>'
+      : '<div class="card flat empty"><div class="big">📨</div><div>لسه محدش عمله</div><p class="muted" style="margin-top:8px">ابعت اللينك لصحابك وابدأ.</p></div>') +
+    '<button class="btn danger" style="margin-top:18px" onclick="A.delQuiz(\'' + id + '\')">امسح الاختبار</button>' +
+    '</div>';
+}
+
+/* ---------- take test ---------- */
+async function viewPlay(id){
+  if (!S.play || S.play.id !== id) {
+    S.play = { id, quiz: null, step: 'intro', name: '', answers: [], idx: 0, result: null };
+    try { S.play.quiz = await api.getQuizPublic(id); } catch(e){ S.play.quiz = null; }
+  }
+  const p = S.play;
+  if (!p.quiz) return '<div class="screen">' + topbar() + '<div class="card empty"><div class="big">🤷</div><h2>الاختبار مش موجود</h2><p class="muted">يمكن صاحبه مسحه.</p><button class="btn" onclick="A.go(\'#/\')">رجوع</button></div></div>';
+  if (p.step === 'intro') {
+    return '<div class="screen">' + topbar() +
+      '<div class="card tint center" style="padding:26px 18px"><div class="avatar lg g2" style="margin:0 auto 12px">' + IC.star + '</div>' +
+      '<h2>' + esc(p.quiz.title) + '</h2>' +
+      '<p class="muted">اختبار صداقة من ' + esc(p.quiz.owner_name) + ' · ' + p.quiz.questions.length + ' أسئلة</p></div>' +
+      '<div class="card"><form onsubmit="return A.startPlay(event)">' +
+      '<div class="field"><label>اسمك إيه؟</label><input class="input" name="name" maxlength="30" placeholder="اكتب اسمك" required></div>' +
+      '<p class="muted" style="font-size:13px">' + esc(p.quiz.owner_name) + ' جاوب عن نفسه، وانت هتخمن إجاباته. خد وقتك.</p>' +
+      '<button class="btn" type="submit">يلا نبدأ</button></form></div></div>';
+  }
+  if (p.step === 'q') {
+    const q = p.quiz.questions[p.idx];
+    const pct = Math.round((p.idx / p.quiz.questions.length) * 100);
+    return '<div class="screen">' + topbar() +
+      '<div class="muted">سؤال ' + (p.idx + 1) + ' من ' + p.quiz.questions.length + '</div>' +
+      '<div class="progress"><i style="width:' + pct + '%"></i></div>' +
+      '<h2 style="margin-top:20px;font-size:20px;line-height:1.6">' + esc(q.q) + '</h2>' +
+      '<p class="muted" style="margin-bottom:14px">إيه إجابة ' + esc(p.quiz.owner_name) + '؟</p>' +
+      q.options.map((o, i) => '<button class="opt ' + (p.answers[p.idx] === i ? 'sel' : '') + '" onclick="A.pickPlay(' + i + ')"><span class="k">' + (i + 1) + '</span>' + esc(o) + '</button>').join('') +
+      '<button class="btn" ' + (p.answers[p.idx] === undefined ? 'disabled' : '') + ' onclick="A.nextPlay()">' + (p.idx === p.quiz.questions.length - 1 ? 'شوف نتيجتي' : 'التالي') + '</button>' +
+      '</div>';
+  }
+  const r = p.result || { score: 0, total: p.quiz.questions.length };
+  const v = verdict(r.score, r.total);
+  return '<div class="screen">' + topbar() +
+    '<div class="card center" style="padding:28px 18px"><div class="muted">نتيجتك مع ' + esc(p.quiz.owner_name) + '</div>' +
+    '<div class="score" style="margin:10px 0" dir="ltr">' + r.score + '<span style="font-size:22px;color:var(--ink-3)">/' + r.total + '</span></div>' +
+    '<h2>' + v.t + '</h2><p class="muted">' + v.d + '</p></div>' +
+    '<div class="card"><h3>إجاباتك</h3>' + p.quiz.questions.map((q, i) => {
+      const ok = r.correct ? r.correct[i] : false;
+      return '<div class="row"><div class="avatar sm" style="background:' + (ok ? '#E6F7F1' : '#FDECEF') + ';color:' + (ok ? '#12A67A' : '#E0455F') + '">' + (ok ? '✓' : '✕') + '</div><div class="grow"><div class="title" style="font-weight:600;font-size:14px">' + esc(q.q) + '</div><div class="sub">' + esc(q.options[p.answers[i]] || '—') + '</div></div></div>';
+    }).join('') + '</div>' +
+    '<button class="btn" style="margin-top:16px" onclick="A.go(\'#/\')">رجوع للرئيسية</button></div>';
+}
+
+/* ---------- couples placeholder (unused) ---------- */
+function viewCouplesOld(){
+  return '<div class="screen">' + topbar() +
+    '<h1 style="font-size:24px">المرتبطين 💞</h1>' +
+    '<p class="muted">الجزء ده لسه بيتظبط. الفكرة: انت وهو/هي تجاوبوا على أسئلة عن علاقتكم، وكل واحد يشوف هو فاهم التاني قد إيه — من غير زعل.</p>' +
+    '<div class="soon"><div class="big">🚧</div><div><div style="font-weight:800">قريب جدًا</div><div class="muted" style="font-size:13px">هنبعتهولك أول ما يخلص.</div></div></div>' +
+    '<div class="section-title"><h2>لحد ما يجهز</h2></div>' +
+    '<div class="card flat" onclick="A.go(\'#/tests\')" style="cursor:pointer"><div class="row" style="border:0;padding:0"><div class="avatar sm g2">' + IC.star + '</div><div class="grow"><div class="title">اعمل اختبار صداقة</div><div class="sub">نفس الفكرة، للصحاب</div></div><div style="color:var(--ink-3)">‹</div></div></div>' +
+    '</div>';
+}
+
+/* ---------- me ---------- */
+function viewMe(){
+  const me = S.me;
+  return '<div class="screen">' + topbar() +
+    '<div class="card tint center" style="padding:24px 18px">' +
+    '<div class="av-wrap" style="margin:0 auto 12px">' + avHtml(me.display_name, me.avatar_url, 'avatar lg') +
+    '<label class="av-cam" title="غيّر الصورة">📷<input type="file" accept="image/*" hidden onchange="A.uploadAvatar(event)"></label></div>' +
+    '<h2 style="margin-bottom:2px">' + esc(me.display_name) + '</h2><div class="muted"><span dir="ltr">@' + esc(me.username) + '</span></div></div>' +
+    '<form class="card" onsubmit="return A.saveProfile(event)">' +
+    '<h3>بياناتك</h3>' +
+    '<div class="field"><label>الاسم اللي بيظهر</label><input class="input" name="display" maxlength="40" value="' + esc(me.display_name) + '"></div>' +
+    '<div class="field"><label>نبذة قصيرة</label><textarea class="input" name="bio" maxlength="160" style="min-height:80px">' + esc(me.bio || '') + '</textarea></div>' +
+    '<button class="btn" type="submit">حفظ</button></form>' +
+    '<div class="card"><h3>لينك صفحتك</h3>' + linkCard(profileUrl(me.username)) +
+    '<div class="share-row"><button class="btn" onclick="A.share(\'' + esc(profileUrl(me.username)) + '\')">شارك</button>' +
+    '<button class="btn ghost" onclick="A.go(\'#/u/' + encodeURIComponent(me.username) + '\')">شوفها</button></div></div>' +
+    '<div class="card flat"><div class="row" onclick="A.go(\'#/safety\')" style="cursor:pointer"><div class="grow"><div class="title">الإبلاغات والحجب</div><div class="sub">الرسايل اللي بلّغت عنها والأجهزة المحظورة</div></div><div style="color:var(--ink-3)">‹</div></div>' +
+    '<div class="row" onclick="A.go(\'#/about\')" style="cursor:pointer"><div class="grow"><div class="title">عن ' + esc(APP.name) + '</div><div class="sub">النسخة ' + APP.version + '</div></div><div style="color:var(--ink-3)">‹</div></div>' +
+    '<div class="row" onclick="A.logout()" style="cursor:pointer"><div class="grow"><div class="title" style="color:var(--bad)">تسجيل الخروج</div></div></div></div>' +
+    '</div>';
+}
+
+function viewAbout(){
+  return '<div class="screen">' + topbar('<button class="icon-btn" onclick="A.go(\'#/me\')">✕</button>') +
+    '<h1 style="font-size:24px">عن ' + esc(APP.name) + '</h1>' +
+    '<p>' + esc(APP.tagline) + '</p>' +
+    '<div class="card"><h3>الخصوصية</h3><p class="muted">الرسايل بتوصل من غير اسم، وصاحب الصفحة بس اللي يقدر يقراها. مفيش رسايل بتظهر لأي حد تاني.</p></div>' +
+    '<div class="card"><h3>النسخة</h3><p class="muted">' + APP.version + (DEMO ? ' — نسخة تجريبية محلية' : '') + '</p></div>' +
+    '</div>';
+}
+
+/* ---------- actions ---------- */
+const A = {
+  go(h){ if (location.hash === h) render(); else location.hash = h; },
+  copy(u){ copyText(u); },
+  share(u, t){ shareLink(u, t); },
+  sentAgain(){ S.publicSent = null; render(); },
+
+  async auth(ev, mode){
+    ev.preventDefault();
+    const f = ev.target;
+    S.authErr = ''; S.lastUser = f.username.value.trim();
+    const btn = f.querySelector('button[type=submit]'); btn.disabled = true; btn.textContent = 'لحظة…';
+    try {
+      if (mode === 'join') {
+        const code = newCode();
+        S.me = await api.signUp({ username: f.username.value, displayName: f.display.value, password: f.password.value });
+        try { await api.setRecovery(code); S.newCode = code; } catch(e){ S.newCode = ''; }
+      } else {
+        S.me = await api.signIn({ username: f.username.value, password: f.password.value });
+      }
+      if (!S.me) throw new Error('الحساب مش مظبوط، جرب تاني');
+      toast('أهلًا ' + S.me.display_name + ' 💜');
+      location.hash = (mode === 'join' && S.newCode) ? '#/code' : '#/';
+      render();
+    } catch(e) {
+      S.authErr = e.message || 'حصلت مشكلة'; btn.disabled = false; render();
+    }
+    return false;
+  },
+
+  async recover(ev){
+    ev.preventDefault();
+    const f = ev.target; S.authErr = '';
+    const btn = f.querySelector('button[type=submit]'); btn.disabled = true; btn.textContent = 'لحظة…';
+    try {
+      await api.resetPassword({ username: f.username.value, code: f.code.value, password: f.password.value });
+      S.lastUser = f.username.value.trim();
+      toast('كلمة السر اتغيرت، ادخل بيها دلوقتي');
+      location.hash = '#/login'; render();
+    } catch(e){
+      S.authErr = e.message || 'حصلت مشكلة'; btn.disabled = false; render();
+    }
+    return false;
+  },
+
+  async logout(){ try { await api.signOut(); } catch(e){} S.me = null; location.hash = '#/'; render(); },
+
+  async send(ev, toUserId, username){
+    ev.preventDefault();
+    const f = ev.target;
+    const body = f.body.value;
+    const pub = !!(f.pub && f.pub.checked);
+    const btn = f.querySelector('button[type=submit]');
+    if (!String(body).trim() && !S.imgFile) { toast('اكتب حاجة أو حط صورة'); return false; }
+    btn.disabled = true; btn.textContent = S.imgFile ? 'بنرفع الصورة…' : 'بيتبعت…';
+    try {
+      let imageUrl = null;
+      if (S.imgFile) imageUrl = await api.uploadImage(await resizeImage(S.imgFile, 1100, 0.82));
+      btn.textContent = 'بيتبعت…';
+      await api.sendMessage({ toUserId, body, senderToken: device(), imageUrl, publicOk: pub });
+      S.publicSent = username; S.imgFile = null; S.imgData = '';
+      toast('وصلت 💜'); render();
+    } catch(e) { toast(e.message || 'مش عارفين نبعت'); btn.disabled = false; btn.textContent = 'ابعت من غير اسم'; }
+    return false;
+  },
+
+  count(el){
+    const c = document.getElementById('counter');
+    if (c) c.textContent = (500 - el.value.length) + ' حرف فاضل';
+  },
+  emoji(e){
+    const t = document.querySelector('textarea[name=body]');
+    if (!t) return;
+    const start = t.selectionStart || 0, end = t.selectionEnd || 0;
+    if (t.value.length >= 500) return;
+    t.value = t.value.slice(0, start) + e + t.value.slice(end);
+    t.selectionStart = t.selectionEnd = start + e.length;
+    t.focus(); A.count(t);
+  },
+  async pickImg(ev){
+    const f = ev.target.files && ev.target.files[0];
+    if (!f) return;
+    if (!/^image\//.test(f.type)) { toast('اختار صورة بس'); return; }
+    if (f.size > 8 * 1024 * 1024) { toast('الصورة كبيرة أوي، اختار أصغر'); return; }
+    try {
+      const blob = await resizeImage(f, 1100, 0.82);
+      S.imgFile = new File([blob], 'img.jpg', { type: 'image/jpeg' });
+      S.imgData = URL.createObjectURL(blob);
+      const box = document.getElementById('imgPrev');
+      if (box) box.innerHTML = '<div class="preview"><img src="' + S.imgData + '"><button type="button" class="x" onclick="A.clearImg()">✕</button></div>';
+    } catch(e){ toast('مش عارفين نقرا الصورة'); }
+  },
+  clearImg(){ S.imgFile = null; S.imgData = ''; const box = document.getElementById('imgPrev'); if (box) box.innerHTML = ''; },
+
+  async uploadAvatar(ev){
+    const f = ev.target.files && ev.target.files[0];
+    if (!f) return;
+    if (!/^image\//.test(f.type)) { toast('اختار صورة بس'); return; }
+    toast('بنرفع الصورة…');
+    try {
+      const blob = await resizeImage(f, 480, 0.85);
+      const url = await api.uploadAvatar(blob);
+      S.me = Object.assign({}, S.me, { avatar_url: url });
+      toast('صورة البروفايل اتغيرت ✅'); render();
+    } catch(e){ toast(e.message || 'مش عارفين نرفع الصورة'); }
+  },
+
+  async publish(id){
+    if (!confirm('تنشر الرسالة دي في حائط همسة؟ هتظهر لأي حد يفتح التطبيق، من غير اسم صاحبها.')) return;
+    try { await api.publishMessage(id); toast('بقت في الحائط ✨'); render(); }
+    catch(e){ toast(e.message || 'مش عارفين ننشر'); }
+  },
+  async unpublish(id){
+    try { await api.unpublishMessage(id); toast('شيلناها من الحائط'); render(); }
+    catch(e){ toast('مش عارفين نشيلها'); }
+  },
+
+  async delMsg(id){ if (!confirm('تمسح الرسالة دي؟')) return; try { await api.deleteMessage(id); render(); } catch(e){ toast('مش عارفين نمسحها'); } },
+
+  async reportMsg(id){
+    try { await api.reportMessage(id); toast('وصلنا البلاغ، شكرًا 💜'); render(); }
+    catch(e){ toast('مش عارفين نبلّغ دلوقتي'); }
+  },
+  async blockMsg(id, token){
+    if (!token) { toast('الرسالة دي مش فيها معرّف مرسل'); return; }
+    if (!confirm('تحظر المرسل ده؟ الرسالة هتتشال ومش هيقدر يبعتلك تاني من نفس الجهاز.')) return;
+    try { await api.blockSender(id, token); toast('اتحظر'); render(); }
+    catch(e){ toast('مش عارفين نحظر دلوقتي'); }
+  },
+
+  async blockReported(token){
+    if (!confirm('تحظر الجهاز ده؟ مش هيقدر يبعتلك تاني.')) return;
+    try { await api.blockSender(null, token); toast('اتحظر'); render(); }
+    catch(e){ toast('مش عارفين نحظر دلوقتي'); }
+  },
+  async unblock(token){
+    try { await api.unblockSender(token); toast('اتشال الحظر'); render(); }
+    catch(e){ toast('مش عارفين نشيل الحظر'); }
+  },
+
+  async saveProfile(ev){
+    ev.preventDefault();
+    try {
+      const p = await api.updateProfile({ displayName: ev.target.display.value, bio: ev.target.bio.value });
+      S.me = Object.assign({}, S.me, p); toast('اتحفظ ✅'); render();
+    } catch(e){ toast(e.message || 'مش عارفين نحفظ'); }
+    return false;
+  },
+
+  newTest(kind){ S.create = { step: 'pick', kind: kind || 'friendship', count: 8, qs: [], answers: [], idx: 0, title: '' }; location.hash = '#/tests/new'; render(); },
+  setCount(n){ S.create.count = n; render(); },
+  pickKind(k){ S.create.kind = k; render(); },
+  startCreate(){
+    const c = S.create;
+    const titleEl = el('quizTitle');
+    c.title = (titleEl && titleEl.value.trim()) || (window.HAMSA_TEST_BY_ID(c.kind).name + ' — ' + S.me.display_name);
+    const T = window.HAMSA_TEST_BY_ID(c.kind);
+    const pool = (T.questions || QS).slice();
+    for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = pool[i]; pool[i] = pool[j]; pool[j] = t; }
+    c.qs = pool.slice(0, Math.min(c.count, pool.length));
+    c.answers = new Array(c.qs.length).fill(undefined);
+    c.idx = 0; c.step = 'answer'; render();
+  },
+  pick(i){ S.create.answers[S.create.idx] = i; render(); },
+  async nextCreate(){
+    const c = S.create;
+    if (c.idx < c.qs.length - 1) { c.idx++; render(); return; }
+    try {
+      const questions = c.qs.map((q, i) => ({ q: q.q, options: q.options, answer: c.answers[i] }));
+      const id = await api.createQuiz({ title: c.title, questions, kind: c.kind });
+      S.create = null; toast('الاختبار جاهز 🎉'); location.hash = '#/t/' + id; render();
+    } catch(e){ toast(e.message || 'مش عارفين ننشر'); }
+  },
+  cancelCreate(){ S.create = null; location.hash = '#/tests'; render(); },
+
+  async delQuiz(id){ if (!confirm('تمسح الاختبار ده؟')) return; try { await api.deleteQuiz(id); toast('اتمسح'); location.hash = '#/tests'; render(); } catch(e){ toast('مش عارفين نمسحه'); } },
+
+  startPlay(ev){
+    ev.preventDefault();
+    const n = ev.target.name.value.trim();
+    if (!n) return false;
+    S.play.name = n.slice(0, 30); S.play.step = 'q'; S.play.idx = 0;
+    S.play.answers = new Array(S.play.quiz.questions.length).fill(undefined);
+    render(); return false;
+  },
+  pickPlay(i){ S.play.answers[S.play.idx] = i; render(); },
+  async nextPlay(){
+    const p = S.play;
+    if (p.idx < p.quiz.questions.length - 1) { p.idx++; render(); return; }
+    try {
+      const r = await api.submitAttempt({ quizId: p.id, name: p.name, answers: p.answers });
+      p.result = r; p.step = 'done'; render();
+    } catch(e){ toast(e.message || 'مش عارفين نحسب النتيجة'); }
+  }
+};
+
+/* ---------- boot ---------- */
+async function boot(){
+  try { await api.init(); S.me = await api.me(); } catch(e){ S.me = null; }
+  window.addEventListener('hashchange', render);
+  document.addEventListener('input', (e) => {
+    if (e.target.name === 'body' && e.target.maxLength > 0) {
+      const c = el('counter'); if (c) c.textContent = (e.target.maxLength - e.target.value.length) + ' حرف فاضل';
+    }
+  });
+  if (!location.hash) location.hash = '#/';
+  await render();
+}
+Object.assign(A, (window.COUPLES && window.COUPLES.actions) || {});
+window.HAMSA_API = api;
+window.__rerender = () => render();
+window.A = A;
+boot();
+})();
+</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script>
+</body>
+</html>
