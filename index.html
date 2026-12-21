@@ -656,6 +656,34 @@ body.theme-midnight .cmsg .rx.add{background:#3A4066;border-color:#4A5183;color:
 .cmsg{min-width:0}
 .cmsg .csender{max-width:100%}
 .cmsg .cuname{overflow:hidden;text-overflow:ellipsis;max-width:96px;white-space:nowrap}
+
+/* ==== new image frames (21) ==== */
+.avf{position:absolute;left:-11%;top:-11%;width:122%;height:122%;background-repeat:no-repeat;background-position:center;background-size:contain;pointer-events:none;z-index:3}
+.av-wrap{position:relative}
+.name-frame.nfi{display:inline-block;border:0 !important;background-repeat:no-repeat;background-position:center;background-size:100% 100%;color:#fff !important;text-shadow:0 1px 3px rgba(0,0,0,.9);padding:9px 34px;line-height:1.15;min-width:196px;box-sizing:border-box;border-radius:0}
+.cname.nfi{padding:4px 20px;font-size:12px;min-width:118px;line-height:1.1}
+.name-frame.nfi::before,.name-frame.nfi::after{content:none !important}
+.avf.pfi-1{background-image:url('https://nhwxyyqwpvpimobqpmaa.supabase.co/storage/v1/object/public/avatars/frames/av_1.png')}
+.avf.pfi-2{background-image:url('https://nhwxyyqwpvpimobqpmaa.supabase.co/storage/v1/object/public/avatars/frames/av_2.png')}
+.avf.pfi-3{background-image:url('https://nhwxyyqwpvpimobqpmaa.supabase.co/storage/v1/object/public/avatars/frames/av_3.png')}
+.avf.pfi-4{background-image:url('https://nhwxyyqwpvpimobqpmaa.supabase.co/storage/v1/object/public/avatars/frames/av_4.png')}
+.avf.pfi-5{background-image:url('https://nhwxyyqwpvpimobqpmaa.supabase.co/storage/v1/object/public/avatars/frames/av_5.png')}
+.avf.pfi-6{background-image:url('https://nhwxyyqwpvpimobqpmaa.supabase.co/storage/v1/object/public/avatars/frames/av_6.png')}
+.avf.pfi-7{background-image:url('https://nhwxyyqwpvpimobqpmaa.supabase.co/storage/v1/object/public/avatars/frames/av_7.png')}
+.avf.pfi-8{background-image:url('https://nhwxyyqwpvpimobqpmaa.supabase.co/storage/v1/object/public/avatars/frames/av_8.png')}
+.avf.pfi-9{background-image:url('https://nhwxyyqwpvpimobqpmaa.supabase.co/storage/v1/object/public/avatars/frames/av_9.png')}
+.avf.pfi-10{background-image:url('https://nhwxyyqwpvpimobqpmaa.supabase.co/storage/v1/object/public/avatars/frames/av_10.png')}
+.avf.pfi-11{background-image:url('https://nhwxyyqwpvpimobqpmaa.supabase.co/storage/v1/object/public/avatars/frames/av_11.png')}
+.avf.pfi-12{background-image:url('https://nhwxyyqwpvpimobqpmaa.supabase.co/storage/v1/object/public/avatars/frames/av_12.png')}
+.avf.pfi-13{background-image:url('https://nhwxyyqwpvpimobqpmaa.supabase.co/storage/v1/object/public/avatars/frames/av_13.png')}
+.name-frame.nfi-1,.cname.nfi-1{background-image:url('https://nhwxyyqwpvpimobqpmaa.supabase.co/storage/v1/object/public/avatars/frames/name_1.png')}
+.name-frame.nfi-2,.cname.nfi-2{background-image:url('https://nhwxyyqwpvpimobqpmaa.supabase.co/storage/v1/object/public/avatars/frames/name_2.png')}
+.name-frame.nfi-3,.cname.nfi-3{background-image:url('https://nhwxyyqwpvpimobqpmaa.supabase.co/storage/v1/object/public/avatars/frames/name_3.png')}
+.name-frame.nfi-4,.cname.nfi-4{background-image:url('https://nhwxyyqwpvpimobqpmaa.supabase.co/storage/v1/object/public/avatars/frames/name_4.png')}
+.name-frame.nfi-5,.cname.nfi-5{background-image:url('https://nhwxyyqwpvpimobqpmaa.supabase.co/storage/v1/object/public/avatars/frames/name_5.png')}
+.name-frame.nfi-6,.cname.nfi-6{background-image:url('https://nhwxyyqwpvpimobqpmaa.supabase.co/storage/v1/object/public/avatars/frames/name_6.png')}
+.name-frame.nfi-7,.cname.nfi-7{background-image:url('https://nhwxyyqwpvpimobqpmaa.supabase.co/storage/v1/object/public/avatars/frames/name_7.png')}
+.name-frame.nfi-8,.cname.nfi-8{background-image:url('https://nhwxyyqwpvpimobqpmaa.supabase.co/storage/v1/object/public/avatars/frames/name_8.png')}
 </style>
 </head>
 <body>
@@ -1741,21 +1769,31 @@ const TITLES = {
   tier_plat:  { label: 'بلاتيني',      how: 'باقة بلاتينية', cls: 'tt-plat' },
   y2027:      { label: '٢٠٢٧',         how: 'تدخل في ٢٠٢٧', cls: 'tt-7' }
 };
+const FRAME_BASE = 'https://nhwxyyqwpvpimobqpmaa.supabase.co/storage/v1/object/public/avatars/frames/';
 const PHOTO_FRAMES = {
-  pf_crown: { label: 'تاج',     cls: 'pf-crown' },
-  pf_ball:  { label: 'كورة',    cls: 'pf-ball' },
-  pf_y26:   { label: '٢٠٢٦',    cls: 'pf-y26' },
-  pf_y27:   { label: '٢٠٢٧',    cls: 'pf-y27' },
-  pf_stars: { label: 'نجوم',    cls: 'pf-stars' },
-  pf_gem:   { label: 'جواهر',   cls: 'pf-gem' }
+  pf_1: { label: 'إطار 1', cls: 'pfi pfi-1' },
+  pf_2: { label: 'إطار 2', cls: 'pfi pfi-2' },
+  pf_3: { label: 'إطار 3', cls: 'pfi pfi-3' },
+  pf_4: { label: 'إطار 4', cls: 'pfi pfi-4' },
+  pf_5: { label: 'إطار 5', cls: 'pfi pfi-5' },
+  pf_6: { label: 'إطار 6', cls: 'pfi pfi-6' },
+  pf_7: { label: 'إطار 7', cls: 'pfi pfi-7' },
+  pf_8: { label: 'إطار 8', cls: 'pfi pfi-8' },
+  pf_9: { label: 'إطار 9', cls: 'pfi pfi-9' },
+  pf_10: { label: 'إطار 10', cls: 'pfi pfi-10' },
+  pf_11: { label: 'إطار 11', cls: 'pfi pfi-11' },
+  pf_12: { label: 'إطار 12', cls: 'pfi pfi-12' },
+  pf_13: { label: 'إطار 13', cls: 'pfi pfi-13' }
 };
 const NAME_FRAMES = {
-  nf_crown: { label: 'تاج',     cls: 'nf-crown' },
-  nf_ball:  { label: 'كورة',    cls: 'nf-ball' },
-  nf_y26:   { label: '٢٠٢٦',    cls: 'nf-y26' },
-  nf_y27:   { label: '٢٠٢٧',    cls: 'nf-y27' },
-  nf_stars: { label: 'نجوم',    cls: 'nf-stars' },
-  nf_gem:   { label: 'جواهر',   cls: 'nf-gem' }
+  nf_1: { label: 'إطار 1', cls: 'nfi nfi-1' },
+  nf_2: { label: 'إطار 2', cls: 'nfi nfi-2' },
+  nf_3: { label: 'إطار 3', cls: 'nfi nfi-3' },
+  nf_4: { label: 'إطار 4', cls: 'nfi nfi-4' },
+  nf_5: { label: 'إطار 5', cls: 'nfi nfi-5' },
+  nf_6: { label: 'إطار 6', cls: 'nfi nfi-6' },
+  nf_7: { label: 'إطار 7', cls: 'nfi nfi-7' },
+  nf_8: { label: 'إطار 8', cls: 'nfi nfi-8' }
 };
 const USER_COLORS = {
   uc_a: { label: 'بنفسجي', cls: 'uc-a' },
@@ -1765,9 +1803,32 @@ const USER_COLORS = {
   uc_e: { label: 'أسود',   cls: 'uc-e' }
 };
 const FRAME_HOW = {
-  pf_crown:'بالباقة الفضية', pf_ball:'بالباقة الفضية', pf_y26:'بالباقة الذهبية', pf_y27:'بالباقة البلاتينية', pf_stars:'بالباقة البلاتينية', pf_gem:'بالباقة البلاتينية',
-  nf_crown:'بالباقة الفضية', nf_ball:'بالباقة الفضية', nf_y26:'بالباقة الذهبية', nf_y27:'بالباقة البلاتينية', nf_stars:'بالباقة البلاتينية', nf_gem:'بالباقة البلاتينية',
-  uc_a:'بالباقة الفضية', uc_b:'بالباقة الذهبية', uc_c:'بالباقة الذهبية', uc_d:'بالباقة البلاتينية', uc_e:'بالباقة البلاتينية'
+  pf_1:'جايزة خاصة',
+  pf_2:'جايزة خاصة',
+  pf_3:'جايزة خاصة',
+  pf_4:'جايزة خاصة',
+  pf_5:'جايزة خاصة',
+  pf_6:'جايزة خاصة',
+  pf_7:'جايزة خاصة',
+  pf_8:'جايزة خاصة',
+  pf_9:'جايزة خاصة',
+  pf_10:'جايزة خاصة',
+  pf_11:'جايزة خاصة',
+  pf_12:'جايزة خاصة',
+  pf_13:'جايزة خاصة',
+  nf_1:'جايزة خاصة',
+  nf_2:'جايزة خاصة',
+  nf_3:'جايزة خاصة',
+  nf_4:'جايزة خاصة',
+  nf_5:'جايزة خاصة',
+  nf_6:'جايزة خاصة',
+  nf_7:'جايزة خاصة',
+  nf_8:'جايزة خاصة',
+  uc_a:'بالباقة الفضية',
+  uc_b:'بالباقة الذهبية',
+  uc_c:'بالباقة الذهبية',
+  uc_d:'بالباقة البلاتينية',
+  uc_e:'بالباقة البلاتينية'
 };
 function itemLabel(id){
   if (TITLES[id]) return 'لقب «' + TITLES[id].label + '»';
@@ -1776,45 +1837,6 @@ function itemLabel(id){
   if (USER_COLORS[id]) return 'لون يوزرنيم «' + USER_COLORS[id].label + '»';
   return null;
 }
-const FRAME_SVG = {
-  pf_crown:
-    '<svg class="av-frame" viewBox="0 0 100 100" aria-hidden="true">' +
-    '<defs><linearGradient id="crownG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFE58A"/><stop offset=".5" stop-color="#F5C542"/><stop offset="1" stop-color="#C8951B"/></linearGradient></defs>' +
-    '<rect x="3" y="3" width="94" height="94" rx="30" fill="none" stroke="url(#crownG)" stroke-width="4"/>' +
-    '<path d="M28 -4 L36 6 L50 -12 L64 6 L72 -4 L70 12 L30 12 Z" fill="url(#crownG)" stroke="#B07E10" stroke-width="1.4" stroke-linejoin="round"/>' +
-    '<circle cx="28" cy="-4" r="3.4" fill="#FFF3C4" stroke="#B07E10" stroke-width="1.2"/>' +
-    '<circle cx="72" cy="-4" r="3.4" fill="#FFF3C4" stroke="#B07E10" stroke-width="1.2"/>' +
-    '<circle cx="50" cy="-13" r="3.6" fill="#FFF3C4" stroke="#B07E10" stroke-width="1.2"/>' +
-    '<circle cx="50" cy="5" r="2.6" fill="#E2557F"/></svg>',
-  pf_ball:
-    '<svg class="av-frame" viewBox="0 0 100 100" aria-hidden="true">' +
-    '<rect x="3" y="3" width="94" height="94" rx="30" fill="none" stroke="#2BB3A3" stroke-width="4"/>' +
-    '<g transform="translate(86,86)"><circle r="14" fill="#fff" stroke="#0F7F6C" stroke-width="2"/>' +
-    '<path d="M0 -8 L7 -2 L4 6 L-4 6 L-7 -2 Z" fill="#123"/><path d="M0 -8 L0 -14 M7 -2 L13 -4 M4 6 L8 11 M-4 6 L-8 11 M-7 -2 L-13 -4" stroke="#123" stroke-width="1.6"/></g></svg>',
-  pf_y26:
-    '<svg class="av-frame" viewBox="0 0 100 100" aria-hidden="true">' +
-    '<rect x="3" y="3" width="94" height="94" rx="30" fill="none" stroke="#5B8DEF" stroke-width="4"/>' +
-    '<g transform="translate(50,97)"><rect x="-24" y="-11" width="48" height="19" rx="9" fill="#5B8DEF"/>' +
-    '<text x="0" y="4" text-anchor="middle" font-size="13" font-weight="900" fill="#fff" font-family="system-ui,sans-serif">2026</text></g></svg>',
-  pf_y27:
-    '<svg class="av-frame" viewBox="0 0 100 100" aria-hidden="true">' +
-    '<rect x="3" y="3" width="94" height="94" rx="30" fill="none" stroke="#9B51E0" stroke-width="4"/>' +
-    '<g transform="translate(50,97)"><rect x="-24" y="-11" width="48" height="19" rx="9" fill="#9B51E0"/>' +
-    '<text x="0" y="4" text-anchor="middle" font-size="13" font-weight="900" fill="#fff" font-family="system-ui,sans-serif">2027</text></g></svg>',
-  pf_stars:
-    '<svg class="av-frame" viewBox="0 0 100 100" aria-hidden="true">' +
-    '<rect x="3" y="3" width="94" height="94" rx="30" fill="none" stroke="#E2557F" stroke-width="4"/>' +
-    '<path d="M8 12 l3.2 7.6 7.8 3.2 -7.8 3.2 -3.2 7.6 -3.2 -7.6 -7.8 -3.2 7.8 -3.2 z" fill="#FFD166" stroke="#E0A800" stroke-width="1.2"/>' +
-    '<path d="M92 84 l2.6 6.2 6.4 2.6 -6.4 2.6 -2.6 6.2 -2.6 -6.2 -6.4 -2.6 6.4 -2.6 z" fill="#FFD166" stroke="#E0A800" stroke-width="1.2"/>' +
-    '<circle cx="94" cy="14" r="3" fill="#FFD166"/><circle cx="6" cy="86" r="3" fill="#FFD166"/></svg>',
-  pf_gem:
-    '<svg class="av-frame" viewBox="0 0 100 100" aria-hidden="true">' +
-    '<defs><linearGradient id="gemG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7DE8D6"/><stop offset="1" stop-color="#2BB3A3"/></linearGradient></defs>' +
-    '<rect x="3" y="3" width="94" height="94" rx="30" fill="none" stroke="url(#gemG)" stroke-width="4"/>' +
-    '<path d="M50 -12 L58 -2 L50 8 L42 -2 Z" fill="#7DE8D6" stroke="#0F7F6C" stroke-width="1.4"/>' +
-    '<path d="M12 50 L20 58 L12 66 L4 58 Z" fill="#B9F2E8" stroke="#0F7F6C" stroke-width="1.2"/>' +
-    '<path d="M88 50 L96 58 L88 66 L80 58 Z" fill="#B9F2E8" stroke="#0F7F6C" stroke-width="1.2"/></svg>'
-};
 const SOCIAL_ROWS = [
   { label: 'قناة الواتساب', icon: '💬', url: 'https://whatsapp.com/channel/0029Vb9CpGqEawdmey6Evp2J' }
 ];
@@ -1850,8 +1872,8 @@ function socStats(soc, username, canSee){
   return '<div class="stats" style="margin-top:14px">' +
     cell('friends', 'أصدقاء', soc.friends) + cell('followers', 'متابعين', soc.followers) + cell('following', 'بيتابع', soc.following) + '</div>';
 }
-function photoFrameClass(p){ const id = p && p.equipped_photo_frame; return id && PHOTO_FRAMES[id] ? ' ' + PHOTO_FRAMES[id].cls : ''; }
-function photoFrameSvg(p){ const id = p && p.equipped_photo_frame; return (id && FRAME_SVG[id]) ? FRAME_SVG[id] : ''; }
+function photoFrameClass(p){ return ''; }
+function photoFrameSvg(p){ const id = p && p.equipped_photo_frame; return (id && PHOTO_FRAMES[id]) ? '<span class="avf ' + PHOTO_FRAMES[id].cls + '"></span>' : ''; }
 function nameFrameClass(p){ const id = p && p.equipped_name_frame; return id && NAME_FRAMES[id] ? ' ' + NAME_FRAMES[id].cls : frameClass(p); }
 function userColorClass(p){ const id = p && p.username_color; return id && USER_COLORS[id] ? ' ' + USER_COLORS[id].cls : ''; }
 function titleChip(p){
