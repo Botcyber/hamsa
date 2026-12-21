@@ -773,6 +773,7 @@ class LocalAPI {
   async statusDelete(id){ return true; }
   async deviceWarnings(token){ return []; }
   async warningAck(id, token){ return true; }
+  async adminBroadcast(){ return 0; }
   async adminReports(){ return []; }
   async adminFeedback(){ return []; }
   async adminFeedbackAction(id, action){ return true; }
@@ -1077,6 +1078,9 @@ class SupabaseAPI {
   }
   async warningAck(id, token){
     try { await this._req('/rest/v1/rpc/moderation_ack', { method: 'POST', body: { p_id: id, p_token: token || null } }); return true; } catch(e){ return false; }
+  }
+  async adminBroadcast(target, body){
+    return await this._req('/rest/v1/rpc/admin_broadcast', { method: 'POST', body: { p_target: target || null, p_body: body } });
   }
   async adminReports(){
     const d = await this._req('/rest/v1/rpc/admin_reports', { method: 'POST', body: {} });
@@ -2135,7 +2139,7 @@ async function quizCount(){ try { return (await api.listQuizzes()).length; } cat
 
 function msgCard(m, compact){
   if (m.kind === 'system') {
-    return '<div class="msg sys-msg' + (m.read_at ? '' : ' new') + '">' +
+    return '<div class="msg sys-msg' + (m.read_at ? '' : ' new') + '"' + (compact ? '' : ' onclick="A.openMsg(\'' + m.id + '\')" style="cursor:pointer"') + '>' +
       '<div class="anon-row"><span class="anon-tag">' + IC.chat + 'همسة</span>' +
       (m.read_at ? '' : '<span class="anon-new">جديدة</span>') + '</div>' +
       '<div class="body">' + esc(m.body) + '</div>' +
@@ -2317,6 +2321,17 @@ async function viewAdmin(){
     '<h1 style="font-size:24px">لوحة الإدارة</h1>' +
     '<p class="muted">' + rows.length + ' حساب · ' + counts.silver + ' فضي · ' + counts.gold + ' ذهبي · ' + counts.platinum + ' بلاتيني</p>' +
     '<input class="input" placeholder="دوّر باسم المستخدم" value="' + esc(S.adminQ) + '" oninput="A.adminSearch(this.value)" style="margin:10px 0 16px">' +
+    '<div class="card"><h3>رسالة من همسة</h3>' +
+    '<p class="muted" style="margin-bottom:10px;line-height:1.7">بتوصل في «رسائل من النظام» عند اللي تختاره، وبتظهر في جرس الإشعارات.</p>' +
+    '<div class="chip-list">' +
+      '<button class="chip ' + ((S.bcTarget || 'all') === 'all' ? 'on' : '') + '" onclick="A.bcTarget(\'all\')">كل الحسابات</button>' +
+      '<button class="chip ' + (S.bcTarget === 'one' ? 'on' : '') + '" onclick="A.bcTarget(\'one\')">حساب معين</button>' +
+    '</div>' +
+    (S.bcTarget === 'one' ? '<input class="input" id="bcUser" placeholder="@اسم المستخدم" dir="ltr" style="margin-top:10px" value="' + esc(S.bcUser || '') + '">' : '') +
+    '<textarea class="input" id="bcBody" maxlength="500" placeholder="اكتب الرسالة…" style="margin-top:10px;min-height:90px">' + esc(S.bcBody || '') + '</textarea>' +
+    '<div class="btn-row" style="margin-top:10px"><button class="btn" onclick="A.bcSend()">ابعت</button></div>' +
+    (S.bcResult ? '<p class="muted" style="margin-top:8px">' + esc(S.bcResult) + '</p>' : '') +
+    '</div>' +
     ((S.cases || []).length ? '<div class="card"><h3>البلاغات (' + (S.cases || []).filter(c => c.status === 'open').length + ' مفتوح من ' + S.cases.length + ')</h3>' + S.cases.map(c => {
       const open = c.status === 'open';
       const st = c.status === 'warned' ? 'اتاخد إجراء' : (c.status === 'dismissed' ? 'اتجاهل' : 'مفتوح');
@@ -3356,7 +3371,26 @@ const A = {
   async delMsg(id){ if (!confirm('تمسح الرسالة دي؟')) return; try { await api.deleteMessage(id); render(); } catch(e){ toast('مش عارفين نمسحها'); } },
 
   openMsg(id){ msgOpen(id); },
-  msgClose(){ const b = document.getElementById('msgmodal'); if (b) b.remove(); },
+  bcTarget(t){
+    const bodyEl = document.getElementById('bcBody'); const userEl = document.getElementById('bcUser');
+    S.bcBody = bodyEl ? bodyEl.value : (S.bcBody || '');
+    S.bcUser = userEl ? userEl.value : (S.bcUser || '');
+    S.bcTarget = t; S.bcResult = ''; render();
+  },
+  async bcSend(){
+    const bodyEl = document.getElementById('bcBody'); const userEl = document.getElementById('bcUser');
+    const body = bodyEl ? bodyEl.value : '';
+    const user = userEl ? userEl.value : '';
+    if (!String(body).trim()) { toast('اكتب الرسالة الأول'); return; }
+    if (S.bcTarget === 'one' && !String(user).trim()) { toast('اكتب اسم المستخدم'); return; }
+    try {
+      const n = await api.adminBroadcast(S.bcTarget === 'one' ? user : null, body);
+      S.bcBody = ''; S.bcUser = ''; S.bcResult = 'اتبعتت لـ ' + n + ' حساب';
+      toast('اتبعتت لـ ' + n + ' حساب');
+      S.adminRows = null; render();
+    } catch(e) { toast(e.message || 'مش عارفين نبعت'); }
+  },
+  msgClose(){ const b = document.getElementById('msgmodal'); if (b) b.remove(); const r = route().name; if (r === 'notifications' || r === 'inbox') render(); },
   msgStory(id){ A.msgClose(); A.statusFrom(id); },
   msgReport(id){ A.msgClose(); A.reportMsg(id); },
   msgDelete(id){ A.msgClose(); A.delMsg(id); },
