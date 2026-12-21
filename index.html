@@ -502,6 +502,12 @@ body.theme-midnight .bagitem{background:#1E2140;border-color:#33365A;color:var(-
 .notif-row .nt{font-size:14px;font-weight:800;color:var(--ink)}
 .notif-row .nb{font-size:13px;color:var(--ink-3);margin-top:2px;line-height:1.6}
 .notif-row .dot{width:8px;height:8px;border-radius:4px;background:var(--brand-2);margin-top:6px;flex:none}
+
+.perks{list-style:none;padding:0;margin:6px 0 14px}
+.perks li{position:relative;padding-inline-start:22px;margin:9px 0;font-size:14px;line-height:1.7;color:var(--ink-2)}
+.perks li:before{content:'✓';position:absolute;inset-inline-start:0;top:0;color:#12A594;font-weight:800}
+.msg.sys-msg{background:#F6F3FF;border:1px solid #E4DDFB}
+.msg.sys-msg .anon-tag{color:var(--brand)}
 </style>
 </head>
 <body>
@@ -1173,7 +1179,7 @@ class SupabaseAPI {
   }
   async listMessages(){
     const s = await this._ensure(); if (!s) return [];
-    return await this._req('/rest/v1/messages?to_user=eq.' + s.user.id + '&select=id,body,created_at,read_at,sender_token,reported_at,image_url,public_ok,public_at&order=created_at.desc&limit=200') || [];
+    return await this._req('/rest/v1/messages?to_user=eq.' + s.user.id + '&select=id,body,created_at,read_at,sender_token,reported_at,image_url,public_ok,public_at,kind&order=created_at.desc&limit=200') || [];
   }
   async markAllRead(){
     const s = await this._ensure(); if (!s) return;
@@ -1598,9 +1604,25 @@ const SOCIAL_ROWS = [
 ];
 const SUB_WA = '201270401031';
 const PLANS = [
-  { id: 'silver', label: 'الباقة الفضية', price: 50, perks: 'اسم همسة يتشال من صفحتك' },
-  { id: 'gold', label: 'الباقة الذهبية', price: 150, perks: 'لينك باسمك + كل مزايا الفضي' },
-  { id: 'platinum', label: 'الباقة البلاتينية', price: 300, perks: 'ألقاب وإطارات مميزة + كل المزايا' }
+  { id: 'silver', label: 'الباقة الفضية', price: 50, perks: [
+    'اسم «همسة» يتشال من صفحتك',
+    'رسايل لحد 800 حرف بدل 500',
+    'ثيمات ألوان لصفحتك',
+    'لقب «فضي» في حقيبتك'
+  ] },
+  { id: 'gold', label: 'الباقة الذهبية', price: 150, perks: [
+    'كل مزايا الباقة الفضية',
+    'لينك صفحتك باسمك انت بدل الاسم التلقائي',
+    'رسايل لحد 1200 حرف',
+    'لقب «ذهبي» في حقيبتك'
+  ] },
+  { id: 'platinum', label: 'الباقة البلاتينية', price: 300, perks: [
+    'كل مزايا الباقة الذهبية',
+    'رسايل لحد 2000 حرف',
+    'ألقاب وإطارات مميزة في حقيبتك',
+    'أولوية في المسابقات والجوائز',
+    'لقب «بلاتيني» في حقيبتك'
+  ] }
 ];
 const SOC_LABELS = { friends: 'الأصدقاء', followers: 'متابعين', following: 'بيتابع' };
 function socStats(soc, username, canSee){
@@ -1794,6 +1816,7 @@ function route(){
   if (parts[0] === 'code') return { name: 'code' };
   if (parts[0] === 'bag') return { name: 'bag' };
   if (parts[0] === 'statuses') return { name: 'statuses' };
+  if (parts[0] === 'subscribe') return { name: 'subscribe' };
   if (parts[0] === 'me') return { name: 'me' };
   if (parts[0] === 'about') return { name: 'about' };
   return { name: 'home' };
@@ -1869,6 +1892,7 @@ async function render(){
       case 'code': html = viewCode(); break;
       case 'bag': html = await viewBag(); break;
       case 'statuses': html = await viewStatuses(); break;
+      case 'subscribe': html = viewSubscribe(); break;
       case 'me': html = await viewMe(); break;
       case 'about': html = viewAbout(); break;
     }
@@ -2022,6 +2046,13 @@ async function viewHome(){
 async function quizCount(){ try { return (await api.listQuizzes()).length; } catch(e){ return 0; } }
 
 function msgCard(m, compact){
+  if (m.kind === 'system') {
+    return '<div class="msg sys-msg' + (m.read_at ? '' : ' new') + '">' +
+      '<div class="anon-row"><span class="anon-tag">' + IC.chat + 'همسة</span>' +
+      (m.read_at ? '' : '<span class="anon-new">جديدة</span>') + '</div>' +
+      '<div class="body">' + esc(m.body) + '</div>' +
+      '<div class="meta"><span>' + timeAgo(m.created_at) + '</span></div></div>';
+  }
   return '<div class="msg' + (m.read_at ? '' : ' new') + '">' +
     '<div class="anon-row"><span class="anon-tag">' + IC.mask + 'رسالة من مجهول</span>' +
     (m.read_at ? '' : '<span class="anon-new">جديدة</span>') + '</div>' +
@@ -2054,6 +2085,19 @@ function devTag(t){
   if (!t) return 'من غير معرّف';
   return 'جهاز ' + String(t).replace(/[^a-z0-9]/gi, '').slice(-4).toUpperCase();
 }
+function viewSubscribe(){
+  return '<div class="screen">' + topbar('<button class="icon-btn" onclick="A.go(\'#/me\')">✕</button>') +
+    '<h1 style="font-size:24px">الاشتراك</h1>' +
+    '<p class="muted">كل باقة بتتجدد كل 30 يوم. الاشتراك بيتم بالواتساب، مفيش دفع جوه التطبيق.</p>' +
+    PLANS.map(pl =>
+      '<div class="card"><h3 style="margin-bottom:2px">' + pl.label + ' · ' + pl.price + ' جنيه</h3>' +
+      '<div class="muted" style="font-size:12px;margin-bottom:6px">كل 30 يوم</div>' +
+      '<ul class="perks">' + pl.perks.map(x => '<li>' + x + '</li>').join('') + '</ul>' +
+      '<button class="btn" onclick="A.planPick(\'' + pl.id + '\')">اشتراك</button></div>').join('') +
+    '<p class="center muted" style="margin-top:6px;font-size:12px">هيفتح واتساب برسالة فيها الباقة اللي اخترتها، ابعت الرسالة وهنكمل معاك.</p>' +
+    '</div>';
+}
+
 async function viewStatuses(){
   let mine = [], feed = [];
   try { mine = await api.statusMine(); } catch(e){}
@@ -2548,13 +2592,7 @@ async function viewMe(){
       '<div class="stat"><b>' + (S.stats.views_today || 0) + '</b><span>النهاردة</span></div>' +
       '</div><p class="muted" style="margin-top:10px;font-size:12px">أرقام بس، من غير أي أسماء.</p></div>' : '') +
     '<div class="card flat"><div class="row" onclick="A.go(\'#/bag\')" style="cursor:pointer"><div class="grow"><div class="title">حقيبتك</div><div class="sub">الألقاب وإطارات الصورة والاسم ولون اليوزرنيم</div></div><div style="color:var(--ink-3)">‹</div></div></div>' +
-    '<div class="card"><h3>الاشتراك</h3>' +
-      '<p class="muted" style="margin:0 0 10px;font-size:13px">اشترك في باقة عشان تفتح المزايا: إطارات، ألقاب، ألوان، واسم همسة يتشال من صفحتك.</p>' +
-      PLANS.map(pl => '<div class="row" onclick="A.planPick(\'' + pl.id + '\')" style="cursor:pointer;border:0;padding:10px 0">' +
-        '<div class="grow"><div class="title">' + pl.label + ' · ' + pl.price + ' جنيه</div>' +
-        '<div class="sub">كل 30 يوم · ' + pl.perks + '</div></div>' +
-        '<button class="btn small" onclick="event.stopPropagation();A.planPick(\'' + pl.id + '\')">اشتراك</button></div>').join('') +
-      '<p class="muted" style="margin:10px 0 0;font-size:12px">الاشتراك بيتم بالواتساب، مفيش دفع جوه التطبيق.</p></div>' +
+    '<div class="card flat"><div class="row" onclick="A.go(\'#/subscribe\')" style="cursor:pointer"><div class="grow"><div class="title">الاشتراك</div><div class="sub">الباقات والمزايا · فضي وذهبي وبلاتيني</div></div><div style="color:var(--ink-3)">‹</div></div></div>' +
     '<div class="card"><h3>مزايا باقتك</h3>' +
       '<p class="muted" style="margin-bottom:10px">باقتك دلوقتي: ' + ((TIERS[tierOf(me)] || {}).label || 'مجاني') + ' · رسايل لحد ' + (TIER_MAX[tierOf(me)] || 500) + ' حرف</p>' +
       '<label style="font-size:13px;font-weight:700;color:var(--ink-2)">ثيم صفحتك</label>' +
