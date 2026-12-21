@@ -456,6 +456,20 @@ body.theme-midnight .bagitem{background:#1E2140;border-color:#33365A;color:var(-
 .name-frame .vbadge{width:19px;height:19px;vertical-align:-4px}
 .name-frame .vbadge svg{width:19px;height:19px}
 .tchip.vch{font-weight:800}
+
+.sec-head{display:flex;align-items:center;justify-content:space-between;margin:8px 0 8px}
+.sugg-strip{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 14px;scrollbar-width:none}
+.sugg-strip::-webkit-scrollbar{display:none}
+.sugg-item{flex:0 0 auto;width:104px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 8px;cursor:pointer;font:inherit;color:inherit}
+.sugg-name{font-size:12px;font-weight:800;margin-top:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sugg-sub{font-size:11px;color:var(--ink-3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bagitem.locked{opacity:.6;filter:grayscale(.4);cursor:default}
+.achv-back{position:fixed;inset:0;background:rgba(22,16,44,.45);display:flex;align-items:center;justify-content:center;z-index:9999;padding:20px}
+.achv-card{background:var(--card);border-radius:22px;padding:22px 18px;max-width:340px;width:100%;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.achv-emoji{font-size:34px;line-height:1}
+.achv-list{margin:10px 0;font-size:14px;text-align:start;line-height:1.7}
+.achv-btns{display:flex;gap:8px;margin-top:14px}
+.achv-btns .btn{flex:1}
 </style>
 </head>
 <body>
@@ -972,6 +986,25 @@ class SupabaseAPI {
   async socialInfo(username){
     const d = await this._req('/rest/v1/rpc/social_info', { method: 'POST', body: { p_username: username } });
     return d || {};
+  }
+  async suggestedAccounts(limit){
+    const d = await this._req('/rest/v1/rpc/suggested_accounts', { method: 'POST', auth: false, body: { p_limit: limit || 10 } });
+    return Array.isArray(d) ? d : [];
+  }
+  async searchHistory(){
+    try { const d = await this._req('/rest/v1/rpc/search_history_list', { method: 'POST', body: {} }); return Array.isArray(d) ? d : []; } catch(e){ return []; }
+  }
+  async searchHistoryAdd(q){
+    try { await this._req('/rest/v1/rpc/search_history_add', { method: 'POST', body: { p_query: q } }); } catch(e){}
+  }
+  async searchHistoryClear(){
+    try { await this._req('/rest/v1/rpc/search_history_clear', { method: 'POST', body: {} }); } catch(e){}
+  }
+  async bagNew(){
+    try { const d = await this._req('/rest/v1/rpc/bag_new', { method: 'POST', body: {} }); return Array.isArray(d) ? d : []; } catch(e){ return []; }
+  }
+  async bagAck(){
+    try { await this._req('/rest/v1/rpc/bag_ack', { method: 'POST', body: {} }); } catch(e){}
   }
   async socialList(username, kind){
     const d = await this._req('/rest/v1/rpc/social_list', { method: 'POST', auth: false, body: { p_username: username, p_kind: kind } });
@@ -1646,6 +1679,29 @@ function route(){
 }
 const NAV_ROUTES = ['home', 'inbox', 'tests', 'me'];
 
+async function maybeAchievements(){
+  if (!S.me || S._achvDone) return;
+  S._achvDone = true;
+  let keys = [];
+  try { keys = await api.bagNew(); } catch(e){ return; }
+  keys = (keys || []).filter(itemLabel);
+  if (!keys.length) return;
+  showAchievements(keys);
+}
+function showAchievements(keys){
+  const shown = keys.slice(0, 6).map(itemLabel);
+  const more = keys.length - shown.length;
+  const box = document.createElement('div');
+  box.id = 'achv'; box.className = 'achv-back';
+  box.innerHTML = '<div class="achv-card">' +
+    '<div class="achv-emoji">🎉</div>' +
+    '<h3 style="margin:8px 0 4px">مبروك، استلمت ' + (keys.length === 1 ? shown[0] : keys.length + ' حاجات جديدة') + '</h3>' +
+    (keys.length > 1 ? '<div class="achv-list">' + shown.map(t => '<div>• ' + t + '</div>').join('') + (more > 0 ? '<div class="muted">و' + more + ' كمان</div>' : '') + '</div>' : '') +
+    '<div class="achv-btns"><button class="btn" onclick="A.achGoBag()">اذهب لحقيبتك</button>' +
+    '<button class="btn ghost" onclick="A.achLater()">لاحقًا</button></div></div>';
+  document.body.appendChild(box);
+}
+
 async function render(){
   const r = route();
   const app = el('app');
@@ -1688,6 +1744,7 @@ async function render(){
   applyTheme(activeTheme);
   app.innerHTML = html + (NAV_ROUTES.includes(r.name) && S.me ? nav(r.name) : '');
   window.scrollTo(0, 0);
+  if (S.me) setTimeout(maybeAchievements, 700);
   if (r.name === 'inbox' && S.unread) { S.unread = 0; try { await api.markAllRead(); } catch(e){} }
 }
 
@@ -2184,12 +2241,17 @@ async function viewBag(){
   const me = S.me || {};
   const b = S.bag || {};
   const sec = (title, ids, map, cur, kind, note) => {
-    const list = (ids || []).filter(id => map[id]);
+    const have = (ids || []).filter(id => map[id]);
+    const locked = Object.keys(map).filter(id => !have.includes(id));
     return '<div class="card"><h3>' + title + '</h3>' +
-      (list.length
-        ? '<div class="bag-grid">' + list.map(id => '<button class="bagitem ' + map[id].cls + (cur === id ? ' on' : '') + '" onclick="A.equipItem(\'' + kind + '\',\'' + id + '\')"><b>' + map[id].label + '</b><span>' + note + '</span></button>').join('') + '</div>' +
+      (have.length
+        ? '<div class="bag-grid">' + have.map(id => '<button class="bagitem ' + map[id].cls + (cur === id ? ' on' : '') + '" onclick="A.equipItem(\'' + kind + '\',\'' + id + '\')"><b>' + map[id].label + '</b><span>' + note + '</span></button>').join('') + '</div>' +
           (cur ? '<button class="btn ghost small" style="margin-top:12px" onclick="A.equipItem(\'' + kind + '\',\'\')">شيله</button>' : '')
         : '<p class="muted">' + (kind === 'photo' ? 'مفيش إطارات صور في باقتك' : kind === 'name' ? 'مفيش إطارات اسم في باقتك' : 'مفيش ألوان في باقتك') + '</p>') +
+      (locked.length
+        ? '<p class="muted" style="margin:12px 0 6px;font-size:12px">مقفول لحد ما يتحقق الشرط</p>' +
+          '<div class="bag-grid">' + locked.map(id => '<div class="bagitem locked"><b>🔒 ' + map[id].label + '</b><span>' + (FRAME_HOW[id] || '') + '</span></div>').join('') + '</div>'
+        : '') +
       '</div>';
   };
   const titles = (b.earned || []).filter(id => TITLES[id]);
@@ -2207,6 +2269,10 @@ async function viewBag(){
         ? '<div class="bag-grid">' + titles.map(id => '<button class="bagitem ' + TITLES[id].cls + ((b.equipped_title === id) ? ' on' : '') + '" onclick="A.equip(\'' + id + '\')"><b>' + TITLES[id].label + '</b><span>' + TITLES[id].how + '</span></button>').join('') + '</div>' +
           (b.equipped_title ? '<button class="btn ghost small" style="margin-top:12px" onclick="A.equip(\'\')">شيل اللقب</button>' : '')
         : '<p class="muted">لسه مفيش ألقاب. اللقب بييجي مع الرسايل اللي توصلك، ومع الوقت في همسة، ومع باقتك.</p>') +
+      (Object.keys(TITLES).filter(id => !titles.includes(id)).length
+        ? '<p class="muted" style="margin:12px 0 6px;font-size:12px">مقفول لحد ما يتحقق الشرط</p>' +
+          '<div class="bag-grid">' + Object.keys(TITLES).filter(id => !titles.includes(id)).map(id => '<div class="bagitem locked"><b>🔒 ' + TITLES[id].label + '</b><span>' + TITLES[id].how + '</span></div>').join('') + '</div>'
+        : '') +
     '</div>' +
     sec('إطارات الصورة', b.photo_frames, PHOTO_FRAMES, b.equipped_photo_frame, 'photo', 'إطار صورة') +
     sec('إطارات الاسم', b.name_frames, NAME_FRAMES, b.equipped_name_frame, 'name', 'إطار اسم') +
@@ -2437,8 +2503,27 @@ const A = {
     ev.preventDefault();
     const q = String(ev.target.q.value || '').trim();
     if (!q) return false;
+    if (S.me) api.searchHistoryAdd(q);
     location.hash = '#/search/' + encodeURIComponent(q);
     return false;
+  },
+  openProfile(username){
+    if (S.me) api.searchHistoryAdd(username);
+    location.hash = '#/u/' + encodeURIComponent(username);
+  },
+  async clearHistory(){
+    await api.searchHistoryClear();
+    toast('اتمسح');
+    render();
+  },
+  achGoBag(){
+    api.bagAck();
+    const el2 = document.getElementById('achv'); if (el2) el2.remove();
+    location.hash = '#/bag';
+  },
+  achLater(){
+    api.bagAck();
+    const el2 = document.getElementById('achv'); if (el2) el2.remove();
   },
   adminSearch(q){
     S.adminQ = q; S.adminRows = null;
