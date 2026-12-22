@@ -781,6 +781,25 @@ body.theme-midnight textarea.composer::placeholder{color:#8E94B8}
 .ch-row .no{color:#C6304B;font-weight:900}
 .ch-row .skip{color:var(--ink-3)}
 .ch-cat{border-color:rgba(108,76,241,.25)}
+
+/* ---------- غرفة التحدي + بطاقات البنوك ---------- */
+.ch-join{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+.ch-join:last-of-type{border-bottom:0}
+.ch-dot{width:8px;height:8px;border-radius:50%;background:#2BB3A3;flex:0 0 auto}
+.ch-join.host .ch-dot{background:var(--brand)}
+.ch-badge{margin-inline-start:auto;font-size:10px;font-weight:800;background:rgba(108,76,241,.12);color:var(--brand);padding:2px 8px;border-radius:99px}
+.ch-code{font-size:26px;font-weight:900;letter-spacing:6px;text-align:center;margin-top:10px}
+.ch-num{display:flex;align-items:center;justify-content:center;gap:14px;margin:10px 0}
+.ch-num b{font-size:34px;font-weight:900;color:var(--brand);min-width:64px;text-align:center}
+.bank-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.bank-card{border:1px solid var(--line);border-radius:16px;padding:12px;background:#fff;display:flex;flex-direction:column;gap:10px}
+.bank-top{display:flex;gap:8px;align-items:center}
+.bank-top .ce{font-size:22px}
+.bank-top b{display:block;font-size:14px}
+.bank-top .cd{display:block;font-size:11px;color:var(--ink-3);line-height:1.5}
+.bank-btns{display:flex;flex-direction:column;gap:6px}
+.bank-btns .btn{width:100%;padding:9px 8px;font-size:12.5px}
+body.theme-midnight .bank-card{background:#1D2038;border-color:#2F3352}
 </style>
 </head>
 <body>
@@ -2302,8 +2321,17 @@ class SupabaseAPI {
   async bankPublic(kind){
     return await this._req('/rest/v1/rpc/bank_public', { method: 'POST', body: { p_kind: kind } });
   }
-  async bankSubmit({ kind, name, answers }){
-    return await this._req('/rest/v1/rpc/bank_submit', { method: 'POST', body: { p_kind: kind, p_name: name, p_answers: answers } });
+  async bankSubmit({ kind, name, answers, quiz }){
+    return await this._req('/rest/v1/rpc/bank_submit', { method: 'POST', body: { p_kind: kind, p_name: name, p_answers: answers, p_quiz: quiz || null } });
+  }
+  async bankQuizCreate({ kind, title }){
+    return await this._req('/rest/v1/rpc/bank_quiz_create', { method: 'POST', body: { p_kind: kind, p_title: title } });
+  }
+  async quizKind(id){
+    try {
+      const r = await this._req('/rest/v1/quizzes?id=eq.' + encodeURIComponent(id) + '&select=kind');
+      return r && r[0] ? r[0].kind : null;
+    } catch(e){ return null; }
   }
   async challengeCreate({ kind, n, device, name }){
     return await this._req('/rest/v1/rpc/challenge_create', { method: 'POST', body: { p_kind: kind, p_n: n, p_device: device, p_name: name } });
@@ -2629,16 +2657,34 @@ window.COUPLES = { viewList, viewNew, viewOwner, viewJoin, actions, questions: Q
 
   function renderWaiting(st) {
     const link = location.origin + location.pathname + '#/ch/' + S.id + '/join';
-    return '<div class="card tint center" style="padding:22px 16px">' +
-      '<div class="avatar lg" style="margin:0 auto 10px;background:linear-gradient(135deg,#6C4CF1,#F45B8A)">⚡</div>' +
-      '<h2 style="margin:6px 0">مستنيين صاحبك</h2>' +
-      '<p class="muted">ابعتله اللينك أو الكود، وأول ما يدخل اللعبة بتبدأ لوحدها بعد ٣ ثواني.</p>' +
-      '<div class="linkbox" style="margin-top:10px"><div class="url" dir="ltr">' + esc(link) + '</div>' +
-      '<button class="btn small soft" onclick="A.copy(\'' + esc(link) + '\')">نسخ</button></div>' +
-      '<div style="font-size:30px;font-weight:900;letter-spacing:6px;margin:14px 0" dir="ltr">' + esc(st.code || '') + '</div>' +
-      '<button class="btn" onclick="A.share(\'' + esc(link) + '\',\'تحدي همسة\')">شارك اللينك</button>' +
+    const players = st.players || [];
+    const host = st.is_host;
+    const arrivals = players.map(function(p, i){
+      const first = i === 0;
+      return '<div class="ch-join' + (first ? ' host' : '') + '">' +
+        '<span class="ch-dot"></span>' +
+        '<span>' + (first ? 'فتح الغرفة: ' : 'انضم ') + esc(p.name) + (p.is_me ? ' (إنت)' : '') + '</span>' +
+        (p.is_host ? '<span class="ch-badge">صاحب التحدي</span>' : '') + '</div>';
+    }).join('');
+    const canStart = host && players.length >= 2;
+    return '<div class="card tint center" style="padding:20px 16px">' +
+      '<div class="avatar lg" style="margin:0 auto 8px;background:linear-gradient(135deg,#6C4CF1,#F45B8A)">⚡</div>' +
+      '<h2 style="margin:4px 0">غرفة التحدي</h2>' +
+      '<p class="muted" style="margin:4px 0 0">' + ar(st.n) + ' سؤال · ١٠ ثواني للسؤال</p>' +
       '</div>' +
-      '<div class="card"><h3>إزاي اللعبة ماشية</h3><ul class="perks" style="margin:0;padding-inline-start:18px">' +
+      '<div class="card"><h3>اللي في الغرفة</h3>' + arrivals +
+      (players.length < 2 ? '<p class="muted" style="margin-top:10px;font-size:13px">مستنيين حد يدخل… ابعت اللينك أو الكود، والغرفة بتستنى براحتها.</p>' : '') +
+      (host
+        ? '<button class="btn" style="margin-top:14px" ' + (canStart ? '' : 'disabled') + ' onclick="CHALLENGE.startNow()">' + (canStart ? 'ابدأ التحدي' : 'ابدأ (مستني حد يدخل)') + '</button>'
+        : '<p class="muted center" style="margin-top:14px">صاحب التحدي هو اللي بيبدأ.</p>') +
+      '</div>' +
+      '<div class="card"><h3>لينك الدعوة</h3>' +
+      '<div class="linkbox"><div class="url" dir="ltr">' + esc(link) + '</div>' +
+      '<button class="btn small soft" onclick="A.copy(\'' + esc(link) + '\')">نسخ</button></div>' +
+      '<div class="ch-code" dir="ltr">' + esc(st.code || '') + '</div>' +
+      '<button class="btn ghost" style="margin-top:10px" onclick="A.share(\'' + esc(link) + '\',\'تحدي همسة\')">شارك اللينك</button>' +
+      '</div>' +
+      '<div class="card"><h3>قواعد اللعبة</h3><ul class="perks" style="margin:0;padding-inline-start:18px">' +
       '<li>١٠ ثواني لكل سؤال، والسؤال بيمشي لوحده لما الوقت يخلص.</li>' +
       '<li>مفيش رجوع لسؤال فات، ومفيش تغيير لإجابة بعد ما تدوس.</li>' +
       '<li>لو قفلت الصفحة وفتحتها تاني، بترجع على نفس السؤال ونفس الوقت الفاضل.</li>' +
@@ -2715,6 +2761,10 @@ window.COUPLES = { viewList, viewNew, viewOwner, viewJoin, actions, questions: Q
   window.CHALLENGE = {
     viewPlay, viewJoin, tick,
     async start(id) { await api().challengeStart({ id: id, device: device() }); },
+    async startNow(){
+      await api().challengeStart({ id: S.id, device: device() });
+      stop(); tick();
+    },
     async answer(k) {
       if (S.busy) return;
       S.busy = true;
@@ -4146,11 +4196,14 @@ async function viewTests(){
     '<div class="cat-grid">' + cat.map(t =>
       '<button class="cat" onclick="A.newTest(\'' + t.id + '\')"><span class="ce">' + t.emoji + '</span>' +
       '<b>' + esc(t.name) + '</b><span class="cd">' + esc(t.desc) + '</span></button>').join('') + '</div>' +
-    '<div class="section-title"><h2>أنواع جديدة · تحدي مع صاحبك</h2></div>' +
-    '<p class="muted" style="margin-top:-4px">١٠ ثواني لكل سؤال، والنتيجة في الآخر سؤال بسؤال.</p>' +
-    '<div class="cat-grid">' + (window.HAMSA_BANKS || []).map(b =>
-      '<button class="cat ch-cat" onclick="A.newChallenge(\'' + b.id + '\')"><span class="ce">' + b.emoji + '</span>' +
-      '<b>' + esc(b.name) + '</b><span class="cd">' + esc(b.desc) + ' · ' + b.questions.length + ' سؤال</span></button>').join('') + '</div>' +
+    '<div class="section-title"><h2>اختبارات المعلومات</h2></div>' +
+    '<div class="bank-grid">' + (window.HAMSA_BANKS || []).map(b =>
+      '<div class="bank-card"><div class="bank-top"><span class="ce">' + b.emoji + '</span>' +
+      '<div><b>' + esc(b.name) + '</b><span class="cd">' + esc(b.desc) + ' · ' + b.questions.length + ' سؤال</span></div></div>' +
+      '<div class="bank-btns">' +
+      '<button class="btn small" onclick="A.chPick(\'' + b.id + '\')">⚡ تحدي صاحبك</button>' +
+      '<button class="btn small ghost" onclick="A.newBankTest(\'' + b.id + '\')">اختبار عادي</button>' +
+      '</div></div>').join('') + '</div>' +
     '<div class="section-title"><h2>اختباراتي</h2></div>' +
     (list.length ? list.map(q =>
       '<div class="card flat" style="margin-bottom:12px;cursor:pointer" onclick="A.go(\'#/t/' + q.id + '\')">' +
@@ -4220,6 +4273,7 @@ async function viewPlay(id){
   if (!S.play || S.play.id !== id) {
     S.play = { id, quiz: null, step: 'intro', name: '', answers: [], idx: 0, result: null };
     try { S.play.quiz = await api.getQuizPublic(id); } catch(e){ S.play.quiz = null; }
+    if (S.play.quiz) { try { S.play.quiz.kind = await api.quizKind(id); } catch(e){} }
   }
   const p = S.play;
   if (!p.quiz) return '<div class="screen">' + topbar() + '<div class="card empty"><div class="big">🤷</div><h2>الاختبار مش موجود</h2><p class="muted">يمكن صاحبه مسحه.</p><button class="btn" onclick="A.go(\'#/\')">رجوع</button></div></div>';
@@ -5136,13 +5190,47 @@ const A = {
     return false;
   },
   deviceId(){ return device(); },
+  chPick(kind){ S.chKind = kind; S.chN = S.chN || 10; A.chSheet(); },
+  chSheet(){
+    const kind = S.chKind;
+    const bank = (window.HAMSA_BANKS || []).filter(function(b){ return b.id === kind; })[0] || {};
+    const n = S.chN || 10;
+    const old = document.getElementById('chsheet'); if (old) old.remove();
+    const box = document.createElement('div');
+    box.id = 'chsheet'; box.className = 'achv-back';
+    box.innerHTML = '<div class="achv-card" style="text-align:right">' +
+      '<div class="row" style="border:0;padding:0;align-items:center"><div class="grow"><h3 style="margin:0">' + (bank.emoji || '') + ' تحدي ' + esc(bank.name || '') + '</h3></div>' +
+      '<button class="icon-btn" onclick="document.getElementById(\'chsheet\').remove()" aria-label="اقفل">✕</button></div>' +
+      '<p class="muted" style="margin:10px 0 6px">اختار عدد الأسئلة من ١٠ لـ ٥٠</p>' +
+      '<div class="ch-num"><button class="btn ghost small" onclick="A.chStep(-5)">−٥</button>' +
+      '<b id="chNum">' + n + '</b>' +
+      '<button class="btn ghost small" onclick="A.chStep(5)">+٥</button></div>' +
+      '<input type="range" min="10" max="50" step="1" value="' + n + '" style="width:100%;margin:14px 0" oninput="A.chSetN(this.value)">' +
+      '<p class="muted" style="font-size:12px;margin:0 0 14px">كل سؤال ١٠ ثواني — يعني ' + Math.round(n * 10 / 60) + ' دقيقة تقريبًا.</p>' +
+      '<button class="btn" onclick="A.newChallenge(\'' + kind + '\')">اعمل التحدي</button>' +
+      '</div>';
+    document.body.appendChild(box);
+  },
+  chSetN(v){ S.chN = Math.max(10, Math.min(50, parseInt(v, 10) || 10)); const e = document.getElementById('chNum'); if (e) e.textContent = S.chN; },
+  chStep(d){ A.chSetN((S.chN || 10) + d); },
   async newChallenge(kind){
     const me = S.me || {};
     const name = me.display_name || me.username || 'لاعب';
-    const r = await api.challengeCreate({ kind: kind, n: 10, device: device(), name: name });
+    const n = Math.max(10, Math.min(50, S.chN || 10));
+    const sh = document.getElementById('chsheet'); if (sh) sh.remove();
+    const r = await api.challengeCreate({ kind: kind, n: n, device: device(), name: name });
     if (!r || r.ok === false) { toast('مش عارفين نعمل التحدي دلوقتي'); return; }
     S.chLast = r;
     A.go('#/ch/' + r.id);
+  },
+  async newBankTest(kind){
+    if (!S.me) { A.go('#/join'); return; }
+    const bank = (window.HAMSA_BANKS || []).filter(function(b){ return b.id === kind; })[0] || {};
+    try {
+      const r = await api.bankQuizCreate({ kind: kind, title: 'اختبار ' + (bank.name || '') });
+      if (!r || r.ok === false) { toast('مش عارفين نعمل الاختبار'); return; }
+      A.go('#/t/' + r.id);
+    } catch(e){ toast('مش عارفين نعمل الاختبار'); }
   },
   aiOpen(){
     if (document.getElementById('aisheet')) return;
@@ -5404,7 +5492,10 @@ const A = {
     const p = S.play;
     if (p.idx < p.quiz.questions.length - 1) { p.idx++; render(); return; }
     try {
-      const r = await api.submitAttempt({ quizId: p.id, name: p.name, answers: p.answers });
+      const bank = (window.HAMSA_BANKS || []).some(function(b){ return b.id === p.quiz.kind; });
+      const r = bank
+        ? await api.bankSubmit({ kind: p.quiz.kind, name: p.name, answers: p.answers, quiz: p.id })
+        : await api.submitAttempt({ quizId: p.id, name: p.name, answers: p.answers });
       p.result = r; p.step = 'done'; render();
     } catch(e){ toast(e.message || 'مش عارفين نحسب النتيجة'); }
   }
@@ -5432,6 +5523,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxynowlp';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxyojfp0';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
 </body>
 </html>
