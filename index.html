@@ -2266,6 +2266,7 @@ class SupabaseAPI {
   async myReportCases(){ try { const d = await this._req('/rest/v1/rpc/my_report_cases', { method: 'POST', body: {} }); return Array.isArray(d) ? d : []; } catch(e){ return []; } }
   async notificationsFeed(){ try { const d = await this._req('/rest/v1/rpc/notifications_feed', { method: 'POST', body: {} }); return Array.isArray(d) ? d : []; } catch(e){ return []; } }
   async notificationsCount(){ try { return (await this._req('/rest/v1/rpc/notifications_count', { method: 'POST', body: {} })) || 0; } catch(e){ return 0; } }
+  async gate(dev){ return await this._req('/rest/v1/rpc/app_gate', { method: 'POST', body: { p_device: dev || '' } }); }
   async customTitles(){ try { const d = await this._req('/rest/v1/rpc/custom_titles_public', { method: 'POST', body: {} }); return Array.isArray(d) ? d : []; } catch(e){ return []; } }
   async noticeRead(id){ try { await this._req('/rest/v1/rpc/notice_read', { method: 'POST', body: { p_id: id } }); return true; } catch(e){ return false; } }
   async statusCreate(body, image, audience, messageId, caption){
@@ -2426,7 +2427,7 @@ class SupabaseAPI {
   async listMessages(){
     const s = await this._ensure(); if (!s) return [];
     try { await this._req('/rest/v1/rpc/purge_old_messages', { method: 'POST', body: {} }); } catch(e){}
-    return await this._req('/rest/v1/messages?to_user=eq.' + s.user.id + '&select=id,body,created_at,read_at,sender_token,reported_at,image_url,public_ok,public_at,kind&order=created_at.desc&limit=200') || [];
+    return await this._req('/rest/v1/messages?to_user=eq.' + s.user.id + '&select=id,body,created_at,read_at,sender_token,reported_at,image_url,public_ok,public_at,kind&deleted_at=is.null&order=created_at.desc&limit=200') || [];
   }
   async markAllRead(){
     const s = await this._ensure(); if (!s) return;
@@ -3408,6 +3409,7 @@ function showAchievements(keys){
 async function render(){
   const r = route();
   const app = el('app');
+  if (S.banned) { app.className = 'app no-nav'; app.innerHTML = bannedView(); return; }
   const needAuth = ['inbox', 'chat', 'chatThread', 'groupNew', 'groupThread', 'groupInfo', 'joinGroup', 'safety', 'code', 'tests', 'testNew', 'testBank', 'testOwner', 'me', 'couples', 'coupleNew', 'coupleOwner'].includes(r.name);
   if (needAuth && !S.me) { location.hash = '#/login'; return; }
   app.className = 'app' + (NAV_ROUTES.includes(r.name) ? '' : ' no-nav') + ((r.name === 'chatThread' || r.name === 'groupThread') ? ' chat-route' : '');
@@ -6133,7 +6135,7 @@ async function giftCheck(){
   S._giftDone = true;
   let rows = [];
   try { rows = await api.notificationsFeed(); } catch(e){ return; }
-  const rows2 = (rows || []).filter(r => r.unread && (r.kind === 'gift' || r.kind === 'warn' || r.kind === 'report'));
+  const rows2 = (rows || []).filter(r => r.unread && (r.kind === 'gift' || r.kind === 'warn' || r.kind === 'report' || r.kind === 'feedback'));
   if (!rows2.length) return;
   const warn = rows2.filter(r => r.kind === 'warn')[0] || rows2.filter(r => r.kind === 'report')[0];
   const gift = warn || rows2[0];
@@ -6142,7 +6144,7 @@ async function giftCheck(){
   const box = document.createElement('div');
   box.id = 'giftbox'; box.className = 'achv-back';
   box.innerHTML = '<div class="achv-card" style="text-align:center">' +
-    '<div class="achv-emoji">' + (gift.kind === 'warn' ? '⚠️' : gift.kind === 'report' ? '📋' : '🎁') + '</div>' +
+    '<div class="achv-emoji">' + (gift.kind === 'warn' ? '⚠️' : gift.kind === 'report' ? '📋' : gift.kind === 'feedback' ? '📩' : '🎁') + '</div>' +
     '<h3 style="margin:8px 0 6px">' + esc(gift.title || (isWarn ? 'إنذار' : 'تم استلام هدية')) + '</h3>' +
     '<p class="muted" style="margin:0 0 14px;line-height:1.7">' + esc(gift.body || '') + '</p>' +
     '<div class="achv-btns">' +
@@ -6153,11 +6155,25 @@ async function giftCheck(){
 }
 
 /* ---------- boot ---------- */
+function bannedView(){
+  return '<div class="screen"><div class="card empty" style="margin-top:40px">' +
+    '<div class="big">🚫</div><h2>مش قادرين نكمل</h2>' +
+    '<p class="muted" style="line-height:1.8;margin-top:10px">' + esc(S.banned || 'حسابك محظور في همسة') + '</p>' +
+    '<p class="muted" style="line-height:1.8">لو في حاجة غلط، كلّم فريق همسة.</p></div></div>';
+}
 async function boot(){
   try { await api.init(); S.me = await api.me(); } catch(e){ S.me = null; }
   if (S.me) { try { S.staff = await api.isStaff(); } catch(e){ S.staff = false; } try { await api.touchSeen(); } catch(e){}
     try { const cts = await api.customTitles(); (cts || []).forEach(t => { CT[t.id] = t; }); } catch(e){}
-    setTimeout(giftCheck, 1200); }
+    try { await api.gate(device()); }
+    catch(e){
+      if (String(e.message || '').indexOf('محظور') >= 0) {
+        S.banned = e.message || 'حسابك محظور في همسة';
+        try { await api.signOut(); } catch(_){}
+        S.me = null;
+      }
+    }
+    if (!S.banned) setTimeout(giftCheck, 1200); }
   window.addEventListener('hashchange', render);
   document.addEventListener('input', (e) => {
     if (e.target.name === 'body' && e.target.maxLength > 0) {
@@ -6176,6 +6192,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxyyiu7y';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxyywipv';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
 </body>
 </html>
