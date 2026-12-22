@@ -3827,9 +3827,11 @@ async function viewGroupThread(id){
       (d.verified ? vBadge({verified:true}) : '') + '</div>' +
       '<div class="sub gsub">' + (d.members || 0) + ' عضو · معلومات</div></div></a></div>' +
     '<div id="chatBody" class="chat-body">' + (body || '<p class="muted center" style="margin-top:30px">ابدأ الكلام…</p>') + '</div>' +
-    '<form class="chat-input" onsubmit="return A.gSend(event)">' +
-      '<textarea class="input composer" name="body" rows="1" placeholder="اكتب في الجروب…" autocomplete="off" maxlength="2000" oninput="A.grow(this)" onkeydown="return A.compKey(event)"></textarea>' +
-      '<button class="btn" type="submit">ابعت</button></form>' +
+    (d.official && !d.is_owner
+      ? '<div class="chat-input" style="justify-content:center"><span class="muted" style="font-size:13px">📢 جروب إعلانات رسمي — تقدر تقرأ وتتفاعل، والكتابة لفريق همسة بس.</span></div>'
+      : '<form class="chat-input" onsubmit="return A.gSend(event)">' +
+        '<textarea class="input composer" name="body" rows="1" placeholder="اكتب في الجروب…" autocomplete="off" maxlength="2000" oninput="A.grow(this)" onkeydown="return A.compKey(event)"></textarea>' +
+        '<button class="btn" type="submit">ابعت</button></form>') +
     '</div>';
 }
 async function viewGroupInfo(id){
@@ -3858,11 +3860,14 @@ async function viewGroupInfo(id){
       THEMES.map(t => '<button class="chip ' + ((g.theme || 'default') === t.id ? 'on' : '') + '" onclick="A.gTheme(\'' + t.id + '\')">' + t.label + '</button>').join('') +
       '</div></div>' : '') +
     '<div class="card"><h3>الأعضاء</h3>' +
+      (g.official
+        ? '<div class="row" style="border:0;padding:8px 0"><div class="avatar sm">✦</div><div class="grow" style="margin-inline-start:10px"><div class="title">فريق همسة ' + vBadge({verified:true}) + '</div><div class="sub">الحساب الرسمي — إعلانات وتحديثات همسة</div></div></div>'
+        : '') +
       (g.members_locked
         ? '<div class="ch-lock" style="margin:0 0 10px">🔒 إنت شايف عدد الأعضاء بس (' + (g.member_count || 0) + ' عضو). إنك تشوف مين الأعضاء بيفتح مع الباقة الذهبية أو البلاتينية.' +
           '<button class="btn small ghost" style="margin-top:8px" onclick="A.go(\'#/subscribe\')">شوف الباقات</button></div>'
         : '') +
-      (g.members_locked ? [] : (g.members || [])).map(m =>
+      (g.members_locked || g.official ? [] : (g.members || [])).map(m =>
         '<div class="row" style="border:0;padding:8px 0">' +
           '<a href="#/u/' + encodeURIComponent(m.username) + '" style="display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit;flex:1;min-width:0" onclick="event.stopPropagation()">' +
           chatAvatar(m) +
@@ -3878,9 +3883,11 @@ async function viewGroupInfo(id){
         '<button class="btn small" style="margin-top:8px" onclick="A.gAdd()">ضيف</button></div>' : '') +
     '</div>' +
     '<div class="card"><h3>خروج وبلاغ</h3>' +
-      (g.my_role === 'owner'
-        ? '<p class="muted" style="margin:0 0 10px;font-size:12px">إنت صاحب المجموعة. لو خرجت، بنسألك تحب تحذفها ولا تسيبها.</p>'
-        : '<button class="btn ghost" style="margin-bottom:10px" onclick="A.gLeave()">خروج من المجموعة</button>') +
+      (g.official
+        ? '<p class="muted" style="margin:0 0 10px;font-size:12px">ده جروب همسة الرسمي — بيوصلك كل جديد، ومش بيتساب.</p>'
+        : (g.my_role === 'owner'
+          ? '<p class="muted" style="margin:0 0 10px;font-size:12px">إنت صاحب المجموعة. لو خرجت، بنسألك تحب تحذفها ولا تسيبها.</p>'
+          : '<button class="btn ghost" style="margin-bottom:10px" onclick="A.gLeave()">خروج من المجموعة</button>')) +
       '<button class="btn ghost" onclick="A.gReportOpen()">🚩 بلّغ عن المجموعة</button>' +
       (S.grep ? '<div style="margin-top:10px"><div class="chip-list">' +
         '<button class="chip" onclick="A.gReport(\'group_name\')">اسم المجموعة</button>' +
@@ -5649,6 +5656,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxysnfz2';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxyt224e';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
 </body>
 </html>
