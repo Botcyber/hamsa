@@ -840,6 +840,7 @@ body.theme-midnight .ch-lock{background:#2A2418;border-color:#4A3C22;color:#E8D6
 /* تصويت الجروب */
 .poll-wrap{padding:6px 12px 0}
 .poll-card{margin:8px 0}
+.poll-card[data-lp]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;cursor:pointer}
 .poll-q{font-weight:800;font-size:15px;margin:0 0 10px;line-height:1.6}
 .poll-opt{position:relative;display:flex;align-items:center;gap:8px;width:100%;text-align:right;background:var(--card,#fff);border:1.5px solid rgba(108,76,241,.16);border-radius:12px;padding:11px 12px;margin:0 0 8px;overflow:hidden;font:inherit;cursor:pointer}
 .poll-opt.on{border-color:#6C4CF1}
@@ -2475,6 +2476,7 @@ class SupabaseAPI {
   async pollCreate(group, question, options){ return await this._req('/rest/v1/rpc/poll_create', { method: 'POST', body: { p_group: group, p_question: question, p_options: options } }); }
   async pollVote(id, option){ return await this._req('/rest/v1/rpc/poll_vote', { method: 'POST', body: { p_id: id, p_option: option } }); }
   async pollClose(id){ return await this._req('/rest/v1/rpc/poll_close', { method: 'POST', body: { p_id: id } }); }
+  async pollDelete(id){ return await this._req('/rest/v1/rpc/poll_delete', { method: 'POST', body: { p_id: id } }); }
   async challengeCreate({ kind, n, device, name }){
     return await this._req('/rest/v1/rpc/challenge_create', { method: 'POST', body: { p_kind: kind, p_n: n, p_device: device, p_name: name } });
   }
@@ -3738,14 +3740,14 @@ function chatWho(o){
            equipped_title: o.equipped_title || o.title,
            username_color: o.username_color || o.color || o.user_color };
 }
-function msgRow(m, who, scope, canAll){
+function msgRow(m, who, scope, canAll, noMenu, purgeOnly){
   const del = !!m.deleted;
   const avatar = chatAvatar(who);
-  const noMenu = arguments.length > 4 ? !!arguments[4] : false;
-  const bubble = '<div class="cmsg' + (m.mine ? ' mine' : '') + (del ? ' gone' : '') + '"' + (noMenu ? '' : ' data-lp="msg" data-scope="' + scope + '" data-id="' + m.id + '" data-all="' + (canAll ? 1 : 0) + '"') + '>' +
+  const menu = !noMenu;
+  const bubble = '<div class="cmsg' + (m.mine ? ' mine' : '') + (del ? ' gone' : '') + '"' + (menu ? ' data-lp="msg" data-scope="' + scope + '" data-id="' + m.id + '" data-all="' + (canAll ? 1 : 0) + '" data-purge="' + (purgeOnly ? 1 : 0) + '"' : '') + '>' +
     '<div class="csender">' + chatName(who) +
       '<span class="cuname" dir="ltr">@' + esc(who.username || '') + '</span>' +
-      (noMenu ? '' : '<button class="cdel" onclick="event.stopPropagation();A.lpOpen(\'' + scope + '\',' + m.id + ',' + (canAll ? 1 : 0) + ')" aria-label="خيارات">⋯</button>') + '</div>' +
+      (menu ? '<button class="cdel" onclick="event.stopPropagation();A.lpOpen(\'' + scope + '\',' + m.id + ',' + (canAll ? 1 : 0) + ',' + (purgeOnly ? 1 : 0) + ')" aria-label="خيارات">⋯</button>' : '') + '</div>' +
     (del ? '<div class="ctext gone-txt">اتمسحت الرسالة</div>'
       : ((m.image_url ? '<div class="msg-img g-img" onclick="event.stopPropagation();A.imgOpen(\'' + esc(m.image_url) + '\')"><img src="' + esc(m.image_url) + '" alt="" draggable="false" oncontextmenu="return false"></div>' : '') +
          (m.body ? '<div class="ctext">' + esc(m.body) + '</div>' : ''))) +
@@ -3771,7 +3773,8 @@ document.addEventListener('pointerdown', function(e){
     _lpTimer = null;
     _lpFired = true;
     const k = el.getAttribute('data-lp');
-    if (k === 'msg') A.lpOpen(el.getAttribute('data-scope'), Number(el.getAttribute('data-id')), el.getAttribute('data-all') === '1');
+    if (k === 'msg') A.lpOpen(el.getAttribute('data-scope'), Number(el.getAttribute('data-id')), el.getAttribute('data-all') === '1', el.getAttribute('data-purge') === '1');
+    else if (k === 'poll') A.pollMenu(el.getAttribute('data-id'), el.getAttribute('data-q') || '');
     else if (k === 'row') A.chatMenu(el.getAttribute('data-kind'), el.getAttribute('data-id'), el.getAttribute('data-name') || '');
     setTimeout(function(){ _lpFired = false; }, 700);
   }, 520);
@@ -3919,7 +3922,7 @@ async function viewGroupNew(){
       '<button class="btn" style="margin-top:14px" onclick="A.gCreate()">اعمل الجروب</button>' +
     '</div></div>';
 }
-function pollCard(p){
+function pollCard(p, canPurge){
   const total = p.total || 0;
   const word = rankUnit(total, 'صوت', 'صوتين', 'أصوات');
   const opts = (p.options || []).map(o => {
@@ -3931,7 +3934,7 @@ function pollCard(p){
       '<span class="poll-lbl">' + (mine ? '✓ ' : '') + esc(o.label) + '</span>' +
       '<span class="poll-c">' + c + '</span></button>';
   }).join('');
-  return '<div class="card poll-card"><div class="poll-q">' + esc(p.question) + (p.closed ? ' <span class="pill gray">مقفول</span>' : '') + '</div>' + opts +
+  return '<div class="card poll-card"' + (canPurge ? ' data-lp="poll" data-id="' + esc(p.id) + '" data-q="' + esc(p.question) + '"' : '') + '><div class="poll-q">' + esc(p.question) + (p.closed ? ' <span class="pill gray">مقفول</span>' : '') + '</div>' + opts +
     '<div class="poll-foot">' + word + (p.closed ? '' : ' · دوس على اختيارك، ومحدش بيشوف مين صوّت') + '</div></div>';
 }
 
@@ -3942,7 +3945,7 @@ async function viewGroupThread(id){
     '<div class="card empty"><div class="big">👥</div><h2>الجروب مش موجود</h2></div></div>';
   S.group = { id: id, messages: d.messages || [], lastId: (d.messages && d.messages.length) ? d.messages[d.messages.length - 1].id : 0 };
   S.group.me = chatWho(d.me || (S.me || {}));
-  S.group.official = !!d.official; S.group.isOwner = !!d.is_owner;
+  S.group.official = !!d.official; S.group.isOwner = !!d.is_owner; S.group.canPurge = !!d.can_purge;
   let polls = [];
   try { polls = await api.pollList(id); } catch(e){ polls = []; }
   let day = '';
@@ -3953,7 +3956,7 @@ async function viewGroupThread(id){
     const who = m.mine ? S.group.me : chatWho({ name: m.sender, username: m.sender_username, avatar: m.sender_avatar,
       verified: m.sender_verified, title: m.sender_title, photo_frame: m.sender_photo_frame,
       name_frame: m.sender_name_frame, color: m.sender_color });
-    return sep + msgRow(m, who, 'group', m.mine, !!d.official);
+    return sep + msgRow(m, who, 'group', (d.can_purge || m.mine), (!!d.official && !d.can_purge), !!d.can_purge);
   }).join('');
   return '<div class="screen chat-screen' + (d.theme ? ' gtheme-' + d.theme : '') + '">' +
     '<div class="chat-head"><button class="icon-btn" onclick="A.go(\'#/chat\')">‹</button>' +
@@ -3962,7 +3965,7 @@ async function viewGroupThread(id){
       (d.verified ? vBadge({verified:true}) : '') + '</div>' +
       '<div class="sub gsub">' + (d.members || 0) + ' عضو · معلومات</div></div></a></div>' +
     '<div id="chatBody" class="chat-body">' + (body || '<p class="muted center" style="margin-top:30px">ابدأ الكلام…</p>') + '</div>' +
-    (polls.length ? '<div class="poll-wrap">' + polls.map(pollCard).join('') + '</div>' : '') +
+    (polls.length ? '<div class="poll-wrap">' + polls.map(p => pollCard(p, !!d.can_purge)).join('') + '</div>' : '') +
     (d.is_owner ? '<div class="poll-new"><button class="btn ghost small" onclick="A.pollOpen(\'' + id + '\')">📊 تصويت جديد</button></div>' : '') +
     (d.official && !d.is_owner
       ? '<div class="chat-input" style="justify-content:center"><span class="muted" style="font-size:13px">📢 جروب إعلانات رسمي — تقدر تقرأ وتتفاعل، والكتابة لفريق همسة بس.</span></div>'
@@ -5442,13 +5445,14 @@ const A = {
   gAppend(list){
     const box = document.getElementById('chatBody');
     if (!box || !list || !list.length) return;
-    const html = list.map(m => msgRow(m, m.mine ? (S.group.me || chatWho(S.me || {})) : (S.group.lastWho || chatWho({})), 'group', m.mine)).join('');
+    const purge = !!S.group.canPurge;
+    const html = list.map(m => msgRow(m, m.mine ? (S.group.me || chatWho(S.me || {})) : (S.group.lastWho || chatWho({})), 'group', (purge || m.mine), (!!S.group.official && !purge), purge)).join('');
     const wasEmpty = box.querySelector('.muted');
     if (wasEmpty) box.innerHTML = '';
     box.insertAdjacentHTML('beforeend', html);
     box.scrollTop = box.scrollHeight;
   },
-  lpOpen(scope, id, canAll){
+  lpOpen(scope, id, canAll, purgeOnly){
     const old = document.getElementById('msgsheet'); if (old) old.remove();
     const box = document.createElement('div');
     box.id = 'msgsheet'; box.className = 'achv-back';
@@ -5456,11 +5460,22 @@ const A = {
       '<h3 style="margin:0 0 4px">الرسالة</h3>' +
       '<p class="muted" style="margin:0 0 14px;font-size:12px">اختار تعمل إيه</p>' +
       '<div class="sheet-btns">' +
-        '<button class="btn ghost" onclick="A.msgDel(\'' + scope + '\',' + id + ',\'me\')">حذف عندي</button>' +
+        (purgeOnly ? '' : '<button class="btn ghost" onclick="A.msgDel(\'' + scope + '\',' + id + ',\'me\')">حذف عندي</button>') +
         (canAll ? '<button class="btn danger" onclick="A.msgDel(\'' + scope + '\',' + id + ',\'all\')">حذف عند الكل</button>' : '') +
         '<button class="btn ghost" onclick="A.sheetClose()">إلغاء</button>' +
       '</div></div>';
     document.body.appendChild(box);
+  },
+  async pollMenu(id, q){
+    const ok = await confirmBox({
+      icon: '📊',
+      title: 'تحذف التصويت؟',
+      body: (q ? '«' + esc(q) + '» ' : 'التصويت ') + 'هيتشال عند كل الأعضاء هو وأصواته.',
+      ok: 'احذف'
+    });
+    if (!ok) return;
+    try { await api.pollDelete(id); toast('التصويت اتحذف'); render(); }
+    catch(e){ toast(e.message || 'مش عارفين نحذف التصويت'); }
   },
   sheetClose(){ const b = document.getElementById('msgsheet'); if (b) b.remove(); },
   async msgDel(scope, id, which){
@@ -6099,6 +6114,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxyx8n81';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxyxn8k3';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
 </body>
 </html>
