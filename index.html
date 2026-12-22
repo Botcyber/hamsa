@@ -2095,11 +2095,19 @@ class SupabaseAPI {
     return { id: s.user.id, username, display_name: (displayName || '').trim() || username, bio: '' };
   }
   async signIn({ username, password }){
+    // الاسم أو الإيميل: بنجيب الإيميل الداخلي من السيرفر بعد التحقق من كلمة السر
+    let email = null;
+    try {
+      email = await this._req('/rest/v1/rpc/login_resolve', { method: 'POST', auth: false,
+        body: { p_ident: String(username || ''), p_password: password } });
+    } catch(e){ email = null; }
+    if (!email) throw new Error('الاسم أو الإيميل أو كلمة السر غلط');
     const d = await this._req('/auth/v1/token?grant_type=password', { method: 'POST', auth: false,
-      body: { email: this._email(username), password } });
-    if (!this._sessionFrom(d)) throw new Error('مش عارفين ندخلك، جرّب تاني');
+      body: { email: email, password } });
+    if (!this._sessionFrom(d)) throw new Error('الاسم أو الإيميل أو كلمة السر غلط');
     return this.me();
   }
+  async setContactEmail(email){ return await this._req('/rest/v1/rpc/set_contact_email', { method: 'POST', body: { p_email: email || '' } }); }
   async setRecovery(code){
     await this._req('/rest/v1/rpc/set_recovery', { method: 'POST', body: { p_code: code } });
   }
@@ -3463,11 +3471,12 @@ function viewAuth(mode){
   const join = mode === 'join';
   return '<div class="screen">' + topbar('<button class="icon-btn" onclick="A.go(\'#/\')">✕</button>') +
     '<h1>' + (join ? 'اعمل حسابك' : 'أهلًا بيك تاني') + '</h1>' +
-    '<p class="muted">' + (join ? 'اسم مستخدم وكلمة سر وخلاص. مش محتاج إيميل ولا رقم.' : 'دخل باسم المستخدم وكلمة السر.') + '</p>' +
+    '<p class="muted">' + (join ? 'اسم مستخدم وكلمة سر وخلاص. الإيميل اختياري وبيخليك تسترجع حسابك لو نسيت كلمة السر.' : 'دخل باسم المستخدم أو الإيميل، وبعدها كلمة السر.') + '</p>' +
     (S.authErr ? '<div class="err">' + esc(S.authErr) + '</div>' : '') +
     '<form class="card" onsubmit="return A.auth(event,\'' + mode + '\')">' +
-      '<div class="field"><label>اسم المستخدم</label><input class="input" name="username" autocapitalize="none" autocorrect="off" placeholder="مثال: sheko" value="' + esc(S.lastUser || '') + '"></div>' +
+      '<div class="field"><label>' + (join ? 'اسم المستخدم' : 'اسم المستخدم أو الإيميل') + '</label><input class="input" name="username" autocapitalize="none" autocorrect="off" placeholder="' + (join ? 'مثال: sheko' : 'sheko أو you@mail.com') + '" value="' + esc(S.lastUser || '') + '"></div>' +
       (join ? '<div class="field"><label>اسمك اللي هيظهر</label><input class="input" name="display" placeholder="مثال: شيكو" maxlength="40"></div>' : '') +
+      (join ? '<div class="field"><label>إيميلك (اختياري)</label><input class="input" type="email" name="email" placeholder="you@mail.com" dir="ltr" autocapitalize="none" autocorrect="off"><div class="sub" style="font-size:12px;color:var(--ink-3);margin-top:4px">بيستخدم بس لو نسيت كلمة السر. مش بيظهر لأي حد.</div></div>' : '') +
       '<div class="field"><label>كلمة السر</label><input class="input" type="password" name="password" placeholder="6 حروف على الأقل"></div>' +
       '<button class="btn" type="submit">' + (join ? 'يلا نبدأ' : 'دخول') + '</button>' +
     '</form>' +
@@ -4578,6 +4587,8 @@ const A = {
         const code = newCode();
         S.me = await api.signUp({ username: f.username.value, displayName: f.display.value, password: f.password.value });
         try { await api.setRecovery(code); S.newCode = code; } catch(e){ S.newCode = ''; }
+        const em = f.email ? String(f.email.value || '').trim() : '';
+        if (em) { try { await api.setContactEmail(em); } catch(e){ toast(e.message || 'الإيميل مش صح'); } }
       } else {
         S.me = await api.signIn({ username: f.username.value, password: f.password.value });
       }
@@ -5539,6 +5550,7 @@ const A = {
       '<form onsubmit="return A.saveProfileSheet(event)">' +
       '<div class="field"><label>الاسم اللي بيظهر</label><input class="input" name="display" maxlength="40" value="' + esc(me.display_name) + '"></div>' +
       '<div class="field"><label>نبذة قصيرة</label><textarea class="input" name="bio" maxlength="160" style="min-height:80px">' + esc(me.bio || '') + '</textarea></div>' +
+      '<div class="field"><label>إيميلك (اختياري)</label><input class="input" name="email" type="email" dir="ltr" autocapitalize="none" autocorrect="off" placeholder="you@mail.com" value="' + esc(me.contact_email || '') + '"><div class="sub" style="font-size:12px;color:var(--ink-3);margin-top:4px">بيستخدم بس لو نسيت كلمة السر. مش بيظهر لأي حد.</div></div>' +
       '<div class="achv-btns" style="flex-direction:column"><button class="btn" type="submit">حفظ</button>' +
       '<button class="btn ghost" type="button" onclick="A.closeEdit()">إلغاء</button></div></form></div>';
     document.body.appendChild(box);
@@ -5550,7 +5562,9 @@ const A = {
     const btn = f.querySelector('button[type=submit]'); btn.disabled = true; btn.textContent = 'بيتحفظ…';
     try {
       const p = await api.updateProfile({ displayName: f.display.value, bio: f.bio.value });
-      S.me = Object.assign({}, S.me, p); A.closeEdit(); toast('اتحفظ ✅'); render();
+      S.me = Object.assign({}, S.me, p);
+      if (f.email) { await api.setContactEmail(f.email.value); S.me.contact_email = String(f.email.value || '').trim().toLowerCase() || null; }
+      A.closeEdit(); toast('اتحفظ ✅'); render();
     } catch(e){ toast(e.message || 'مش عارفين نحفظ'); btn.disabled = false; btn.textContent = 'حفظ'; }
     return false;
   },
@@ -5635,6 +5649,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxys8sjs';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxysnfz2';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
 </body>
 </html>
