@@ -1089,7 +1089,7 @@ function AIR(x){ return typeof x === 'function' ? x() : x; }
 function AIC(n, one, two, many){ return n === 1 ? one : n === 2 ? two : (n >= 3 && n <= 10 ? n + ' ' + many : n + ' ' + one); }
 
 /* ---------- تطبيع الكلام وفهمه ---------- */
-const AI_STOP = new Set(['في','من','علي','علي','عن','الي','مع','انا','هو','هي','ده','دي','ايه','هل','ممكن','بس','كل','حاجه','حاجه','عشان','علشان','مش','او','ثم','بعد','قبل','دلوقتي','فين','اكون','اقدر','بتاع','بتاعه','ازاي','ازاى','ليه','لو','كان','كانت','هو','هيا','بقا','بقي','يعني','كده','كدا','همسه','التطبيق','عندي','عندك','ليا','ليك','عليا','عليك','ولا','زي','زيه','برضو','بردو','جدا','اوووي','خالص','طيب','تمام','ماشي']);
+const AI_STOP = new Set(['في','من','علي','علي','عن','الي','مع','انا','هو','هي','ده','دي','ايه','هل','ممكن','بس','كل','حاجه','حاجه','عشان','علشان','مش','او','ثم','بعد','قبل','دلوقتي','فين','اكون','اقدر','بتاع','بتاعه','ازاي','ازاى','ليه','لو','كان','كانت','هو','هيا','بقا','بقي','يعني','كده','كدا','همسه','التطبيق','موبايل','ابلكيشن','شاشه','عندي','عندك','ليا','ليك','عليا','عليك','ولا','زي','زيه','برضو','بردو','جدا','اوووي','خالص','طيب','تمام','ماشي']);
 const AI_IRR = { 'رسايل':'رسال','رساله':'رسال','رسائل':'رسال','جوائز':'جايز','مزايا':'ميز','شاتات':'شات','جروبات':'جروب','اطارات':'اطار','باقات':'باق','الاقتراحات':'اقتراح','اشعارات':'اشعار','المحادثات':'محادث','بيانات':'بيان','الوان':'لون','القاب':'لقب','الاسماء':'اسم','الصور':'صور','الاطارات':'اطار','الباقات':'باق','الرسايل':'رسال','الجروبات':'جروب','الاشعارات':'اشعار' };
 function aiNorm(s){
   return String(s || '').toLowerCase()
@@ -5055,6 +5055,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxyl07uf';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxyl4amv';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
 </body>
 </html>
