@@ -188,26 +188,32 @@ async function loadAll(){
 }
 function loadOverview(){}
 
+function acts(fn,id,status){
+  if(status==='open') return '<div class="row" style="margin-top:6px"><button class="small" onclick="'+fn+'('+id+',\'done\')">تم</button>'+
+    '<button class="small ghost" onclick="'+fn+'('+id+',\'ignore\')">تجاهل</button></div>';
+  return '<div class="row" style="margin-top:6px"><span class="pill '+(status==='done'?'ok':'')+'">'+(status==='done'?'اتعالج':'اتجاهل')+'</span>'+
+    '<button class="small ghost" onclick="'+fn+'('+id+',\'open\')">رجّعه جديد</button></div>';
+}
 async function loadReports(){
   $('t-reports').innerHTML='<div class="card"><h2>الشكاوى والاقتراحات</h2><div id="fbList" class="muted">بيتحمّل…</div></div>'+
-    '<div class="card"><h2>البلاغات عن رسايل وحسابات</h2><div id="rpList" class="muted">بيتحمّل…</div></div>';
+    '<div class="card"><h2>البلاغات عن رسايل وحسابات</h2><div class="muted" style="margin-bottom:8px">«تم» = إنذار للحساب اللي اتبلغ عليه · «تجاهل» = رسالة لصاحب البلاغ إن مفيش مخالفة</div><div id="rpList" class="muted">بيتحمّل…</div></div>';
   try{
     const fb=await rpc('admin_feedback_list',{p_token:token});
     $('fbList').innerHTML = fb.length? fb.map(f=>
-      '<div class="fb"><div class="row"><span class="pill '+(f.status==='done'?'ok':'warn')+'">'+(f.status==='done'?'اتعالج':'جديد')+'</span>'+
+      '<div class="fb"><div class="row"><span class="pill '+((f.status==='done'||f.status==='ignored')?'ok':'warn')+'">'+((f.status==='done')?'اتعالج':(f.status==='ignored')?'اتجاهل':'جديد')+'</span>'+
       '<span class="muted">'+(f.kind==='complaint'?'شكوى':f.kind==='report'?'بلاغ':'اقتراح')+' · '+(f.from_user?('@'+esc(f.from_user)):'زائر')+'</span></div>'+
       '<div style="margin:6px 0;line-height:1.7">'+esc(f.body)+'</div>'+
-      '<div class="row"><button class="small '+(f.status==='done'?'ghost':'')+'" onclick="fbSet('+f.id+',\''+(f.status==='done'?'open':'done')+'\')">'+(f.status==='done'?'رجّعه جديد':'تم')+'</button></div></div>').join('')
+      acts('fbSet',f.id,f.status||'open')+'</div>').join('')
       : '<p class="muted">مفيش شكاوى ولا اقتراحات لسه.</p>';
   }catch(e){ $('fbList').textContent='مش عارفين نحمّل: '+e.message; }
   try{
     const rp=await rpc('admin_reports_list',{p_token:token});
     $('rpList').innerHTML = rp.length? rp.map(r=>
-      '<div class="fb"><div class="row"><span class="pill '+(r.status==='done'?'ok':'warn')+'">'+(r.status==='done'?'اتعالج':'جديد')+'</span>'+
+      '<div class="fb"><div class="row"><span class="pill '+((r.status==='done'||r.status==='ignored')?'ok':'warn')+'">'+((r.status==='done')?'اتعالج':(r.status==='ignored')?'اتجاهل':'جديد')+'</span>'+
       '<span class="muted">'+esc(r.kind||'بلاغ')+' · '+(r.target_user?('@'+esc(r.target_user)):'—')+(r.reporter?(' · من @'+esc(r.reporter)):'')+'</span></div>'+
       (r.body?'<div style="margin:6px 0">'+esc(String(r.body).slice(0,200))+'</div>':'')+
-      (r.note?'<div class="muted">'+esc(r.note)+'</div>':'')+
-      '<div class="row" style="margin-top:6px"><button class="small '+(r.status==='done'?'ghost':'')+'" onclick="rpSet('+r.id+',\''+(r.status==='done'?'open':'done')+'\')">'+(r.status==='done'?'رجّعه جديد':'تم')+'</button></div></div>').join('')
+      (r.note?'<div class="muted">السبب: '+esc(r.note)+'</div>':'')+
+      acts('rpSet',r.id,r.status||'open')+'</div>').join('')
       : '<p class="muted">مفيش بلاغات لسه.</p>';
   }catch(e){ $('rpList').textContent='مش عارفين نحمّل: '+e.message; }
 }
@@ -347,13 +353,25 @@ async function loadTitles(){
     '<div class="row" style="margin-top:12px"><button onclick="createTitle()">اعمل اللقب</button></div></div>'+
     '<div class="card"><h2>الألقاب المخصصة ('+CUSTOM.length+')</h2>'+
     (CUSTOM.length? CUSTOM.map(t=>'<div class="user"><div class="grow"><span class="ttchip ct-'+(CTMAP[t.color]||'a')+'">'+esc(t.name)+'</span></div>'+
-      '<button class="small ghost" onclick="tab(\'users\')">إديه لمستخدم</button></div>').join('')
+      '<button class="small" onclick="grantFromTitles(\''+t.id+'\')">إديه لمستخدم</button>'+
+      '<button class="small ghost" style="color:var(--bad)" onclick="deleteTitle(\''+t.id+'\',\''+esc(t.name)+'\')">حذف اللقب</button></div>').join('')
       : '<p class="muted">مفيش ألقاب مخصصة لسه.</p>')+'</div>'+
     '<div class="card"><h2>ألقاب التطبيق</h2><div>'+Object.keys(TITLES).map(k=>'<span class="chip">'+esc(TITLES[k])+'</span>').join('')+'</div>'+
     '<p class="muted" style="margin-top:8px">دي ألقاب بتتفتح لوحدها مع الرسايل والوقت والباقة، مش بتتدي من هنا.</p></div>';
   window._tcolor='uc_a';
 }
 function pickColor(btn,c){ window._tcolor=c; document.querySelectorAll('#tcolors .chip').forEach(b=>b.classList.toggle('on',b===btn)); }
+async function grantFromTitles(id){
+  const uname=(prompt('اكتب يوزرنيم اللي تديله اللقب')||'').trim();
+  if(!uname) return;
+  try{ await rpc('admin_title_grant',{p_token:token,p_username:uname.replace('@',''),p_title:id}); alert('اتدی لـ @'+uname.replace('@','')); }
+  catch(e){ alert(e.message); }
+}
+async function deleteTitle(id,name){
+  if(!confirm('تحذف لقب «'+name+'» خالص من القايمة؟ هيتشال من كل اللي معاه.')) return;
+  try{ await rpc('admin_title_delete',{p_token:token,p_title:id}); loadTitles(); }
+  catch(e){ alert(e.message); }
+}
 async function createTitle(){
   const nm=($('tname')||{}).value||'';
   if(!nm.trim()){ alert('اكتب اسم اللقب'); return; }
