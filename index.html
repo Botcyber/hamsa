@@ -827,6 +827,13 @@ body.theme-midnight .ch-lock{background:#2A2418;border-color:#4A3C22;color:#E8D6
 .story-ring .avatar{border:2px solid #fff}
 .story-name{font-size:11.5px;color:var(--ink-2);max-width:66px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sv-cap{margin-top:12px;background:rgba(255,255,255,.92);color:#241C3B;border-radius:12px;padding:10px 12px;font-size:13.5px;line-height:1.7;text-align:start}
+
+/* التصنيفات: سطر الاسم لازم يفضل جوّه الكارت ومتسق في التابات التلاتة */
+.rank-name{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;overflow:hidden;min-width:0}
+.rank-name .cname{max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:800;font-size:14.5px}
+.rank-name .name-frame{max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:1px 8px;border-radius:10px}
+.rank-name .ttchip{flex:0 0 auto;transform:scale(.92)}
+.rank-name svg{flex:0 0 auto}
 </style>
 </head>
 <body>
@@ -1630,6 +1637,22 @@ window.HAMSA_BANKS = [
 (function () {
   const F = window.HAMSA_QUESTIONS || [];
   window.HAMSA_TESTS = [
+    {
+      id: 'solo', emoji: '🎧', name: 'تحدي لوحدي',
+      desc: 'جاوب عن نفسك، وابعت اللينك لصحابك يخمنوك', title: 'تحدي لوحدي',
+      questions: [
+        { q: 'مين مطربك المفضل من العرب؟', options: ['عمرو دياب', 'محمد منير', 'تامر حسني', 'ويجز'] },
+        { q: 'ومين مطربك المفضل من برّه؟', options: ['The Weeknd', 'Drake', 'Ed Sheeran', 'Billie Eilish'] },
+        { q: 'أنهي أغنية بتحبها أكتر؟', options: ['«تملي معاك» — عمرو دياب', '«٣ دقات» — أبو', '«Blinding Lights» — The Weeknd', '«Shape of You» — Ed Sheeran'] },
+        { q: 'أغنية بتحس إنها ليك إنت؟', options: ['«حبيبي يا نور العين» — عمرو دياب', '«Stay» — The Kid LAROI', '«أنا ليك» — تامر حسني', '«Perfect» — Ed Sheeran'] },
+        { q: 'لو هتحضر حفلة لواحد بس؟', options: ['عمرو دياب', 'كايروكي', 'The Weeknd', 'Coldplay'] },
+        { q: 'بتسمع عربي ولا أجنبي أكتر؟', options: ['عربي أكتر', 'أجنبي أكتر', 'الاتنين بالتساوي', 'حسب المزاج'] },
+        { q: 'أنهي نوع قريب منك؟', options: ['مهرجانات', 'راب', 'بوب', 'كلاسيك هادي'] },
+        { q: 'بتسمع أغاني أكتر إمتى؟', options: ['وانا ماشي في الطريق', 'وانا بذاكر', 'قبل ما أنام', 'في أي وقت'] },
+        { q: 'أول حاجة بتعملها لما تفتح الأغاني؟', options: ['أشغّل آخر أغنية سمعتها', 'أدوّر على حاجة جديدة', 'أشغّل قايمة جاهزة', 'مفيش أغاني محمّلة عندي'] },
+        { q: 'آخر أغنية سمعتها كانت؟', options: ['أغنية عربي', 'أغنية أجنبي', 'مهرجان', 'مش فاكر'] }
+      ]
+    },
     {
       id: 'friendship', emoji: '💜', name: 'اختبار الصداقة',
       desc: 'شوف مين من صحابك بيعرفك بجد', title: 'اختبار الصداقة', questions: F
@@ -3251,6 +3274,7 @@ function route(){
   if (parts[0] === 'chat' && parts[1]) return { name: 'chatThread', id: parts[1] };
   if (parts[0] === 'chat') return { name: 'chat' };
   if (parts[0] === 'tests' && parts[1] === 'new') return { name: 'testNew' };
+  if (parts[0] === 'tests' && parts[1] === 'bank' && parts[2]) return { name: 'testBank', kind: decodeURIComponent(parts[2]) };
   if (parts[0] === 'tests') return { name: 'tests' };
   if (parts[0] === 'u' && parts[1] && parts[2]) return { name: 'list', username: decodeURIComponent(parts[1]), kind: parts[2] };
   if (parts[0] === 'u' && parts[1]) return { name: 'public', username: decodeURIComponent(parts[1]) };
@@ -3320,7 +3344,7 @@ function showAchievements(keys){
 async function render(){
   const r = route();
   const app = el('app');
-  const needAuth = ['inbox', 'chat', 'chatThread', 'groupNew', 'groupThread', 'groupInfo', 'joinGroup', 'safety', 'admin', 'code', 'tests', 'testNew', 'testOwner', 'me', 'couples', 'coupleNew', 'coupleOwner'].includes(r.name);
+  const needAuth = ['inbox', 'chat', 'chatThread', 'groupNew', 'groupThread', 'groupInfo', 'joinGroup', 'safety', 'admin', 'code', 'tests', 'testNew', 'testBank', 'testOwner', 'me', 'couples', 'coupleNew', 'coupleOwner'].includes(r.name);
   if (needAuth && !S.me) { location.hash = '#/login'; return; }
   app.className = 'app' + (NAV_ROUTES.includes(r.name) ? '' : ' no-nav') + ((r.name === 'chatThread' || r.name === 'groupThread') ? ' chat-route' : '');
   let html = '';
@@ -3339,6 +3363,7 @@ async function render(){
       case 'public': html = await viewPublic(r.username); break;
       case 'list': html = await viewList(r.username, r.kind); break;
       case 'tests': html = await viewTests(); break;
+      case 'testBank': html = viewTestBank(r.kind); break;
       case 'testNew': html = await viewTestNew(); break;
       case 'testOwner': html = await viewTestOwner(r.id); break;
       case 'play': html = await viewPlay(r.id); break;
@@ -4366,7 +4391,7 @@ async function viewTests(){
       '<div><b>' + esc(b.name) + '</b><span class="cd">' + esc(b.desc) + ' · ' + b.questions.length + ' سؤال</span></div></div>' +
       '<div class="bank-btns">' +
       '<button class="btn small" onclick="A.chPick(\'' + b.id + '\')">⚡ تحدي صاحبك</button>' +
-      '<button class="btn small ghost" onclick="A.newBankTest(\'' + b.id + '\')">اختبار عادي</button>' +
+      '<button class="btn small ghost" onclick="A.go(\'#/tests/bank/' + b.id + '\')">اختبار عادي</button>' +
       '</div></div>').join('') + '</div>' +
     '<div class="section-title"><h2>اختباراتي</h2></div>' +
     (list.length ? list.map(q =>
@@ -4376,6 +4401,24 @@ async function viewTests(){
         '<div style="color:var(--ink-3)">‹</div></div></div>').join('')
       : '<div class="card flat empty"><div class="big">🧠</div><div>لسه مفيش اختبارات</div><p class="muted" style="margin-top:10px">اعمل أول اختبار وابعته لأصحابك.</p></div>') +
     '</div>';
+}
+
+/* ---------- bank test preview (nothing is saved until he publishes) ---------- */
+function viewTestBank(kind){
+  const bank = (window.HAMSA_BANKS || []).filter(function(b){ return b.id === kind; })[0];
+  if (!bank) return '<div class="screen">' + topbar('<button class="icon-btn" onclick="A.go(\'#/tests\')">✕</button>') +
+    '<div class="card empty"><div class="big">🤷</div><h2>الاختبار مش موجود</h2></div></div>';
+  const n = (bank.questions || []).length;
+  return '<div class="screen">' + topbar('<button class="icon-btn" onclick="A.go(\'#/tests\')">✕</button>') +
+    '<div class="card tint center" style="padding:24px 18px"><div class="avatar lg" style="margin:0 auto 10px;background:linear-gradient(135deg,#6C4CF1,#F45B8A)">' + bank.emoji + '</div>' +
+    '<h2 style="margin:4px 0">اختبار ' + esc(bank.name) + '</h2>' +
+    '<p class="muted" style="margin:4px 0 0">' + n + ' سؤال · ٤ اختيارات · التصحيح على السيرفر</p></div>' +
+    '<div class="card"><h3>هيحصل إيه؟</h3><ul class="perks" style="margin:0;padding-inline-start:18px">' +
+    '<li>الاختبار مش بيتحفظ ولا بيظهر في «الاختبارات» غير لما تدوس «انشر».</li>' +
+    '<li>بعد النشر بيطلعلك لينك، أي حد يفتحه يجاوب ويشوف نتيجته من غير حساب.</li>' +
+    '<li>النتيجة بترجعلك إنت: مين عمله وجاب كام.</li></ul>' +
+    '<button class="btn" style="margin-top:16px" onclick="A.publishBank(\'' + kind + '\')">انشر وابعت اللينك</button>' +
+    '<button class="btn ghost" style="margin-top:8px" onclick="A.go(\'#/tests\')">مش دلوقتي</button></div></div>';
 }
 
 /* ---------- create test ---------- */
@@ -4473,7 +4516,9 @@ async function viewPlay(id){
       const ok = r.correct ? r.correct[i] : false;
       return '<div class="row"><div class="avatar sm" style="background:' + (ok ? '#E6F7F1' : '#FDECEF') + ';color:' + (ok ? '#12A67A' : '#E0455F') + '">' + (ok ? '✓' : '✕') + '</div><div class="grow"><div class="title" style="font-weight:600;font-size:14px">' + esc(q.q) + '</div><div class="sub">' + esc(q.options[p.answers[i]] || '—') + '</div></div></div>';
     }).join('') + '</div>' +
-    '<button class="btn" style="margin-top:16px" onclick="A.go(\'#/\')">رجوع للرئيسية</button></div>';
+    '<button class="btn" style="margin-top:16px" onclick="A.retakePlay()">جرّب تاني</button>' +
+    '<button class="btn ghost" style="margin-top:8px" onclick="A.share(\'' + esc(quizUrl(p.quiz.id)) + '\',\'' + esc(p.quiz.title) + '\')">شارك الاختبار</button>' +
+    '<button class="btn ghost" style="margin-top:8px" onclick="A.go(\'#/\')">رجوع للرئيسية</button></div>';
 }
 
 /* ---------- couples placeholder (unused) ---------- */
@@ -4616,17 +4661,13 @@ async function viewRank(kind){
       '<button class="chip ' + (t[0] === kind ? 'on' : '') + '" onclick="A.go(\'#/rank/' + t[0] + '\')">' + t[1] + '</button>').join('') + '</div>' +
     (rows.length ? '<div class="card">' + rows.map((r, i) => {
       const w = chatWho(r);
-      const framed = !!(w.equipped_name_frame || w.equipped_title);
-      const nm = framed
-        ? '<span class="name-frame' + nameFrameClass(w) + userColorClass(w) + '">' + esc(r.name || r.username) + '</span>'
-        : '<span class="title">' + esc(r.name || r.username) + '</span>';
       return '<div class="row" style="border:0;padding:10px 0;cursor:pointer" onclick="A.go(\'#/u/' + encodeURIComponent(r.username) + '\')">' +
-        '<div style="width:32px;text-align:center;font-weight:800;font-size:' + (i < 3 ? '18px' : '13px') + ';color:var(--ink-3)">' + medal(i) + '</div>' +
-        '<span class="' + (r.photo_frame ? 'av-wrap ' + (r.photo_frame ? 'pf-' + r.photo_frame : '') : '') + '">' + avHtml(r.name || r.username, r.avatar, 'avatar sm') + '</span>' +
+        '<div style="width:30px;text-align:center;font-weight:800;font-size:' + (i < 3 ? '18px' : '13px') + ';color:var(--ink-3)">' + medal(i) + '</div>' +
+        chatAvatar(w) +
         '<div class="grow" style="margin-inline-start:10px;min-width:0">' +
-          '<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">' + nm + vBadge(w) + titleChip(w) + '</div>' +
+          '<div class="rank-name">' + chatName(w) + '</div>' +
           '<div class="sub" dir="ltr">@' + esc(r.username) + '</div></div>' +
-        '<div style="text-align:center;min-width:58px"><b style="font-size:17px">' + (r.score || 0) + '</b><div class="sub" style="font-size:11px">' + unit(r.score || 0) + '</div></div>' +
+        '<div style="text-align:center;min-width:52px"><b style="font-size:17px">' + (r.score || 0) + '</b><div class="sub" style="font-size:11px">' + unit(r.score || 0) + '</div></div>' +
       '</div>';
     }).join('') + '</div>'
       : '<div class="card empty"><div class="big">🏆</div><div>لسه مفيش أرقام هنا</div><p class="muted">أول ما الناس تبدأ تستخدم همسة، الترتيب هيبان.</p></div>') +
@@ -5115,6 +5156,8 @@ const A = {
         (src.body ? '<div style="font-size:14px;line-height:1.7">' + esc(String(src.body).slice(0, 200)) + '</div>' : '') +
         (src.image ? '<div class="msg-img" style="margin-top:8px"><img src="' + esc(src.image) + '" alt=""></div>' : '') +
       '</div>' +
+      '<label style="font-size:13px;font-weight:700;color:var(--ink-2)">الرد</label>' +
+      '<input class="input" id="statusCap" maxlength="120" placeholder="نص صغير يظهر تحت الستوري (اختياري)" value="' + esc(S.statusCap || '') + '" style="margin:6px 0 14px" oninput="A.statusCapSet(this.value)">' +
       '<label style="font-size:13px;font-weight:700;color:var(--ink-2)">مين يشوفها؟</label>' +
       '<div class="chip-list" style="margin:8px 0 14px">' + AUD.map(a =>
         '<button class="chip ' + (aud === a[0] ? 'on' : '') + '" onclick="A.statusAud(\'' + a[0] + '\')">' + a[1] + '</button>').join('') + '</div>' +
@@ -5519,15 +5562,17 @@ const A = {
     S.chLast = r;
     A.go('#/ch/' + r.id);
   },
-  async newBankTest(kind){
+  async publishBank(kind){
     if (!S.me) { A.go('#/join'); return; }
     const bank = (window.HAMSA_BANKS || []).filter(function(b){ return b.id === kind; })[0] || {};
     try {
       const r = await api.bankQuizCreate({ kind: kind, title: 'اختبار ' + (bank.name || '') });
       if (!r || r.ok === false) { toast('مش عارفين نعمل الاختبار'); return; }
+      toast('الاختبار اتنشر 🎉');
       A.go('#/t/' + r.id);
     } catch(e){ toast('مش عارفين نعمل الاختبار'); }
   },
+  newBankTest(kind){ A.go('#/tests/bank/' + kind); },
   aiOpen(){
     if (document.getElementById('aisheet')) return;
     const box = document.createElement('div');
@@ -5798,6 +5843,12 @@ const A = {
         : await api.submitAttempt({ quizId: p.id, name: p.name, answers: p.answers });
       p.result = r; p.step = 'done'; render();
     } catch(e){ toast(e.message || 'مش عارفين نحسب النتيجة'); }
+  },
+  retakePlay(){
+    const p = S.play; if (!p || !p.quiz) return;
+    p.step = 'q'; p.idx = 0; p.result = null;
+    p.answers = new Array(p.quiz.questions.length).fill(undefined);
+    window.scrollTo(0, 0); render();
   }
 };
 
@@ -5823,6 +5874,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxyv26z2';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxyvbrdb';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
 </body>
 </html>
