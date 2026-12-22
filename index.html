@@ -5064,7 +5064,10 @@ const A = {
     S.bag = null;
     location.hash = '#/bag'; render();
   },
-  giftClose(){ const b = document.getElementById('giftbox'); if (b) b.remove(); },
+  giftClose(id){
+    if (id) { try { api.noticeRead(id); } catch(e){} }
+    const b = document.getElementById('giftbox'); if (b) b.remove();
+  },
   async giftClose2(id){
     try { await api.noticeRead(id); } catch(e){}
     const b = document.getElementById('giftbox'); if (b) b.remove();
@@ -6211,10 +6214,12 @@ async function giftCheck(){
     '<p class="muted" style="margin:0 0 14px;line-height:1.7">' + esc(gift.body || '') + '</p>' +
     '<div class="achv-btns">' +
     (isWarn ? '<button class="btn" onclick="A.giftClose2(\'' + gift.id + '\')">' + (gift.kind === 'warn' ? 'تمام، فهمت' : 'تمام') + '</button>'
-            : gift.kind === 'support' ? '<button class="btn" onclick="A.giftClose();A.go(\'#/support\')">افتح الشات</button>'
+            : gift.kind === 'support' ? '<button class="btn" onclick="A.giftClose(\'' + gift.id + '\');A.go(\'#/support\')">افتح الشات</button>'
             : '<button class="btn" onclick="A.giftGo(\'' + gift.id + '\')">اذهب إلى حقيبتك</button>') +
-    '<button class="btn ghost" onclick="A.giftClose()">' + (isWarn ? 'اقفل' : 'بعدين') + '</button></div></div>';
+    '<button class="btn ghost" onclick="A.giftClose(\'' + gift.id + '\')">' + (isWarn ? 'اقفل' : 'بعدين') + '</button></div></div>';
   document.body.appendChild(box);
+  // once seen, it never comes back: mark it read on the server right away
+  try { api.noticeRead(gift.id); } catch(e){}
 }
 
 /* ---------- boot ---------- */
@@ -6255,6 +6260,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxz1ltyp';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxz1uddn';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
 </body>
 </html>
