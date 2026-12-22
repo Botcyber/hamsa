@@ -7,7 +7,8 @@
       "namespace": "android_app",
       "package_name": "app.hamsa",
       "sha256_cert_fingerprints": [
-        "DD:E9:02:44:DA:E5:A2:00:07:B4:5D:97:68:18:BF:22:87:C8:7D:0A:55:3E:71:13:08:E5:55:FB:4B:AB:12:D5"
+        "DD:E9:02:44:DA:E5:A2:00:07:B4:5D:97:68:18:BF:22:87:C8:7D:0A:55:3E:71:13:08:E5:55:FB:4B:AB:12:D5",
+        "61:3E:D9:0B:9D:31:7E:8C:EB:7B:0F:92:D7:5A:15:C8:4A:44:49:1D:D2:88:B0:1D:21:2A:17:7B:3A:FD:00:F8"
       ]
     }
   }
