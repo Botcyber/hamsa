@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.hamsa",
+      "sha256_cert_fingerprints": [
+        "DD:E9:02:44:DA:E5:A2:00:07:B4:5D:97:68:18:BF:22:87:C8:7D:0A:55:3E:71:13:08:E5:55:FB:4B:AB:12:D5"
+      ]
+    }
+  }
+]
