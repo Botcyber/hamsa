@@ -3758,7 +3758,7 @@ function msgCard(m, compact){
 }
 
 /* ---------- share a message as an image ---------- */
-function msgImage(text, imageUrl){
+function msgImage(text){
   return new Promise(async function(resolve, reject){
     try {
       const W = 1080, H = 1920;
@@ -3766,28 +3766,27 @@ function msgImage(text, imageUrl){
       const x = c.getContext('2d');
       x.fillStyle = '#ffffff'; x.fillRect(0, 0, W, H);
 
+      // watermark: the Hamsa logo big, behind everything
       await new Promise(function(res){
         const img = new Image(); img.crossOrigin = 'anonymous';
-        img.onload = function(){ x.drawImage(img, W - 200, 64, 130, 130); res(); };
+        img.onload = function(){
+          x.save(); x.globalAlpha = 0.10;
+          const S = 700;
+          x.drawImage(img, (W - S) / 2, (H - S) / 2, S, S);
+          x.restore(); res();
+        };
         img.onerror = function(){ res(); };
-        img.src = '/icon-192.png';
+        img.src = '/icon-512.png';
       });
-      x.direction = 'rtl'; x.textAlign = 'right';
-      x.fillStyle = '#5b21b6'; x.font = 'bold 46px system-ui, -apple-system, "Segoe UI", sans-serif';
-      x.fillText('همسة', W - 220, 150);
+      x.save(); x.globalAlpha = 0.07; x.fillStyle = '#5b21b6';
+      x.direction = 'rtl'; x.textAlign = 'center';
+      x.font = 'bold 150px system-ui, -apple-system, "Segoe UI", sans-serif';
+      x.fillText('همسة', W / 2, H / 2 + 60);
+      x.restore();
 
-      const bx = 90, bw = W - 180, by = 560, bh = 800, r = 44;
-      x.beginPath();
-      x.moveTo(bx + r, by); x.lineTo(bx + bw - r, by); x.quadraticCurveTo(bx + bw, by, bx + bw, by + r);
-      x.lineTo(bx + bw, by + bh - r); x.quadraticCurveTo(bx + bw, by + bh, bx + bw - r, by + bh);
-      x.lineTo(bx + r, by + bh); x.quadraticCurveTo(bx, by + bh, bx, by + bh - r);
-      x.lineTo(bx, by + r); x.quadraticCurveTo(bx, by, bx + r, by); x.closePath();
-      x.fillStyle = '#faf7ff'; x.fill();
-      x.lineWidth = 4; x.strokeStyle = '#e6d9ff'; x.stroke();
-
-      const maxW = bw - 120;
-      x.font = '600 50px system-ui, -apple-system, "Segoe UI", sans-serif';
-      x.fillStyle = '#1f1235';
+      // message text, wrapped to fit the box
+      const maxW = 760;
+      x.font = '600 54px system-ui, -apple-system, "Segoe UI", sans-serif';
       const words = String(text || '').replace(/\s+/g, ' ').trim().split(' ');
       const lines = []; let line = '';
       for (let i = 0; i < words.length; i++) {
@@ -3796,18 +3795,45 @@ function msgImage(text, imageUrl){
         else line = t;
       }
       if (line) lines.push(line);
-      const shown = lines.slice(0, 9);
-      if (lines.length > 9) shown[8] = shown[8] + ' …';
-      const lh = 78;
-      let ty = by + bh / 2 - ((shown.length - 1) * lh) / 2 + 18;
-      shown.forEach(function(l){ x.fillText(l, W - 120, ty); ty += lh; });
+      const shown = lines.slice(0, 10);
+      if (lines.length > 10) shown[9] = shown[9] + ' …';
+
+      const lh = 84, padY = 90, padX = 70;
+      const bh = shown.length * lh + padY * 2;
+      const bw = maxW + padX * 2;
+      const bx = (W - bw) / 2, by = (H - bh) / 2, r = 46;
+
+      x.save();
+      x.shadowColor = 'rgba(91,33,182,0.18)'; x.shadowBlur = 40; x.shadowOffsetY = 10;
+      x.beginPath();
+      x.moveTo(bx + r, by); x.lineTo(bx + bw - r, by); x.quadraticCurveTo(bx + bw, by, bx + bw, by + r);
+      x.lineTo(bx + bw, by + bh - r); x.quadraticCurveTo(bx + bw, by + bh, bx + bw - r, by + bh);
+      x.lineTo(bx + r, by + bh); x.quadraticCurveTo(bx, by + bh, bx, by + bh - r);
+      x.lineTo(bx, by + r); x.quadraticCurveTo(bx, by, bx + r, by); x.closePath();
+      x.fillStyle = 'rgba(255,255,255,0.96)'; x.fill();
+      x.restore();
+      x.lineWidth = 3; x.strokeStyle = '#ece2ff'; x.stroke();
+
+      x.direction = 'rtl'; x.textAlign = 'center'; x.fillStyle = '#1f1235';
+      x.font = '600 54px system-ui, -apple-system, "Segoe UI", sans-serif';
+      let ty = by + padY + 54;
+      shown.forEach(function(l){ x.fillText(l, W / 2, ty); ty += lh; });
 
       x.textAlign = 'center'; x.direction = 'ltr';
-      x.fillStyle = '#9b8cb8'; x.font = '34px system-ui, sans-serif';
-      x.fillText('hamsaapp.duckdns.org', W / 2, H - 120);
+      x.fillStyle = '#b3a6cc'; x.font = '32px system-ui, sans-serif';
+      x.fillText('hamsaapp.duckdns.org', W / 2, H - 110);
 
       c.toBlob(function(b){ b ? resolve(b) : reject(new Error('canvas')); }, 'image/png');
     } catch(e){ reject(e); }
+  });
+}
+
+function blobToBase64(blob){
+  return new Promise(function(res, rej){
+    const fr = new FileReader();
+    fr.onload = function(){ res(String(fr.result).split(',')[1] || ''); };
+    fr.onerror = rej;
+    fr.readAsDataURL(blob);
   });
 }
 
@@ -5127,26 +5153,33 @@ const A = {
   async shareMsg(id){
     const m = (S.msgs || []).filter(x => String(x.id) === String(id))[0];
     if (!m) { toast('مش لاقيين الرسالة'); return; }
-    toast('بنجهّز صورة الرسالة…');
     try {
-      const blob = await msgImage(m.body || '', m.image_url || '');
-      const url = URL.createObjectURL(blob);
+      const blob = await msgImage(m.body || '');
+      // 1) the native app's share bridge (Android share sheet with Instagram/TikTok/WhatsApp)
+      if (window.HamsaShare && typeof window.HamsaShare.shareBase64 === 'function') {
+        const b64 = await blobToBase64(blob);
+        window.HamsaShare.shareBase64(b64, 'hamsa.png', 'همسة — رسالة من غير اسم');
+        return;
+      }
+      // 2) the browser/WebView share sheet
+      const file = new File([blob], 'hamsa.png', { type: 'image/png' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({ files: [file], text: 'همسة — رسالة من غير اسم' });
+        return;
+      }
+      // 3) last resort: hand over the image itself
       S.shareBlob = blob;
       const old = document.getElementById('sharebox'); if (old) old.remove();
       const box = document.createElement('div');
       box.id = 'sharebox'; box.className = 'achv-back';
-      box.innerHTML = '<div class="achv-card" style="text-align:center;max-height:92vh;display:flex;flex-direction:column">' +
-        '<div class="row" style="border:0;padding:0;align-items:center"><div class="grow"><h3 style="margin:0">شارك الرسالة</h3></div>' +
+      box.innerHTML = '<div class="achv-card" style="text-align:center">' +
+        '<div class="row" style="border:0;padding:0;align-items:center"><div class="grow"><h3 style="margin:0">صورة الرسالة</h3></div>' +
         '<button class="icon-btn" onclick="A.shareClose()" aria-label="اقفل">✕</button></div>' +
-        '<div style="flex:1;min-height:0;overflow:auto;margin:10px 0"><img src="' + url + '" style="width:100%;border-radius:14px;border:1px solid #eee" alt=""></div>' +
-        '<div class="achv-btns" style="flex-direction:column">' +
-        (navigator.canShare && navigator.canShare({ files: [new File([blob], 'hamsa.png', { type: 'image/png' })] })
-          ? '<button class="btn" onclick="A.shareNow()">شارك على واتساب / تيك توك / انستا</button>' : '') +
-        '<button class="btn ghost" onclick="A.shareSave()">حفظ الصورة</button></div>' +
-        '<p class="muted" style="font-size:12px;margin:8px 0 0;line-height:1.7">لو الزرار مش شغال، اضغط مطولًا على الصورة واختار «حفظ» أو «مشاركة».</p>' +
-        '</div>';
+        '<img src="' + URL.createObjectURL(blob) + '" style="width:100%;border-radius:14px;margin:10px 0;border:1px solid #eee" alt="">' +
+        '<button class="btn" onclick="A.shareSave()">حفظ الصورة</button>' +
+        '<p class="muted" style="font-size:12px;margin:8px 0 0;line-height:1.7">المشاركة المباشرة مش متاحة هنا — احفظ الصورة وشاركها، أو اضغط عليها مطولًا.</p></div>';
       document.body.appendChild(box);
-    } catch(e){ toast('مش عارفين نجهّز الصورة'); }
+    } catch(e){ if (e && e.name === 'AbortError') return; toast('مش عارفين نجهّز الصورة'); }
   },
   shareClose(){ const b = document.getElementById('sharebox'); if (b) b.remove(); },
   async shareNow(){
@@ -6445,6 +6478,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxz4hme1';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxz5xo72';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
 </body>
 </html>
