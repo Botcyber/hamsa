@@ -3333,7 +3333,6 @@ function route(){
   if (parts[0] === 'safety') return { name: 'safety' };
   if (parts[0] === 'wall') return { name: 'wall' };
   if (parts[0] === 'search') return { name: 'search', q: decodeURIComponent(parts[1] || '') };
-  if (parts[0] === 'admin') return { name: 'admin' };
   if (parts[0] === 'recover') return { name: 'recover' };
   if (parts[0] === 'code') return { name: 'code' };
   if (parts[0] === 'bag') return { name: 'bag' };
@@ -3388,7 +3387,7 @@ function showAchievements(keys){
 async function render(){
   const r = route();
   const app = el('app');
-  const needAuth = ['inbox', 'chat', 'chatThread', 'groupNew', 'groupThread', 'groupInfo', 'joinGroup', 'safety', 'admin', 'code', 'tests', 'testNew', 'testBank', 'testOwner', 'me', 'couples', 'coupleNew', 'coupleOwner'].includes(r.name);
+  const needAuth = ['inbox', 'chat', 'chatThread', 'groupNew', 'groupThread', 'groupInfo', 'joinGroup', 'safety', 'code', 'tests', 'testNew', 'testBank', 'testOwner', 'me', 'couples', 'coupleNew', 'coupleOwner'].includes(r.name);
   if (needAuth && !S.me) { location.hash = '#/login'; return; }
   app.className = 'app' + (NAV_ROUTES.includes(r.name) ? '' : ' no-nav') + ((r.name === 'chatThread' || r.name === 'groupThread') ? ' chat-route' : '');
   let html = '';
@@ -3420,7 +3419,6 @@ async function render(){
       case 'safety': html = await viewSafety(); break;
       case 'wall': html = await viewWall(); break;
       case 'search': html = await viewSearch(r.q); break;
-      case 'admin': html = await viewAdmin(); break;
       case 'recover': html = viewRecover(); break;
       case 'code': html = viewCode(); break;
       case 'bag': html = await viewBag(); break;
@@ -4704,7 +4702,7 @@ async function viewMe(){
       '<div class="row" style="border:0;padding:0;gap:8px"><input class="input" id="slugInput" maxlength="20" value="' + esc(me.username) + '" dir="ltr" style="flex:1">' +
       '<button class="btn small" onclick="A.saveSlug()">حفظ</button></div></div>' +
     '</div>' +
-    (S.staff ? '<div class="card flat"><div class="row" onclick="A.go(\'#/admin\')" style="cursor:pointer"><div class="grow"><div class="title">لوحة الإدارة</div><div class="sub">الباقات والحسابات</div></div><div style="color:var(--ink-3)">‹</div></div></div>' : '') +
+    (S.staff ? '<div class="card flat"><a href="/admin.html" style="text-decoration:none;color:inherit"><div class="row" style="cursor:pointer"><div class="grow"><div class="title">لوحة الإدارة</div><div class="sub">تطبيق منفصل — الباقات والحسابات</div></div><div style="color:var(--ink-3)">‹</div></div></a></div>' : '') +
     '<div class="card flat"><div class="row" onclick="A.go(\'#/safety\')" style="cursor:pointer"><div class="grow"><div class="title">الإبلاغات والحجب</div><div class="sub">الرسايل اللي بلّغت عنها والأجهزة المحظورة</div></div><div style="color:var(--ink-3)">‹</div></div>' +
     '<div class="row" onclick="A.feedbackOpen(\'' + esc(me.username) + '\')" style="cursor:pointer"><div class="grow"><div class="title">للاقتراحات والشكاوي</div><div class="sub">قول لنا رأيك، أو اشتكي من حاجة</div></div><div style="color:var(--ink-3)">‹</div></div>' +
     '<div class="row" onclick="A.go(\'#/about\')" style="cursor:pointer"><div class="grow"><div class="title">عن ' + esc(APP.name) + '</div><div class="sub">النسخة ' + APP.version + '</div></div><div style="color:var(--ink-3)">‹</div></div>' +
@@ -5333,7 +5331,6 @@ const A = {
     clearTimeout(A._t);
     A._t = setTimeout(async () => {
       try { S.adminRows = await api.adminAccounts(S.adminQ); } catch(e){ S.adminRows = []; }
-      if (route().name === 'admin') render();
     }, 300);
   },
   async setTier(username, tier){
@@ -6102,6 +6099,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxyx4ltl';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxyx8n81';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
 </body>
 </html>
