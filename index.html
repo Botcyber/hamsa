@@ -4680,6 +4680,7 @@ async function viewBag(){
 }
 
 /* ---------- me ---------- */
+function signedIn(){ if (S.me) return true; try { return !!localStorage.getItem('hamsa_session_v1'); } catch(e){ return false; } }
 async function viewSupport(){
   let rows = [];
   try { rows = await api.supportThread(device()); } catch(e){ rows = []; }
@@ -4698,7 +4699,7 @@ async function viewSupport(){
   return '<div class="screen">' + topbar('<button class="icon-btn" onclick="A.supportBack()">‹</button>') +
     '<h1 style="font-size:22px;margin:0 0 4px">فريق همسة</h1>' +
     '<p class="muted" style="margin:0 0 10px;font-size:12px;line-height:1.7">شات مباشر مع فريق همسة. الكلام كله عن التطبيق؛ أي حاجة برا همسة مش بنقدر نساعد فيها.</p>' +
-    (!S.me ? '<div class="field"><label>اسم المستخدم بتاعك (لو عندك حساب)</label><input class="input" id="supUser" dir="ltr" autocomplete="off" placeholder="username"></div>' : '') +
+    (!signedIn() ? '<div class="field"><label>اسم المستخدم بتاعك (لو عندك حساب)</label><input class="input" id="supUser" dir="ltr" autocomplete="off" placeholder="username"></div>' : '') +
     '<div class="card" style="min-height:160px;max-height:52vh;overflow:auto">' + bubbles + '</div>' +
     '<form onsubmit="return A.supportSend(event)" style="margin-top:10px">' +
       '<textarea class="input" name="body" rows="2" maxlength="2000" placeholder="اكتب رسالتك لفريق همسة…"></textarea>' +
@@ -6242,6 +6243,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxyzo0ji';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxyzqb02';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
 </body>
 </html>
