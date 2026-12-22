@@ -5130,17 +5130,42 @@ const A = {
     toast('بنجهّز صورة الرسالة…');
     try {
       const blob = await msgImage(m.body || '', m.image_url || '');
+      const url = URL.createObjectURL(blob);
+      S.shareBlob = blob;
+      const old = document.getElementById('sharebox'); if (old) old.remove();
+      const box = document.createElement('div');
+      box.id = 'sharebox'; box.className = 'achv-back';
+      box.innerHTML = '<div class="achv-card" style="text-align:center;max-height:92vh;display:flex;flex-direction:column">' +
+        '<div class="row" style="border:0;padding:0;align-items:center"><div class="grow"><h3 style="margin:0">شارك الرسالة</h3></div>' +
+        '<button class="icon-btn" onclick="A.shareClose()" aria-label="اقفل">✕</button></div>' +
+        '<div style="flex:1;min-height:0;overflow:auto;margin:10px 0"><img src="' + url + '" style="width:100%;border-radius:14px;border:1px solid #eee" alt=""></div>' +
+        '<div class="achv-btns" style="flex-direction:column">' +
+        (navigator.canShare && navigator.canShare({ files: [new File([blob], 'hamsa.png', { type: 'image/png' })] })
+          ? '<button class="btn" onclick="A.shareNow()">شارك على واتساب / تيك توك / انستا</button>' : '') +
+        '<button class="btn ghost" onclick="A.shareSave()">حفظ الصورة</button></div>' +
+        '<p class="muted" style="font-size:12px;margin:8px 0 0;line-height:1.7">لو الزرار مش شغال، اضغط مطولًا على الصورة واختار «حفظ» أو «مشاركة».</p>' +
+        '</div>';
+      document.body.appendChild(box);
+    } catch(e){ toast('مش عارفين نجهّز الصورة'); }
+  },
+  shareClose(){ const b = document.getElementById('sharebox'); if (b) b.remove(); },
+  async shareNow(){
+    try {
+      const blob = S.shareBlob; if (!blob) return;
       const file = new File([blob], 'hamsa.png', { type: 'image/png' });
-      if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        await navigator.share({ files: [file], text: 'همسة — رسالة من غير اسم' });
-        return;
-      }
+      await navigator.share({ files: [file], text: 'همسة — رسالة من غير اسم' });
+      A.shareClose();
+    } catch(e){ if (e && e.name === 'AbortError') return; toast('مش عارفين نفتح المشاركة، احفظ الصورة وشاركها'); }
+  },
+  shareSave(){
+    try {
+      const blob = S.shareBlob; if (!blob) return;
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
       a.download = 'hamsa.png';
       document.body.appendChild(a); a.click(); a.remove();
       toast('نزّلنا الصورة — شاركها من معرض الصور');
-    } catch(e){ if (e && e.name === 'AbortError') return; toast('مش عارفين نجهّز الصورة'); }
+    } catch(e){ toast('مش عارفين نحفظ الصورة'); }
   },
   async uploadAvatar(ev){
     const f = ev.target.files && ev.target.files[0];
@@ -6419,6 +6444,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxz4eodf';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxz4fi7r';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
 </body>
 </html>
