@@ -1,0 +1,11 @@
+{
+  "name": "إدارة همسة",
+  "short_name": "إدارة همسة",
+  "start_url": "/admin.html",
+  "display": "standalone",
+  "background_color": "#F4F1FF",
+  "theme_color": "#6C4CF1",
+  "dir": "rtl",
+  "lang": "ar",
+  "icons": []
+}
