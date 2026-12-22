@@ -265,7 +265,20 @@ async function loadUsers(q){
       '<span class="pill">'+esc(u.tier)+'</span>'+
       '<button class="small" onclick="openUser(\''+esc(u.username)+'\')">افتح</button></div>').join('')
       : '<p class="muted">مفيش نتايج.</p>';
+    loadAudit();
   }catch(e){ $('ulist').textContent='مش عارفين نحمّل: '+e.message; }
+}
+async function loadAudit(){
+  const host=$('ulist'); if(!host) return;
+  let rows=[];
+  try{ rows=await rpc('admin_audit_list',{p_token:token,p_limit:30}); }catch(e){ rows=[]; }
+  const box=document.createElement('div');
+  box.innerHTML='<div class="card" style="margin-top:12px"><h3>سجل الحذف</h3>'+
+    (rows&&rows.length? rows.map(r=>'<div class="user"><div class="grow"><div class="u-name">@'+esc(r.target||'')+'</div>'+
+      '<div class="u-sub">'+esc((r.at||'').slice(0,16).replace('T',' '))+' · '+esc(r.actor||'admin')+'</div></div>'+
+      '<span class="pill">'+esc(r.action==='delete_account'?'حذف حساب':r.action)+'</span></div>').join('')
+      : '<p class="muted">لسه مفيش عمليات.</p>')+'</div>';
+  host.appendChild(box);
 }
 let utimer=null;
 function debounceUsers(){ clearTimeout(utimer); const v=($('uq')||{}).value||''; utimer=setTimeout(()=>loadUsers(v),350); }
@@ -310,7 +323,37 @@ function userSheet(u){
       '<button class="small danger" onclick="banThisUser()">حظر الحساب</button>'+
       '<button class="small ghost" onclick="banThisDevice()">حظر الجهاز</button>'+
       '<button class="small ghost" onclick="unbanThis()">فك الحظر</button></div></div>'+
-    (revoked?'<div class="card"><h3>مقفول عنه</h3>'+revoked+'</div>':'');
+    (revoked?'<div class="card"><h3>مقفول عنه</h3>'+revoked+'</div>':'')+
+    '<div class="card" style="border:1px solid #F3C9CE"><h3 style="color:#B42318;margin-bottom:6px">حذف الحساب نهائي</h3>'+
+      '<p class="muted" style="margin:0 0 10px;font-size:13px">بيتشال خالص: البروفايل، الحساب، رسايله، محاولاته، حيطه، ستوريه، عضويته في الجروبات. الاسم يرجع متاح للتسجيل من جديد. مفيش رجوع.</p>'+
+      '<button class="small danger" onclick="deleteAccountAsk(\''+esc(u.username)+'\')">احذف الحساب</button></div>';
+}
+function deleteAccountAsk(uname){
+  const old=document.getElementById('delsheet'); if(old) old.remove();
+  const box=document.createElement('div'); box.id='delsheet'; box.className='sheet'; box.style.zIndex=120;
+  box.innerHTML='<div class="card" style="max-width:460px;margin:auto;text-align:start">'+
+    '<h2 style="margin:0 0 6px;color:#B42318">حذف حساب نهائي</h2>'+
+    '<p class="muted" style="font-size:13px;line-height:1.8">هيتم حذف <b>@'+esc(uname)+'</b> خالص: البروفايل، حساب الدخول، رسايله، محاولاته في الاختبارات، حيطه، ستوريه، وعضويته في الجروبات. مفيش أي رجوع بعد كده، والاسم هيرجع متاح لأي حد يسجل بيه.</p>'+
+    '<label>اكتب اسم الحساب للتأكيد</label>'+
+    '<input id="delname" placeholder="'+esc(uname)+'" autocomplete="off" autocapitalize="none">'+
+    '<div class="row" style="margin-top:12px"><button class="ghost" onclick="document.getElementById(\'delsheet\').remove()">إلغاء</button>'+
+    '<button class="danger" onclick="deleteAccountGo(\''+esc(uname)+'\')">احذف نهائي</button></div>'+
+    '<p id="delerr" class="muted" style="color:#B42318;font-size:12px;margin:8px 0 0"></p></div>';
+  box.addEventListener('click',e=>{ if(e.target===box) box.remove(); });
+  document.body.appendChild(box);
+  const i=document.getElementById('delname'); if(i) i.focus();
+}
+async function deleteAccountGo(uname){
+  const v=(((document.getElementById('delname')||{}).value)||'').trim().replace('@','').toLowerCase();
+  const err=document.getElementById('delerr');
+  if(v!==String(uname).toLowerCase()){ if(err) err.textContent='الاسم مش مطابق — اكتب @'+uname+' بالظبط'; return; }
+  try{
+    const r=await rpc('admin_delete_account',{p_token:token,p_username:uname});
+    const b=document.getElementById('delsheet'); if(b) b.remove();
+    closeUser();
+    alert('اتحذف @'+(r&&r.username||uname)+' نهائي — الاسم بقى متاح');
+    loadUsers();
+  }catch(e){ if(err) err.textContent=e.message; else alert(e.message); }
 }
 function closeUser(){ const b=$('usheet'); if(b) b.remove(); }
 async function banThisUser(){ try{ await rpc('admin_ban_user',{p_token:token,p_username:CURUSER.username,p_reason:null}); alert('اتحظر'); }catch(e){ alert(e.message); } }
