@@ -748,6 +748,21 @@ body.theme-midnight textarea.composer::placeholder{color:#8E94B8}
 /* مساعد همسة: إجابات مفصلة تاخد عرض الشيت */
 .ai-msg.bot{max-width:94%;font-size:13.5px;line-height:1.75}
 .ai-msg.bot .ai-acts{margin-top:10px}
+
+/* ---------- صف الاقتراحات: ارتفاع محدود فوق خانة السؤال ---------- */
+.ai-card{overflow:hidden}
+.ai-log{flex:1 1 auto;min-height:0;overflow-y:auto}
+.ai-chips{
+  flex:0 0 auto;display:flex;flex-wrap:nowrap;gap:6px;
+  height:auto;max-height:none;min-height:0;
+  overflow-x:auto;overflow-y:hidden;
+  padding:8px 0 10px;margin:2px 0 0;
+  border-top:1px solid rgba(120,100,200,.14);
+  scrollbar-width:none;-webkit-overflow-scrolling:touch;
+}
+.ai-chips::-webkit-scrollbar{display:none}
+.ai-chips .ai-chip{flex:0 0 auto;white-space:nowrap;max-width:none}
+.ai-form{flex:0 0 auto;padding-top:10px;border-top:0}
 </style>
 </head>
 <body>
@@ -5061,6 +5076,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxyld3iy';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxylj42n';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
 </body>
 </html>
