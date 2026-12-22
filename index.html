@@ -723,6 +723,24 @@ body.theme-midnight .cmsg .rx.add{background:#3A4066;border-color:#4A5183;color:
 body.theme-midnight .ai-card{background:#171233}
 body.theme-midnight .ai-msg.bot{background:#241C4D;color:#EFEAFF}
 body.theme-midnight .ai-chip{background:#171233;border-color:#3A2E6E;color:#EFEAFF}
+
+/* ---------- bigger composer that grows while typing ---------- */
+textarea.composer{
+  display:block; resize:none; box-sizing:border-box;
+  min-height:56px; max-height:148px; overflow-y:hidden;
+  padding:14px 15px; font-size:16px; line-height:1.65;
+  border-radius:18px; text-align:start;
+}
+textarea.composer::placeholder{opacity:.55}
+.chat-input{align-items:flex-end; gap:8px; padding-top:8px; padding-bottom:12px}
+.chat-input .composer{flex:1 1 auto; width:auto; min-width:0; margin:0}
+.chat-input .btn{align-self:flex-end; border-radius:16px; min-height:52px}
+.ai-form{align-items:flex-end; gap:8px}
+.ai-form .composer{flex:1 1 auto; min-width:0; min-height:52px; max-height:112px; padding:13px 14px}
+.ai-form .btn{align-self:flex-end; border-radius:15px; min-height:48px}
+body.theme-midnight textarea.composer{background:#1D2038;border-color:#2F3352;color:#F3F1FF}
+body.theme-midnight textarea.composer::placeholder{color:#8E94B8}
+.gtheme-midnight textarea.composer{background:#2C3154;border-color:#3A4066;color:#F3F1FF}
 </style>
 </head>
 <body>
@@ -2806,7 +2824,7 @@ async function viewGroupThread(id){
       '<div class="sub gsub">' + (d.members || 0) + ' عضو · معلومات</div></div></a></div>' +
     '<div id="chatBody" class="chat-body">' + (body || '<p class="muted center" style="margin-top:30px">ابدأ الكلام…</p>') + '</div>' +
     '<form class="chat-input" onsubmit="return A.gSend(event)">' +
-      '<input class="input" name="body" placeholder="اكتب في الجروب…" autocomplete="off" maxlength="2000">' +
+      '<textarea class="input composer" name="body" rows="1" placeholder="اكتب في الجروب…" autocomplete="off" maxlength="2000" oninput="A.grow(this)" onkeydown="return A.compKey(event)"></textarea>' +
       '<button class="btn" type="submit">ابعت</button></form>' +
     '</div>';
 }
@@ -2894,7 +2912,7 @@ async function viewChatThread(id){
       '<div class="sub gsub" dir="ltr">@' + esc(d.username || '') + '</div></div></a></div>' +
     '<div id="chatBody" class="chat-body">' + (body || '<p class="muted center" style="margin-top:30px">ابدأ الكلام…</p>') + '</div>' +
     '<form class="chat-input" onsubmit="return A.chatSend(event)">' +
-      '<input class="input" name="body" placeholder="اكتب رسالة…" autocomplete="off" maxlength="2000">' +
+      '<textarea class="input composer" name="body" rows="1" placeholder="اكتب رسالة…" autocomplete="off" maxlength="2000" oninput="A.grow(this)" onkeydown="return A.compKey(event)"></textarea>' +
       '<button class="btn" type="submit">ابعت</button></form>' +
     '</div>';
 }
@@ -4139,15 +4157,15 @@ const A = {
   },
   async gSend(ev){
     ev.preventDefault();
-    const f = ev.target, input = f.querySelector('input[name=body]');
+    const f = ev.target, input = f.querySelector('[name=body]');
     const body = input.value.trim();
     if (!body || !S.group) return false;
-    input.value = '';
+    input.value = ''; A.grow(input);
     try {
       const m = await api.groupSend(S.group.id, body);
       S.group.messages.push(m); S.group.lastId = m.id;
       A.gAppend([m]);
-    } catch(e){ toast(e.message || 'مش عارفين نبعت'); input.value = body; }
+    } catch(e){ toast(e.message || 'مش عارفين نبعت'); input.value = body; A.grow(input); }
     return false;
   },
   gAppend(list){
@@ -4244,6 +4262,24 @@ const A = {
     try { await api.groupReport(S.ginfo.id, kind, null); S.grep = false; toast('وصل البلاغ، شكرًا'); render(); }
     catch(e){ toast(e.message || 'مش عارفين نبلّغ'); }
   },
+  grow(el){
+    if (!el || el.tagName !== 'TEXTAREA') return;
+    el.style.height = 'auto';
+    const cs = getComputedStyle(el);
+    const max = parseInt(cs.maxHeight, 10) || 148;
+    const h = el.scrollHeight + (parseInt(cs.borderTopWidth,10)||0) + (parseInt(cs.borderBottomWidth,10)||0);
+    el.style.height = Math.min(h, max) + 'px';
+    el.style.overflowY = h > max ? 'auto' : 'hidden';
+  },
+  compKey(ev){
+    if (ev.key !== 'Enter' || ev.shiftKey || ev.isComposing || ev.ctrlKey || ev.altKey) return true;
+    const fine = !!(window.matchMedia && window.matchMedia('(pointer:fine)').matches);
+    if (!fine) return true;
+    ev.preventDefault();
+    const f = ev.target.form;
+    if (f) { if (f.requestSubmit) f.requestSubmit(); else f.dispatchEvent(new Event('submit',{cancelable:true,bubbles:true})); }
+    return false;
+  },
   aiOpen(){
     if (document.getElementById('aisheet')) return;
     const box = document.createElement('div');
@@ -4253,7 +4289,7 @@ const A = {
       '<div class="ai-log" id="aiLog"></div>' +
       '<div class="ai-chips" id="aiChips"></div>' +
       '<form class="ai-form" onsubmit="return A.aiSubmit(event)">' +
-        '<input class="input" name="q" placeholder="اسألني عن همسة…" autocomplete="off" maxlength="200">' +
+        '<textarea class="input composer aiq" name="q" rows="1" placeholder="اسألني عن همسة…" autocomplete="off" maxlength="200" oninput="A.grow(this)" onkeydown="return A.compKey(event)"></textarea>' +
         '<button class="btn" type="submit">اسأل</button></form>' +
       '</div>';
     document.body.appendChild(box);
@@ -4305,7 +4341,7 @@ const A = {
     const inp = ev.target.q;
     const q = (inp.value || '').trim();
     if (!q) return false;
-    inp.value = '';
+    inp.value = ''; A.grow(inp);
     A.aiAsk(q);
     return false;
   },
@@ -4350,15 +4386,15 @@ const A = {
   },
   async chatSend(ev){
     ev.preventDefault();
-    const f = ev.target, input = f.querySelector('input[name=body]');
+    const f = ev.target, input = f.querySelector('[name=body]');
     const body = input.value.trim();
     if (!body || !S.chat) return false;
-    input.value = '';
+    input.value = ''; A.grow(input);
     try {
       const m = await api.chatSend(S.chat.id, body);
       S.chat.messages.push(m); S.chat.lastId = m.id;
       A.chatAppend([m]);
-    } catch(e){ toast(e.message || 'مش عارفين نبعت'); input.value = body; }
+    } catch(e){ toast(e.message || 'مش عارفين نبعت'); input.value = body; A.grow(input); }
     return false;
   },
   chatAppend(list){
@@ -4531,6 +4567,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxyj70ll';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxyjdgia';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
 </body>
 </html>
