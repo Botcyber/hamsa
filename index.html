@@ -2121,6 +2121,8 @@ class SupabaseAPI {
     if (!this._sessionFrom(d)) throw new Error('الاسم أو الإيميل أو كلمة السر غلط');
     return this.me();
   }
+  async leaderboard(kind){ try { return (await this._req('/rest/v1/rpc/leaderboard', { method: 'POST', body: { p_kind: kind || 'followers', p_limit: 50 } })) || []; } catch(e){ return []; } }
+  async visitProfile(username){ try { await this._req('/rest/v1/rpc/visit_profile', { method: 'POST', body: { p_username: username } }); } catch(e){} }
   async pinList(){ try { return (await this._req('/rest/v1/rpc/pin_list', { method: 'POST', body: {} })) || []; } catch(e){ return []; } }
   async pinSet(kind, target){ return await this._req('/rest/v1/rpc/pin_set', { method: 'POST', body: { p_kind: kind, p_target: target } }); }
   async pinDel(kind, target){ return await this._req('/rest/v1/rpc/pin_del', { method: 'POST', body: { p_kind: kind, p_target: target } }); }
@@ -3270,6 +3272,7 @@ function route(){
   if (parts[0] === 'statuses') return { name: 'statuses' };
   if (parts[0] === 'subscribe') return { name: 'subscribe' };
   if (parts[0] === 'notifications') return { name: 'notifications' };
+  if (parts[0] === 'rank') return { name: 'rank', kind: parts[1] || 'followers' };
   if (parts[0] === 'me') return { name: 'me' };
   if (parts[0] === 'about') return { name: 'about' };
   return { name: 'home' };
@@ -3355,6 +3358,7 @@ async function render(){
       case 'statuses': html = await viewStatuses(); break;
       case 'subscribe': html = viewSubscribe(); break;
       case 'notifications': html = await viewNotifications(); break;
+      case 'rank': html = await viewRank(r.kind || 'followers'); break;
       case 'me': html = await viewMe(); break;
       case 'about': html = viewAbout(); break;
     }
@@ -3448,6 +3452,7 @@ function viewLanding(){
     '<div class="card flat"><div class="row"><div class="avatar sm">' + IC.mail + '</div><div class="grow"><div class="title">رسايل من غير اسم</div><div class="sub">لينك همستك، وأي حد يبعتلك اللي في نفسه من غير اسم</div></div></div>' +
     '<div class="row"><div class="avatar sm g2">' + IC.star + '</div><div class="grow"><div class="title">اختبارات لكل حد</div><div class="sub">صداقة، أخوات، أهل، شلة، زمايل، واللي بتحبه — جاوب وابعت اللينك</div></div></div>' +
     '<div class="row"><div class="avatar sm g3">' + IC.heart + '</div><div class="grow"><div class="title">المرتبطين</div><div class="sub">اختبار للاتنين اللي بينهم حاجة، من غير حساب</div></div></div>' +
+    '<div class="row" onclick="A.go(\'#/rank\')" style="cursor:pointer"><div class="avatar sm g3">🏆</div><div class="grow"><div class="title">التصنيفات</div><div class="sub">الأكثر متابعة، واللي وصلهم رسايل أكتر، والأكثر زيارات</div></div><div style="color:var(--ink-3)">‹</div></div>' +
     '<div class="row" onclick="A.go(\'#/wall\')" style="cursor:pointer"><div class="avatar sm g4">' + IC.chat + '</div><div class="grow"><div class="title">حائط همسة</div><div class="sub">رسايل وافق أصحابها تظهر للكل</div></div><div style="color:var(--ink-3)">‹</div></div></div>' +
     '<p class="footer-note">' + esc(APP.name) + ' · النسخة ' + APP.version + (DEMO ? ' · نسخة تجريبية' : '') + '</p>' +
     '</div>';
@@ -4259,7 +4264,7 @@ async function viewList(username, kind){
 async function viewPublic(username){
   const p = await api.getProfile(username);
   let info = null;
-  if (p && !(S.me && S.me.id === p.id)) { await api.trackView(p.username, device()); }
+  if (p && !(S.me && S.me.id === p.id)) { await api.trackView(p.username, device()); try { await api.visitProfile(p.username); } catch(e){} }
   if (p) { try { info = await api.profileInfo(p.username); } catch(e){ info = null; } }
   let soc = null;
   if (p) { try { soc = await api.socialInfo(p.username); } catch(e){ soc = null; } }
@@ -4572,6 +4577,7 @@ async function viewMe(){
       '<div class="stat"><b>' + (S.stats.views_today || 0) + '</b><span>النهاردة</span></div>' +
       '</div><p class="muted" style="margin-top:10px;font-size:12px">أرقام بس، من غير أي أسماء.</p></div>' : '') +
     '<div class="card flat"><div class="row" onclick="A.go(\'#/bag\')" style="cursor:pointer"><div class="grow"><div class="title">حقيبتك</div><div class="sub">الألقاب وإطارات الصورة والاسم ولون اليوزرنيم</div></div><div style="color:var(--ink-3)">‹</div></div></div>' +
+    '<div class="card flat"><div class="row" onclick="A.go(\'#/rank\')" style="cursor:pointer"><div class="grow"><div class="title">التصنيفات</div><div class="sub">مين الأكثر متابعة ورسايل وزيارات</div></div><div style="color:var(--ink-3)">‹</div></div></div>' +
     '<div class="card flat"><div class="row" onclick="A.go(\'#/subscribe\')" style="cursor:pointer"><div class="grow"><div class="title">الاشتراك</div><div class="sub">الباقات والمزايا · فضي وذهبي وبلاتيني</div></div><div style="color:var(--ink-3)">‹</div></div></div>' +
     '<div class="card"><h3>مزايا باقتك</h3>' +
       '<p class="muted" style="margin-bottom:10px">باقتك دلوقتي: ' + ((TIERS[tierOf(me)] || {}).label || 'مجاني') + ' · رسايل لحد ' + (TIER_MAX[tierOf(me)] || 500) + ' حرف</p>' +
@@ -4588,6 +4594,31 @@ async function viewMe(){
     '<div class="row" onclick="A.feedbackOpen(\'' + esc(me.username) + '\')" style="cursor:pointer"><div class="grow"><div class="title">للاقتراحات والشكاوي</div><div class="sub">قول لنا رأيك، أو اشتكي من حاجة</div></div><div style="color:var(--ink-3)">‹</div></div>' +
     '<div class="row" onclick="A.go(\'#/about\')" style="cursor:pointer"><div class="grow"><div class="title">عن ' + esc(APP.name) + '</div><div class="sub">النسخة ' + APP.version + '</div></div><div style="color:var(--ink-3)">‹</div></div>' +
     '<div class="row" onclick="A.logout()" style="cursor:pointer"><div class="grow"><div class="title" style="color:var(--bad)">تسجيل الخروج</div></div></div></div>' +
+    '</div>';
+}
+
+const RANK_TABS = [['followers', 'المتابعين'], ['messages', 'الرسايل'], ['visits', 'الزيارات']];
+async function viewRank(kind){
+  const tabs = RANK_TABS;
+  if (!tabs.some(t => t[0] === kind)) kind = 'followers';
+  let rows = [];
+  try { rows = await api.leaderboard(kind); } catch(e){ rows = []; }
+  const medal = (i) => i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : '#' + (i + 1);
+  const unit = kind === 'followers' ? 'متابع' : kind === 'messages' ? 'رسالة' : 'زيارة';
+  return '<div class="screen">' + topbar('<button class="icon-btn" onclick="A.go(\'#/\')">✕</button>') +
+    '<h1 style="font-size:24px">التصنيفات</h1>' +
+    '<div class="chip-list" style="margin:10px 0 14px">' + tabs.map(t =>
+      '<button class="chip ' + (t[0] === kind ? 'on' : '') + '" onclick="A.go(\'#/rank/' + t[0] + '\')">' + t[1] + '</button>').join('') + '</div>' +
+    (rows.length ? '<div class="card">' + rows.map((r, i) =>
+      '<div class="row" style="border:0;padding:10px 0;cursor:pointer" onclick="A.go(\'#/u/' + encodeURIComponent(r.username) + '\')">' +
+        '<div style="width:34px;text-align:center;font-weight:800;font-size:' + (i < 3 ? '18px' : '13px') + ';color:var(--ink-3)">' + medal(i) + '</div>' +
+        '<span class="' + (r.photo_frame ? 'av-wrap ' + (r.photo_frame ? 'pf-' + r.photo_frame : '') : '') + '">' + avHtml(r.name || r.username, r.avatar, 'avatar sm') + '</span>' +
+        '<div class="grow" style="margin-inline-start:10px;min-width:0">' +
+          '<div class="title" style="display:flex;gap:6px;align-items:center">' + esc(r.name || r.username) + (r.verified ? vBadge({verified:true}) : '') + '</div>' +
+          '<div class="sub" dir="ltr">@' + esc(r.username) + '</div></div>' +
+        '<div style="text-align:center;min-width:56px"><b>' + (r.score || 0) + '</b><div class="sub" style="font-size:11px">' + unit + '</div></div>' +
+      '</div>').join('') + '</div>'
+      : '<div class="card empty"><div class="big">🏆</div><div>لسه مفيش أرقام هنا</div><p class="muted">أول ما الناس تبدأ تستخدم همسة، الترتيب هيبان.</p></div>') +
     '</div>';
 }
 
@@ -5781,6 +5812,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxyu7h4m';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxyuwtgf';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
 </body>
 </html>
