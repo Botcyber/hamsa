@@ -3903,6 +3903,11 @@ async function viewChat(){
             '<span class="story-name">' + esc(st.owner_name || u) + '</span></button>';
         }).join('') + '</div>'
       : '') +
+    ((S.me && S.me.username === 'sheko') ? '<div class="row" onclick="A.assistOpen()" style="cursor:pointer;padding:12px 0">' +
+        avHtml('مساعد همسة','', 'avatar sm') +
+        '<div class="grow" style="margin-inline-start:10px;min-width:0"><div class="title">مساعد همسة ✦</div>' +
+        '<div class="sub">مساعد التطبيق — اسألني أي حاجة عن همسة</div></div>' +
+        '<div style="color:var(--ink-3)">‹</div></div>' : '') +
     (rows.length ? rows.map(r =>
       '<div class="row" onclick="A.go(\'' + (r.is_group ? '#/g/' : '#/chat/') + r.id + '\')" data-lp="row" data-kind="' + (r.is_group ? 'group' : 'chat') + '" data-id="' + r.id + '" data-name="' + esc(r.name || r.username || '') + '" style="cursor:pointer;padding:12px 0">' +
         (r.pinned ? '<span style="font-size:12px">📌</span>' : '') +
@@ -6001,6 +6006,10 @@ const A = {
     try { const id = await api.chatOpen(username); A.go('#/chat/' + id); }
     catch(e){ toast(e.message || 'مش عارفين نفتح الشات'); }
   },
+  async assistOpen(){
+    try { const id = await api.chatOpen('hamsa_helper'); A.go('#/chat/' + id); }
+    catch(e){ toast(e.message || 'مش عارفين نفتح الشات'); }
+  },
   async chatStart(){
     const el = document.getElementById('chatUser');
     const u = el ? el.value.trim() : '';
@@ -6246,6 +6255,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxz1iqqv';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxz1j1pz';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
 </body>
 </html>
