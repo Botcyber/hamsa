@@ -99,6 +99,7 @@ button.x{background:#FDECEF;color:var(--bad);padding:4px 9px;border-radius:9px;f
     <div id="t-frames" class="hidden"></div>
     <div id="t-users" class="hidden"></div>
     <div id="t-titles" class="hidden"></div>
+    <div id="t-bans" class="hidden"></div>
   </div>
 </div>
 
@@ -108,6 +109,7 @@ button.x{background:#FDECEF;color:var(--bad);padding:4px 9px;border-radius:9px;f
   <button data-t="users" onclick="tab('users')"><span class="ic">👤</span>مستخدمين</button>
   <button data-t="frames" onclick="tab('frames')"><span class="ic">🖼️</span>إطارات</button>
   <button data-t="titles" onclick="tab('titles')"><span class="ic">🏅</span>ألقاب</button>
+  <button data-t="bans" onclick="tab('bans')"><span class="ic">🚫</span>حظر</button>
 </div>
 
 <script>
@@ -164,13 +166,14 @@ async function doLogin(){
 function logout(){ token=''; localStorage.removeItem(KEY); show('login'); }
 
 function tab(t){
-  ['overview','reports','users','frames','titles'].forEach(k=>$('t-'+k).classList.toggle('hidden',k!==t));
+  ['overview','reports','users','frames','titles','bans'].forEach(k=>$('t-'+k).classList.toggle('hidden',k!==t));
   document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
   if(t==='overview') loadOverview();
   if(t==='reports') loadReports();
   if(t==='users') loadUsers();
   if(t==='frames') loadFrames();
   if(t==='titles') loadTitles();
+  if(t==='bans') loadBans();
 }
 async function loadAll(){
   const s=await rpc('admin_stats',{p_token:token});
@@ -188,6 +191,13 @@ async function loadAll(){
 }
 function loadOverview(){}
 
+function fbActs(f){
+  const st=f.status||'open';
+  if(st==='open') return '<div class="row" style="margin-top:6px"><button class="small" onclick="fbSet('+f.id+',\'review\')">تم</button>'+
+    '<button class="small ghost" onclick="fbSet('+f.id+',\'solved\')">تم حل</button></div>';
+  return '<div class="row" style="margin-top:6px"><span class="pill ok">'+(st==='solved'?'اتحلت':st==='review'?'قيد المراجعة':'اتعالج')+'</span>'+
+    '<button class="small ghost" onclick="fbSet('+f.id+',\'open\')">رجّعه جديد</button></div>';
+}
 function acts(fn,id,status){
   if(status==='open') return '<div class="row" style="margin-top:6px"><button class="small" onclick="'+fn+'('+id+',\'done\')">تم</button>'+
     '<button class="small ghost" onclick="'+fn+'('+id+',\'ignore\')">تجاهل</button></div>';
@@ -196,14 +206,15 @@ function acts(fn,id,status){
 }
 async function loadReports(){
   $('t-reports').innerHTML='<div class="card"><h2>الشكاوى والاقتراحات</h2><div id="fbList" class="muted">بيتحمّل…</div></div>'+
+    '<div class="card"><h2>سلة المهملات</h2><div class="muted" style="margin-bottom:8px">الرسايل اللي اتشالت من الشات بعد معالجة البلاغ. تقدر ترجّعها.</div><div id="trashList" class="muted">بيتحمّل…</div></div>'+
     '<div class="card"><h2>البلاغات عن رسايل وحسابات</h2><div class="muted" style="margin-bottom:8px">«تم» = إنذار للحساب اللي اتبلغ عليه · «تجاهل» = رسالة لصاحب البلاغ إن مفيش مخالفة</div><div id="rpList" class="muted">بيتحمّل…</div></div>';
   try{
     const fb=await rpc('admin_feedback_list',{p_token:token});
     $('fbList').innerHTML = fb.length? fb.map(f=>
-      '<div class="fb"><div class="row"><span class="pill '+((f.status==='done'||f.status==='ignored')?'ok':'warn')+'">'+((f.status==='done')?'اتعالج':(f.status==='ignored')?'اتجاهل':'جديد')+'</span>'+
+      '<div class="fb"><div class="row"><span class="pill '+((f.status==='done'||f.status==='ignored'||f.status==='review'||f.status==='solved')?'ok':'warn')+'">'+((f.status==='solved')?'اتحلت':(f.status==='review')?'قيد المراجعة':(f.status==='done')?'اتعالج':(f.status==='ignored')?'اتجاهل':'جديد')+'</span>'+
       '<span class="muted">'+(f.kind==='complaint'?'شكوى':f.kind==='report'?'بلاغ':'اقتراح')+' · '+(f.from_user?('@'+esc(f.from_user)):'زائر')+'</span></div>'+
       '<div style="margin:6px 0;line-height:1.7">'+esc(f.body)+'</div>'+
-      acts('fbSet',f.id,f.status||'open')+'</div>').join('')
+      fbActs(f)+'</div>').join('')
       : '<p class="muted">مفيش شكاوى ولا اقتراحات لسه.</p>';
   }catch(e){ $('fbList').textContent='مش عارفين نحمّل: '+e.message; }
   try{
@@ -216,7 +227,16 @@ async function loadReports(){
       acts('rpSet',r.id,r.status||'open')+'</div>').join('')
       : '<p class="muted">مفيش بلاغات لسه.</p>';
   }catch(e){ $('rpList').textContent='مش عارفين نحمّل: '+e.message; }
+  try{
+    const tr=await rpc('admin_trash',{p_token:token});
+    $('trashList').innerHTML = tr.length? tr.map(m=>
+      '<div class="fb"><div style="margin:6px 0;line-height:1.7">'+esc(m.body||'(صورة)')+'</div>'+
+      '<div class="muted">لـ @'+esc(m.to_user||'—')+' · اتشالت: '+esc(String(m.deleted_at).slice(0,16))+(m.reason?(' · '+esc(m.reason)):'')+'</div>'+
+      '<div class="row" style="margin-top:6px"><button class="small ghost" onclick="restoreMsg(\''+m.id+'\')">رجّعها</button></div></div>').join('')
+      : '<p class="muted">السلة فاضية.</p>';
+  }catch(e){ $('trashList').textContent='مش عارفين نحمّل السلة: '+e.message; }
 }
+async function restoreMsg(id){ try{ await rpc('admin_trash_restore',{p_token:token,p_message:id}); loadReports(); }catch(e){ alert(e.message); } }
 async function fbSet(id,action){ try{ await rpc('admin_feedback_set',{p_token:token,p_id:id,p_action:action}); loadReports(); }catch(e){ alert(e.message); } }
 async function rpSet(id,action){ try{ await rpc('admin_report_set',{p_token:token,p_id:id,p_action:action}); loadReports(); }catch(e){ alert(e.message); } }
 
@@ -286,9 +306,19 @@ function userSheet(u){
     '<div class="card"><h3>الألقاب</h3>'+(custom||'<span class="muted">مفيش ألقاب مخصصة</span>')+
       '<div class="muted" style="margin:8px 0 4px">ألقاب التطبيق:</div><div>'+(earned||'<span class="muted">مفيش</span>')+'</div>'+
       '<div class="row" style="margin-top:8px"><button class="small ghost" onclick="titlePicker()">＋ إدي لقب</button></div></div>'+
+    '<div class="card"><h3>الحظر</h3><div class="row">'+
+      '<button class="small danger" onclick="banThisUser()">حظر الحساب</button>'+
+      '<button class="small ghost" onclick="banThisDevice()">حظر الجهاز</button>'+
+      '<button class="small ghost" onclick="unbanThis()">فك الحظر</button></div></div>'+
     (revoked?'<div class="card"><h3>مقفول عنه</h3>'+revoked+'</div>':'');
 }
 function closeUser(){ const b=$('usheet'); if(b) b.remove(); }
+async function banThisUser(){ try{ await rpc('admin_ban_user',{p_token:token,p_username:CURUSER.username,p_reason:null}); alert('اتحظر'); }catch(e){ alert(e.message); } }
+async function banThisDevice(){ try{ const r=await rpc('admin_ban_device',{p_token:token,p_username:CURUSER.username,p_reason:null}); alert('اتحظر '+r.devices+' جهاز'); }catch(e){ alert(e.message); } }
+async function unbanThis(){
+  try{ await rpc('admin_unban_user',{p_token:token,p_username:CURUSER.username}); }catch(e){}
+  alert('اتفك حظر الحساب'); closeUser(); tab('bans');
+}
 async function picker(kind){
   let items=[];
   if(kind==='color') items=Object.keys(COLORS).map(k=>({item:k,label:COLORS[k]}));
@@ -343,6 +373,42 @@ async function revokeTitle(id){
   try{ await rpc('admin_title_revoke',{p_token:token,p_username:CURUSER.username,p_title:id}); await openUser(CURUSER.username); }
   catch(e){ alert(e.message); }
 }
+
+async function loadBans(){
+  $('t-bans').innerHTML='<div class="card"><h2>حظر حساب أو جهاز</h2>'+
+    '<label>يوزرنيم الحساب</label><input id="banUser" placeholder="username" dir="ltr">'+
+    '<label>السبب (اختياري)</label><input id="banReason" placeholder="مثال: سب وقلة أدب">'+
+    '<div class="row" style="margin-top:12px"><button class="danger" onclick="banUser()">احظر الحساب</button>'+
+    '<button class="ghost" onclick="banDevice()">احظر الجهاز</button></div>'+
+    '<p class="muted" style="margin-top:10px">حظر الجهاز بيمنع أي حساب جديد يتعمل أو يتفتح من نفس الجهاز.</p></div>'+
+    '<div class="card"><h2>الحسابات المحظورة</h2><div id="bUsers" class="muted">بيتحمّل…</div></div>'+
+    '<div class="card"><h2>الأجهزة المحظورة</h2><div id="bDevices" class="muted">بيتحمّل…</div></div>';
+  try{
+    const b=await rpc('admin_bans',{p_token:token});
+    $('bUsers').innerHTML=(b.users&&b.users.length)? b.users.map(u=>
+      '<div class="user"><div class="grow"><div class="u-name">'+esc(u.name||u.username)+'</div>'+
+      '<div class="u-sub">@'+esc(u.username)+'</div>'+(u.reason?'<div class="muted">السبب: '+esc(u.reason)+'</div>':'')+'</div>'+
+      '<button class="small ghost" onclick="unbanUser(\''+esc(u.username)+'\')">فك الحظر</button></div>').join('') : '<p class="muted">مفيش حسابات محظورة.</p>';
+    $('bDevices').innerHTML=(b.devices&&b.devices.length)? b.devices.map(d=>
+      '<div class="user"><div class="grow"><div class="u-name">'+(d.username?('@'+esc(d.username)):'جهاز مش معروف')+'</div>'+
+      '<div class="u-sub">'+esc(d.device)+'</div>'+(d.reason?'<div class="muted">السبب: '+esc(d.reason)+'</div>':'')+'</div>'+
+      '<button class="small ghost" onclick="unbanDevice(\''+esc(d.device)+'\')">فك حظر الجهاز</button></div>').join('') : '<p class="muted">مفيش أجهزة محظورة.</p>';
+  }catch(e){ $('bUsers').textContent='مش عارفين نحمّل: '+e.message; }
+}
+async function banUser(){
+  const u=($('banUser').value||'').trim().replace('@','');
+  if(!u){ alert('اكتب يوزرنيم'); return; }
+  try{ await rpc('admin_ban_user',{p_token:token,p_username:u,p_reason:($('banReason').value||'').trim()||null}); alert('اتحظر @'+u); loadBans(); }
+  catch(e){ alert(e.message); }
+}
+async function banDevice(){
+  const u=($('banUser').value||'').trim().replace('@','');
+  if(!u){ alert('اكتب يوزرنيم صاحب الجهاز'); return; }
+  try{ const r=await rpc('admin_ban_device',{p_token:token,p_username:u,p_reason:($('banReason').value||'').trim()||null}); alert('اتحظر '+r.devices+' جهاز'); loadBans(); }
+  catch(e){ alert(e.message); }
+}
+async function unbanUser(u){ try{ await rpc('admin_unban_user',{p_token:token,p_username:u}); loadBans(); }catch(e){ alert(e.message); } }
+async function unbanDevice(d){ try{ await rpc('admin_unban_device',{p_token:token,p_device:d}); loadBans(); }catch(e){ alert(e.message); } }
 
 async function loadTitles(){
   try{ CUSTOM=await rpc('admin_titles',{p_token:token}); }catch(e){ CUSTOM=[]; }
