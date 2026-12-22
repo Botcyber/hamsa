@@ -4694,12 +4694,11 @@ function viewPublicVisitor(p, sent){
         '<h2>رسالتك وصلت</h2>' +
         '<div class="sent-note">محدش هيعرف إنك اللي بعتها، ومش هتوصلك أي إشعار.</div>' +
         '<button class="btn" onclick="A.sentAgain()">ابعت رسالة تانية</button></div>' +
-      (S.me ? '' :
-        '<div class="card invite-card">' +
+      '<div class="card invite-card">' +
         '<h3 style="margin:0 0 6px">عايز تعرف مين بيبعتلك؟</h3>' +
         '<p class="muted" style="margin:0 0 14px;font-size:13px;line-height:1.8">اعمل حسابك في همسة، خد لينكك، واستقبل رسايل من غير اسم — وشوف اللي بيوصلك وردّ عليه.</p>' +
         '<button class="btn" onclick="A.go(\'#/join\')">اعمل حسابك</button>' +
-        '<button class="btn ghost" style="margin-top:8px" onclick="A.go(\'#/login\')">عندي حساب، أدخل</button></div>') +
+        '<button class="btn ghost" style="margin-top:8px" onclick="A.go(\'#/login\')">عندي حساب، أدخل</button></div>' +
       '</div>';
   }
   const maxLen = TIER_MAX[tierOf(p)] || 500;
@@ -6703,6 +6702,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxz8kh76';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxz9wznp';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
 </body>
 </html>
