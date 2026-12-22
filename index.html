@@ -5179,7 +5179,8 @@ const A = {
       bar.style.cssText = 'height:10px;border-radius:8px;background:var(--card-2,#eee);overflow:hidden;margin:10px 0';
       bar.innerHTML = '<div id="avProgFill" style="height:100%;width:0%;background:var(--brand);transition:width .15s"></div>' +
         '<div id="avProgTxt" class="muted" style="font-size:12px;text-align:center;margin-top:6px">بنرفع الصورة… 0%</div>';
-      card.appendChild(bar);
+      const form = document.querySelector('#editprof form');
+      if (form && form.parentNode) form.parentNode.insertBefore(bar, form); else card.appendChild(bar);
     }
     const fill = document.getElementById('avProgFill');
     const txt = document.getElementById('avProgTxt');
@@ -6444,6 +6445,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxz4fi7r';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxz4hme1';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
 </body>
 </html>
