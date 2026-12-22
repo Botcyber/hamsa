@@ -3953,7 +3953,7 @@ async function viewGroupThread(id){
     const dd = chatDay(m.created_at);
     const sep = dd !== day ? '<div class="chat-day">' + dd + '</div>' : '';
     day = dd;
-    const who = m.mine ? S.group.me : chatWho({ name: m.sender, username: m.sender_username, avatar: m.sender_avatar,
+    const who = (m.mine && !d.official) ? S.group.me : chatWho({ name: m.sender, username: m.sender_username, avatar: m.sender_avatar,
       verified: m.sender_verified, title: m.sender_title, photo_frame: m.sender_photo_frame,
       name_frame: m.sender_name_frame, color: m.sender_color });
     return sep + msgRow(m, who, 'group', (d.can_purge || m.mine), (!!d.official && !d.can_purge), !!d.can_purge);
@@ -5446,7 +5446,7 @@ const A = {
     const box = document.getElementById('chatBody');
     if (!box || !list || !list.length) return;
     const purge = !!S.group.canPurge;
-    const html = list.map(m => msgRow(m, m.mine ? (S.group.me || chatWho(S.me || {})) : (S.group.lastWho || chatWho({})), 'group', (purge || m.mine), (!!S.group.official && !purge), purge)).join('');
+    const html = list.map(m => msgRow(m, (m.mine && !S.group.official) ? (S.group.me || chatWho(S.me || {})) : (S.group.lastWho || chatWho({})), 'group', (purge || m.mine), (!!S.group.official && !purge), purge)).join('');
     const wasEmpty = box.querySelector('.muted');
     if (wasEmpty) box.innerHTML = '';
     box.insertAdjacentHTML('beforeend', html);
@@ -6114,6 +6114,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxyxn8k3';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxyxqezc';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
 </body>
 </html>
