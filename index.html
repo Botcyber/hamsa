@@ -1061,7 +1061,7 @@ const AI_KB = [
     chips:['إزاي أبلغ عن مشكلة؟','الإشعارات مش بتوصل'] },
 
   { id:'feedback', t:'اقتراح أو شكوى', r:{l:'افتح حسابي',u:'#/me'},
-    k:['اقتراح','شكوى','اشتكي','رأي','قول لنا','فييدباك','ابلغ عن مشكله','تواصل معاكم','كلم حد'],
+    k:['اقتراح','اقترح','شكوى','اشتكي','رأي','قول لنا','فييدباك','ابلغ عن مشكله','تواصل معاكم','كلم حد'],
     intro:'في همسة باب مفتوح للاقتراحات والشكاوي.',
     steps:['افتح «حسابي» وانزل لتحت.','دوس «للاقتراحات والشكاوي».','اكتب اللي في نفسك وابعت — بيوصل للإدارة.','لو انت اتبعتلك ردود، هتلاقيها في كارت «الاقتراحات والشكاوي» في نفس الصفحة.'],
     more:['ممكن كمان تبلغ عن رسالة أو جروب من نفس الأزرار اللي على الرسالة أو في معلومات الجروب.'],
@@ -1148,7 +1148,7 @@ function aiScore(e, qflat, qtoks){
       if (qset.has(t)) { hit++; wsum += w; return; }
       for (let i = 0; i < qtoks.length; i++) {
         const q = qtoks[i];
-        if (q.length >= 4 && aiLev(q, t) <= 1) { hit++; wsum += w * 0.8; break; }
+        if (q.length >= 4 && aiLev(q, t) <= 1) { hit++; wsum += w * 0.55; break; }
       }
     });
     if (hit) {
@@ -5055,6 +5055,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxyl4amv';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxyl8i98';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
 </body>
 </html>
