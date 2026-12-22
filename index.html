@@ -4598,26 +4598,37 @@ async function viewMe(){
 }
 
 const RANK_TABS = [['followers', 'المتابعين'], ['messages', 'الرسايل'], ['visits', 'الزيارات']];
+function rankUnit(n, one, two, many){ return n === 2 ? two : (n >= 3 && n <= 10 ? many : one); }
 async function viewRank(kind){
   const tabs = RANK_TABS;
   if (!tabs.some(t => t[0] === kind)) kind = 'followers';
   let rows = [];
   try { rows = await api.leaderboard(kind); } catch(e){ rows = []; }
   const medal = (i) => i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : '#' + (i + 1);
-  const unit = kind === 'followers' ? 'متابع' : kind === 'messages' ? 'رسالة' : 'زيارة';
+  const unit = (n) => kind === 'followers' ? rankUnit(n, 'متابع', 'متابعين', 'متابعين')
+    : kind === 'messages' ? rankUnit(n, 'رسالة', 'رسالتين', 'رسايل')
+    : rankUnit(n, 'زيارة', 'زيارتين', 'زيارات');
+  const head = kind === 'followers' ? 'أكتر الناس اللي بيتبعوهم' : kind === 'messages' ? 'أكتر الناس اللي وصلهم رسايل' : 'أكتر البروفايلات اللي حد زارها';
   return '<div class="screen">' + topbar('<button class="icon-btn" onclick="A.go(\'#/\')">✕</button>') +
     '<h1 style="font-size:24px">التصنيفات</h1>' +
+    '<p class="muted" style="margin-top:-6px">' + head + '</p>' +
     '<div class="chip-list" style="margin:10px 0 14px">' + tabs.map(t =>
       '<button class="chip ' + (t[0] === kind ? 'on' : '') + '" onclick="A.go(\'#/rank/' + t[0] + '\')">' + t[1] + '</button>').join('') + '</div>' +
-    (rows.length ? '<div class="card">' + rows.map((r, i) =>
-      '<div class="row" style="border:0;padding:10px 0;cursor:pointer" onclick="A.go(\'#/u/' + encodeURIComponent(r.username) + '\')">' +
-        '<div style="width:34px;text-align:center;font-weight:800;font-size:' + (i < 3 ? '18px' : '13px') + ';color:var(--ink-3)">' + medal(i) + '</div>' +
+    (rows.length ? '<div class="card">' + rows.map((r, i) => {
+      const w = chatWho(r);
+      const framed = !!(w.equipped_name_frame || w.equipped_title);
+      const nm = framed
+        ? '<span class="name-frame' + nameFrameClass(w) + userColorClass(w) + '">' + esc(r.name || r.username) + '</span>'
+        : '<span class="title">' + esc(r.name || r.username) + '</span>';
+      return '<div class="row" style="border:0;padding:10px 0;cursor:pointer" onclick="A.go(\'#/u/' + encodeURIComponent(r.username) + '\')">' +
+        '<div style="width:32px;text-align:center;font-weight:800;font-size:' + (i < 3 ? '18px' : '13px') + ';color:var(--ink-3)">' + medal(i) + '</div>' +
         '<span class="' + (r.photo_frame ? 'av-wrap ' + (r.photo_frame ? 'pf-' + r.photo_frame : '') : '') + '">' + avHtml(r.name || r.username, r.avatar, 'avatar sm') + '</span>' +
         '<div class="grow" style="margin-inline-start:10px;min-width:0">' +
-          '<div class="title" style="display:flex;gap:6px;align-items:center">' + esc(r.name || r.username) + (r.verified ? vBadge({verified:true}) : '') + '</div>' +
+          '<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">' + nm + vBadge(w) + titleChip(w) + '</div>' +
           '<div class="sub" dir="ltr">@' + esc(r.username) + '</div></div>' +
-        '<div style="text-align:center;min-width:56px"><b>' + (r.score || 0) + '</b><div class="sub" style="font-size:11px">' + unit + '</div></div>' +
-      '</div>').join('') + '</div>'
+        '<div style="text-align:center;min-width:58px"><b style="font-size:17px">' + (r.score || 0) + '</b><div class="sub" style="font-size:11px">' + unit(r.score || 0) + '</div></div>' +
+      '</div>';
+    }).join('') + '</div>'
       : '<div class="card empty"><div class="big">🏆</div><div>لسه مفيش أرقام هنا</div><p class="muted">أول ما الناس تبدأ تستخدم همسة، الترتيب هيبان.</p></div>') +
     '</div>';
 }
@@ -5812,6 +5823,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxyuwtgf';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxyv26z2';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
 </body>
 </html>
