@@ -912,6 +912,26 @@ body.theme-midnight .ch-lock{background:#2A2418;border-color:#4A3C22;color:#E8D6
 .emo-btn{font-size:20px;line-height:1;width:40px;height:40px;display:flex;align-items:center;justify-content:center}
 .attach{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:12px;
   background:#F1EDFF;font-size:19px;cursor:pointer}
+
+/* صفحة تفاصيل إجابات شخص في الاختبار */
+.detail-sheet{position:fixed;inset:0;z-index:95;background:#FBFAFF;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.ds-head{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:10px;padding:12px 14px;
+  background:#fff;border-bottom:1px solid #F1ECF8}
+.ds-title{flex:1;font-weight:800;font-size:15px;color:#2B1A3D;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ds-body{padding:14px 14px 40px}
+.q-card{background:#fff;border:1px solid #F1ECF8;border-radius:16px;padding:12px 14px;margin-bottom:10px}
+.q-top{display:flex;align-items:flex-start;gap:8px}
+.q-no{flex:0 0 auto;width:22px;height:22px;border-radius:8px;background:#F1EDFF;color:#6C4CF1;
+  font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.q-txt{flex:1;font-weight:700;font-size:14px;line-height:1.6;color:#2B1A3D}
+.q-mark{flex:0 0 auto;font-size:15px;line-height:1.4}
+.q-mark.skip{color:#B3A6C2}
+.q-line{display:flex;gap:8px;align-items:flex-start;margin-top:8px;font-size:13px;line-height:1.6}
+.q-lab{flex:0 0 74px;color:#9A8CAA;font-weight:700}
+.q-val{flex:1;color:#2B1A3D}
+.q-val.ok{color:#12A67A;font-weight:700}
+.q-val.bad{color:#E0455F;font-weight:700}
+.q-val.skip{color:#9A8CAA}
 </style>
 </head>
 <body>
@@ -2507,14 +2527,14 @@ class SupabaseAPI {
   async getQuizPublic(id){
     return await this._req('/rest/v1/rpc/get_quiz_public', { method: 'POST', body: { p_quiz: id } });
   }
-  async submitAttempt({ quizId, name, answers }){
-    return await this._req('/rest/v1/rpc/submit_attempt', { method: 'POST', body: { p_quiz: quizId, p_name: name, p_answers: answers } });
+  async submitAttempt({ quizId, name, answers, took }){
+    return await this._req('/rest/v1/rpc/submit_attempt', { method: 'POST', body: { p_quiz: quizId, p_name: name, p_answers: answers, p_took: (took === undefined || took === null) ? null : took } });
   }
   async getQuizResults(id){
     const s = await this._ensure(); if (!s) return null;
-    const q = await this._req('/rest/v1/quizzes?id=eq.' + encodeURIComponent(id) + '&select=id,title');
+    const q = await this._req('/rest/v1/quizzes?id=eq.' + encodeURIComponent(id) + '&select=id,title,questions');
     if (!q || !q[0]) return null;
-    const attempts = await this._req('/rest/v1/attempts?quiz_id=eq.' + encodeURIComponent(id) + '&select=guesser_name,score,total,created_at&order=created_at.desc&limit=200');
+    const attempts = await this._req('/rest/v1/attempts?quiz_id=eq.' + encodeURIComponent(id) + '&select=guesser_name,score,total,answers,took_seconds,created_at&order=created_at.desc&limit=200');
     return { quiz: q[0], attempts: attempts || [] };
   }
   /* ---------- بنوك الأنواع الجديدة + التحدي ---------- */
@@ -3042,6 +3062,13 @@ function arNum(n, one, two, few, many){
   if (n === 2) return two;
   if (n >= 3 && n <= 10) return n + ' ' + few;
   return n + ' ' + many;
+}
+function tookText(sec){
+  if (sec === null || sec === undefined) return 'مش مسجل';
+  const n = Number(sec) || 0;
+  const m = Math.floor(n / 60), ss = n % 60;
+  if (m < 1) return ss + ' ثانية';
+  return m + ' دقيقة' + (ss ? ' و' + ss + ' ثانية' : '');
 }
 function timeAgo(iso){
   const d = (nowMs() - new Date(iso).getTime()) / 1000;
@@ -4810,6 +4837,7 @@ async function viewTestOwner(id){
   if (!res) return '<div class="screen">' + topbar('<button class="icon-btn" onclick="A.go(\'#/tests\')">✕</button>') +
     '<div class="card empty"><div class="big">🤷</div><h2>الاختبار مش موجود</h2></div></div>';
   const url = quizUrl(id);
+  S.ownerQuiz = { id: id, quiz: res.quiz, attempts: res.attempts };
   const best = res.attempts.slice().sort((a, b) => b.score - a.score)[0];
   return '<div class="screen">' + topbar('<button class="icon-btn" onclick="A.go(\'#/tests\')">✕</button>') +
     '<h1 style="font-size:23px">' + esc(res.quiz.title) + '</h1>' +
@@ -4820,10 +4848,11 @@ async function viewTestOwner(id){
     '<button class="btn ghost" onclick="A.go(\'#/t/' + id + '/play\')">جرّبه بنفسك</button></div></div>' +
     (best ? '<div class="card"><div class="muted">أعلى نتيجة</div><div style="display:flex;align-items:baseline;gap:8px;margin-top:6px"><span class="score" style="font-size:38px">' + best.score + '</span><span class="muted">من ' + best.total + ' · ' + esc(best.guesser_name) + '</span></div></div>' : '') +
     '<div class="section-title"><h2>اللي عملوه</h2></div>' +
-    (res.attempts.length ? '<div class="card">' + res.attempts.map(a =>
-      '<div class="row"><div class="avatar sm ' + avClass(a.guesser_name) + '">' + esc(a.guesser_name.charAt(0)) + '</div>' +
-      '<div class="grow"><div class="title">' + esc(a.guesser_name) + '</div><div class="sub">' + timeAgo(a.created_at) + '</div></div>' +
-      '<span class="pill ' + (a.score / a.total >= .75 ? 'green' : a.score / a.total >= .5 ? 'amber' : 'gray') + '">' + a.score + '/' + a.total + '</span></div>').join('') + '</div>'
+    (res.attempts.length ? '<div class="card">' + res.attempts.map((a, ai) =>
+      '<div class="row" style="cursor:pointer" onclick="A.attemptOpen(' + ai + ')"><div class="avatar sm ' + avClass(a.guesser_name) + '">' + esc(a.guesser_name.charAt(0)) + '</div>' +
+      '<div class="grow"><div class="title">' + esc(a.guesser_name) + '</div><div class="sub">' + timeAgo(a.created_at) + ' · اضغط تشوف إجاباته</div></div>' +
+      '<span class="pill ' + (a.score / a.total >= .75 ? 'green' : a.score / a.total >= .5 ? 'amber' : 'gray') + '">' + a.score + '/' + a.total + '</span>' +
+      '<span style="color:var(--ink-3);margin-inline-start:6px">‹</span></div>').join('') + '</div>'
       : '<div class="card flat empty"><div class="big">📨</div><div>لسه محدش عمله</div><p class="muted" style="margin-top:8px">ابعت اللينك لصحابك وابدأ.</p></div>') +
     '<button class="btn danger" style="margin-top:18px" onclick="A.delQuiz(\'' + id + '\')">امسح الاختبار</button>' +
     '</div>';
@@ -6608,11 +6637,55 @@ const A = {
 
   async delQuiz(id){ if (!await confirmBox({ icon: '🗑️', title: 'تمسح الاختبار ده؟', body: 'الاختبار ونتايجه هيتشالوا.', ok: 'امسح' })) return; try { await api.deleteQuiz(id); toast('اتمسح'); location.hash = '#/tests'; render(); } catch(e){ toast('مش عارفين نمسحه'); } },
 
+  attemptOpen(ai){
+    const o = S.ownerQuiz;
+    if (!o || !o.attempts || !o.attempts[ai]) return;
+    const a = o.attempts[ai];
+    const qs = (o.quiz && o.quiz.questions) || [];
+    const ans = Array.isArray(a.answers) ? a.answers : [];
+    const total = a.total || qs.length || 0;
+    const pct = total ? Math.round((a.score / total) * 100) : 0;
+    const old = document.getElementById('attemptSheet'); if (old) old.remove();
+    const box = document.createElement('div');
+    box.id = 'attemptSheet';
+    box.className = 'detail-sheet';
+    box.innerHTML = '<div class="ds-head"><button class="icon-btn" onclick="A.attemptClose()" aria-label="رجوع">✕</button>' +
+      '<div class="ds-title">إجابات ' + esc(a.guesser_name) + '</div>' +
+      '<span class="pill ' + (a.score / total >= .75 ? 'green' : a.score / total >= .5 ? 'amber' : 'gray') + '">' + a.score + '/' + total + '</span></div>' +
+      '<div class="ds-body">' +
+        '<p class="muted" style="margin:0 0 12px;font-size:13px">' + esc(o.quiz.title || '') + ' · ' + timeAgo(a.created_at) + '</p>' +
+        qs.map(function(q, i){
+          const chosen = (ans[i] === null || ans[i] === undefined) ? null : Number(ans[i]);
+          const right = Number(q.answer);
+          const ok = chosen !== null && chosen === right;
+          return '<div class="q-card">' +
+            '<div class="q-top"><span class="q-no">' + (i + 1) + '</span>' +
+              '<div class="q-txt">' + esc(q.q) + '</div>' +
+              '<span class="q-mark ' + (chosen === null ? 'skip' : (ok ? 'ok' : 'bad')) + '">' + (chosen === null ? '—' : (ok ? '✅' : '❌')) + '</span></div>' +
+            '<div class="q-line"><span class="q-lab">إجابته</span><span class="q-val' + (ok ? ' ok' : (chosen === null ? ' skip' : ' bad')) + '">' +
+              (chosen === null ? 'مجاوبش' : esc((q.options && q.options[chosen] !== undefined) ? q.options[chosen] : '—')) + '</span></div>' +
+            '<div class="q-line"><span class="q-lab">الإجابة الصح</span><span class="q-val ok">' +
+              esc((q.options && q.options[right] !== undefined) ? q.options[right] : '—') + '</span></div>' +
+          '</div>';
+        }).join('') +
+        '<div class="card" style="margin-top:14px"><h3 style="margin:0 0 10px">الملخص</h3>' +
+          '<div class="stats"><div class="stat"><b>' + a.score + '/' + total + '</b><span>الدرجة</span></div>' +
+          '<div class="stat"><b>' + pct + '%</b><span>النسبة</span></div>' +
+          '<div class="stat"><b style="font-size:15px">' + esc(tookText(a.took_seconds)) + '</b><span>الوقت</span></div></div></div>' +
+      '</div>';
+    document.body.appendChild(box);
+    document.body.style.overflow = 'hidden';
+  },
+  attemptClose(){
+    const b = document.getElementById('attemptSheet'); if (b) b.remove();
+    document.body.style.overflow = '';
+  },
+
   startPlay(ev){
     ev.preventDefault();
     const n = ev.target.name.value.trim();
     if (!n) return false;
-    S.play.name = n.slice(0, 30); S.play.step = 'q'; S.play.idx = 0;
+    S.play.name = n.slice(0, 30); S.play.step = 'q'; S.play.idx = 0; S.play.t0 = Date.now();
     S.play.answers = new Array(S.play.quiz.questions.length).fill(undefined);
     render(); return false;
   },
@@ -6624,13 +6697,14 @@ const A = {
       const bank = (window.HAMSA_BANKS || []).some(function(b){ return b.id === p.quiz.kind; });
       const r = bank
         ? await api.bankSubmit({ kind: p.quiz.kind, name: p.name, answers: p.answers, quiz: p.id })
-        : await api.submitAttempt({ quizId: p.id, name: p.name, answers: p.answers });
+        : await api.submitAttempt({ quizId: p.id, name: p.name, answers: p.answers,
+            took: p.t0 ? Math.max(1, Math.round((Date.now() - p.t0) / 1000)) : null });
       p.result = r; p.step = 'done'; render();
     } catch(e){ toast(e.message || 'مش عارفين نحسب النتيجة'); }
   },
   retakePlay(){
     const p = S.play; if (!p || !p.quiz) return;
-    p.step = 'q'; p.idx = 0; p.result = null;
+    p.step = 'q'; p.idx = 0; p.result = null; p.t0 = Date.now();
     p.answers = new Array(p.quiz.questions.length).fill(undefined);
     window.scrollTo(0, 0); render();
   }
@@ -6702,6 +6776,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxzb3qg1';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxzbn2tb';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
 </body>
 </html>
