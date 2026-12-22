@@ -5185,20 +5185,23 @@ function viewTestBank(kind){
 
 /* ---------- create test ---------- */
 async function viewTestNew(){
-  if (!S.create) S.create = { step: 'pick', count: 8, qs: [], answers: [], idx: 0, title: '' };
+  if (!S.create) S.create = { step: 'pick', count: 8, pick: 20, qs: [], answers: [], idx: 0, title: '' };
   const c = S.create;
   const bankN = ((window.HAMSA_TEST_BANK && window.HAMSA_TEST_BANK(c.kind)) || []).length || 8;
+  const pickN = Math.min(c.pick || 20, bankN);
   if (c.step === 'pick') {
     return '<div class="screen">' + topbar('<button class="icon-btn" onclick="A.cancelCreate()">✕</button>') +
       '<h1 style="font-size:24px">' + esc(window.HAMSA_TEST_BY_ID(c.kind).name) + '</h1>' +
-      '<p class="muted">اختار نوع الاختبار، وبعدها جاوب انت عن كل الأسئلة مرة واحدة. أي حد يفتح لينك الاختبار بياخد ٨ أسئلة عشوائية ويشوف جاب كام.</p>' +
+      '<p class="muted">اختار نوع الاختبار وعدد الأسئلة اللي هتجاوب عليها، وبعدها أي حد يفتح لينك الاختبار بياخد ٨ أسئلة عشوائية ويشوف جاب كام.</p>' +
       '<div class="card">' +
         '<label style="font-size:13.5px;font-weight:700;color:var(--ink-2)">نوع الاختبار</label>' +
         '<div class="chip-list" style="margin-bottom:14px">' + (window.HAMSA_TESTS || []).map(t => '<button class="chip ' + (c.kind === t.id ? 'on' : '') + '" onclick="A.pickKind(\'' + t.id + '\')">' + t.emoji + ' ' + esc(t.name.replace('اختبار ', '')) + '</button>').join('') + '</div>' +
         '<div class="field"><label>عنوان الاختبار</label><input class="input" id="quizTitle" maxlength="60" placeholder="' + esc(window.HAMSA_TEST_BY_ID(c.kind).name) + ' — ' + esc(S.me.display_name) + '"></div>' +
-        '<div class="card flat" style="background:#FBF8FF;border:1px solid #EFE7FA"><div class="title" style="font-weight:800">' + bankN + ' سؤال</div>' +
+        '<label style="font-size:13.5px;font-weight:700;color:var(--ink-2)">هتجاوب على كام سؤال؟</label>' +
+        '<div class="chip-list" style="margin-bottom:14px">' + [10,20,30].map(n => '<button class="chip ' + (pickN === n ? 'on' : '') + '" onclick="A.setPick(' + n + ')">' + n + ' سؤال</button>').join('') + '</div>' +
+        '<div class="card flat" style="background:#FBF8FF;border:1px solid #EFE7FA"><div class="title" style="font-weight:800">' + pickN + ' سؤال</div>' +
         '<div class="sub" style="white-space:normal;line-height:1.7">هتجاوب عليهم مرة واحدة بس. بعد كده أي حد يفتح لينك الاختبار بياخد <b>٨ أسئلة عشوائية</b> — يعني كل واحد بيشوف أسئلة مختلفة عن التاني.</div></div>' +
-        '<button class="btn" style="margin-top:18px" onclick="A.startCreate()">يلا نجاوب (' + bankN + ' سؤال)</button>' +
+        '<button class="btn" style="margin-top:18px" onclick="A.startCreate()">يلا نجاوب (' + pickN + ' سؤال)</button>' +
       '</div></div>';
   }
   const q = c.qs[c.idx];
@@ -6993,7 +6996,8 @@ const A = {
     return false;
   },
 
-  newTest(kind){ S.create = { step: 'pick', kind: kind || 'friendship', count: 8, qs: [], answers: [], idx: 0, title: '' }; location.hash = '#/tests/new'; render(); },
+  newTest(kind){ S.create = { step: 'pick', kind: kind || 'friendship', count: 8, pick: 20, qs: [], answers: [], idx: 0, title: '' }; location.hash = '#/tests/new'; render(); },
+  setPick(n){ if (!S.create) return; S.create.pick = (n === 10 || n === 20 || n === 30) ? n : 20; render(); },
   setCount(n){ S.create.count = n; render(); },
   pickKind(k){ S.create.kind = k; render(); },
   startCreate(){
@@ -7004,7 +7008,8 @@ const A = {
     const bank = (window.HAMSA_TEST_BANK && window.HAMSA_TEST_BANK(c.kind)) || [];
     const pool = (bank.length ? bank : (T.questions || QS)).slice();
     for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = pool[i]; pool[i] = pool[j]; pool[j] = t; }
-    c.qs = pool;
+    const want = Math.min(Math.max(c.pick || 20, 1), 30);
+    c.qs = pool.slice(0, Math.min(want, pool.length));
     c.answers = new Array(c.qs.length).fill(undefined);
     c.idx = 0; c.step = 'answer'; render();
   },
@@ -7176,6 +7181,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxzcrrs3';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxzcyrde';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
 </body>
 </html>
