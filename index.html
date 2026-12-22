@@ -3746,8 +3746,8 @@ function msgCard(m, compact){
   return '<div class="msg' + (m.read_at ? '' : ' new') + '"' + (compact ? '' : ' onclick="A.openMsg(\'' + m.id + '\')" style="cursor:pointer"') + '>' +
     '<div class="anon-row"><span class="anon-tag">' + IC.mask + 'رسالة من مجهول</span>' +
     (m.read_at ? '' : '<span class="anon-new">جديدة</span>') + '</div>' +
-    (m.body ? '<div class="body">' + esc(m.body) + '</div>' : '') +
     (m.image_url ? '<div class="msg-img"><img src="' + esc(m.image_url) + '" alt=""></div>' : '') +
+    (m.body ? '<div class="body">' + esc(m.body) + '</div>' : '') +
     (compact ? '' : '<div class="status-cta"><button class="btn small" onclick="event.stopPropagation();A.statusFrom(\'' + m.id + '\')">تنزيل ستوري</button></div>') +
     '<div class="meta"><span>' + timeAgo(m.created_at) + '</span>' +
     (compact ? '' : '<button class="del" onclick="event.stopPropagation();A.reportMsg(\'' + m.id + '\')">' + (m.reported_at ? 'اتبلّغ' : 'بلّغ') + '</button>' +
@@ -3758,7 +3758,7 @@ function msgCard(m, compact){
 }
 
 /* ---------- share a message as an image ---------- */
-function msgImage(text){
+function msgImage(text, imageUrl){
   return new Promise(async function(resolve, reject){
     try {
       const W = 1080, H = 1920;
@@ -3809,9 +3809,22 @@ function msgImage(text){
       const shown = lines.slice(0, 10);
       if (lines.length > 10) shown[9] = shown[9] + ' …';
 
+      // the photo that came with the message (if any)
+      let photo = null;
+      if (imageUrl) {
+        photo = await new Promise(function(res){
+          const im = new Image(); im.crossOrigin = 'anonymous';
+          im.onload = function(){ res(im); }; im.onerror = function(){ res(null); };
+          im.src = imageUrl;
+        });
+      }
       const lh = 84, padY = 90, padX = 70;
-      const bh = shown.length * lh + padY * 2;
       const bw = maxW + padX * 2;
+      const innerW = bw - 80;
+      const photoH = photo ? Math.min(620, Math.round(innerW * photo.height / photo.width)) : 0;
+      const gap = photoH ? 42 : 0;
+      const textLines = shown.length ? shown.length : 0;
+      const bh = padY * 2 + photoH + gap + textLines * lh;
       const bx = (W - bw) / 2, by = (H - bh) / 2, r = 46;
 
       x.save();
@@ -3825,10 +3838,25 @@ function msgImage(text){
       x.restore();
       x.lineWidth = 3; x.strokeStyle = '#ece2ff'; x.stroke();
 
-      x.direction = 'rtl'; x.textAlign = 'center'; x.fillStyle = '#1f1235';
-      x.font = '600 54px system-ui, -apple-system, "Segoe UI", sans-serif';
-      let ty = by + padY + 54;
-      shown.forEach(function(l){ x.fillText(l, W / 2, ty); ty += lh; });
+      if (photo) {
+        const px0 = bx + 40, py0 = by + padY, pr = 34;
+        x.save();
+        x.beginPath();
+        x.moveTo(px0 + pr, py0); x.lineTo(px0 + innerW - pr, py0); x.quadraticCurveTo(px0 + innerW, py0, px0 + innerW, py0 + pr);
+        x.lineTo(px0 + innerW, py0 + photoH - pr); x.quadraticCurveTo(px0 + innerW, py0 + photoH, px0 + innerW - pr, py0 + photoH);
+        x.lineTo(px0 + pr, py0 + photoH); x.quadraticCurveTo(px0, py0 + photoH, px0, py0 + photoH - pr);
+        x.lineTo(px0, py0 + pr); x.quadraticCurveTo(px0, py0, px0 + pr, py0); x.closePath();
+        x.clip();
+        x.drawImage(photo, px0, py0, innerW, photoH);
+        x.restore();
+      }
+
+      if (textLines) {
+        x.direction = 'rtl'; x.textAlign = 'center'; x.fillStyle = '#1f1235';
+        x.font = '600 54px system-ui, -apple-system, "Segoe UI", sans-serif';
+        let ty = by + padY + photoH + gap + 54;
+        shown.forEach(function(l){ x.fillText(l, W / 2, ty); ty += lh; });
+      }
 
       x.textAlign = 'center'; x.direction = 'ltr';
       x.fillStyle = '#b3a6cc'; x.font = '32px system-ui, sans-serif';
@@ -5165,7 +5193,7 @@ const A = {
     const m = (S.msgs || []).filter(x => String(x.id) === String(id))[0];
     if (!m) { toast('مش لاقيين الرسالة'); return; }
     try {
-      const blob = await msgImage(m.body || '');
+      const blob = await msgImage(m.body || '', m.image_url || '');
       // 1) the native app's share bridge (Android share sheet with Instagram/TikTok/WhatsApp)
       if (window.HamsaShare && typeof window.HamsaShare.shareBase64 === 'function') {
         const b64 = await blobToBase64(blob);
@@ -6489,6 +6517,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxz60bm9';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxz6ygwy';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
 </body>
 </html>
