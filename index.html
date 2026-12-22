@@ -2585,6 +2585,7 @@ window.COUPLES = { viewList, viewNew, viewOwner, viewJoin, actions, questions: Q
 (function () {
   const S = { id: null, timer: null, lastIndex: -1, busy: false, joined: false };
   const el = (id) => document.getElementById(id);
+  const say = (m) => { if (typeof window.toast === 'function') window.toast(m); };
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const ar = (n) => String(n).replace(/[0-9]/g, (d) => '٠١٢٣٤٥٦٧٨٩'[+d]);
   const api = () => window.HAMSA_API;
@@ -2722,24 +2723,24 @@ window.COUPLES = { viewList, viewNew, viewOwner, viewJoin, actions, questions: Q
       S.busy = false;
       if (r && r.ok === false) {
         const msg = { late: 'الوقت خلص', duplicate: 'جاوبت السؤال ده قبل كده', not_current: 'السؤال ده اتقفل' }[r.error] || 'مش عارفين نسجل الإجابة';
-        if (window.toast) toast(msg);
+        say(msg);
       }
       stop(); tick();
     },
     async join(ev, id) {
       ev.preventDefault();
       const f = ev.target;
-      const name = (f.name.value || '').trim();
-      const code = (f.code.value || '').trim();
+      const name = (f.elements.name.value || '').trim();
+      const code = (f.elements.code.value || '').trim();
       try {
         const r = await api().challengeJoin({ id: id, code: code, device: device(), name: name });
         if (!r || r.ok === false) {
           const msg = { bad_code: 'الكود غلط', full: 'التحدي كامل', already_started: 'التحدي بدأ خلاص' }[r && r.error] || 'مش عارفين ندخلك';
-          if (window.toast) toast(msg); else alert(msg);
+          say(msg);
           return false;
         }
         A.go('#/ch/' + id);
-      } catch (e) { if (window.toast) toast('مش عارفين ندخلك'); }
+      } catch (e) { say('مش عارفين ندخلك'); }
       return false;
     }
   };
@@ -5424,12 +5425,13 @@ async function boot(){
 }
 Object.assign(A, (window.COUPLES && window.COUPLES.actions) || {});
 window.HAMSA_API = api;
+window.toast = toast;
 window.__rerender = () => render();
 window.A = A;
 window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxynjrpf';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxynowlp';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
 </body>
 </html>
