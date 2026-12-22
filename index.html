@@ -773,10 +773,10 @@ const AI_KB = [
     a: () => 'الألقاب بتفتح مع الوقت: عدد الرسايل اللي توصلك، ومدة وجودك في همسة، والباقة. تلبس اللقب من «الحقيبة» وبيظهر جنب اسمك.',
     acts: [{ l:'افتح الحقيبة', r:'#/bag' }] },
   { id:'plans', t:'الباقات والأسعار', k:['باقه','باقات','اشتراك','سعر','اسعار','فلوس','بكام','ادفع','برو','بريميوم'],
-    a: () => 'الباقات: ' + PLANS.map(p => p.label + ' ' + p.price + ' جنيه').join(' · ') + '. كل باقة بتتجدد كل 30 يوم، والاشتراك بيتم بالواتساب — مفيش دفع جوه التطبيق.',
+    a: () => { const D = window.HAMSA_DATA || {}; const ps = D.PLANS || []; if (!ps.length) return 'الباقات موجودة في صفحة الاشتراك جوه التطبيق.'; return 'الباقات: ' + ps.map(p => p.label + ' ' + p.price + ' جنيه').join(' · ') + '. كل باقة بتتجدد كل 30 يوم، والاشتراك بيتم بالواتساب — مفيش دفع جوه التطبيق.'; },
     acts: [{ l:'افتح الباقات', r:'#/subscribe' }] },
   { id:'limits', t:'حدود الرسايل', k:['حد','حروف','طول الرساله','كام حرف','ليموت'],
-    a: () => 'طول الرسالة حسب باقتك: مجاني ' + TIER_MAX.free + ' حرف، فضي ' + TIER_MAX.silver + '، ذهبي ' + TIER_MAX.gold + '، بلاتيني ' + TIER_MAX.platinum + '.',
+    a: () => { const T = (window.HAMSA_DATA || {}).TIER_MAX || { free: 500, silver: 800, gold: 1200, platinum: 2000 }; return 'طول الرسالة حسب باقتك: مجاني ' + T.free + ' حرف، فضي ' + T.silver + '، ذهبي ' + T.gold + '، بلاتيني ' + T.platinum + '.'; },
     acts: [{ l:'الباقات', r:'#/subscribe' }] },
   { id:'privacy', t:'الخصوصية', k:['خصوصيه','خاص','مين يشوف','قوايمي','اصدقائي','متابعين','بلوك'],
     a: () => 'من «حسابي» تقدر تتحكم إذا كان الناس تشوف قوائم أصدقائك ومتابعينك. رسايل همسة نفسها مجهولة دايمًا — مفيش حد بيعرف مين بعت.',
@@ -4526,9 +4526,10 @@ Object.assign(A, (window.COUPLES && window.COUPLES.actions) || {});
 window.HAMSA_API = api;
 window.__rerender = () => render();
 window.A = A;
+window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxyiqv54';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxyj04u8';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
 </body>
 </html>
