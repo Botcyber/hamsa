@@ -703,13 +703,161 @@ body.theme-midnight .cmsg .rx.add{background:#3A4066;border-color:#4A5183;color:
 .nfi-6{background-image:url('https://nhwxyyqwpvpimobqpmaa.supabase.co/storage/v1/object/public/avatars/frames/name_6.png')}
 .nfi-7{background-image:url('https://nhwxyyqwpvpimobqpmaa.supabase.co/storage/v1/object/public/avatars/frames/name_7.png')}
 .nfi-8{background-image:url('https://nhwxyyqwpvpimobqpmaa.supabase.co/storage/v1/object/public/avatars/frames/name_8.png')}
+
+/* ---------- مساعد همسة ---------- */
+.topbar{position:relative}
+.topbar .ai-btn{position:absolute;left:50%;transform:translateX(-50%);width:34px;height:34px;font-size:16px;line-height:1;display:grid;place-items:center;border-radius:50%;background:linear-gradient(135deg,var(--brand),var(--brand-2));color:#fff;border:0;box-shadow:0 4px 12px rgba(108,76,241,.28)}
+.ai-back{position:fixed;inset:0;background:rgba(22,16,48,.45);display:flex;align-items:flex-end;justify-content:center;z-index:80}
+.ai-card{width:100%;max-width:560px;background:var(--card,#fff);border-radius:22px 22px 0 0;padding:14px 14px calc(14px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px;max-height:84dvh;box-shadow:0 -8px 30px rgba(0,0,0,.18)}
+.ai-head{display:flex;align-items:center;justify-content:space-between;font-size:15px}
+.ai-log{flex:1;min-height:120px;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:2px}
+.ai-msg{max-width:88%;padding:9px 12px;border-radius:14px;font-size:13.5px;line-height:1.65;white-space:pre-line}
+.ai-msg.bot{align-self:flex-end;background:#F1EDFF;color:var(--ink,#1B1533)}
+.ai-msg.me{align-self:flex-start;background:linear-gradient(135deg,var(--brand),var(--brand-2));color:#fff}
+.ai-acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.ai-chips{display:flex;gap:6px;overflow:auto;padding-bottom:2px}
+.ai-chip{flex:none;border:1px solid #E2DAFF;background:#fff;color:var(--ink,#1B1533);border-radius:999px;padding:6px 12px;font-size:12px;font-weight:700}
+.ai-form{display:flex;gap:8px}
+.ai-form .input{flex:1}
+body.theme-midnight .ai-card{background:#171233}
+body.theme-midnight .ai-msg.bot{background:#241C4D;color:#EFEAFF}
+body.theme-midnight .ai-chip{background:#171233;border-color:#3A2E6E;color:#EFEAFF}
 </style>
 </head>
 <body>
 <div id="app" class="app"></div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <script>window.HAMSA_CONFIG = {"appName":"همسة","supabaseUrl":"https://nhwxyyqwpvpimobqpmaa.supabase.co","supabaseAnonKey":"sb_publishable_B0_HFSZiJOO9bxDJj5LBeg_qfJTHk7j","publicBase":"https://hamsaapp.duckdns.org","vapidPublic":"BJqC2hdiZAJ9OjqtnS-BRUBb1t7dKmKjKP-yNqoUiBB3aapJLKWDHVKR1M0z_YIcTaAgSv9kkVJtX_q-TvRAxLU"};</script>
-<script>/* بنك أسئلة اختبار الصداقة */
+<script>/* ---------- مساعد همسة: مساعد مكتوب، بيجاوب من ملف المعرفة ده بس ---------- */
+const AI_KB = [
+  { id:'link', t:'لينك صفحتي', k:['لينك','رابط','لينكي','الصفحه','صفحتي','ابعت اللينك','اجيب اللينك'],
+    a: () => 'لينك صفحتك موجود في «حسابي» تحت اسمك: اضغط «نسخ» أو «شارك». أي حد يفتحه يقدر يبعتلك رسالة من غير اسم، ومش محتاج حساب.',
+    acts: [{ l:'افتح حسابي', r:'#/me' }] },
+  { id:'anon', t:'الرسايل المجهولة', k:['صارحني','مجهول','مجهوله','من غير اسم','رسايل مجهوله','بعت رساله','مش عارف مين'],
+    a: () => 'همسة بتخلي أي حد يفتح لينك صفحتك ويبعتلك اللي في نفسه من غير اسم، ومش بيوصلك مين بعت. تقدر ترد عليها من «رسايلي».',
+    acts: [{ l:'افتح رسايلي', r:'#/inbox' }] },
+  { id:'start', t:'أبدأ منين', k:['ابدا','ابدأ','ازاي استخدم','جديد','اول مره','مبتدئ'],
+    a: () => 'ابدأ بخطوتين: انسخ لينك صفحتك من «حسابي» وابعته لأصحابك على واتساب أو ستوري، وبعدها هتلاقي رسايلهم في «رسايلي».',
+    acts: [{ l:'حسابي', r:'#/me' }, { l:'رسايلي', r:'#/inbox' }] },
+  { id:'tests', t:'اختبار الصداقة', k:['اختبار','اختبارات','صداقه','امتحان','كويز','كويز'],
+    a: () => 'اختبار الصداقة: بتعمل اختبار من «اختبارات»، تبعته لأصحابك، وكل واحد يجاوب، وإنت تشوف نتيجته معاك. في كمان اختبار للأهل والشلة.',
+    acts: [{ l:'افتح الاختبارات', r:'#/tests' }, { l:'اعمل اختبار جديد', r:'#/tests/new' }] },
+  { id:'couples', t:'المرتبطين', k:['مرتبطين','جوز','مراتي','خطيبي','خطيبتي','علاقه','حب','ارتباط'],
+    a: () => 'قسم «المرتبطين» للاتنين اللي مرتبطين: تجاوبوا على أسئلة عن علاقتكم وتشوفوا كل واحد فاهم التاني قد إيه.',
+    acts: [{ l:'افتح المرتبطين', r:'#/couples' }] },
+  { id:'group_new', t:'أعمل جروب', k:['اعمل جروب','جروب جديد','مجموعه جديده','شله','اعمل مجموعه'],
+    a: () => 'تعمل جروب من «شات» ← علامة + ← «جروب جديد». بعد كده تشارك لينك الدعوة مع اللي تحبهم، وتقدر تعيّن أدمن وتطرد أعضاء.',
+    acts: [{ l:'افتح الشات', r:'#/chat' }, { l:'جروب جديد', r:'#/g/new' }] },
+  { id:'group_join', t:'الدخول لجروب', k:['انضم','ادخل جروب','لينك الجروب','لينك دعوه','كود الدعوه','انفايت'],
+    a: () => 'لو حد بعتلك لينك جروب، افتحه وهتدخل على طول (لو الجروب مش مقفول). لو الجروب مقفول، صاحبه بس اللي يقدر يضيفك.',
+    acts: [{ l:'شاتاتي', r:'#/chat' }] },
+  { id:'group_leave', t:'الخروج من جروب', k:['اخرج من الجروب','الغي الجروب','الغاء الجروب','اخرج من المجموعه','خروج من المجموعه','اسيب الجروب','امسح الجروب','حذف المجموعه','حذف جروب'],
+    a: () => 'تقدر تخرج من أي جروب من معلومات الجروب ← «خروج من المجموعة». ولو إنت صاحب الجروب، بنسألك تحب تحذفه خالص ولا تسيبه.',
+    acts: [{ l:'شاتاتي', r:'#/chat' }] },
+  { id:'chat', t:'الشات', k:['شات','دردشه','رسايل','كلام','محادثه'],
+    a: () => 'الشات في تاب «شات»: اكتب @اليوزرنيم عشان تبدأ كلام مع حد، أو افتح جروب. رسايلك بتوصل على طول.',
+    acts: [{ l:'افتح الشات', r:'#/chat' }] },
+  { id:'delete', t:'حذف رسالة', k:['احذف رساله','حذف','مسح رساله','شيل الرساله','حذف عند الكل'],
+    a: () => 'على أي رسالة: زر «⋯» أو ضغطة مطولة → «حذف عندي» تشيلها من عندك بس، و«حذف عند الكل» تشيلها للطرف التاني كمان — ودي للرسايل اللي إنت بعتها بس.',
+    acts: [{ l:'رسايلي', r:'#/inbox' }] },
+  { id:'report', t:'الإبلاغ والحجب', k:['بلغ','بلاغ','ابلغ','حظر','احظر','مضايق','بيضايقني','شتيمه'],
+    a: () => 'لو حد بعتلك حاجة وحشة: اضغط «بلّغ» على الرسالة، وتقدر كمان تحظر الجهاز اللي بعتها منه. البلاغات بتراجعها الإدارة.',
+    acts: [{ l:'الإبلاغات والحجب', r:'#/safety' }] },
+  { id:'bag', t:'الحقيبة', k:['حقيبه','شنطه','مقتنيات','ارقامي','الجوايز'],
+    a: () => 'الحقيبة فيها كل اللي معاك: الألقاب، إطارات الصورة، إطارات الاسم، ولون اليوزرنيم. تختار اللي يعجبك ويلبس على طول.',
+    acts: [{ l:'افتح الحقيبة', r:'#/bag' }] },
+  { id:'frames', t:'الإطارات', k:['اطار','اطارات','برواز','فريم','ايطار'],
+    a: () => 'الإطارات حاجتين: إطار حوالين صورتك، وإطار حوالين اسمك. تلبسهم من «الحقيبة» وبيظهروا في البروفايل والشات والجروبات.',
+    acts: [{ l:'افتح الحقيبة', r:'#/bag' }] },
+  { id:'titles', t:'الألقاب', k:['لقب','القاب','شيب','بادج','توثيق','موثق','علامه'],
+    a: () => 'الألقاب بتفتح مع الوقت: عدد الرسايل اللي توصلك، ومدة وجودك في همسة، والباقة. تلبس اللقب من «الحقيبة» وبيظهر جنب اسمك.',
+    acts: [{ l:'افتح الحقيبة', r:'#/bag' }] },
+  { id:'plans', t:'الباقات والأسعار', k:['باقه','باقات','اشتراك','سعر','اسعار','فلوس','بكام','ادفع','برو','بريميوم'],
+    a: () => 'الباقات: ' + PLANS.map(p => p.label + ' ' + p.price + ' جنيه').join(' · ') + '. كل باقة بتتجدد كل 30 يوم، والاشتراك بيتم بالواتساب — مفيش دفع جوه التطبيق.',
+    acts: [{ l:'افتح الباقات', r:'#/subscribe' }] },
+  { id:'limits', t:'حدود الرسايل', k:['حد','حروف','طول الرساله','كام حرف','ليموت'],
+    a: () => 'طول الرسالة حسب باقتك: مجاني ' + TIER_MAX.free + ' حرف، فضي ' + TIER_MAX.silver + '، ذهبي ' + TIER_MAX.gold + '، بلاتيني ' + TIER_MAX.platinum + '.',
+    acts: [{ l:'الباقات', r:'#/subscribe' }] },
+  { id:'privacy', t:'الخصوصية', k:['خصوصيه','خاص','مين يشوف','قوايمي','اصدقائي','متابعين','بلوك'],
+    a: () => 'من «حسابي» تقدر تتحكم إذا كان الناس تشوف قوائم أصدقائك ومتابعينك. رسايل همسة نفسها مجهولة دايمًا — مفيش حد بيعرف مين بعت.',
+    acts: [{ l:'افتح حسابي', r:'#/me' }] },
+  { id:'install', t:'تنزيل التطبيق', k:['انزل','تنزيل','تطبيق','موبايل','شاشه','ابلكيشن','apk','اندرويد'],
+    a: () => 'همسة بتشتغل من المتصفح. عشان تحطها على شاشة موبايلك: من Chrome اختار «إضافة إلى الشاشة الرئيسية»، ومن Safari «إضافة إلى الشاشة الرئيسية».',
+    acts: [] },
+  { id:'notif', t:'الإشعارات', k:['اشعار','اشعارات','نوتفيكيشن','جرس','مش بيوصلني'],
+    a: () => 'الإشعارات بتظهر في الجرس في التطبيق. لو عايز إشعارات على الموبايل، لازم تسمح للمتصفح بالإشعارات من إعدادات الموقع.',
+    acts: [{ l:'الإشعارات', r:'#/notifications' }] },
+  { id:'status', t:'الستوري', k:['ستوري','ستوريهات','حاله','حالات'],
+    a: () => 'الستوري بتفضل 24 ساعة وبعدها بتختفي لوحدها. تنزّل ستوري من «حسابي» أو من صفحتك.',
+    acts: [{ l:'الستوري', r:'#/statuses' }] },
+  { id:'wall', t:'الحائط', k:['حيط','حائط','wall','رسايل الكل'],
+    a: () => '«الحائط» بيوريك أحدث الرسايل اللي الناس كتبتها للتانيين — من غير أسماء.',
+    acts: [{ l:'افتح الحائط', r:'#/wall' }] },
+  { id:'search', t:'البحث', k:['بحث','ادور','الاقي حد','يوزرنيم','اسم حد'],
+    a: () => 'من «بحث» تقدر تدوّر على أي حد بالاسم أو @اليوزرنيم وتفتح صفحته.',
+    acts: [{ l:'افتح البحث', r:'#/search' }] },
+  { id:'recover', t:'استرجاع الحساب', k:['نسيت','استرجع','رجوع الحساب','باسورد','كلمه السر','مش قادر ادخل'],
+    a: () => 'لو نسيت كلمة السر، من صفحة الدخول اضغط «نسيت كلمة السر» وهنبعتلك كود على رقمك.',
+    acts: [{ l:'استرجاع الحساب', r:'#/recover' }] },
+  { id:'guest', t:'من غير حساب', k:['من غير حساب','بدون حساب','زائر','مش عايز اسجل','تسجيل'],
+    a: () => 'تقدر تبعت رسالة لأي حد من غير حساب، لكن عشان تستقبل رسايل وتعمل اختبارات وجروبات، محتاج حساب — بياخد دقيقة.',
+    acts: [{ l:'اعمل حساب', r:'#/join' }, { l:'دخول', r:'#/login' }] },
+  { id:'about', t:'همسة إيه', k:['همسه','ايه همسه','التطبيق ده','مين عامل','عن التطبيق'],
+    a: () => 'همسة تطبيق مصري: تبعت اللي في نفسك من غير اسم، وتعمل اختبارات لصحابك، وجروبات وشات. كل حاجة من المتصفح من غير تحميل.',
+    acts: [{ l:'عن همسة', r:'#/about' }] },
+  { id:'admin', t:'لوحة الإدارة', k:['اداره','ادمن','لوحه','صلاحيات'],
+    a: () => 'لوحة الإدارة بتظهر لفريق همسة بس، وبيعرضوا فيها البلاغات والشكاوي. لو إنت مش من الفريق مش هتلاقيها في حسابك.',
+    acts: [] }
+];
+function aiNorm(s){
+  return String(s || '').toLowerCase()
+    .replace(/[\u064B-\u0652\u0670\u0640]/g, '')
+    .replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي')
+    .replace(/[^\u0621-\u064Aa-z0-9\s@]/g, ' ')
+    .replace(/\s+/g, ' ').trim();
+}
+function aiScore(entry, q){
+  let best = 0;
+  (entry.k || []).forEach(k => {
+    const nk = aiNorm(k); if (!nk) return;
+    let sc = 0;
+    if (q.indexOf(nk) >= 0) sc = 2 + nk.split(' ').length * 0.6;
+    else {
+      const toks = nk.split(' ').filter(t => t.length > 2);
+      if (!toks.length) return;
+      let hit = 0; toks.forEach(t => { if (q.indexOf(t) >= 0) hit++; });
+      if (hit === toks.length) sc = 1.8;
+      else if (hit > 0) sc = 0.45 * hit - 0.35;
+    }
+    if (sc > 0) sc += nk.length * 0.02;
+    if (sc > best) best = sc;
+  });
+  return best;
+}
+const AI = {
+  kb: AI_KB,
+  norm: aiNorm,
+  topics(){ return AI_KB.map(e => ({ id: e.id, t: e.t })); },
+  ask(text){
+    const q = aiNorm(text);
+    if (!q) return { answer: 'اكتب سؤالك وأنا أجاوبك عن همسة.', acts: [], chips: ['لينك صفحتي', 'الباقات والأسعار', 'أعمل جروب'] };
+    let best = null, bs = 0;
+    AI_KB.forEach(e => { const s = aiScore(e, q); if (s > bs) { bs = s; best = e; } });
+    if (!best || bs < 1.5) {
+      return {
+        answer: 'مش متأكد إني فهمت. أنا مساعد همسة وبساعد في حاجات التطبيق نفسه — زي اللينك، الرسايل، الاختبارات، الجروبات، الباقات، والإطارات.',
+        acts: [], chips: ['إزاي أجيب اللينك بتاعي؟', 'الباقات والأسعار', 'إزاي أعمل جروب؟'], unknown: true
+      };
+    }
+    let answer = '';
+    try { answer = best.a(); } catch (e) { answer = 'مش قادر أجاوب على ده دلوقتي.'; }
+    return { answer: answer, acts: best.acts || [], chips: AI_KB.filter(e => e.id !== best.id).slice(0, 3).map(e => e.t) };
+  }
+};
+window.AI = AI;
+
+;
+/* بنك أسئلة اختبار الصداقة */
 window.HAMSA_QUESTIONS = [
   { q: "لو صحابي اتأخروا عليّا نص ساعة، بعمل إيه؟", options: ["أستنى وأضحك عادي", "أزعل وأقولهم بصراحة", "أمشي وأسيبهم", "أقعد أتريق عليهم طول اليوم"] },
   { q: "أكتر حاجة بتعصبني في الناس؟", options: ["الكذب", "التبطيل والمواعيد", "الكلام من ورا الضهر", "اللي بيتكلم ومش بيسمع"] },
@@ -2237,7 +2385,9 @@ function nav(active){
 
 /* ---------- shared blocks ---------- */
 function topbar(right){
-  return '<div class="topbar"><div class="brand"><span class="dot">' + IC.chat + '</span>' + esc(APP.name) + '</div><div class="spacer"></div>' + (right || '') + '</div>';
+  return '<div class="topbar"><div class="brand"><span class="dot">' + IC.chat + '</span>' + esc(APP.name) + '</div>' +
+    '<button class="icon-btn ai-btn" onclick="A.aiOpen()" aria-label="مساعد همسة" title="مساعد همسة">✦</button>' +
+    '<div class="spacer"></div>' + (right || '') + '</div>';
 }
 function linkCard(url){
   return '<div class="linkbox"><div class="url">' + esc(url) + '</div>' +
@@ -4093,6 +4243,71 @@ const A = {
     try { await api.groupReport(S.ginfo.id, kind, null); S.grep = false; toast('وصل البلاغ، شكرًا'); render(); }
     catch(e){ toast(e.message || 'مش عارفين نبلّغ'); }
   },
+  aiOpen(){
+    if (document.getElementById('aisheet')) return;
+    const box = document.createElement('div');
+    box.id = 'aisheet'; box.className = 'ai-back';
+    box.innerHTML = '<div class="ai-card">' +
+      '<div class="ai-head"><b>مساعد همسة ✦</b><button class="icon-btn" onclick="A.aiClose()" aria-label="اقفل">✕</button></div>' +
+      '<div class="ai-log" id="aiLog"></div>' +
+      '<div class="ai-chips" id="aiChips"></div>' +
+      '<form class="ai-form" onsubmit="return A.aiSubmit(event)">' +
+        '<input class="input" name="q" placeholder="اسألني عن همسة…" autocomplete="off" maxlength="200">' +
+        '<button class="btn" type="submit">اسأل</button></form>' +
+      '</div>';
+    document.body.appendChild(box);
+    A.aiBot('أهلاً! أنا مساعد همسة. اسألني عن أي حاجة جوه التطبيق — اللينك، الرسايل، الاختبارات، الجروبات، الباقات — وأنا أجاوبك وأوديك على المكان على طول.', [],
+      ['إزاي أجيب اللينك بتاعي؟', 'الباقات والأسعار', 'إزاي أعمل جروب؟']);
+  },
+  aiClose(){ const b = document.getElementById('aisheet'); if (b) b.remove(); },
+  aiBubble(text, mine){
+    const log = document.getElementById('aiLog'); if (!log) return null;
+    const d = document.createElement('div');
+    d.className = 'ai-msg ' + (mine ? 'me' : 'bot');
+    d.textContent = text;
+    log.appendChild(d); log.scrollTop = log.scrollHeight;
+    return d;
+  },
+  aiBot(text, acts, chips){
+    const d = A.aiBubble(text, false);
+    if (d && acts && acts.length) {
+      const row = document.createElement('div'); row.className = 'ai-acts';
+      acts.forEach(x => {
+        const b = document.createElement('button');
+        b.className = 'btn small'; b.textContent = x.l;
+        b.onclick = function(){ A.aiClose(); A.go(x.r); };
+        row.appendChild(b);
+      });
+      d.appendChild(row);
+      const log = document.getElementById('aiLog'); log.scrollTop = log.scrollHeight;
+    }
+    const box = document.getElementById('aiChips');
+    if (box) {
+      box.innerHTML = '';
+      (chips || []).forEach(c => {
+        const b = document.createElement('button');
+        b.className = 'ai-chip'; b.textContent = c;
+        b.onclick = function(){ A.aiAsk(c); };
+        box.appendChild(b);
+      });
+    }
+  },
+  aiAsk(q){
+    A.aiBubble(q, true);
+    let res;
+    try { res = (window.AI && AI.ask) ? AI.ask(q) : { answer: 'المساعد مش متاح دلوقتي.', acts: [], chips: [] }; }
+    catch(e){ res = { answer: 'حصلت مشكلة، جرّب تاني.', acts: [], chips: [] }; }
+    setTimeout(function(){ A.aiBot(res.answer, res.acts, res.chips); }, 120);
+  },
+  aiSubmit(ev){
+    ev.preventDefault();
+    const inp = ev.target.q;
+    const q = (inp.value || '').trim();
+    if (!q) return false;
+    inp.value = '';
+    A.aiAsk(q);
+    return false;
+  },
   gCopy(){
     if (!S.ginfo) return;
     copyText('https://hamsaapp.duckdns.org/#/join-group/' + S.ginfo.invite_code);
@@ -4314,6 +4529,6 @@ window.A = A;
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxxwyu1a';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxyiqv54';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
 </body>
 </html>
