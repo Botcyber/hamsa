@@ -809,13 +809,17 @@ body.ai-open .app{overscroll-behavior:contain}
 .ch-lock{background:#FFF7EC;border:1px solid #F3DFC0;border-radius:14px;padding:12px;font-size:12.5px;line-height:1.7;color:#7A5A22;text-align:start}
 body.theme-midnight .ch-lock{background:#2A2418;border-color:#4A3C22;color:#E8D6AE}
 .ch-vs .me{color:var(--brand)}
+
+.spec-title{font-size:12px;font-weight:800;color:var(--ink-3);margin:10px 0 4px}
+.perks.specs li{color:var(--ink-2)}
+.perks.specs li b{color:var(--ink)}
 </style>
 </head>
 <body>
 <div id="app" class="app"></div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <script>window.HAMSA_CONFIG = {"appName":"همسة","supabaseUrl":"https://nhwxyyqwpvpimobqpmaa.supabase.co","supabaseAnonKey":"sb_publishable_B0_HFSZiJOO9bxDJj5LBeg_qfJTHk7j","publicBase":"https://hamsaapp.duckdns.org","vapidPublic":"BJqC2hdiZAJ9OjqtnS-BRUBb1t7dKmKjKP-yNqoUiBB3aapJLKWDHVKR1M0z_YIcTaAgSv9kkVJtX_q-TvRAxLU"};</script>
-<script>window.HAMSA_FACTS={"titles":{"msg_10":{"label":"مشهور","how":"١٠ حسابات"},"msg_100":{"label":"نجم","how":"100 رسالة"},"msg_500":{"label":"أسطورة","how":"500 رسالة"},"age_6m":{"label":"معانا ٦ شهور","how":"٦ شهور"},"age_1y":{"label":"سنة معانا","how":"سنة"},"age_2y":{"label":"سنتين معانا","how":"سنتين"},"age_5y":{"label":"خمس سنين","how":"٥ سنين"},"tier_silver":{"label":"فضي","how":"باقة فضية"},"tier_gold":{"label":"ذهبي","how":"باقة ذهبية"},"tier_plat":{"label":"بلاتيني","how":"باقة بلاتينية"},"y2027":{"label":"٢٠٢٧","how":"تدخل في ٢٠٢٧"}},"colors":{"uc_a":{"label":"بنفسجي"},"uc_b":{"label":"وردي"},"uc_c":{"label":"تركواز"},"uc_d":{"label":"ذهبي"},"uc_e":{"label":"أسود"}},"photoFrames":13,"nameFrames":8,"frameHow":{"pf_1":"جايزة خاصة","pf_2":"جايزة خاصة","pf_3":"جايزة خاصة","pf_4":"جايزة خاصة","pf_5":"جايزة خاصة","pf_6":"جايزة خاصة","pf_7":"جايزة خاصة","pf_8":"جايزة خاصة","pf_9":"جايزة خاصة","pf_10":"جايزة خاصة","pf_11":"جايزة خاصة","pf_12":"جايزة خاصة","pf_13":"جايزة خاصة","nf_1":"جايزة خاصة","nf_2":"جايزة خاصة","nf_3":"جايزة خاصة","nf_4":"جايزة خاصة","nf_5":"جايزة خاصة","nf_6":"جايزة خاصة","nf_7":"جايزة خاصة","nf_8":"جايزة خاصة","uc_a":"بالباقة الفضية","uc_b":"بالباقة الذهبية","uc_c":"بالباقة الذهبية","uc_d":"بالباقة البلاتينية","uc_e":"بالباقة البلاتينية"},"themes":[{"id":"default","label":"الأساسي"},{"id":"rose","label":"وردي"},{"id":"mint","label":"نعناعي"},{"id":"sand","label":"رملي"},{"id":"midnight","label":"ليلي"}],"tierMax":{"free":500,"silver":800,"gold":1200,"platinum":2000},"tiers":{"free":{"label":"مجاني"},"silver":{"label":"فضي"},"gold":{"label":"ذهبي"},"platinum":{"label":"بلاتيني"}},"labels":{"bag":"حقيبتك","bagTitle":"حقيبتك","leaveGroup":"خروج من المجموعة","leaveReport":"خروج وبلاغ","addMembers":"ضيف أعضاء","newInvite":"لينك جديد","kick":"طرد","reportGroup":"بلّغ عن المجموعة","statusFrom":"تنزيل ستوري","publishMsg":"انشرها في صفحتك","forgot":"نسيت كلمة السر؟","recoveryCode":"كود الاستعادة","sendAnon":"ابعت من غير اسم","wallOptIn":"اوافق تظهر رسالتي في حائط همسة","delQuiz":"امسح الاختبار","delCouple":"امسح الدعوة","perks":"مزايا باقتك","removeItem":"شيله","removeTitle":"شيل اللقب","subscribeBtn":"اشتراك","editBtn":"تعديل بياناتك","feedback":"للاقتراحات والشكاوي","privacyToggle":"اسمح للناس تشوف قوائمي","reports":"الإبلاغات والحجب","wall":"حائط همسة","story":"الستوري","blocked":"أجهزة محظورة","loginBtn":"دخول","joinBtn":"اعمل حسابك"},"limits":{"statusMax":20,"notifDays":7,"imageMaxMB":8}};
+<script>window.HAMSA_FACTS={"titles":{"msg_10":{"label":"مشهور","how":"١٠ حسابات"},"msg_100":{"label":"نجم","how":"100 رسالة"},"msg_500":{"label":"أسطورة","how":"500 رسالة"},"age_6m":{"label":"معانا ٦ شهور","how":"٦ شهور"},"age_1y":{"label":"سنة معانا","how":"سنة"},"age_2y":{"label":"سنتين معانا","how":"سنتين"},"age_5y":{"label":"خمس سنين","how":"٥ سنين"},"tier_silver":{"label":"فضي","how":"باقة فضية"},"tier_gold":{"label":"ذهبي","how":"باقة ذهبية"},"tier_plat":{"label":"بلاتيني","how":"باقة بلاتينية"},"y2027":{"label":"٢٠٢٧","how":"تدخل في ٢٠٢٧"}},"colors":{"uc_a":{"label":"بنفسجي"},"uc_b":{"label":"وردي"},"uc_c":{"label":"تركواز"},"uc_d":{"label":"ذهبي"},"uc_e":{"label":"أسود"}},"photoFrames":13,"nameFrames":8,"frameHow":{"pf_1":"جايزة خاصة","pf_2":"جايزة خاصة","pf_3":"جايزة خاصة","pf_4":"جايزة خاصة","pf_5":"جايزة خاصة","pf_6":"جايزة خاصة","pf_7":"جايزة خاصة","pf_8":"جايزة خاصة","pf_9":"جايزة خاصة","pf_10":"جايزة خاصة","pf_11":"جايزة خاصة","pf_12":"جايزة خاصة","pf_13":"جايزة خاصة","nf_1":"جايزة خاصة","nf_2":"جايزة خاصة","nf_3":"جايزة خاصة","nf_4":"جايزة خاصة","nf_5":"جايزة خاصة","nf_6":"جايزة خاصة","nf_7":"جايزة خاصة","nf_8":"جايزة خاصة","uc_a":"بالباقة الفضية","uc_b":"بالباقة الذهبية","uc_c":"بالباقة الذهبية","uc_d":"بالباقة البلاتينية","uc_e":"بالباقة البلاتينية"},"themes":[{"id":"default","label":"الأساسي"},{"id":"rose","label":"وردي"},{"id":"mint","label":"نعناعي"},{"id":"sand","label":"رملي"},{"id":"midnight","label":"ليلي"}],"tierMax":{"free":500,"silver":800,"gold":1200,"platinum":2000},"grpMax":{"free":1,"silver":3,"gold":4,"platinum":10},"tiers":{"free":{"label":"مجاني"},"silver":{"label":"فضي"},"gold":{"label":"ذهبي"},"platinum":{"label":"بلاتيني"}},"labels":{"bag":"حقيبتك","bagTitle":"حقيبتك","leaveGroup":"خروج من المجموعة","leaveReport":"خروج وبلاغ","addMembers":"ضيف أعضاء","newInvite":"لينك جديد","kick":"طرد","reportGroup":"بلّغ عن المجموعة","statusFrom":"تنزيل ستوري","publishMsg":"انشرها في صفحتك","forgot":"نسيت كلمة السر؟","recoveryCode":"كود الاستعادة","sendAnon":"ابعت من غير اسم","wallOptIn":"اوافق تظهر رسالتي في حائط همسة","delQuiz":"امسح الاختبار","delCouple":"امسح الدعوة","perks":"مزايا باقتك","removeItem":"شيله","removeTitle":"شيل اللقب","subscribeBtn":"اشتراك","editBtn":"تعديل بياناتك","feedback":"للاقتراحات والشكاوي","privacyToggle":"اسمح للناس تشوف قوائمي","reports":"الإبلاغات والحجب","wall":"حائط همسة","story":"الستوري","blocked":"أجهزة محظورة","loginBtn":"دخول","joinBtn":"اعمل حسابك"},"limits":{"statusMax":20,"notifDays":7,"imageMaxMB":8}};
 /* ---------- مساعد همسة: مساعد مكتوب، بيجاوب من ملف المعرفة ده بس ---------- */
 const AI_KB = [
   { id:'start', t:'أبدأ منين', r:{l:'افتح حسابي',u:'#/me'},
@@ -1333,7 +1337,11 @@ const AI = {
         L.push('اللي بتاخده معاها:');
         (pl.perks || []).forEach(function(x){ L.push('• ' + x); });
       }
-      if (T[id]) { L.push(''); L.push('يعني رسايل لحد ' + T[id] + ' حرف.'); }
+      if ((pl.specs || []).length) {
+        L.push('');
+        L.push('المواصفات:');
+        (pl.specs || []).forEach(function(r){ L.push('• ' + r.k + ': ' + r.v); });
+      } else if (T[id]) { L.push(''); L.push('يعني رسايل لحد ' + T[id] + ' حرف.'); }
       L.push('');
       L.push('عايز تشترك؟ من «الباقات» دوس «اشتراك» جنب الباقة، وهيفتح واتساب برسالة جاهزة تبعتها وهنفعّلها.');
       return L.join('\n');
@@ -2895,6 +2903,8 @@ const TIERS = {
 };
 const TIER_ORDER = ['free', 'silver', 'gold', 'platinum'];
 const TIER_MAX = { free: 500, silver: 800, gold: 1200, platinum: 2000 };
+const GRP_MAX = { free: 1, silver: 3, gold: 4, platinum: 10 };
+const GRP_MEMBERS_TIERS = ['gold', 'platinum'];
 const TITLES = {
   msg_10:     { label: 'مشهور',        how: '١٠ حسابات',  cls: 'tt-1' },
   msg_100:    { label: 'نجم',          how: '100 رسالة',  cls: 'tt-2' },
@@ -2980,29 +2990,59 @@ const SOCIAL_ROWS = [
   { label: 'قناة الواتساب', icon: '💬', url: 'https://whatsapp.com/channel/0029Vb9CpGqEawdmey6Evp2J' }
 ];
 const SUB_WA = '201270401031';
+const PLAN_LIMITS = {
+  free:     { chars: TIER_MAX.free,     groups: GRP_MAX.free,     chQ: 20, chP: 2, members: false },
+  silver:   { chars: TIER_MAX.silver,   groups: GRP_MAX.silver,   chQ: 50, chP: 5, members: false },
+  gold:     { chars: TIER_MAX.gold,     groups: GRP_MAX.gold,     chQ: 50, chP: 5, members: true },
+  platinum: { chars: TIER_MAX.platinum, groups: GRP_MAX.platinum, chQ: 50, chP: 5, members: true }
+};
+// المواصفات والمميزات بيتولدوا من نفس الأرقام، مفيش نص مكتوب مرتين
+function planSpecs(id){
+  const l = PLAN_LIMITS[id] || PLAN_LIMITS.free;
+  return [
+    { k: 'حد الرسالة', v: l.chars + ' حرف' },
+    { k: 'عدد الجروبات', v: l.groups === 1 ? 'جروب واحد' : l.groups + ' جروبات' },
+    { k: 'التحدي', v: l.chQ + ' سؤال · ' + l.chP + ' لاعبين' },
+    { k: 'قائمة الأعضاء في الجروب', v: l.members ? 'الأسماء ظاهرة' : 'العدد بس' }
+  ];
+}
+const PLAN_ORDER = ['free', 'silver', 'gold', 'platinum'];
+function planPerks(id){
+  const l = PLAN_LIMITS[id] || PLAN_LIMITS.free;
+  const pi = Math.max(0, PLAN_ORDER.indexOf(id));
+  const b = PLAN_LIMITS[PLAN_ORDER[Math.max(0, pi - 1)]] || PLAN_LIMITS.free;
+  const notes = (PLANS.filter(function(x){ return x.id === id; })[0] || {}).notes || [];
+  const out = notes.slice();
+  if (l.chars > b.chars) out.push('رسايل لحد ' + l.chars + ' حرف بدل ' + b.chars);
+  if (l.groups > b.groups) out.push((l.groups === 1 ? 'جروب واحد' : l.groups + ' جروبات') + ' بدل ' + (b.groups === 1 ? 'جروب واحد' : b.groups + ' جروبات'));
+  if (l.chQ > b.chQ || l.chP > b.chP) {
+    const bits = [];
+    if (l.chQ > b.chQ) bits.push('تحدي من ' + (b.chQ + 1) + ' لـ ' + l.chQ + ' سؤال بدل ' + b.chQ);
+    if (l.chP > b.chP) bits.push('تحدي لحد ' + l.chP + ' لاعبين بدل ' + b.chP);
+    out.push(bits.join(' و'));
+  }
+  if (l.members && !b.members) out.push('تشوف مين الأعضاء في الجروبات (مش العدد بس)');
+  return out;
+}
 const PLANS = [
-  { id: 'silver', label: 'الباقة الفضية', price: 50, perks: [
+  { id: 'silver', label: 'الباقة الفضية', price: 50, notes: [
     'اسم «همسة» يتشال من صفحتك',
-    'رسايل لحد 800 حرف بدل 500',
     'ثيمات ألوان لصفحتك',
-    'لقب «فضي» في حقيبتك',
-    'تحدي لحد ٥ لاعبين بدل ٢',
-    'تحدي من ٢١ لـ ٥٠ سؤال بدل ٢٠'
+    'لقب «فضي» في حقيبتك'
   ] },
-  { id: 'gold', label: 'الباقة الذهبية', price: 150, perks: [
+  { id: 'gold', label: 'الباقة الذهبية', price: 150, notes: [
     'كل مزايا الباقة الفضية',
     'لينك صفحتك باسمك انت بدل الاسم التلقائي',
-    'رسايل لحد 1200 حرف',
     'لقب «ذهبي» في حقيبتك'
   ] },
-  { id: 'platinum', label: 'الباقة البلاتينية', price: 300, perks: [
+  { id: 'platinum', label: 'الباقة البلاتينية', price: 300, notes: [
     'كل مزايا الباقة الذهبية',
-    'رسايل لحد 2000 حرف',
     'ألقاب وإطارات مميزة في حقيبتك',
     'أولوية في المسابقات والجوائز',
     'لقب «بلاتيني» في حقيبتك'
   ] }
 ];
+PLANS.forEach(function(p){ p.perks = planPerks(p.id); p.specs = planSpecs(p.id); });
 const SOC_LABELS = { friends: 'الأصدقاء', followers: 'متابعين', following: 'بيتابع' };
 function socStats(soc, username, canSee){
   const cell = (key, label, val) => {
@@ -3795,7 +3835,7 @@ async function viewGroupInfo(id){
     '<div class="card" style="text-align:center">' + groupAvatar(g, 'avatar lg') +
       '<h2 class="gtitle" style="margin:10px 0 2px">' + esc(g.name) + (g.verified ? vBadge({verified:true}) : '') + '</h2>' +
       (g.description ? '<p class="gdesc">' + esc(g.description) + '</p>' : '') +
-      '<div class="sub">' + (g.members || []).length + ' عضو</div></div>' +
+      '<div class="sub">' + (g.member_count || (g.members || []).length) + ' عضو</div></div>' +
     (g.locked
       ? (g.my_role === 'owner'
           ? '<div class="card"><h3>الدخول</h3><p class="muted" style="margin:0">الجروب ده مقفول: مفيش لينك دعوة ومحدش يقدر يدخل. الأعضاء اللي جواه بس هما اللي بيشوفوه.</p></div>'
@@ -3809,7 +3849,11 @@ async function viewGroupInfo(id){
       THEMES.map(t => '<button class="chip ' + ((g.theme || 'default') === t.id ? 'on' : '') + '" onclick="A.gTheme(\'' + t.id + '\')">' + t.label + '</button>').join('') +
       '</div></div>' : '') +
     '<div class="card"><h3>الأعضاء</h3>' +
-      (g.members || []).map(m =>
+      (g.members_locked
+        ? '<div class="ch-lock" style="margin:0 0 10px">🔒 إنت شايف عدد الأعضاء بس (' + (g.member_count || 0) + ' عضو). إنك تشوف مين الأعضاء بيفتح مع الباقة الذهبية أو البلاتينية.' +
+          '<button class="btn small ghost" style="margin-top:8px" onclick="A.go(\'#/subscribe\')">شوف الباقات</button></div>'
+        : '') +
+      (g.members_locked ? [] : (g.members || [])).map(m =>
         '<div class="row" style="border:0;padding:8px 0">' +
           '<a href="#/u/' + encodeURIComponent(m.username) + '" style="display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit;flex:1;min-width:0" onclick="event.stopPropagation()">' +
           chatAvatar(m) +
@@ -3820,7 +3864,7 @@ async function viewGroupInfo(id){
             (g.my_role === 'owner' && m.role === 'admin' ? '<button class="btn small ghost" onclick="A.gRole(\'' + esc(m.username) + '\',\'member\')">شيل الأدمن</button>' : '') +
             ((g.is_admin && !(m.role === 'admin' && g.my_role !== 'owner')) ? '<button class="del" onclick="A.gRemove(\'' + esc(m.username) + '\')">طرد</button>' : '')) +
         '</div>').join('') +
-      '<button class="btn ghost" style="margin-top:12px" onclick="A.gAddOpen()">ضيف أعضاء</button>' +
+      (g.is_admin ? '<button class="btn ghost" style="margin-top:12px" onclick="A.gAddOpen()">ضيف أعضاء</button>' : '') +
       (S.gAdd ? '<div style="margin-top:10px"><input class="input" id="gAddUser" placeholder="@اليوزرنيم" dir="ltr">' +
         '<button class="btn small" style="margin-top:8px" onclick="A.gAdd()">ضيف</button></div>' : '') +
     '</div>' +
@@ -3945,7 +3989,10 @@ function viewSubscribe(){
     PLANS.map(pl =>
       '<div class="card"><h3 style="margin-bottom:2px">' + pl.label + ' · ' + pl.price + ' جنيه</h3>' +
       '<div class="muted" style="font-size:12px;margin-bottom:6px">كل 30 يوم</div>' +
+      '<div class="spec-title">المميزات</div>' +
       '<ul class="perks">' + pl.perks.map(x => '<li>' + x + '</li>').join('') + '</ul>' +
+      '<div class="spec-title">المواصفات</div>' +
+      '<ul class="perks specs">' + pl.specs.map(r => '<li><b>' + r.k + ':</b> ' + r.v + '</li>').join('') + '</ul>' +
       '<button class="btn" onclick="A.planPick(\'' + pl.id + '\')">اشتراك</button></div>').join('') +
     '<p class="center muted" style="margin-top:6px;font-size:12px">هيفتح واتساب برسالة فيها الباقة اللي اخترتها، ابعت الرسالة وهنكمل معاك.</p>' +
     '</div>';
@@ -5588,6 +5635,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxypba2s';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxys8sjs';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
 </body>
 </html>
