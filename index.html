@@ -2862,8 +2862,13 @@ class SupabaseAPI {
     const d = await this._req('/rest/v1/rpc/my_quizzes', { method: 'POST', body: {} });
     return Array.isArray(d) ? d : [];
   }
-  async getQuizPublic(id, count){
-    return await this._req('/rest/v1/rpc/get_quiz_public', { method: 'POST', body: { p_quiz: id, p_count: count || 8 } });
+  async getQuizPublic(id, count, name){
+    return await this._req('/rest/v1/rpc/get_quiz_public', { method: 'POST', body: { p_quiz: id, p_count: count || 8, p_name: (name || null) } });
+  }
+  async quizBank(id){
+    const s = await this._ensure(); if (!s) return null;
+    const rows = await this._req('/rest/v1/quizzes?id=eq.' + encodeURIComponent(id) + '&select=id,title,kind,questions');
+    return rows && rows[0] ? rows[0] : null;
   }
   async submitAttempt({ quizId, name, answers, pick, took }){
     return await this._req('/rest/v1/rpc/submit_attempt', { method: 'POST', body: {
@@ -3762,6 +3767,7 @@ function route(){
   if (parts[0] === 'u' && parts[1] && parts[2]) return { name: 'list', username: decodeURIComponent(parts[1]), kind: parts[2] };
   if (parts[0] === 'u' && parts[1]) return { name: 'public', username: decodeURIComponent(parts[1]) };
   if (parts[0] === 't' && parts[1] && parts[2] === 'play') return { name: 'play', id: parts[1] };
+  if (parts[0] === 't' && parts[1] && parts[2] === 'bank') return { name: 'testBankView', id: parts[1] };
   if (parts[0] === 't' && parts[1]) return { name: 'testOwner', id: parts[1] };
   if (parts[0] === 'ch' && parts[1] && parts[2] === 'join') return { name: 'challengeJoin', id: parts[1] };
   if (parts[0] === 'ch' && parts[1]) return { name: 'challengePlay', id: parts[1] };
@@ -3844,7 +3850,7 @@ async function render(){
   const r = route();
   const app = el('app');
   if (S.banned && r.name !== 'support') { app.className = 'app no-nav'; app.innerHTML = bannedView(); return; }
-  const needAuth = ['inbox', 'chat', 'chatThread', 'groupNew', 'groupThread', 'groupInfo', 'joinGroup', 'safety', 'code', 'tests', 'testNew', 'testBank', 'testOwner', 'me', 'couples', 'coupleNew', 'coupleOwner'].includes(r.name);
+  const needAuth = ['inbox', 'chat', 'chatThread', 'groupNew', 'groupThread', 'groupInfo', 'joinGroup', 'safety', 'code', 'tests', 'testNew', 'testBank', 'testOwner', 'testBankView', 'me', 'couples', 'coupleNew', 'coupleOwner'].includes(r.name);
   if (needAuth && !S.me) { location.hash = '#/login'; return; }
   if (SOON[r.name]) { app.className = 'app no-nav'; app.innerHTML = viewSoon(r.name); return; }
   app.className = 'app' + (NAV_ROUTES.includes(r.name) ? '' : ' no-nav') + ((r.name === 'chatThread' || r.name === 'groupThread') ? ' chat-route' : '');
@@ -3867,6 +3873,7 @@ async function render(){
       case 'testBank': html = viewTestBank(r.kind); break;
       case 'testNew': html = await viewTestNew(); break;
       case 'testOwner': html = await viewTestOwner(r.id); break;
+      case 'testBankView': html = await viewQuizBank(r.id); break;
       case 'play': html = await viewPlay(r.id); break;
       case 'couples': html = await window.COUPLES.viewList(); break;
       case 'coupleNew': html = await window.COUPLES.viewNew(); break;
@@ -5193,6 +5200,7 @@ async function viewTestOwner(id){
     '<div class="share-row"><button class="btn" onclick="A.share(\'' + esc(url) + '\',\'' + esc(res.quiz.title) + '\')">شارك</button>' +
     '<button class="btn ghost" onclick="A.go(\'#/t/' + id + '/play\')">جرّبه بنفسك</button></div></div>' +
     (best ? '<div class="card"><div class="muted">أعلى نتيجة</div><div style="display:flex;align-items:baseline;gap:8px;margin-top:6px"><span class="score" style="font-size:38px">' + best.score + '</span><span class="muted">من ' + best.total + ' · ' + esc(best.guesser_name) + '</span></div></div>' : '') +
+    (bankN > 10 ? '<div class="card flat" style="margin-bottom:12px"><div class="row" style="cursor:pointer;border:0;padding:0" onclick="A.go(\'#/t/' + id + '/bank\')"><div class="grow"><div class="title">شوف بنك الأسئلة</div><div class="sub">كل ' + bankN + ' سؤال وإجابتك عليهم</div></div><div style="color:var(--ink-3)">‹</div></div></div>' : '') +
     '<div class="section-title"><h2>اللي عملوه</h2></div>' +
     (res.attempts.length ? '<div class="card">' + res.attempts.map((a, ai) =>
       '<div class="row" style="cursor:pointer" onclick="A.attemptOpen(' + ai + ')"><div class="avatar sm ' + avClass(a.guesser_name) + '">' + esc(a.guesser_name.charAt(0)) + '</div>' +
@@ -5202,6 +5210,26 @@ async function viewTestOwner(id){
       : '<div class="card flat empty"><div class="big">📨</div><div>لسه محدش عمله</div><p class="muted" style="margin-top:8px">ابعت اللينك لصحابك وابدأ.</p></div>') +
     '<button class="btn danger" style="margin-top:18px" onclick="A.delQuiz(\'' + id + '\')">امسح الاختبار</button>' +
     '</div>';
+}
+
+/* ---------- شاشة عرض بنك أسئلة الاختبار (لصاحب الاختبار) ---------- */
+async function viewQuizBank(id){
+  let q = null;
+  try { q = await api.quizBank(id); } catch(e){ q = null; }
+  if (!q) return '<div class="screen">' + topbar('<button class="icon-btn" onclick="A.go(\'#/tests\')">✕</button>') +
+    '<div class="card empty"><div class="big">🤷</div><h2>الاختبار مش موجود</h2></div></div>';
+  const qs = q.questions || [];
+  return '<div class="screen">' + topbar('<button class="icon-btn" onclick="A.go(\'#/t/' + id + '\')">✕</button>') +
+    '<h1 style="font-size:22px">بنك أسئلة الاختبار</h1>' +
+    '<p class="muted">' + esc(q.title || '') + ' · ' + qs.length + ' سؤال. دي الأسئلة اللي أي حد بياخد منها ٨ عشوائية، وإجابتك إنت محددة بالأخضر.</p>' +
+    '<div class="card">' + qs.map((it, i) => {
+      const a = Number(it.answer);
+      return '<div class="q-card" style="margin-bottom:10px"><div class="q-top"><span class="q-no">' + (i + 1) + '</span>' +
+        '<div class="q-txt">' + esc(it.q) + '</div></div>' +
+        (it.options || []).map((o, k) => '<div class="q-line"><span class="q-lab">' + (k === a ? 'إجابتك' : '') + '</span>' +
+          '<span class="q-val' + (k === a ? ' ok' : '') + '">' + esc(o) + (k === a ? ' ✅' : '') + '</span></div>').join('') +
+      '</div>';
+    }).join('') + '</div></div>';
 }
 
 /* ---------- take test ---------- */
@@ -7040,9 +7068,15 @@ const A = {
     ev.preventDefault();
     const n = ev.target.name.value.trim();
     if (!n) return false;
-    S.play.name = n.slice(0, 30); S.play.step = 'q'; S.play.idx = 0; S.play.t0 = Date.now();
-    S.play.answers = new Array(S.play.quiz.questions.length).fill(undefined);
-    render(); return false;
+    S.play.name = n.slice(0, 30); S.play.idx = 0; S.play.t0 = Date.now();
+    api.getQuizPublic(S.play.id, 8, S.play.name).then(function(fresh){
+      if (!fresh || !S.play) return;
+      S.play.quiz = fresh;
+      S.play.step = 'q';
+      S.play.answers = new Array(fresh.questions.length).fill(undefined);
+      render();
+    }).catch(function(){ S.play.step = 'q'; S.play.answers = new Array(S.play.quiz.questions.length).fill(undefined); render(); });
+    return false;
   },
   pickPlay(i){ S.play.answers[S.play.idx] = i; render(); },
   async nextPlay(){
@@ -7132,6 +7166,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxzc9tz2';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxzchan7';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
 </body>
 </html>
