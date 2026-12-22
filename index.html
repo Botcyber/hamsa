@@ -890,7 +890,7 @@ const AI_KB = [
   { id:'frames', t:'الإطارات', r:{l:'افتح الحقيبة',u:'#/bag'},
     k:['اطار','اطارات','ايطار','برواز','فريم','اطار الصوره','اطار الاسم','فريمات','ازاي اجيب اطار','شكل الاسم','الاطار'],
     intro:'الإطارات في همسة نوعين: إطار حوالين صورتك، وإطار حوالين اسمك. مفيش عليهم سعر — دي جوائز.',
-    steps:['افتح «حسابي» ← «' + AIL('bagTitle','حقيبتك') + '».',function(){ return 'في الحقيبة قسم «إطارات الصورة» فيه ' + (AIF().photoFrames || 0) + ' إطار، وقسم «إطارات الاسم» فيه ' + (AIF().nameFrames || 0) + ' إطار.'; },'اللي معاك بيبان ملوّن — دوس على الإطار اللي عاجبك ويلبس على طول.','هتشوفه في البروفايل بتاعك، وفي الشات، وفي الجروبات.',function(){ return 'عايز تشيله؟ تحت القسم دوس «' + AIL('removeItem','شيله') + '» ويرجع شكلك العادي.'; }],
+    steps:['افتح «حسابي» ← «' + AIL('bagTitle','حقيبتك') + '».',function(){ return 'في الحقيبة قسم «إطارات الصورة» فيه ' + AIC(AIF().photoFrames || 0, 'إطار', 'إطارين', 'إطارات') + '، وقسم «إطارات الاسم» فيه ' + AIC(AIF().nameFrames || 0, 'إطار', 'إطارين', 'إطارات') + '.'; },'اللي معاك بيبان ملوّن — دوس على الإطار اللي عاجبك ويلبس على طول.','هتشوفه في البروفايل بتاعك، وفي الشات، وفي الجروبات.',function(){ return 'عايز تشيله؟ تحت القسم دوس «' + AIL('removeItem','شيله') + '» ويرجع شكلك العادي.'; }],
     cost:'الإطارات مفيش عليها فلوس ومفيش باقة بتبيعها — دي جوائز بنوزعها في مسابقات همسة، والمسابقات بنعلن عنها في صفحاتنا من «حسابي» ← «مواقع التواصل الخاصة بنا».',
     cond:[function(){
       const how = AIF().frameHow || {};
@@ -1086,6 +1086,7 @@ const AI_KB = [
 function AIF(){ return window.HAMSA_FACTS || {}; }
 function AIL(k, fb){ const f = AIF().labels || {}; return f[k] || fb; }
 function AIR(x){ return typeof x === 'function' ? x() : x; }
+function AIC(n, one, two, many){ return n === 1 ? one : n === 2 ? two : (n >= 3 && n <= 10 ? n + ' ' + many : n + ' ' + one); }
 
 /* ---------- تطبيع الكلام وفهمه ---------- */
 const AI_STOP = new Set(['في','من','علي','علي','عن','الي','مع','انا','هو','هي','ده','دي','ايه','هل','ممكن','بس','كل','حاجه','حاجه','عشان','علشان','مش','او','ثم','بعد','قبل','دلوقتي','فين','اكون','اقدر','بتاع','بتاعه','ازاي','ازاى','ليه','لو','كان','كانت','هو','هيا','بقا','بقي','يعني','كده','كدا','همسه','التطبيق','عندي','عندك','ليا','ليك','عليا','عليك','ولا','زي','زيه','برضو','بردو','جدا','اوووي','خالص','طيب','تمام','ماشي']);
@@ -5054,6 +5055,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxykvp1r';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxyl07uf';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
 </body>
 </html>
