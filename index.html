@@ -4655,7 +4655,7 @@ async function viewBag(){
       (titles.length
         ? '<div class="bag-grid">' + titles.map(id => '<button class="bagitem ' + TITLES[id].cls + ((b.equipped_title === id) ? ' on' : '') + '" onclick="A.equip(\'' + id + '\')"><b>' + TITLES[id].label + '</b><span>' + TITLES[id].how + '</span></button>').join('') + '</div>' +
           (b.equipped_title ? '<button class="btn ghost small" style="margin-top:12px" onclick="A.equip(\'\')">شيل اللقب</button>' : '')
-        : '<p class="muted">لسه مفيش ألقاب. اللقب بييجي مع الرسايل اللي توصلك، ومع الوقت في همسة، ومع باقتك.</p>') +
+        : ((b.custom_titles || []).length ? '' : '<p class="muted">لسه مفيش ألقاب. اللقب بييجي مع الرسايل اللي توصلك، ومع الوقت في همسة، ومع باقتك.</p>')) +
       ((b.custom_titles || []).length
         ? '<div class="bag-grid" style="margin-top:10px">' + b.custom_titles.map(t =>
             '<button class="bagitem' + ((b.equipped_title === ('ct:' + t.id)) ? ' on' : '') + '" onclick="A.equip(\'ct:' + t.id + '\')"><b class="' + (CT_CLS[t.color] || 'ct-a') + '">' + esc(t.name) + '</b><span>هدية من الإدارة</span></button>').join('') + '</div>'
@@ -6166,6 +6166,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxyxwfpm';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxyy2dqn';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
 </body>
 </html>
