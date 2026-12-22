@@ -386,6 +386,16 @@ body.theme-midnight .icon-btn{background:#1E2140;color:var(--ink)}
   background:var(--brand-soft);color:var(--brand);border:1px solid transparent}
 .tt-1,.tt-2,.tt-3{background:#EFEAFE;color:#5B3FE0}
 .tt-4,.tt-5,.tt-6,.tt-7{background:#E7F6F3;color:#0F7F6C}
+.ttchip.ct-a{background:#EFEAFE;color:#6C4CF1;border-color:#DCD2FB}
+.ttchip.ct-b{background:#FDEBF1;color:#E2557F;border-color:#F8D3E0}
+.ttchip.ct-c{background:#E6F6F2;color:#0F7F6C;border-color:#C9EBE2}
+.ttchip.ct-d{background:#FFF6E0;color:#A97C1B;border-color:#F6E3B4}
+.ttchip.ct-e{background:#EEEEF3;color:#1B1730;border-color:#D8DAE3}
+.bagitem b.ct-a{color:#6C4CF1}
+.bagitem b.ct-b{color:#E2557F}
+.bagitem b.ct-c{color:#0F7F6C}
+.bagitem b.ct-d{color:#A97C1B}
+.bagitem b.ct-e{color:#1B1730}
 .tt-silver{background:#EEF1F6;color:#5B6B85;border-color:#DDE3EE}
 .tt-gold{background:#FFF6E0;color:#A9761B;border-color:#F6E3B4}
 .tt-plat{background:#EDF6F4;color:#0F7F6C;border-color:#CDE9E2}
@@ -2256,6 +2266,7 @@ class SupabaseAPI {
   async myReportCases(){ try { const d = await this._req('/rest/v1/rpc/my_report_cases', { method: 'POST', body: {} }); return Array.isArray(d) ? d : []; } catch(e){ return []; } }
   async notificationsFeed(){ try { const d = await this._req('/rest/v1/rpc/notifications_feed', { method: 'POST', body: {} }); return Array.isArray(d) ? d : []; } catch(e){ return []; } }
   async notificationsCount(){ try { return (await this._req('/rest/v1/rpc/notifications_count', { method: 'POST', body: {} })) || 0; } catch(e){ return 0; } }
+  async customTitles(){ try { const d = await this._req('/rest/v1/rpc/custom_titles_public', { method: 'POST', body: {} }); return Array.isArray(d) ? d : []; } catch(e){ return []; } }
   async noticeRead(id){ try { await this._req('/rest/v1/rpc/notice_read', { method: 'POST', body: { p_id: id } }); return true; } catch(e){ return false; } }
   async statusCreate(body, image, audience, messageId, caption){
     const d = await this._req('/rest/v1/rpc/status_create', { method: 'POST', body: { p_body: body || '', p_image: image || null, p_audience: audience || 'all', p_message_id: messageId || null, p_caption: caption || null } });
@@ -3153,9 +3164,17 @@ function photoFrameClass(p){ const id = p && p.equipped_photo_frame; return id &
 function photoFrameSvg(p){ const id = p && p.equipped_photo_frame; return (id && PHOTO_FRAMES[id]) ? '<span class="avf ' + PHOTO_FRAMES[id].cls + '"></span>' : ''; }
 function nameFrameClass(p){ const id = p && p.equipped_name_frame; return id && NAME_FRAMES[id] ? ' ' + NAME_FRAMES[id].cls : frameClass(p); }
 function userColorClass(p){ const id = p && p.username_color; return id && USER_COLORS[id] ? ' ' + USER_COLORS[id].cls : ''; }
+const CT = {};
+const CT_CLS = { uc_a: 'ct-a', uc_b: 'ct-b', uc_c: 'ct-c', uc_d: 'ct-d', uc_e: 'ct-e' };
 function titleChip(p){
   const id = p && p.equipped_title;
-  if (!id || !TITLES[id]) return '';
+  if (!id) return '';
+  if (id.indexOf('ct:') === 0) {
+    const t = CT[id.slice(3)];
+    if (!t) return '';
+    return '<span class="ttchip ' + (CT_CLS[t.color] || 'ct-a') + '">' + esc(t.name) + '</span>';
+  }
+  if (!TITLES[id]) return '';
   return '<span class="ttchip ' + TITLES[id].cls + '">' + TITLES[id].label + '</span>';
 }
 function frameClass(p){
@@ -4637,6 +4656,10 @@ async function viewBag(){
         ? '<div class="bag-grid">' + titles.map(id => '<button class="bagitem ' + TITLES[id].cls + ((b.equipped_title === id) ? ' on' : '') + '" onclick="A.equip(\'' + id + '\')"><b>' + TITLES[id].label + '</b><span>' + TITLES[id].how + '</span></button>').join('') + '</div>' +
           (b.equipped_title ? '<button class="btn ghost small" style="margin-top:12px" onclick="A.equip(\'\')">شيل اللقب</button>' : '')
         : '<p class="muted">لسه مفيش ألقاب. اللقب بييجي مع الرسايل اللي توصلك، ومع الوقت في همسة، ومع باقتك.</p>') +
+      ((b.custom_titles || []).length
+        ? '<div class="bag-grid" style="margin-top:10px">' + b.custom_titles.map(t =>
+            '<button class="bagitem' + ((b.equipped_title === ('ct:' + t.id)) ? ' on' : '') + '" onclick="A.equip(\'ct:' + t.id + '\')"><b class="' + (CT_CLS[t.color] || 'ct-a') + '">' + esc(t.name) + '</b><span>هدية من الإدارة</span></button>').join('') + '</div>'
+        : '') +
       (Object.keys(TITLES).filter(id => !titles.includes(id)).length
         ? '<p class="muted" style="margin:12px 0 6px;font-size:12px">مقفول لحد ما يتحقق الشرط</p>' +
           '<div class="bag-grid">' + Object.keys(TITLES).filter(id => !titles.includes(id)).map(id => '<div class="bagitem locked"><b>🔒 ' + TITLES[id].label + '</b><span>' + TITLES[id].how + '</span></div>').join('') + '</div>'
@@ -4975,6 +4998,13 @@ const A = {
     } catch(e){ toast(e.message || 'مش عارفين نظبطه'); }
   },
 
+  async giftGo(id){
+    try { await api.noticeRead(id); } catch(e){}
+    const b = document.getElementById('giftbox'); if (b) b.remove();
+    S.bag = null;
+    location.hash = '#/bag'; render();
+  },
+  giftClose(){ const b = document.getElementById('giftbox'); if (b) b.remove(); },
   async equip(id){
     try {
       await api.equipTitle(id);
@@ -6092,10 +6122,32 @@ const A = {
   }
 };
 
+/* ---------- gift popup ---------- */
+async function giftCheck(){
+  if (!S.me || S._giftDone) return;
+  S._giftDone = true;
+  let rows = [];
+  try { rows = await api.notificationsFeed(); } catch(e){ return; }
+  const gift = (rows || []).filter(r => r.kind === 'gift' && r.unread)[0];
+  if (!gift) return;
+  const old = document.getElementById('giftbox'); if (old) old.remove();
+  const box = document.createElement('div');
+  box.id = 'giftbox'; box.className = 'achv-back';
+  box.innerHTML = '<div class="achv-card" style="text-align:center">' +
+    '<div class="achv-emoji">🎁</div>' +
+    '<h3 style="margin:8px 0 6px">' + esc(gift.title || 'تم استلام هدية') + '</h3>' +
+    '<p class="muted" style="margin:0 0 14px;line-height:1.7">' + esc(gift.body || '') + '</p>' +
+    '<div class="achv-btns"><button class="btn" onclick="A.giftGo(\'' + gift.id + '\')">اذهب إلى حقيبتك</button>' +
+    '<button class="btn ghost" onclick="A.giftClose()">بعدين</button></div></div>';
+  document.body.appendChild(box);
+}
+
 /* ---------- boot ---------- */
 async function boot(){
   try { await api.init(); S.me = await api.me(); } catch(e){ S.me = null; }
-  if (S.me) { try { S.staff = await api.isStaff(); } catch(e){ S.staff = false; } try { await api.touchSeen(); } catch(e){} }
+  if (S.me) { try { S.staff = await api.isStaff(); } catch(e){ S.staff = false; } try { await api.touchSeen(); } catch(e){}
+    try { const cts = await api.customTitles(); (cts || []).forEach(t => { CT[t.id] = t; }); } catch(e){}
+    setTimeout(giftCheck, 1200); }
   window.addEventListener('hashchange', render);
   document.addEventListener('input', (e) => {
     if (e.target.name === 'body' && e.target.maxLength > 0) {
@@ -6114,6 +6166,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxyxqezc';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxyxwfpm';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
 </body>
 </html>
