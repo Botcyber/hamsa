@@ -4663,9 +4663,9 @@ async function viewRank(kind){
       const w = chatWho(r);
       return '<div class="row" style="border:0;padding:10px 0;cursor:pointer" onclick="A.go(\'#/u/' + encodeURIComponent(r.username) + '\')">' +
         '<div style="width:30px;text-align:center;font-weight:800;font-size:' + (i < 3 ? '18px' : '13px') + ';color:var(--ink-3)">' + medal(i) + '</div>' +
-        chatAvatar(w) +
+        '<div class="avatar sm ' + avClass(r.name || r.username) + '">' + esc(String(r.name || r.username || '?').trim().charAt(0) || '?') + '</div>' +
         '<div class="grow" style="margin-inline-start:10px;min-width:0">' +
-          '<div class="rank-name">' + chatName(w) + '</div>' +
+          '<div class="rank-name"><span class="cname' + userColorClass(w) + '">' + esc(r.name || r.username) + '</span>' + vBadge(w) + titleChip(w) + '</div>' +
           '<div class="sub" dir="ltr">@' + esc(r.username) + '</div></div>' +
         '<div style="text-align:center;min-width:52px"><b style="font-size:17px">' + (r.score || 0) + '</b><div class="sub" style="font-size:11px">' + unit(r.score || 0) + '</div></div>' +
       '</div>';
@@ -5874,6 +5874,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxyvbrdb';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxyvgvro';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
 </body>
 </html>
