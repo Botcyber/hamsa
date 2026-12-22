@@ -800,6 +800,15 @@ body.theme-midnight textarea.composer::placeholder{color:#8E94B8}
 .bank-btns{display:flex;flex-direction:column;gap:6px}
 .bank-btns .btn{width:100%;padding:9px 8px;font-size:12.5px}
 body.theme-midnight .bank-card{background:#1D2038;border-color:#2F3352}
+
+/* ---------- قفل تمرير الخلفية مع شيت المساعد ---------- */
+body.ai-open{overflow:hidden;touch-action:none}
+body.ai-open .app{overscroll-behavior:contain}
+.ai-log,.ai-chips,.ai-card{overscroll-behavior:contain}
+.ai-log{-webkit-overflow-scrolling:touch}
+.ch-lock{background:#FFF7EC;border:1px solid #F3DFC0;border-radius:14px;padding:12px;font-size:12.5px;line-height:1.7;color:#7A5A22;text-align:start}
+body.theme-midnight .ch-lock{background:#2A2418;border-color:#4A3C22;color:#E8D6AE}
+.ch-vs .me{color:var(--brand)}
 </style>
 </head>
 <body>
@@ -1105,6 +1114,31 @@ const AI_KB = [
     steps:['بجاوب عن كل حاجة تخص همسة: اللينك، الرسايل، الاختبارات، المرتبطين، الشات والجروبات، الحقيبة والإطارات، الباقات، والحساب.','بجاوب من ملف معرفة مكتوب، مش من مخيّلة — يعني مبقولش أسعار ولا مزايا من عندي.','الأسعار وحدود الرسايل بقراها من بيانات التطبيق نفسها، فبتفضل مظبوطة.'],
     more:['لو سؤالك بره همسة، مش هعرف أجاوب عليه بصدق.','اسألني بالعامية عادي جداً — «ازاي أجيب إطار» أو «الباقة بكام» كفاية.'],
     chips:['إزاي أبدأ؟','الباقات والأسعار','الإطارات إزاي أجيبها؟'] },
+
+  { id:'why', t:'ليه همسة مختلفة', r:{l:'اعمل صفحتك',u:'#/join'},
+    k:['ليه همسه','مميزات همسه','همسه احسن من ايه','فايدة همسه','ليه استخدمها','حاجه مختلفه','ميزه'],
+    intro:'همسة عاملة عشان الناس تقول اللي في نفسها من غير ما تخاف، ومن غير ما حد يعرف مين.',
+    steps:['اللي بيبعت مش بيعمل حساب ومش بيتسجل — يفتح لينك صفحتك ويكتب وخلاص.','انت بتقرا الرسالة من غير اسم، وبتختار ترد عليها أو تنزلها ستوري أو تنشرها على صفحتك.','جنب الرسايل فيه اختبارات لأصحابك وأهلك، وقسم للمرتبطين، وشات وجروبات.','كل ده من المتصفح: مفيش تحميل من متجر، وبتتحط على شاشة موبايلك زي أي تطبيق.'],
+    more:['الرسالة بتوصل لصاحب الصفحة بس، ومفيش أي حد تاني بيشوفها غير لو صاحبها وافق تظهر على الحائط.','الحاجات الأساسية كلها مجانية — الصفحة والرسايل والاختبارات والجروبات والشات.'],
+    chips:['إزاي أبدأ؟','إيه المجاني في همسة؟','أفكار أستخدم بيها همسة'] },
+
+  { id:'ideas', t:'أفكار أستخدم بيها همسة', r:{l:'افتح حسابي',u:'#/me'},
+    k:['افكار','استخدمها ازاي','اعمل ايه بيها','فكره','اقتراحات استخدام','استفيد منها'],
+    intro:'أسهل طريقة تبدأ: ابعت لينك صفحتك في ستوري أو في جروب أصحابك، وسيبهم يقولوا اللي نفسهم فيه.',
+    steps:['انسخ لينك صفحتك من «حسابي» وابعته في ستوري — الناس بتحب تقول حاجات وهي مش شايفاك.','اعمل اختبار صداقة وابعته للشلة: كل واحد يجاوب ويشوف هو يعرفك قد إيه.','لو مرتبط، اعمل دعوة من «المرتبطين» وخلي شريكك يجاوب، وشوفوا توافقكم.','اعمل جروب للشلة من «الشات» وتكلموا هناك بدل ما الكلام يتوه.','الرسايل اللي بتعجبك وموافق عليها صاحبها هتلاقيها على حائط همسة.'],
+    more:['مش لازم تسأل حد يعمل حساب — اللي بيبعتلك رسالة مش محتاج حساب خالص.','الاختبارات والمرتبطين كمان بيتفتحوا من لينك واحد من غير تسطيب.'],
+    chips:['إزاي أجيب اللينك بتاعي؟','اختبار الصداقة إزاي؟','المرتبطين إزاي؟'] },
+
+  { id:'free', t:'إيه المجاني في همسة', r:{l:'افتح الباقات',u:'#/subscribe'},
+    k:['المجاني','ببلاش','فيه ايه مجاني','مميزات مجانيه','من غير فلوس','اسعار مجانيه'],
+    intro:'أساس همسة مجاني بالكامل، والباقات بتزود مساحة وراحة مش بتفتح التطبيق.',
+    steps:['مجاني: صفحتك ولينكها، واستقبال الرسايل، والاختبارات، والمرتبطين، والشات والجروبات، والستوري.'],
+    cost:function(){
+      const T = (window.HAMSA_DATA || {}).TIER_MAX || { free: 500, silver: 800, gold: 1200, platinum: 2000 };
+      return 'في المجاني الرسالة بتوصل لحد ' + T.free + ' حرف، والمدفوع بيوصل ' + T.silver + ' و' + T.gold + ' و' + T.platinum + '.';
+    },
+    more:['الباقات المدفوعة بتشيل اسم همسة من صفحتك، وتفتح ثيمات وألوان، وتزود طول الرسالة، وتفتح تحدي لحد ٥ لاعبين ومن ٢١ لـ ٥٠ سؤال.','الاشتراك بيتم بالواتساب من صفحة الباقات، ومفيش دفع بكارت جوه التطبيق.'],
+    chips:['الباقات والأسعار','إزاي أشترك؟','ليه همسة مختلفة'] },
 
   { id:'problem', t:'حاجة مش شغالة', r:null,
     k:['مش شغال','مش بيفتح','بيهنج','بطيء','مش بتحمل','مشكلة','عطل','مش راضي','الصفحة بيضا','خطأ','ايرور','error'],
@@ -2667,6 +2701,8 @@ window.COUPLES = { viewList, viewNew, viewOwner, viewJoin, actions, questions: Q
         (p.is_host ? '<span class="ch-badge">صاحب التحدي</span>' : '') + '</div>';
     }).join('');
     const canStart = host && players.length >= 2;
+    const maxP = (st.limits && st.limits.max_players) || 2;
+    const paid = !!(st.limits && st.limits.paid);
     return '<div class="card tint center" style="padding:20px 16px">' +
       '<div class="avatar lg" style="margin:0 auto 8px;background:linear-gradient(135deg,#6C4CF1,#F45B8A)">⚡</div>' +
       '<h2 style="margin:4px 0">غرفة التحدي</h2>' +
@@ -2674,6 +2710,8 @@ window.COUPLES = { viewList, viewNew, viewOwner, viewJoin, actions, questions: Q
       '</div>' +
       '<div class="card"><h3>اللي في الغرفة</h3>' + arrivals +
       (players.length < 2 ? '<p class="muted" style="margin-top:10px;font-size:13px">مستنيين حد يدخل… ابعت اللينك أو الكود، والغرفة بتستنى براحتها.</p>' : '') +
+      '<p class="muted" style="margin-top:8px;font-size:12px">' + ar(players.length) + ' من ' + ar(maxP) + ' لاعب' +
+        (paid ? '' : ' · الغرفة لحد ٢ لاعبين، و٥ لاعبين مع أي باقة مدفوعة') + '</p>' +
       (host
         ? '<button class="btn" style="margin-top:14px" ' + (canStart ? '' : 'disabled') + ' onclick="CHALLENGE.startNow()">' + (canStart ? 'ابدأ التحدي' : 'ابدأ (مستني حد يدخل)') + '</button>'
         : '<p class="muted center" style="margin-top:14px">صاحب التحدي هو اللي بيبدأ.</p>') +
@@ -2696,8 +2734,9 @@ window.COUPLES = { viewList, viewNew, viewOwner, viewJoin, actions, questions: Q
     const q = st.question || null;
     const top = '<div class="ch-head"><div class="ch-pill">سؤال ' + ar(i + 1) + ' من ' + ar(st.n) + '</div>' +
       '<div class="ch-timer"><i id="chBar" style="width:100%"></i></div>' +
-      '<div class="ch-vs"><span>' + esc(st.me.name) + ' · ' + ar(st.me.score) + '</span>' +
-      '<span>' + esc(st.opponent.name || 'خصمك') + ' · ' + ar(st.opponent.score) + '</span></div></div>';
+      '<div class="ch-vs">' + (st.players || []).map(function(p){
+        return '<span class="' + (p.is_me ? 'me' : '') + '">' + esc(p.name) + ' · ' + ar(p.score) + '</span>';
+      }).join('') + '</div></div>';
     if (!q) {
       return top + '<div class="card empty"><div class="big">⏳</div><div>استعد…</div>' +
         '<p class="muted">اللعبة بتبدأ في ' + Math.max(0, Math.ceil((st.remaining_ms || 0) / 1000)) + ' ثانية</p></div>';
@@ -2712,22 +2751,30 @@ window.COUPLES = { viewList, viewNew, viewOwner, viewJoin, actions, questions: Q
   }
 
   function renderDone(res) {
-    const me = res.me, opp = res.opponent;
-    const rows = (res.rows || []).map((r) => {
-      const cls = (v) => v === true ? 'ok' : v === false ? 'no' : 'skip';
-      const lbl = (v) => v === true ? '✓' : v === false ? '✕' : '—';
-      return '<div class="ch-row"><span>' + ar(r.i + 1) + '</span>' +
-        '<span class="' + cls(r.me) + '">' + lbl(r.me) + '</span>' +
-        '<span class="' + cls(r.opp) + '">' + lbl(r.opp) + '</span></div>';
+    const players = res.players || [];
+    const me = players.filter(function(p){ return p.is_me; })[0] || { name: 'إنت', score: 0 };
+    const top = players.length ? Math.max.apply(null, players.map(function(p){ return p.score; })) : 0;
+    const iWin = me.score === top && players.filter(function(p){ return p.score === top; }).length === 1;
+    const title = iWin ? 'كسبت! 🏆' : (me.score === top ? 'تعادل 🤝' : 'خسرت المرة دي');
+    const rows = (res.rows || []).map(function(r){
+      const cells = players.map(function(p){
+        const v = (r.answers || {})[p.name];
+        const cls = v === true ? 'ok' : v === false ? 'no' : 'skip';
+        return '<span class="' + cls + '">' + (v === true ? '✓' : v === false ? '✕' : '—') + '</span>';
+      }).join('');
+      return '<div class="ch-row" style="grid-template-columns:34px repeat(' + players.length + ',1fr)"><span>' + ar(r.i + 1) + '</span>' + cells + '</div>';
     }).join('');
-    const win = me.score > opp.score ? 'كسبت! 🏆' : me.score < opp.score ? 'خسرت المرة دي' : 'تعادل 🤝';
+    const head = '<div class="ch-row ch-row-head" style="grid-template-columns:34px repeat(' + players.length + ',1fr)"><span>#</span>' +
+      players.map(function(p){ return '<span>' + esc(p.name) + (p.is_me ? ' (إنت)' : '') + '</span>'; }).join('') + '</div>';
+    const board = '<div class="card"><h3>الترتيب</h3>' + players.map(function(p, i){
+      return '<div class="ch-join"><span class="ch-dot"></span><span>' + ar(i + 1) + '. ' + esc(p.name) + (p.is_me ? ' (إنت)' : '') + '</span>' +
+        '<span class="ch-badge">' + ar(p.score) + ' صح · ' + ar(p.answered) + ' جاوب</span></div>';
+    }).join('') + '</div>';
     return '<div class="card tint center" style="padding:22px 16px">' +
-      '<h2 style="margin:0 0 6px">' + win + '</h2>' +
-      '<p class="muted">' + esc(me.name) + ' ' + ar(me.score) + ' — ' + ar(opp.score) + ' ' + esc(opp.name || 'الخصم') + '</p>' +
-      (opp.joined ? '' : '<p class="muted">خصمك مدخلش التحدي.</p>') +
-      '</div>' +
-      '<div class="card"><h3>سؤال بسؤال</h3>' +
-      '<div class="ch-row ch-row-head"><span>#</span><span>' + esc(me.name) + '</span><span>' + esc(opp.name || 'الخصم') + '</span></div>' + rows + '</div>' +
+      '<h2 style="margin:0 0 6px">' + title + '</h2>' +
+      '<p class="muted">' + esc(me.name) + ' · ' + ar(me.score) + ' صح من ' + ar(res.n) + '</p>' +
+      '</div>' + board +
+      '<div class="card"><h3>سؤال بسؤال</h3>' + head + rows + '</div>' +
       '<button class="btn" style="margin-top:14px" onclick="A.go(\'#/tests\')">تحدي تاني</button>';
   }
 
@@ -2785,7 +2832,7 @@ window.COUPLES = { viewList, viewNew, viewOwner, viewJoin, actions, questions: Q
       try {
         const r = await api().challengeJoin({ id: id, code: code, device: device(), name: name });
         if (!r || r.ok === false) {
-          const msg = { bad_code: 'الكود غلط', full: 'التحدي كامل', already_started: 'التحدي بدأ خلاص' }[r && r.error] || 'مش عارفين ندخلك';
+          const msg = { bad_code: 'الكود غلط', full: 'الغرفة كاملة', already_started: 'التحدي بدأ خلاص', premium_room: 'الغرفة دي وصلت للحد — ٥ لاعبين بيتفتحوا مع أي باقة مدفوعة' }[r && r.error] || 'مش عارفين ندخلك';
           say(msg);
           return false;
         }
@@ -2932,7 +2979,9 @@ const PLANS = [
     'اسم «همسة» يتشال من صفحتك',
     'رسايل لحد 800 حرف بدل 500',
     'ثيمات ألوان لصفحتك',
-    'لقب «فضي» في حقيبتك'
+    'لقب «فضي» في حقيبتك',
+    'تحدي لحد ٥ لاعبين بدل ٢',
+    'تحدي من ٢١ لـ ٥٠ سؤال بدل ٢٠'
   ] },
   { id: 'gold', label: 'الباقة الذهبية', price: 150, perks: [
     'كل مزايا الباقة الفضية',
@@ -5194,31 +5243,40 @@ const A = {
   chSheet(){
     const kind = S.chKind;
     const bank = (window.HAMSA_BANKS || []).filter(function(b){ return b.id === kind; })[0] || {};
-    const n = S.chN || 10;
+    const paid = ['silver','gold','platinum'].indexOf(tierOf(S.me || {})) >= 0;
+    const n = Math.min(S.chN || 10, paid ? 50 : 20);
     const old = document.getElementById('chsheet'); if (old) old.remove();
     const box = document.createElement('div');
     box.id = 'chsheet'; box.className = 'achv-back';
     box.innerHTML = '<div class="achv-card" style="text-align:right">' +
       '<div class="row" style="border:0;padding:0;align-items:center"><div class="grow"><h3 style="margin:0">' + (bank.emoji || '') + ' تحدي ' + esc(bank.name || '') + '</h3></div>' +
       '<button class="icon-btn" onclick="document.getElementById(\'chsheet\').remove()" aria-label="اقفل">✕</button></div>' +
-      '<p class="muted" style="margin:10px 0 6px">اختار عدد الأسئلة من ١٠ لـ ٥٠</p>' +
+      '<p class="muted" style="margin:10px 0 6px">اختار عدد الأسئلة من ١٠ لـ ' + (paid ? 50 : 20) + '</p>' +
       '<div class="ch-num"><button class="btn ghost small" onclick="A.chStep(-5)">−٥</button>' +
       '<b id="chNum">' + n + '</b>' +
       '<button class="btn ghost small" onclick="A.chStep(5)">+٥</button></div>' +
-      '<input type="range" min="10" max="50" step="1" value="' + n + '" style="width:100%;margin:14px 0" oninput="A.chSetN(this.value)">' +
+      '<input type="range" min="10" max="' + (paid ? 50 : 20) + '" step="1" value="' + Math.min(n, paid ? 50 : 20) + '" style="width:100%;margin:14px 0" oninput="A.chSetN(this.value)">' +
       '<p class="muted" style="font-size:12px;margin:0 0 14px">كل سؤال ١٠ ثواني — يعني ' + Math.round(n * 10 / 60) + ' دقيقة تقريبًا.</p>' +
+      (paid ? '' : '<div class="ch-lock">🔒 أكتر من ٢٠ سؤال، وغرفة لحد ٥ لاعبين، بيتفتحوا مع أي باقة مدفوعة: الفضي أو الذهبي أو البلاتيني.<button class="btn small ghost" style="margin-top:8px" onclick="document.getElementById(\'chsheet\').remove();A.go(\'#/subscribe\')">شوف الباقات</button></div>') +
       '<button class="btn" onclick="A.newChallenge(\'' + kind + '\')">اعمل التحدي</button>' +
       '</div>';
     document.body.appendChild(box);
   },
-  chSetN(v){ S.chN = Math.max(10, Math.min(50, parseInt(v, 10) || 10)); const e = document.getElementById('chNum'); if (e) e.textContent = S.chN; },
+  chSetN(v){
+    const paid = ['silver','gold','platinum'].indexOf(tierOf(S.me || {})) >= 0;
+    const cap = paid ? 50 : 20;
+    S.chN = Math.max(10, Math.min(cap, parseInt(v, 10) || 10));
+    const e = document.getElementById('chNum'); if (e) e.textContent = S.chN;
+  },
   chStep(d){ A.chSetN((S.chN || 10) + d); },
   async newChallenge(kind){
     const me = S.me || {};
     const name = me.display_name || me.username || 'لاعب';
-    const n = Math.max(10, Math.min(50, S.chN || 10));
+    const paid = ['silver','gold','platinum'].indexOf(tierOf(S.me || {})) >= 0;
+    const n = Math.max(10, Math.min(paid ? 50 : 20, S.chN || 10));
     const sh = document.getElementById('chsheet'); if (sh) sh.remove();
     const r = await api.challengeCreate({ kind: kind, n: n, device: device(), name: name });
+    if (r && r.error === 'premium') { toast('أكتر من ٢٠ سؤال بيتفتح مع أي باقة مدفوعة: الفضي أو الذهبي أو البلاتيني'); return; }
     if (!r || r.ok === false) { toast('مش عارفين نعمل التحدي دلوقتي'); return; }
     S.chLast = r;
     A.go('#/ch/' + r.id);
@@ -5245,10 +5303,11 @@ const A = {
         '<button class="btn" type="submit">اسأل</button></form>' +
       '</div>';
     document.body.appendChild(box);
+    document.body.classList.add('ai-open');
     A.aiBot('أهلاً! أنا مساعد همسة. اسألني أي حاجة عن التطبيق — اللينك، الرسايل، الاختبارات، المرتبطين، الشات والجروبات، الحقيبة والإطارات، الباقات — وأنا أشرحلك خطوة بخطوة، وأوديك على المكان على طول. ولو سؤالك مش واضح، أقرب موضوع هبدأ منه وأكمل معاك.', [],
       ['إزاي أجيب اللينك بتاعي؟', 'الباقات والأسعار', 'إزاي أعمل جروب؟']);
   },
-  aiClose(){ const b = document.getElementById('aisheet'); if (b) b.remove(); },
+  aiClose(){ const b = document.getElementById('aisheet'); if (b) b.remove(); document.body.classList.remove('ai-open'); },
   aiBubble(text, mine){
     const log = document.getElementById('aiLog'); if (!log) return null;
     const d = document.createElement('div');
@@ -5523,6 +5582,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxyojfp0';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxyoosa7';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
 </body>
 </html>
