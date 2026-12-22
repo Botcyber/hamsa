@@ -2267,6 +2267,10 @@ class SupabaseAPI {
   async notificationsFeed(){ try { const d = await this._req('/rest/v1/rpc/notifications_feed', { method: 'POST', body: {} }); return Array.isArray(d) ? d : []; } catch(e){ return []; } }
   async notificationsCount(){ try { return (await this._req('/rest/v1/rpc/notifications_count', { method: 'POST', body: {} })) || 0; } catch(e){ return 0; } }
   async gate(dev){ return await this._req('/rest/v1/rpc/app_gate', { method: 'POST', body: { p_device: dev || '' } }); }
+  async supportSend(body, dev, username){ return await this._req('/rest/v1/rpc/support_send', { method: 'POST', body: { p_body: body, p_device: dev || null, p_username: username || null } }); }
+  async supportThread(dev){ try { const d = await this._req('/rest/v1/rpc/support_thread', { method: 'POST', body: { p_device: dev || null } }); return Array.isArray(d) ? d : []; } catch(e){ return []; } }
+  async supportSeen(){ try { await this._req('/rest/v1/rpc/support_seen', { method: 'POST', body: {} }); return true; } catch(e){ return false; } }
+  async supportUnread(){ try { return (await this._req('/rest/v1/rpc/support_unread', { method: 'POST', body: {} })) || 0; } catch(e){ return 0; } }
   async customTitles(){ try { const d = await this._req('/rest/v1/rpc/custom_titles_public', { method: 'POST', body: {} }); return Array.isArray(d) ? d : []; } catch(e){ return []; } }
   async noticeRead(id){ try { await this._req('/rest/v1/rpc/notice_read', { method: 'POST', body: { p_id: id } }); return true; } catch(e){ return false; } }
   async statusCreate(body, image, audience, messageId, caption){
@@ -3364,6 +3368,7 @@ function route(){
   if (parts[0] === 'rank') return { name: 'rank', kind: parts[1] || 'followers' };
   if (parts[0] === 'me') return { name: 'me' };
   if (parts[0] === 'about') return { name: 'about' };
+  if (parts[0] === 'support') return { name: 'support' };
   return { name: 'home' };
 }
 const NAV_ROUTES = ['home', 'inbox', 'chat', 'tests', 'me'];
@@ -3409,7 +3414,7 @@ function showAchievements(keys){
 async function render(){
   const r = route();
   const app = el('app');
-  if (S.banned) { app.className = 'app no-nav'; app.innerHTML = bannedView(); return; }
+  if (S.banned && r.name !== 'support') { app.className = 'app no-nav'; app.innerHTML = bannedView(); return; }
   const needAuth = ['inbox', 'chat', 'chatThread', 'groupNew', 'groupThread', 'groupInfo', 'joinGroup', 'safety', 'code', 'tests', 'testNew', 'testBank', 'testOwner', 'me', 'couples', 'coupleNew', 'coupleOwner'].includes(r.name);
   if (needAuth && !S.me) { location.hash = '#/login'; return; }
   app.className = 'app' + (NAV_ROUTES.includes(r.name) ? '' : ' no-nav') + ((r.name === 'chatThread' || r.name === 'groupThread') ? ' chat-route' : '');
@@ -3451,6 +3456,7 @@ async function render(){
       case 'rank': html = await viewRank(r.kind || 'followers'); break;
       case 'me': html = await viewMe(); break;
       case 'about': html = viewAbout(); break;
+      case 'support': html = await viewSupport(); break;
     }
   } catch (e) {
     try { console.error('[hamsa] render failed:', e); } catch(_){}
@@ -4674,6 +4680,31 @@ async function viewBag(){
 }
 
 /* ---------- me ---------- */
+async function viewSupport(){
+  let rows = [];
+  try { rows = await api.supportThread(device()); } catch(e){ rows = []; }
+  if (S.me) { try { await api.supportSeen(); } catch(e){} }
+  const bubbles = rows.length ? rows.map(m => {
+    const mine = !!m.mine;
+    return '<div style="display:flex;flex-direction:column;align-items:' + (mine ? 'flex-end' : 'flex-start') + ';margin:10px 0">' +
+      (mine ? '' : '<div style="font-size:11px;font-weight:800;color:var(--ink-3);margin:0 6px 3px">فريق همسة</div>') +
+      '<div style="max-width:82%;padding:10px 13px;border-radius:16px;line-height:1.7;font-size:14px;' +
+        (mine ? 'background:var(--brand);color:#fff;border-end-end-radius:6px' : 'background:var(--card-2,#f2eefc);color:var(--ink);border-end-start-radius:6px') + '">' +
+        esc(m.body).replace(/\n/g, '<br>') + '</div>' +
+      '<div style="font-size:11px;color:var(--ink-3);margin:3px 6px 0">' + timeAgo(m.created_at) + '</div></div>';
+  }).join('') : '<div class="card empty" style="margin-top:6px"><div class="big">💬</div>' +
+      '<h3 style="margin:6px 0">كلّم فريق همسة</h3>' +
+      '<p class="muted" style="line-height:1.8">اكتبلنا أي حاجة عن همسة: مشكلة، اقتراح، أو استفسار. بنرد هنا في نفس الشات.</p></div>';
+  return '<div class="screen">' + topbar('<button class="icon-btn" onclick="A.supportBack()">‹</button>') +
+    '<h1 style="font-size:22px;margin:0 0 4px">فريق همسة</h1>' +
+    '<p class="muted" style="margin:0 0 10px;font-size:12px;line-height:1.7">شات مباشر مع فريق همسة. الكلام كله عن التطبيق؛ أي حاجة برا همسة مش بنقدر نساعد فيها.</p>' +
+    (!S.me ? '<div class="field"><label>اسم المستخدم بتاعك (لو عندك حساب)</label><input class="input" id="supUser" dir="ltr" autocomplete="off" placeholder="username"></div>' : '') +
+    '<div class="card" style="min-height:160px;max-height:52vh;overflow:auto">' + bubbles + '</div>' +
+    '<form onsubmit="return A.supportSend(event)" style="margin-top:10px">' +
+      '<textarea class="input" name="body" rows="2" maxlength="2000" placeholder="اكتب رسالتك لفريق همسة…"></textarea>' +
+      '<button class="btn" type="submit" style="margin-top:8px;width:100%">ابعت</button></form></div>';
+}
+
 async function viewMe(){
   const me = S.me;
   if (!S.stats) { try { S.stats = await api.myStats(); } catch(e){ S.stats = null; } }
@@ -4733,6 +4764,7 @@ async function viewMe(){
     (S.staff ? '<div class="card flat"><a href="/admin.html" style="text-decoration:none;color:inherit"><div class="row" style="cursor:pointer"><div class="grow"><div class="title">لوحة الإدارة</div><div class="sub">تطبيق منفصل — الباقات والحسابات</div></div><div style="color:var(--ink-3)">‹</div></div></a></div>' : '') +
     '<div class="card flat"><div class="row" onclick="A.go(\'#/safety\')" style="cursor:pointer"><div class="grow"><div class="title">الإبلاغات والحجب</div><div class="sub">الرسايل اللي بلّغت عنها والأجهزة المحظورة</div></div><div style="color:var(--ink-3)">‹</div></div>' +
     '<div class="row" onclick="A.feedbackOpen(\'' + esc(me.username) + '\')" style="cursor:pointer"><div class="grow"><div class="title">للاقتراحات والشكاوي</div><div class="sub">قول لنا رأيك، أو اشتكي من حاجة</div></div><div style="color:var(--ink-3)">‹</div></div>' +
+    '<div class="row" onclick="A.go(\'#/support\')" style="cursor:pointer"><div class="grow"><div class="title">تواصل مع فريق همسة</div><div class="sub">شات مباشر معانا — بنرد عليك هنا</div></div><div style="color:var(--ink-3)">‹</div></div>' +
     '<div class="row" onclick="A.go(\'#/about\')" style="cursor:pointer"><div class="grow"><div class="title">عن ' + esc(APP.name) + '</div><div class="sub">النسخة ' + APP.version + '</div></div><div style="color:var(--ink-3)">‹</div></div>' +
     '<div class="row" onclick="A.logout()" style="cursor:pointer"><div class="grow"><div class="title" style="color:var(--bad)">تسجيل الخروج</div></div></div></div>' +
     '</div>';
@@ -4868,7 +4900,7 @@ const A = {
       }
       if (!S.me) throw new Error('الحساب مش مظبوط، جرب تاني');
       try { await api.gate(device()); }
-      catch(ge){ if (String(ge.message || '').indexOf('محظور') >= 0) { S.banned = ge.message; try { await api.signOut(); } catch(_){} S.me = null; throw new Error(ge.message); } }
+      catch(ge){ if (String(ge.message || '').indexOf('محظور') >= 0) { S.banned = ge.message; S.me = null; throw new Error(ge.message); } }
       A.resetPerUser();
       try { S.staff = await api.isStaff(); } catch(e){ S.staff = false; }
       let back = '#/';
@@ -4880,6 +4912,19 @@ const A = {
     } catch(e) {
       S.authErr = e.message || 'حصلت مشكلة'; btn.disabled = false; render();
     }
+    return false;
+  },
+
+  supportBack(){ A.go(S.me ? '#/me' : '#/'); },
+  async supportSend(ev){
+    ev.preventDefault();
+    const f = ev.target;
+    const body = String((f.body && f.body.value) || '').trim();
+    if (!body) return false;
+    const un = f.supUser ? String(f.supUser.value || '').trim() : '';
+    const btn = f.querySelector('button[type=submit]'); if (btn) { btn.disabled = true; btn.textContent = 'بيبعت…'; }
+    try { await api.supportSend(body, device(), un || null); toast('وصلتنا رسالتك، هنرد عليك هنا 💜'); render(); }
+    catch(e){ if (btn) { btn.disabled = false; btn.textContent = 'ابعت'; } toast(e.message || 'مش عارفين نبعت دلوقتي'); }
     return false;
   },
 
@@ -6139,7 +6184,7 @@ async function giftCheck(){
   S._giftDone = true;
   let rows = [];
   try { rows = await api.notificationsFeed(); } catch(e){ return; }
-  const rows2 = (rows || []).filter(r => r.unread && (r.kind === 'gift' || r.kind === 'warn' || r.kind === 'report' || r.kind === 'feedback'));
+  const rows2 = (rows || []).filter(r => r.unread && (r.kind === 'gift' || r.kind === 'warn' || r.kind === 'report' || r.kind === 'feedback' || r.kind === 'support'));
   if (!rows2.length) return;
   const warn = rows2.filter(r => r.kind === 'warn')[0] || rows2.filter(r => r.kind === 'report')[0];
   const gift = warn || rows2[0];
@@ -6148,11 +6193,12 @@ async function giftCheck(){
   const box = document.createElement('div');
   box.id = 'giftbox'; box.className = 'achv-back';
   box.innerHTML = '<div class="achv-card" style="text-align:center">' +
-    '<div class="achv-emoji">' + (gift.kind === 'warn' ? '⚠️' : gift.kind === 'report' ? '📋' : gift.kind === 'feedback' ? '📩' : '🎁') + '</div>' +
+    '<div class="achv-emoji">' + (gift.kind === 'warn' ? '⚠️' : gift.kind === 'report' ? '📋' : gift.kind === 'feedback' ? '📩' : gift.kind === 'support' ? '💬' : '🎁') + '</div>' +
     '<h3 style="margin:8px 0 6px">' + esc(gift.title || (isWarn ? 'إنذار' : 'تم استلام هدية')) + '</h3>' +
     '<p class="muted" style="margin:0 0 14px;line-height:1.7">' + esc(gift.body || '') + '</p>' +
     '<div class="achv-btns">' +
     (isWarn ? '<button class="btn" onclick="A.giftClose2(\'' + gift.id + '\')">' + (gift.kind === 'warn' ? 'تمام، فهمت' : 'تمام') + '</button>'
+            : gift.kind === 'support' ? '<button class="btn" onclick="A.giftClose();A.go(\'#/support\')">افتح الشات</button>'
             : '<button class="btn" onclick="A.giftGo(\'' + gift.id + '\')">اذهب إلى حقيبتك</button>') +
     '<button class="btn ghost" onclick="A.giftClose()">' + (isWarn ? 'اقفل' : 'بعدين') + '</button></div></div>';
   document.body.appendChild(box);
@@ -6163,7 +6209,8 @@ function bannedView(){
   return '<div class="screen"><div class="card empty" style="margin-top:40px">' +
     '<div class="big">🚫</div><h2>مش قادرين نكمل</h2>' +
     '<p class="muted" style="line-height:1.8;margin-top:10px">' + esc(S.banned || 'حسابك محظور في همسة') + '</p>' +
-    '<p class="muted" style="line-height:1.8">لو في حاجة غلط، كلّم فريق همسة.</p></div></div>';
+    '<p class="muted" style="line-height:1.8">لو في حاجة غلط، كلّم فريق همسة وهنراجع الموضوع.</p>' +
+    '<button class="btn" style="margin-top:14px" onclick="A.go(\'#/support\')">تواصل مع فريق همسة</button></div></div>';
 }
 async function boot(){
   try { await api.init(); } catch(e){}
@@ -6171,7 +6218,6 @@ async function boot(){
   catch(e){
     if (String(e.message || '').indexOf('محظور') >= 0) {
       S.banned = e.message || 'حسابك محظور في همسة';
-      try { await api.signOut(); } catch(_){}
     }
   }
   try { S.me = S.banned ? null : await api.me(); } catch(e){ S.me = null; }
@@ -6196,6 +6242,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxyz12uy';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxyzl80f';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
 </body>
 </html>
