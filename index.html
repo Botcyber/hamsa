@@ -860,6 +860,20 @@ body.theme-midnight .ch-lock{background:#2A2418;border-color:#4A3C22;color:#E8D6
 .rank-name .name-frame{font-weight:800;font-size:12px;white-space:nowrap;padding:2px 8px;border-radius:12px;max-width:100%!important;min-width:0!important;width:auto!important;overflow:hidden;text-overflow:ellipsis;background-size:100% 100%!important;background-repeat:no-repeat!important;background-position:center!important;line-height:1.5;display:block;box-sizing:border-box}
 .rank-sub{display:flex;align-items:center;gap:6px;min-width:0}
 .rank-sub .ttchip{transform:scale(.9);transform-origin:right center}
+
+/* صور الجروب + شاشة الرسم + العرض الكبير */
+.g-img img{max-width:230px;border-radius:14px;display:block;cursor:pointer;-webkit-touch-callout:none;user-select:none}
+.g-pic{font-size:19px;line-height:1;background:transparent;border:0}
+.draw-back{align-items:flex-start;padding-top:12px}
+.draw-card{max-width:96vw;width:520px}
+.draw-canvaswrap{margin:10px 0;background:#111;border-radius:14px;overflow:hidden;display:flex;justify-content:center;max-height:56vh}
+.draw-canvaswrap canvas{max-width:100%;max-height:56vh;touch-action:none;display:block}
+.draw-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.draw-color{width:30px;height:30px;min-width:30px;padding:0;border-radius:50%;background:var(--c);border:2px solid rgba(0,0,0,.12)}
+.draw-color.on{outline:3px solid #6C4CF1;outline-offset:2px}
+.imgview{position:fixed;inset:0;background:rgba(8,6,20,.94);z-index:9999;display:flex;align-items:center;justify-content:center;padding:10px}
+.imgview img{max-width:100%;max-height:100%;border-radius:12px;-webkit-touch-callout:none;user-select:none;-webkit-user-drag:none}
+.imgview-x{position:fixed;top:14px;left:14px;background:rgba(255,255,255,.14);color:#fff}
 </style>
 </head>
 <body>
@@ -2275,7 +2289,7 @@ class SupabaseAPI {
   async groupHide(id){ return await this._req('/rest/v1/rpc/group_hide', { method: 'POST', body: { p_group: id } }); }
   async groupDelete(id){ return await this._req('/rest/v1/rpc/group_delete', { method: 'POST', body: { p_group: id } }); }
   async groupReport(id, kind, note){ return await this._req('/rest/v1/rpc/group_report', { method: 'POST', body: { p_group: id, p_kind: kind, p_note: note || null } }); }
-  async groupSend(id, body){ return await this._req('/rest/v1/rpc/group_send', { method: 'POST', body: { p_group: id, p_body: body } }); }
+  async groupSend(id, body, image){ return await this._req('/rest/v1/rpc/group_send', { method: 'POST', body: { p_group: id, p_body: body || '', p_image: image || null } }); }
   async chatList(){ try { return (await this._req('/rest/v1/rpc/chat_list', { method: 'POST', body: {} })) || []; } catch(e){ return []; } }
   async chatOpen(username){ return await this._req('/rest/v1/rpc/chat_open', { method: 'POST', body: { p_username: username } }); }
   async chatFetch(id, after){ return await this._req('/rest/v1/rpc/chat_fetch', { method: 'POST', body: { p_chat: id, p_after: after || null } }); }
@@ -3734,7 +3748,9 @@ function msgRow(m, who, scope, canAll){
     '<div class="csender">' + chatName(who) +
       '<span class="cuname" dir="ltr">@' + esc(who.username || '') + '</span>' +
       (noMenu ? '' : '<button class="cdel" onclick="event.stopPropagation();A.lpOpen(\'' + scope + '\',' + m.id + ',' + (canAll ? 1 : 0) + ')" aria-label="خيارات">⋯</button>') + '</div>' +
-    (del ? '<div class="ctext gone-txt">اتمسحت الرسالة</div>' : '<div class="ctext">' + esc(m.body) + '</div>') +
+    (del ? '<div class="ctext gone-txt">اتمسحت الرسالة</div>'
+      : ((m.image_url ? '<div class="msg-img g-img" onclick="event.stopPropagation();A.imgOpen(\'' + esc(m.image_url) + '\')"><img src="' + esc(m.image_url) + '" alt="" draggable="false" oncontextmenu="return false"></div>' : '') +
+         (m.body ? '<div class="ctext">' + esc(m.body) + '</div>' : ''))) +
     '<div class="cfoot"><div class="ctime">' + chatTime(m.created_at) +
       (m.mine ? (m.read ? ' · اتقرت' : ' · اتبعتت') : '') + '</div>' +
       (del ? '' : reactChips(m.reactions, scope, m.id)) + '</div></div>';
@@ -3953,8 +3969,10 @@ async function viewGroupThread(id){
     (d.official && !d.is_owner
       ? '<div class="chat-input" style="justify-content:center"><span class="muted" style="font-size:13px">📢 جروب إعلانات رسمي — تقدر تقرأ وتتفاعل، والكتابة لفريق همسة بس.</span></div>'
       : '<form class="chat-input" onsubmit="return A.gSend(event)">' +
+        '<button type="button" class="icon-btn g-pic" onclick="A.gPickImage()" aria-label="صورة">📷</button>' +
         '<textarea class="input composer" name="body" rows="1" placeholder="اكتب في الجروب…" autocomplete="off" maxlength="2000" oninput="A.grow(this)" onkeydown="return A.compKey(event)"></textarea>' +
-        '<button class="btn" type="submit">ابعت</button></form>') +
+        '<button class="btn" type="submit">ابعت</button></form>' +
+        '<input type="file" id="gImgInput" accept="image/*" style="display:none" onchange="A.gImgPicked(this)">') +
     '</div>';
 }
 async function viewGroupInfo(id){
@@ -5629,6 +5647,126 @@ const A = {
     } catch(e){ toast('مش عارفين نعمل الاختبار'); }
   },
   newBankTest(kind){ A.go('#/tests/bank/' + kind); },
+  gPickImage(){
+    const f = document.getElementById('gImgInput');
+    if (f) { f.value = ''; f.click(); }
+  },
+  async gImgPicked(inp){
+    const file = inp.files && inp.files[0];
+    if (!file) return;
+    try { await A.drawOpen(file); } catch(e){ toast('مش عارفين نفتح الصورة'); }
+  },
+  drawOpen(file){
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      const url = URL.createObjectURL(file);
+      img.onload = () => {
+        const maxW = 1100;
+        const scale = Math.min(1, maxW / img.naturalWidth);
+        const W = Math.round(img.naturalWidth * scale), H = Math.round(img.naturalHeight * scale);
+        const old = document.getElementById('drawsheet'); if (old) old.remove();
+        const box = document.createElement('div');
+        box.id = 'drawsheet'; box.className = 'achv-back draw-back';
+        box.innerHTML = '<div class="achv-card draw-card" style="text-align:right">' +
+          '<div class="row" style="border:0;padding:0;align-items:center"><div class="grow"><h3 style="margin:0">اكتب أو ارسم على الصورة</h3></div>' +
+          '<button class="icon-btn" onclick="A.drawClose()" aria-label="اقفل">✕</button></div>' +
+          '<div class="draw-canvaswrap"><canvas id="drawCanvas" width="' + W + '" height="' + H + '"></canvas></div>' +
+          '<div class="draw-tools">' +
+            '<button class="chip draw-color on" data-c="#F0455F" style="--c:#F0455F" onclick="A.drawColor(this)"></button>' +
+            '<button class="chip draw-color" data-c="#6C4CF1" style="--c:#6C4CF1" onclick="A.drawColor(this)"></button>' +
+            '<button class="chip draw-color" data-c="#111111" style="--c:#111111" onclick="A.drawColor(this)"></button>' +
+            '<button class="chip draw-color" data-c="#FFFFFF" style="--c:#FFFFFF" onclick="A.drawColor(this)"></button>' +
+            '<button class="btn small ghost" onclick="A.drawUndo()">تراجع</button>' +
+            '<button class="btn small ghost" onclick="A.drawClear()">امسح الرسم</button>' +
+          '</div>' +
+          '<div class="achv-btns"><button class="btn" onclick="A.drawSend()">ابعت الصورة</button>' +
+          '<button class="btn ghost" onclick="A.drawClose()">إلغاء</button></div></div>';
+        document.body.appendChild(box);
+        const cv = document.getElementById('drawCanvas');
+        const ctx = cv.getContext('2d');
+        ctx.drawImage(img, 0, 0, W, H);
+        S.draw = { img, W, H, color: '#F0455F', strokes: [], cur: null, file };
+        const pos = (ev) => {
+          const r = cv.getBoundingClientRect();
+          return { x: (ev.clientX - r.left) * (cv.width / r.width), y: (ev.clientY - r.top) * (cv.height / r.height) };
+        };
+        const redraw = () => {
+          ctx.clearRect(0, 0, W, H);
+          ctx.drawImage(img, 0, 0, W, H);
+          ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+          for (const st of S.draw.strokes) {
+            ctx.strokeStyle = st.color; ctx.lineWidth = st.w;
+            ctx.beginPath();
+            st.pts.forEach((pt, i) => { i ? ctx.lineTo(pt.x, pt.y) : ctx.moveTo(pt.x, pt.y); });
+            ctx.stroke();
+          }
+        };
+        S.draw.redraw = redraw;
+        cv.addEventListener('pointerdown', (ev) => {
+          ev.preventDefault(); cv.setPointerCapture(ev.pointerId);
+          S.draw.cur = { color: S.draw.color, w: Math.max(4, Math.round(W / 140)), pts: [pos(ev)] };
+        });
+        cv.addEventListener('pointermove', (ev) => {
+          if (!S.draw.cur) return;
+          ev.preventDefault();
+          S.draw.cur.pts.push(pos(ev));
+          const st = S.draw.cur, c = ctx;
+          c.strokeStyle = st.color; c.lineWidth = st.w; c.lineCap = 'round'; c.lineJoin = 'round';
+          const n = st.pts.length;
+          c.beginPath();
+          c.moveTo(st.pts[n - 2].x, st.pts[n - 2].y);
+          c.lineTo(st.pts[n - 1].x, st.pts[n - 1].y);
+          c.stroke();
+        });
+        const end = (ev) => {
+          if (!S.draw.cur) return;
+          S.draw.strokes.push(S.draw.cur); S.draw.cur = null;
+        };
+        cv.addEventListener('pointerup', end);
+        cv.addEventListener('pointercancel', end);
+        cv.addEventListener('pointerleave', end);
+        resolve('open');
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('bad image')); };
+      img.src = url;
+    });
+  },
+  drawColor(btn){
+    document.querySelectorAll('.draw-color').forEach(b => b.classList.remove('on'));
+    btn.classList.add('on');
+    if (S.draw) S.draw.color = btn.getAttribute('data-c');
+  },
+  drawUndo(){ if (S.draw) { S.draw.strokes.pop(); S.draw.redraw(); } },
+  drawClear(){ if (S.draw) { S.draw.strokes = []; S.draw.redraw(); } },
+  drawClose(){ const b = document.getElementById('drawsheet'); if (b) b.remove(); S.draw = null; },
+  async drawSend(){
+    if (!S.draw) return;
+    const cv = document.getElementById('drawCanvas');
+    const btn = [...document.querySelectorAll('#drawsheet button')].find(x => x.textContent.trim() === 'ابعت الصورة');
+    if (btn) { btn.disabled = true; btn.textContent = 'بيتبعت…'; }
+    try {
+      const blob = await new Promise(res => cv.toBlob(res, 'image/jpeg', 0.85));
+      const url = await api.uploadImage(blob);
+      const ta = document.querySelector('.chat-input textarea[name=body]');
+      const body = ta ? ta.value.trim() : '';
+      await api.groupSend(S.group.id, body, url);
+      if (ta) ta.value = '';
+      A.drawClose();
+      render();
+    } catch(e){
+      if (btn) { btn.disabled = false; btn.textContent = 'ابعت الصورة'; }
+      toast(e.message || 'مش عارفين نبعت الصورة');
+    }
+  },
+  imgOpen(url){
+    const old = document.getElementById('imgview'); if (old) old.remove();
+    const box = document.createElement('div');
+    box.id = 'imgview'; box.className = 'imgview';
+    box.innerHTML = '<img src="' + esc(url) + '" alt="" draggable="false" oncontextmenu="return false">' +
+      '<button class="icon-btn imgview-x" onclick="document.getElementById(\'imgview\').remove()" aria-label="اقفل">✕</button>';
+    box.addEventListener('click', (ev) => { if (ev.target.tagName !== 'IMG') box.remove(); });
+    document.body.appendChild(box);
+  },
   pollOpen(groupId){
     const old = document.getElementById('pollsheet'); if (old) old.remove();
     const box = document.createElement('div');
@@ -5964,6 +6102,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxyx1shk';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxyx4ltl';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
 </body>
 </html>
