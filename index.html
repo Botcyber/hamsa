@@ -893,11 +893,22 @@ body.theme-midnight .ch-lock{background:#2A2418;border-color:#4A3C22;color:#E8D6
 .soon-row{opacity:.72;cursor:default}
 .soon-row .title{display:flex;align-items:center;gap:2px}
 
-/* لوحة الإيموجي في صفحة الزائر */
-.emoji-panel{display:none;grid-template-columns:repeat(8,1fr);gap:4px;margin-top:10px;
-  padding:10px;border:1px solid var(--line,#EEE7F3);border-radius:14px;background:#FBF8FF;max-height:190px;overflow:auto}
-.emoji-panel button{background:transparent;border:0;font-size:22px;line-height:1;padding:6px 0;border-radius:10px;cursor:pointer}
-.emoji-panel button:active{background:#F1EDFF}
+/* لوحة الإيموجي الكاملة في صفحة الزائر */
+.emoji-anchor{position:relative}
+.emoji-wrap{position:absolute;top:calc(100% + 8px);left:0;right:0;z-index:60;
+  background:#fff;border:1px solid #EFE7F6;border-radius:18px;overflow:hidden;
+  box-shadow:0 18px 48px rgba(72,32,120,.22)}
+.emoji-head{display:flex;align-items:center;gap:6px;padding:8px 8px 6px;border-bottom:1px solid #F4EEFA;background:#FCFAFF}
+.emoji-cats{display:flex;gap:2px;overflow-x:auto;flex:1;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.emoji-cats::-webkit-scrollbar{display:none}
+.ecat{flex:0 0 auto;width:34px;height:34px;border:0;background:transparent;font-size:18px;line-height:1;border-radius:10px;cursor:pointer;opacity:.6}
+.ecat.on{background:#F1EDFF;opacity:1}
+.emoji-x{flex:0 0 auto;width:32px;height:32px;border:0;border-radius:50%;background:#F4EEFA;color:#6B5B7B;font-size:13px;font-weight:800;cursor:pointer}
+.emoji-body{max-height:260px;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:4px 6px 8px}
+.emoji-sec-t{font-size:11px;font-weight:800;color:#9A8CAA;padding:6px 4px 2px}
+.emoji-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:0}
+.emoji-grid button{border:0;background:transparent;font-size:22px;line-height:1;padding:7px 0;border-radius:10px;cursor:pointer}
+.emoji-grid button:active{background:#F1EDFF}
 .emo-btn{font-size:20px;line-height:1;width:40px;height:40px;display:flex;align-items:center;justify-content:center}
 .attach{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:12px;
   background:#F1EDFF;font-size:19px;cursor:pointer}
@@ -4655,7 +4666,20 @@ async function viewPublic(username){
 }
 
 /* ---------- صفحة اللينك للزائر: صندوق الرسالة بس، من غير أي معلومات عن صاحب الصفحة ---------- */
-const EMOJIS = ['😍','😂','🥺','💜','🔥','👏','🙏','😅','😭','✨','💔','🤍','😘','😎','🥰','😉','😇','🤗','😴','🤔','😢','😡','👀','💯','🎉','🎁','🌹','⭐','🌙','☀️','🦋','🌸','🍀','💫','💌','💐','🙈','😳','😱','👍','✌️','🫶','💪','🎵','❤️','🧿','😌','🥹'];
+const EMOJI_CATS = [
+  { id:'smileys', ic:'😀', name:'وشوش', list:'😀 😃 😄 😁 😆 😅 😂 🤣 🥲 ☺️ 😊 😇 🙂 🙃 😉 😌 😍 🥰 😘 😗 😙 😚 😋 😛 😝 😜 🤪 🤨 🧐 🤓 😎 🥸 🤩 🥳 😏 😒 😞 😔 😟 😕 🙁 ☹️ 😣 😖 😫 😩 🥺 😢 😭 😤 😠 😡 🤬 🤯 😳 🥵 🥶 😱 😨 😰 😥 😓 🤗 🤔 🫣 🤭 🫢 🤫 🤥 😶 🫥 😐 😑 😬 🫠 🙄 😯 😦 😧 😮 😲 🥱 😴 🤤 😪 😵 🫨 🤐 🥴 🤢 🤮 🤧 😷 🤒 🤕 🤑 🤠 😈 👿 👹 👺 🤡 💩 👻 💀 ☠️ 👽 👾 🤖 🎃 😺 😸 😹 😻 😼 😽 🙀 😿 😾 🙈 🙉 🙊' },
+  { id:'hearts', ic:'💜', name:'قلوب', list:'❤️ 🩷 🧡 💛 💚 💙 🩵 💜 🤎 🖤 🩶 🤍 💔 ❣️ 💕 💞 💓 💗 💖 💘 💝 💟 ♥️ 💌 💋 🫶 💐 🌹 🌷 🥀 💍 💎' },
+  { id:'hands', ic:'✋', name:'إيدين', list:'👋 🤚 🖐️ ✋ 🖖 👌 🤌 🤏 ✌️ 🤞 🫰 🤟 🤘 🤙 👈 👉 👆 🖕 👇 ☝️ 🫵 👍 👎 ✊ 👊 🤛 🤜 👏 🙌 🫶 👐 🤲 🤝 🙏 ✍️ 💅 🤳 💪 🦾 🦵 🦶 👂 🦻 👃 🧠 🫀 🫁 🦷 🦴 👀 👁️ 👅 👄 🫦' },
+  { id:'people', ic:'🙋', name:'ناس', list:'👶 🧒 👦 👧 🧑 👱 👨 🧔 👩 🧓 👴 👵 🙍 🙎 🙅 🙆 💁 🙋 🧏 🙇 🤦 🤷 👮 🕵️ 💂 👷 🤴 👸 👳 👲 🧕 🤵 👰 🤰 🤱 👼 🎅 🤶 🦸 🦹 🧙 🧚 🧛 🧜 🧝 🧞 🧟 🧌 💆 💇 🚶 🧍 🧎 🏃 💃 🕺 👯 🧖 🧗 👫 👭 👬 💏 💑 👪 🗣️ 👤 👥' },
+  { id:'animals', ic:'🐶', name:'حيوانات', list:'🐶 🐱 🐭 🐹 🐰 🦊 🐻 🐼 🐨 🐯 🦁 🐮 🐷 🐽 🐸 🐵 🐒 🐔 🐧 🐦 🐤 🐣 🐥 🦆 🦅 🦉 🦇 🐺 🐗 🐴 🦄 🐝 🪱 🐛 🦋 🐌 🐞 🐜 🪰 🪲 🪳 🦟 🦗 🕷️ 🕸️ 🦂 🐢 🐍 🦎 🦖 🦕 🐙 🦑 🦐 🦞 🦀 🐡 🐠 🐟 🐬 🐳 🐋 🦈 🪸 🐊 🐅 🐆 🦓 🦍 🦧 🐘 🦛 🦏 🐪 🐫 🦒 🦘 🦬 🐃 🐂 🐄 🐎 🐖 🐏 🐑 🦙 🐐 🦌 🐕 🐩 🦮 🐈 🐓 🦃 🦤 🦚 🦜 🦢 🦩 🕊️ 🐇 🦝 🦨 🦡 🦫 🦦 🦥 🐁 🐀 🐿️ 🦔 🐾 🐉 🐲' },
+  { id:'food', ic:'🍔', name:'أكل', list:'🍏 🍎 🍐 🍊 🍋 🍌 🍉 🍇 🍓 🫐 🍈 🍒 🍑 🥭 🍍 🥥 🥝 🍅 🍆 🥑 🥦 🥬 🥒 🌶️ 🫑 🌽 🥕 🫒 🧄 🧅 🥔 🍠 🥐 🥯 🍞 🥖 🥨 🧀 🥚 🍳 🧈 🥞 🧇 🥓 🥩 🍗 🍖 🌭 🍔 🍟 🍕 🫓 🥪 🥙 🧆 🌮 🌯 🫔 🥗 🥘 🫕 🥫 🍝 🍜 🍲 🍛 🍣 🍱 🥟 🍤 🍙 🍚 🍘 🍥 🥠 🥮 🍢 🍡 🍧 🍨 🍦 🥧 🧁 🍰 🎂 🍮 🍭 🍬 🍫 🍿 🍩 🍪 🌰 🥜 🍯 🥛 🍼 🫖 ☕ 🍵 🧃 🥤 🧋 🍶 🍺 🍻 🥂 🍷 🥃 🍸 🍹 🧉 🍾 🧊 🥄 🍴 🍽️ 🥣 🥡 🥢' },
+  { id:'nature', ic:'🌍', name:'طبيعة', list:'🌍 🌎 🌏 🌐 🗺️ 🧭 🏔️ ⛰️ 🌋 🗻 🏕️ 🏖️ 🏜️ 🏝️ 🏞️ 🏟️ 🏛️ 🏗️ 🏘️ 🏚️ 🏠 🏡 🏢 🏥 🏦 🏨 🏪 🏫 🏬 🏭 🏯 🏰 💒 🗼 🗽 ⛪ 🕌 🛕 🕍 ⛩️ 🕋 ⛲ ⛺ 🌁 🌃 🏙️ 🌄 🌅 🌆 🌇 🌉 ♨️ 🎠 🎡 🎢 🎪 🌠 🌌 🌑 🌒 🌓 🌔 🌕 🌖 🌗 🌘 🌙 🌚 🌛 🌜 🌡️ ☀️ 🌝 🌞 🪐 ⭐ 🌟 💫 ✨ ☄️ 🌤️ ⛅ 🌥️ ☁️ 🌦️ 🌧️ ⛈️ 🌩️ 🌨️ ❄️ ☃️ ⛄ 🌬️ 💨 💧 💦 ☔ ☂️ 🌊 🌫️ 🌈 🔥 🍀 🌿 ☘️ 🍁 🍂 🍃 🌱 🌲 🌳 🌴 🌵 🌾 🌷 🌸 🌼 🌻 🌺 🪷 🪴 🌰 🍄 🌰' },
+  { id:'travel', ic:'🚗', name:'سفر', list:'🚂 🚃 🚄 🚅 🚆 🚇 🚈 🚉 🚊 🚝 🚞 🚋 🚌 🚍 🚎 🚐 🛻 🚑 🚒 🚓 🚔 🚕 🚖 🚗 🚘 🚙 🛺 🚚 🚛 🚜 🦯 🦽 🦼 🛴 🚲 🛵 🏍️ 🚨 🚡 🚠 🚟 ✈️ 🛫 🛬 🛩️ 💺 🛰️ 🚀 🛸 🚁 🛶 ⛵ 🚤 🛥️ 🛳️ ⛴️ 🚢 ⚓ ⛽ 🚧 🚦 🚥 🚏 🗿 🎑 🎆 🎇' },
+  { id:'fun', ic:'🎮', name:'لعب', list:'⚽ 🏀 🏈 ⚾ 🥎 🎾 🏐 🏉 🥏 🎱 🪀 🏓 🏸 🏒 🏑 🥍 🏏 🪃 🥅 ⛳ 🪁 🏹 🎣 🤿 🥊 🥋 🎽 🛹 🛼 🛷 ⛸️ 🥌 🎿 ⛷️ 🏂 🪂 🏋️ 🤼 🤸 ⛹️ 🤺 🤾 🏌️ 🏇 🧘 🏄 🏊 🤽 🚣 🧗 🚵 🚴 🏆 🥇 🥈 🥉 🏅 🎖️ 🏵️ 🎗️ 🎫 🎟️ 🤹 🎭 🩰 🎨 🎬 🎤 🎧 🎼 🎹 🥁 🪘 🎷 🎺 🪗 🎸 🪕 🎻 🎲 ♟️ 🎯 🎳 🎮 🎰 🧩' },
+  { id:'things', ic:'⌚', name:'حاجات', list:'⌚ 📱 📲 💻 ⌨️ 🖥️ 🖨️ 🖱️ 🖲️ 🕹️ 💽 💾 💿 📀 📼 📷 📸 📹 🎥 📽️ 🎞️ 📞 ☎️ 📟 📠 📺 📻 🎙️ ⏱️ ⏲️ ⏰ 🕰️ ⌛ ⏳ 📡 🔋 🪫 🔌 💡 🔦 🕯️ 🪔 🧯 🛢️ 💸 💵 💴 💶 💷 🪙 💰 💳 🪪 🧾 🧰 🪛 🔧 🔨 ⚒️ 🛠️ ⛏️ 🪚 🔩 ⚙️ 🧱 ⛓️ 🧲 🔫 💣 🧨 🪓 🔪 🗡️ ⚔️ 🛡️ 🚬 ⚰️ 🪦 ⚱️ 🏺 🔮 📿 🧿 🪬 💈 ⚗️ 🔭 🔬 🕳️ 🩹 🩺 🩻 🩼 💊 💉 🩸 🧬 🦠 🧫 🧪 🧹 🪠 🧺 🧻 🚽 🚰 🚿 🛁 🛀 🧼 🪥 🪒 🧽 🪣 🧴 🛎️ 🔑 🗝️ 🚪 🪑 🛋️ 🛏️ 🛌 🧸 🪆 🖼️ 🪞 🪟 🛍️ 🛒 🎁 🎈 🎏 🎀 🪄 📦 📫 📪 📬 📭 📮 🗳️ ✏️ ✒️ 🖋️ 🖊️ 🖌️ 🖍️ 📝 💼 📁 📂 🗂️ 📅 📆 🗒️ 🗓️ 📇 📈 📉 📊 📋 📌 📍 📎 🖇️ 📏 📐 ✂️ 🗃️ 🗄️ 🗑️ 🔒 🔓 🔏 🔐 🔖 🏷️' },
+  { id:'symbols', ic:'🔣', name:'رموز', list:'✅ ❌ ⭕ ❎ ✔️ ☑️ 🔘 🔴 🟠 🟡 🟢 🔵 🟣 ⚫ ⚪ 🟤 🔺 🔻 🔸 🔹 🔶 🔷 🔳 🔲 ▪️ ▫️ ◾ ◽ ◼️ ◻️ 🟥 🟧 🟨 🟩 🟦 🟪 ⬛ ⬜ 🟫 🔈 🔇 🔉 🔊 📢 📣 📯 🔔 🔕 💬 💭 🗯️ ♠️ ♣️ ♥️ ♦️ 🃏 🀄 🎴 🕐 🕑 🕒 🕓 🕔 🕕 🕖 🕗 🕘 🕙 🕚 🕛 🔢 #️⃣ *️⃣ 0️⃣ 1️⃣ 2️⃣ 3️⃣ 4️⃣ 5️⃣ 6️⃣ 7️⃣ 8️⃣ 9️⃣ ➕ ➖ ➗ ✖️ 🟰 ♾️ 💲 💱 ™️ ©️ ®️ 〰️ ➰ ➿ 🔚 🔙 🔛 🔝 🔜 🔃 🔄 🔁 🔀 ▶️ ⏸️ ⏯️ ⏹️ ⏺️ ⏭️ ⏮️ ⏩ ⏪ ⏫ ⏬ ◀️ 🔼 🔽 ➡️ ⬅️ ⬆️ ⬇️ ↗️ ↘️ ↙️ ↖️ ↕️ ↔️ ↩️ ↪️ ⤴️ ⤵️ ❗ ❓ ❕ ❔ ‼️ ⁉️ 💯 🔞 ☢️ ☣️ ⚠️ 🚸 ⛔ 🚫 🚳 🚭 🚯 🚱 🚷 📵 🔞' }
+];
+function emojiList(cat){ return cat.list.split(' ').filter(Boolean); }
 
 function viewPublicVisitor(p, sent){
   const brand = p.hide_brand ? '' : topbar('');
@@ -4687,14 +4711,21 @@ function viewPublicVisitor(p, sent){
     warnCard +
     '<div class="card">' +
       '<form onsubmit="return A.send(event,\'' + esc(p.id) + '\',\'' + esc(p.username) + '\')">' +
+        '<div class="emoji-anchor">' +
         '<textarea class="input" name="body" maxlength="' + maxLen + '" placeholder="اكتب هنا…" oninput="A.count(this)"></textarea>' +
+        '<div class="emoji-wrap" id="emojiWrap" style="display:none">' +
+          '<div class="emoji-head"><div class="emoji-cats">' +
+            EMOJI_CATS.map((c, ci) => '<button type="button" class="ecat' + (ci === 0 ? ' on' : '') + '" onclick="A.emojiCat(' + ci + ')">' + c.ic + '</button>').join('') +
+          '</div><button type="button" class="emoji-x" onclick="A.emojiClose()" aria-label="اقفل">✕</button></div>' +
+          '<div class="emoji-body" id="emojiBody">' +
+            EMOJI_CATS.map((c, ci) => '<div class="emoji-sec" data-cat="' + ci + '"><div class="emoji-sec-t">' + c.name + '</div><div class="emoji-grid">' +
+              emojiList(c).map(e => '<button type="button" onclick="A.emoji(\'' + e + '\')">' + e + '</button>').join('') + '</div></div>').join('') +
+          '</div></div></div>' +
         '<div id="imgPrev">' + (S.imgData ? '<div class="preview"><img src="' + esc(S.imgData) + '"><button type="button" class="x" onclick="A.clearImg()">✕</button></div>' : '') + '</div>' +
         '<div class="send-row" style="align-items:center;gap:8px">' +
-          '<button type="button" class="icon-btn emo-btn" onclick="A.emojiPanel()" aria-label="إيموجي" title="إيموجي">😊</button>' +
+          '<button type="button" class="icon-btn emo-btn" id="emojiBtn" onclick="A.emojiToggle()" aria-label="إيموجي" title="إيموجي">😊</button>' +
           '<label class="attach" aria-label="صورة" title="صورة">📷<input type="file" accept="image/*" onchange="A.pickImg(event)" hidden></label>' +
           '<span class="hint" id="counter" style="margin-inline-start:auto">' + maxLen + ' حرف كحد أقصى</span></div>' +
-        '<div class="emoji-panel" id="emojiPanel" style="display:none">' +
-          EMOJIS.map(e => '<button type="button" onclick="A.emoji(\'' + e + '\')">' + e + '</button>').join('') + '</div>' +
         '<button class="btn" style="margin-top:12px" type="submit">ابعت من غير اسم</button>' +
       '</form></div></div>';
 }
@@ -5243,10 +5274,42 @@ const A = {
     const c = document.getElementById('counter');
     if (c) c.textContent = ((el.maxLength > 0 ? el.maxLength : 500) - el.value.length) + ' حرف فاضل';
   },
-  emojiPanel(){
-    const p = document.getElementById('emojiPanel');
-    if (!p) return;
-    p.style.display = (p.style.display === 'block') ? 'none' : 'block';
+  emojiToggle(){
+    const w = document.getElementById('emojiWrap');
+    if (!w) return;
+    if (w.style.display === 'block') A.emojiClose(); else A.emojiOpen();
+  },
+  emojiOpen(){
+    const w = document.getElementById('emojiWrap');
+    if (!w) return;
+    w.style.display = 'block';
+    const body = document.getElementById('emojiBody');
+    if (body) body.scrollTop = 0;
+    A.emojiCat(0, true);
+    if (!A._emojiOutBound) {
+      A._emojiOutBound = true;
+      A._emojiOut = function(ev){
+        const wr = document.getElementById('emojiWrap');
+        if (!wr || wr.style.display !== 'block') return;
+        if (wr.contains(ev.target)) return;
+        const btn = document.getElementById('emojiBtn');
+        if (btn && btn.contains(ev.target)) return;
+        A.emojiClose();
+      };
+    }
+    setTimeout(() => document.addEventListener('pointerdown', A._emojiOut, true), 0);
+  },
+  emojiClose(){
+    const w = document.getElementById('emojiWrap');
+    if (w) w.style.display = 'none';
+    if (A._emojiOut) document.removeEventListener('pointerdown', A._emojiOut, true);
+  },
+  emojiCat(i, silent){
+    const body = document.getElementById('emojiBody');
+    if (!body) return;
+    const sec = body.querySelector('[data-cat="' + i + '"]');
+    if (sec) body.scrollTop = sec.offsetTop - body.offsetTop;
+    document.querySelectorAll('.ecat').forEach((b, k) => b.classList.toggle('on', k === i));
   },
   emoji(e){
     const t = document.querySelector('textarea[name=body]');
@@ -5255,7 +5318,6 @@ const A = {
     if (t.value.length >= (t.maxLength > 0 ? t.maxLength : 500)) return;
     t.value = t.value.slice(0, start) + e + t.value.slice(end);
     t.selectionStart = t.selectionEnd = start + e.length;
-    const pn = document.getElementById('emojiPanel'); if (pn) pn.style.display = 'none';
     t.focus(); A.count(t);
   },
   async pickImg(ev){
@@ -6641,6 +6703,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxz8g1gw';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxz8kh76';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
 </body>
 </html>
