@@ -3767,7 +3767,6 @@ function route(){
   if (parts[0] === 'u' && parts[1] && parts[2]) return { name: 'list', username: decodeURIComponent(parts[1]), kind: parts[2] };
   if (parts[0] === 'u' && parts[1]) return { name: 'public', username: decodeURIComponent(parts[1]) };
   if (parts[0] === 't' && parts[1] && parts[2] === 'play') return { name: 'play', id: parts[1] };
-  if (parts[0] === 't' && parts[1] && parts[2] === 'bank') return { name: 'testBankView', id: parts[1] };
   if (parts[0] === 't' && parts[1]) return { name: 'testOwner', id: parts[1] };
   if (parts[0] === 'ch' && parts[1] && parts[2] === 'join') return { name: 'challengeJoin', id: parts[1] };
   if (parts[0] === 'ch' && parts[1]) return { name: 'challengePlay', id: parts[1] };
@@ -3850,7 +3849,7 @@ async function render(){
   const r = route();
   const app = el('app');
   if (S.banned && r.name !== 'support') { app.className = 'app no-nav'; app.innerHTML = bannedView(); return; }
-  const needAuth = ['inbox', 'chat', 'chatThread', 'groupNew', 'groupThread', 'groupInfo', 'joinGroup', 'safety', 'code', 'tests', 'testNew', 'testBank', 'testOwner', 'testBankView', 'me', 'couples', 'coupleNew', 'coupleOwner'].includes(r.name);
+  const needAuth = ['inbox', 'chat', 'chatThread', 'groupNew', 'groupThread', 'groupInfo', 'joinGroup', 'safety', 'code', 'tests', 'testNew', 'testBank', 'testOwner', 'me', 'couples', 'coupleNew', 'coupleOwner'].includes(r.name);
   if (needAuth && !S.me) { location.hash = '#/login'; return; }
   if (SOON[r.name]) { app.className = 'app no-nav'; app.innerHTML = viewSoon(r.name); return; }
   app.className = 'app' + (NAV_ROUTES.includes(r.name) ? '' : ' no-nav') + ((r.name === 'chatThread' || r.name === 'groupThread') ? ' chat-route' : '');
@@ -3873,7 +3872,6 @@ async function render(){
       case 'testBank': html = viewTestBank(r.kind); break;
       case 'testNew': html = await viewTestNew(); break;
       case 'testOwner': html = await viewTestOwner(r.id); break;
-      case 'testBankView': html = await viewQuizBank(r.id); break;
       case 'play': html = await viewPlay(r.id); break;
       case 'couples': html = await window.COUPLES.viewList(); break;
       case 'coupleNew': html = await window.COUPLES.viewNew(); break;
@@ -5158,13 +5156,13 @@ async function viewTestNew(){
   if (c.step === 'pick') {
     return '<div class="screen">' + topbar('<button class="icon-btn" onclick="A.cancelCreate()">✕</button>') +
       '<h1 style="font-size:24px">' + esc(window.HAMSA_TEST_BY_ID(c.kind).name) + '</h1>' +
-      '<p class="muted">اختار نوع الاختبار، وبعدها جاوب انت عن كل أسئلة البنك مرة واحدة. أي حد يفتح لينك الاختبار بياخد ٨ أسئلة عشوائية منها ويشوف جاب كام.</p>' +
+      '<p class="muted">اختار نوع الاختبار، وبعدها جاوب انت عن كل الأسئلة مرة واحدة. أي حد يفتح لينك الاختبار بياخد ٨ أسئلة عشوائية ويشوف جاب كام.</p>' +
       '<div class="card">' +
         '<label style="font-size:13.5px;font-weight:700;color:var(--ink-2)">نوع الاختبار</label>' +
         '<div class="chip-list" style="margin-bottom:14px">' + (window.HAMSA_TESTS || []).map(t => '<button class="chip ' + (c.kind === t.id ? 'on' : '') + '" onclick="A.pickKind(\'' + t.id + '\')">' + t.emoji + ' ' + esc(t.name.replace('اختبار ', '')) + '</button>').join('') + '</div>' +
         '<div class="field"><label>عنوان الاختبار</label><input class="input" id="quizTitle" maxlength="60" placeholder="' + esc(window.HAMSA_TEST_BY_ID(c.kind).name) + ' — ' + esc(S.me.display_name) + '"></div>' +
-        '<div class="card flat" style="background:#FBF8FF;border:1px solid #EFE7FA"><div class="title" style="font-weight:800">بنك النوع ده: ' + bankN + ' سؤال</div>' +
-        '<div class="sub" style="white-space:normal;line-height:1.7">هتجاوب عليهم مرة واحدة بس. بعد كده أي حد يفتح لينك الاختبار بياخد <b>٨ أسئلة عشوائية</b> من البنك — يعني كل واحد بيشوف أسئلة مختلفة عن التاني.</div></div>' +
+        '<div class="card flat" style="background:#FBF8FF;border:1px solid #EFE7FA"><div class="title" style="font-weight:800">' + bankN + ' سؤال</div>' +
+        '<div class="sub" style="white-space:normal;line-height:1.7">هتجاوب عليهم مرة واحدة بس. بعد كده أي حد يفتح لينك الاختبار بياخد <b>٨ أسئلة عشوائية</b> — يعني كل واحد بيشوف أسئلة مختلفة عن التاني.</div></div>' +
         '<button class="btn" style="margin-top:18px" onclick="A.startCreate()">يلا نجاوب (' + bankN + ' سؤال)</button>' +
       '</div></div>';
   }
@@ -5193,14 +5191,11 @@ async function viewTestOwner(id){
   return '<div class="screen">' + topbar('<button class="icon-btn" onclick="A.go(\'#/tests\')">✕</button>') +
     '<h1 style="font-size:23px">' + esc(res.quiz.title) + '</h1>' +
     '<p class="muted">' + (res.attempts.length ? res.attempts.length + ' حد عمل الاختبار لحد دلوقتي.' : 'لسه محدش عمله. ابعت اللينك وابدأ.') + '</p>' +
-    (bankN > 10 ? '<div class="card flat" style="margin-bottom:12px"><div class="row" style="border:0;padding:0"><div class="grow"><div class="title">بنك الأسئلة: ' + bankN + ' سؤال</div>' +
-      '<div class="sub">كل واحد يفتح اللينك بياخد ٨ أسئلة عشوائية من البنك — يعني كل واحد بيشوف أسئلة مختلفة.</div></div></div></div>' : '') +
     '<div class="card tint"><h3>لينك الاختبار</h3><p class="muted" style="font-size:13px">ابعت اللينك ده لأصحابك، وكل واحد هيشوف نتيجته في الآخر.</p>' +
     linkCard(url) +
     '<div class="share-row"><button class="btn" onclick="A.share(\'' + esc(url) + '\',\'' + esc(res.quiz.title) + '\')">شارك</button>' +
     '<button class="btn ghost" onclick="A.go(\'#/t/' + id + '/play\')">جرّبه بنفسك</button></div></div>' +
     (best ? '<div class="card"><div class="muted">أعلى نتيجة</div><div style="display:flex;align-items:baseline;gap:8px;margin-top:6px"><span class="score" style="font-size:38px">' + best.score + '</span><span class="muted">من ' + best.total + ' · ' + esc(best.guesser_name) + '</span></div></div>' : '') +
-    (bankN > 10 ? '<div class="card flat" style="margin-bottom:12px"><div class="row" style="cursor:pointer;border:0;padding:0" onclick="A.go(\'#/t/' + id + '/bank\')"><div class="grow"><div class="title">شوف بنك الأسئلة</div><div class="sub">كل ' + bankN + ' سؤال وإجابتك عليهم</div></div><div style="color:var(--ink-3)">‹</div></div></div>' : '') +
     '<div class="section-title"><h2>اللي عملوه</h2></div>' +
     (res.attempts.length ? '<div class="card">' + res.attempts.map((a, ai) =>
       '<div class="row" style="cursor:pointer" onclick="A.attemptOpen(' + ai + ')"><div class="avatar sm ' + avClass(a.guesser_name) + '">' + esc(a.guesser_name.charAt(0)) + '</div>' +
@@ -5210,26 +5205,6 @@ async function viewTestOwner(id){
       : '<div class="card flat empty"><div class="big">📨</div><div>لسه محدش عمله</div><p class="muted" style="margin-top:8px">ابعت اللينك لصحابك وابدأ.</p></div>') +
     '<button class="btn danger" style="margin-top:18px" onclick="A.delQuiz(\'' + id + '\')">امسح الاختبار</button>' +
     '</div>';
-}
-
-/* ---------- شاشة عرض بنك أسئلة الاختبار (لصاحب الاختبار) ---------- */
-async function viewQuizBank(id){
-  let q = null;
-  try { q = await api.quizBank(id); } catch(e){ q = null; }
-  if (!q) return '<div class="screen">' + topbar('<button class="icon-btn" onclick="A.go(\'#/tests\')">✕</button>') +
-    '<div class="card empty"><div class="big">🤷</div><h2>الاختبار مش موجود</h2></div></div>';
-  const qs = q.questions || [];
-  return '<div class="screen">' + topbar('<button class="icon-btn" onclick="A.go(\'#/t/' + id + '\')">✕</button>') +
-    '<h1 style="font-size:22px">بنك أسئلة الاختبار</h1>' +
-    '<p class="muted">' + esc(q.title || '') + ' · ' + qs.length + ' سؤال. دي الأسئلة اللي أي حد بياخد منها ٨ عشوائية، وإجابتك إنت محددة بالأخضر.</p>' +
-    '<div class="card">' + qs.map((it, i) => {
-      const a = Number(it.answer);
-      return '<div class="q-card" style="margin-bottom:10px"><div class="q-top"><span class="q-no">' + (i + 1) + '</span>' +
-        '<div class="q-txt">' + esc(it.q) + '</div></div>' +
-        (it.options || []).map((o, k) => '<div class="q-line"><span class="q-lab">' + (k === a ? 'إجابتك' : '') + '</span>' +
-          '<span class="q-val' + (k === a ? ' ok' : '') + '">' + esc(o) + (k === a ? ' ✅' : '') + '</span></div>').join('') +
-      '</div>';
-    }).join('') + '</div></div>';
 }
 
 /* ---------- take test ---------- */
@@ -7166,6 +7141,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxzcmrjm';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxzcnarp';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
 </body>
 </html>
