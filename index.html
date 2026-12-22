@@ -892,6 +892,15 @@ body.theme-midnight .ch-lock{background:#2A2418;border-color:#4A3C22;color:#E8D6
   background:#F1EDFF;color:#6C4CF1;border:1px solid #DDD4FF}
 .soon-row{opacity:.72;cursor:default}
 .soon-row .title{display:flex;align-items:center;gap:2px}
+
+/* لوحة الإيموجي في صفحة الزائر */
+.emoji-panel{display:none;grid-template-columns:repeat(8,1fr);gap:4px;margin-top:10px;
+  padding:10px;border:1px solid var(--line,#EEE7F3);border-radius:14px;background:#FBF8FF;max-height:190px;overflow:auto}
+.emoji-panel button{background:transparent;border:0;font-size:22px;line-height:1;padding:6px 0;border-radius:10px;cursor:pointer}
+.emoji-panel button:active{background:#F1EDFF}
+.emo-btn{font-size:20px;line-height:1;width:40px;height:40px;display:flex;align-items:center;justify-content:center}
+.attach{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:12px;
+  background:#F1EDFF;font-size:19px;cursor:pointer}
 </style>
 </head>
 <body>
@@ -4646,6 +4655,8 @@ async function viewPublic(username){
 }
 
 /* ---------- صفحة اللينك للزائر: صندوق الرسالة بس، من غير أي معلومات عن صاحب الصفحة ---------- */
+const EMOJIS = ['😍','😂','🥺','💜','🔥','👏','🙏','😅','😭','✨','💔','🤍','😘','😎','🥰','😉','😇','🤗','😴','🤔','😢','😡','👀','💯','🎉','🎁','🌹','⭐','🌙','☀️','🦋','🌸','🍀','💫','💌','💐','🙈','😳','😱','👍','✌️','🫶','💪','🎵','❤️','🧿','😌','🥹'];
+
 function viewPublicVisitor(p, sent){
   const brand = p.hide_brand ? '' : topbar('');
   const warn = (S.warn || []).filter(w => !w.seen);
@@ -4677,7 +4688,13 @@ function viewPublicVisitor(p, sent){
     '<div class="card">' +
       '<form onsubmit="return A.send(event,\'' + esc(p.id) + '\',\'' + esc(p.username) + '\')">' +
         '<textarea class="input" name="body" maxlength="' + maxLen + '" placeholder="اكتب هنا…" oninput="A.count(this)"></textarea>' +
-        '<div class="send-row"><span class="hint" id="counter">' + maxLen + ' حرف كحد أقصى</span></div>' +
+        '<div id="imgPrev">' + (S.imgData ? '<div class="preview"><img src="' + esc(S.imgData) + '"><button type="button" class="x" onclick="A.clearImg()">✕</button></div>' : '') + '</div>' +
+        '<div class="send-row" style="align-items:center;gap:8px">' +
+          '<button type="button" class="icon-btn emo-btn" onclick="A.emojiPanel()" aria-label="إيموجي" title="إيموجي">😊</button>' +
+          '<label class="attach" aria-label="صورة" title="صورة">📷<input type="file" accept="image/*" onchange="A.pickImg(event)" hidden></label>' +
+          '<span class="hint" id="counter" style="margin-inline-start:auto">' + maxLen + ' حرف كحد أقصى</span></div>' +
+        '<div class="emoji-panel" id="emojiPanel" style="display:none">' +
+          EMOJIS.map(e => '<button type="button" onclick="A.emoji(\'' + e + '\')">' + e + '</button>').join('') + '</div>' +
         '<button class="btn" style="margin-top:12px" type="submit">ابعت من غير اسم</button>' +
       '</form></div></div>';
 }
@@ -5225,6 +5242,11 @@ const A = {
   count(el){
     const c = document.getElementById('counter');
     if (c) c.textContent = ((el.maxLength > 0 ? el.maxLength : 500) - el.value.length) + ' حرف فاضل';
+  },
+  emojiPanel(){
+    const p = document.getElementById('emojiPanel');
+    if (!p) return;
+    p.style.display = (p.style.display === 'block') ? 'none' : 'block';
   },
   emoji(e){
     const t = document.querySelector('textarea[name=body]');
@@ -6618,6 +6640,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxz89c92';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxz8ee1v';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
 </body>
 </html>
