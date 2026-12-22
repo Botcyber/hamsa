@@ -2172,7 +2172,7 @@ class SupabaseAPI {
       body: { email: this._email(username), password, data: { username, display_name: displayName } } });
     const s = this._sessionFrom(d) || this._sessionFrom(d && d.session);
     if (!s || !s.user) throw new Error('الحساب اتعمل بس محتاج تأكيد إيميل من إعدادات السيرفر.');
-    const dn = (displayName || '').trim().slice(0, 40) || username;
+    const dn = (displayName || '').trim().slice(0, 60) || username;
     const have = await this._req('/rest/v1/profiles?id=eq.' + encodeURIComponent(s.user.id) + '&select=id');
     if (have && have.length) {
       await this._req('/rest/v1/profiles?id=eq.' + encodeURIComponent(s.user.id), { method: 'PATCH', body: { display_name: dn } });
@@ -2224,7 +2224,7 @@ class SupabaseAPI {
   async updateProfile({ displayName, bio }){
     const s = await this._ensure(); if (!s) throw new Error('لازم تدخل الأول');
     const patch = {};
-    if (displayName !== undefined) patch.display_name = String(displayName).trim().slice(0, 40);
+    if (displayName !== undefined) patch.display_name = String(displayName).trim().slice(0, 60);
     if (bio !== undefined) patch.bio = String(bio).trim().slice(0, 160);
     const rows = await this._req('/rest/v1/profiles?id=eq.' + s.user.id, { method: 'PATCH', body: patch });
     return rows && rows[0];
@@ -6268,7 +6268,7 @@ const A = {
       '<div class="center" style="margin:16px 0 4px"><div class="av-wrap' + photoFrameClass(me) + '" style="margin:0 auto">' + avHtml(me.display_name, me.avatar_url, 'avatar lg') + photoFrameSvg(me) +
       '<label class="av-cam" title="غيّر الصورة">📷<input type="file" accept="image/*" hidden onchange="A.uploadAvatar(event)"></label></div></div>' +
       '<form onsubmit="return A.saveProfileSheet(event)">' +
-      '<div class="field"><label>الاسم اللي بيظهر</label><input class="input" name="display" maxlength="40" value="' + esc(me.display_name) + '"></div>' +
+      '<div class="field"><label>الاسم اللي بيظهر</label><input class="input" name="display" maxlength="60" value="' + esc(me.display_name) + '"></div>' +
       '<div class="field"><label>نبذة قصيرة</label><textarea class="input" name="bio" maxlength="160" style="min-height:80px">' + esc(me.bio || '') + '</textarea></div>' +
       '<div class="field"><label>إيميلك (اختياري)</label><input class="input" name="email" type="email" dir="ltr" autocapitalize="none" autocorrect="off" placeholder="you@mail.com" value="' + esc(me.contact_email || '') + '"><div class="sub" style="font-size:12px;color:var(--ink-3);margin-top:4px">بيستخدم بس لو نسيت كلمة السر. مش بيظهر لأي حد.</div></div>' +
       '<div class="achv-btns" style="flex-direction:column"><button class="btn" type="submit">حفظ</button>' +
@@ -6419,6 +6419,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxz4d5nn';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxz4eodf';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
 </body>
 </html>
