@@ -4556,13 +4556,14 @@ async function viewList(username, kind){
 /* ---------- public profile ---------- */
 async function viewPublic(username){
   const p = await api.getProfile(username);
-  let info = null;
-  if (p && !(S.me && S.me.id === p.id)) { await api.trackView(p.username, device()); try { await api.visitProfile(p.username); } catch(e){} }
-  if (p) { try { info = await api.profileInfo(p.username); } catch(e){ info = null; } }
-  let soc = null;
-  if (p) { try { soc = await api.socialInfo(p.username); } catch(e){ soc = null; } }
-  let pwall = [];
-  if (p) { try { pwall = await api.profileWall(p.username); } catch(e){ pwall = []; } }
+  const isMine = !!(p && S.me && S.me.id === p.id);
+  let info = null, soc = null, pwall = [];
+  if (p && !isMine) { await api.trackView(p.username, device()); try { await api.visitProfile(p.username); } catch(e){} }
+  if (p && isMine) {
+    try { info = await api.profileInfo(p.username); } catch(e){ info = null; }
+    try { soc = await api.socialInfo(p.username); } catch(e){ soc = null; }
+    try { pwall = await api.profileWall(p.username); } catch(e){ pwall = []; }
+  }
   if (!S.warnLoaded) { S.warnLoaded = true; try { S.warn = await api.deviceWarnings(device()); } catch(e){ S.warn = []; } }
   if (!p) return '<div class="screen">' + topbar('<button class="icon-btn" onclick="A.go(\'#/\')">✕</button>') +
     '<div class="card empty"><div class="big">🤷</div><h2>مفيش حد بالاسم ده</h2><p class="muted">يمكن اللينك قديم أو مكتوب غلط.</p><button class="btn" onclick="A.go(\'#/\')">رجوع</button></div></div>';
@@ -4570,7 +4571,8 @@ async function viewPublic(username){
   const sent = S.publicSent === p.username;
   const themed = themeClass(p);
   S.viewTheme = themed;
-  const brand = (!mine && p.hide_brand) ? '' : topbar(mine ? '<button class="icon-btn" onclick="A.go(\'#/inbox\')">' + IC.chat + '</button>' : '');
+  if (!mine) return viewPublicVisitor(p, sent);
+  const brand = topbar('<button class="icon-btn" onclick="A.go(\'#/inbox\')">' + IC.chat + '</button>');
   return '<div class="screen">' + brand +
     '<div class="card tint center" style="padding:26px 18px">' +
       '<div style="display:flex;justify-content:center;margin-bottom:16px"><div class="av-wrap' + photoFrameClass(p) + '">' + avHtml(p.display_name, p.avatar_url, 'avatar lg') + photoFrameSvg(p) + '</div></div>' +
@@ -4641,6 +4643,43 @@ async function viewPublic(username){
         '<button class="btn" style="margin-top:12px" type="submit">ابعت من غير اسم</button></form></div>' +
         (S.me ? '' : '<p class="center muted" style="margin-top:16px">عايز رسايل انت كمان؟ <a href="#/join" style="color:var(--brand);font-weight:700">اعمل صفحتك</a></p>'))) +
     '</div>';
+}
+
+/* ---------- صفحة اللينك للزائر: صندوق الرسالة بس، من غير أي معلومات عن صاحب الصفحة ---------- */
+function viewPublicVisitor(p, sent){
+  const brand = p.hide_brand ? '' : topbar('');
+  const warn = (S.warn || []).filter(w => !w.seen);
+  const warnCard = warn.length ? '<div class="card" style="border-color:#F1C9C9;background:#FFF7F7"><h3 style="color:#B42318;margin-bottom:6px">إنذار</h3>' +
+    '<p class="muted" style="margin:0 0 10px;font-size:13px;line-height:1.7">وصلتنا رسايل من الجهاز ده فيها كلام مسيء. لو اتكرر، الجهاز ممكن يتوقف عن الإرسال. خليها محترمة.</p>' +
+    '<button class="btn small soft" onclick="A.ackWarn(' + warn[0].id + ')">فهمت</button></div>' : '';
+  if (sent) {
+    return '<div class="screen">' + brand +
+      '<div class="card sent-card" style="margin-top:14px">' +
+        '<div class="sent-check">' + IC.check + '</div>' +
+        '<h2>رسالتك وصلت</h2>' +
+        '<div class="sent-note">محدش هيعرف إنك اللي بعتها، ومش هتوصلك أي إشعار.</div>' +
+        '<button class="btn" onclick="A.sentAgain()">ابعت رسالة تانية</button></div>' +
+      (S.me ? '' :
+        '<div class="card invite-card">' +
+        '<h3 style="margin:0 0 6px">عايز تعرف مين بيبعتلك؟</h3>' +
+        '<p class="muted" style="margin:0 0 14px;font-size:13px;line-height:1.8">اعمل حسابك في همسة، خد لينكك، واستقبل رسايل من غير اسم — وشوف اللي بيوصلك وردّ عليه.</p>' +
+        '<button class="btn" onclick="A.go(\'#/join\')">اعمل حسابك</button>' +
+        '<button class="btn ghost" style="margin-top:8px" onclick="A.go(\'#/login\')">عندي حساب، أدخل</button></div>') +
+      '</div>';
+  }
+  const maxLen = TIER_MAX[tierOf(p)] || 500;
+  return '<div class="screen">' + brand +
+    '<div class="card tint center" style="padding:24px 18px">' +
+      '<div style="font-size:40px;line-height:1">💌</div>' +
+      '<h2 style="margin:10px 0 6px">ابعت همسة من غير اسم</h2>' +
+      '<p class="muted" style="margin:0;font-size:13px;line-height:1.8">اكتب اللي في نفسك. مش هيشوف اسمك، ومش هتوصلك أي إشعار.</p></div>' +
+    warnCard +
+    '<div class="card">' +
+      '<form onsubmit="return A.send(event,\'' + esc(p.id) + '\',\'' + esc(p.username) + '\')">' +
+        '<textarea class="input" name="body" maxlength="' + maxLen + '" placeholder="اكتب هنا…" oninput="A.count(this)"></textarea>' +
+        '<div class="send-row"><span class="hint" id="counter">' + maxLen + ' حرف كحد أقصى</span></div>' +
+        '<button class="btn" style="margin-top:12px" type="submit">ابعت من غير اسم</button>' +
+      '</form></div></div>';
 }
 
 /* ---------- tests list ---------- */
@@ -5171,7 +5210,6 @@ const A = {
     const pub = !!(f.pub && f.pub.checked);
     const btn = f.querySelector('button[type=submit]');
     if (!String(body).trim() && !S.imgFile) { toast('اكتب حاجة أو حط صورة'); return false; }
-    if (!S.me) { saveDraft({ u: username, b: String(body || ''), p: pub }); A.askAccount(); return false; }
     btn.disabled = true; btn.textContent = S.imgFile ? 'بنرفع الصورة…' : 'بيتبعت…';
     try {
       let imageUrl = null;
@@ -6580,6 +6618,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxz81mxw';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxz89c92';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
 </body>
 </html>
