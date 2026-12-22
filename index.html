@@ -1219,6 +1219,7 @@ function aiChips(e){
 const AI_FOLLOW = ['وبعدين','و بعدين','بعد كده','بعد كدا','وكمان','و كمان','وبعد','طيب','تمام','ماشي','ازاي يعني','ازاي بالظبط','شرح اكتر','شرح اكثر','تفاصيل','تفصيل','وضح','وضحلي','اكتر','اكثر','تاني','مش فاهم','مش فهمت','يعني ايه','وبالنسبه','وبخصوص','لو مش ظاهر','مش ظاهر عندي'];
 const AI_Q_COST = ['كام','بكام','بكم','سعر','اسعار','فلوس','ببلاش','مجاني','يتكلف','تكلفه','يدفع'];
 const AI_Q_FAIL = ['مش شغال','مش بيفتح','مش مظبوط','مش راضي','مش ظاهر','مش بيظهر','بيهنج','مش بيحصل','مفيش حاجه','معرفتش','مش لاقي'];
+const AI_APP_WORDS = ['اطار','باق','رسال','لينك','رابط','جروب','شات','اختبار','ستوري','حقيب','لقب','حساب','اشعار','حائط','مرتبط','يوزرنيم','اكونت','صفح','مجهول','بلاغ','حظر','ثيم','لون','عضو','ادمن','دعو','بروفايل','اسم','صور','باسورد','كلمه السر','تنزيل','تطبيق','موقع'];
 const AI_GREET = ['سلام عليكم','السلام عليكم','هاي','هلا','ازيك','ازيكوا','صباح الخير','مساء الخير','اهلا','اهلين','hello','hi'];
 const AI_THANKS = ['شكرا','شكرا جدا','تسلم','تسلمي','ميرسي','تمام شكرا','thanks','thank you'];
 
@@ -1335,6 +1336,11 @@ const AI = {
       return this.pack(best, aiRender(best, 'main'), false);
     }
 
+    const appish = AI_APP_WORDS.some(function(w){ return qflat.indexOf(aiNorm(w)) >= 0; });
+    if (best && bs >= 1.0 && !appish) {
+      return this.say('السؤال ده بره اللي عندي. أنا مساعد مكتوب جوه همسة، وبعرف بس اللي التطبيق فيه فعلاً — الصفحة والرسايل والاختبارات والمرتبطين والشات والجروبات والحقيبة والباقات.\n\nلو سؤالك عن حاجة في همسة، اكتبها بكلمة واحدة زي «الإطارات» أو «الباقات».',
+        ['الإطارات إزاي أجيبها؟', 'الباقات والأسعار', 'إزاي أبدأ؟']);
+    }
     if (best && bs >= 1.0) {
       this.state = { id: best.id, depth: 1, lastQ: raw };
       const txt = 'مش متأكد إني فهمت سؤالك بالظبط، بس أقرب حاجة عندي هي «' + best.t + '»:\n\n' + aiRender(best, 'main') +
@@ -5055,6 +5061,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxyl8i98';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxyld3iy';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
 </body>
 </html>
