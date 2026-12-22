@@ -885,6 +885,13 @@ body.theme-midnight .ch-lock{background:#2A2418;border-color:#4A3C22;color:#E8D6
 .imgview{position:fixed;inset:0;background:rgba(8,6,20,.94);z-index:9999;display:flex;align-items:center;justify-content:center;padding:10px}
 .imgview img{max-width:100%;max-height:100%;border-radius:12px;-webkit-touch-callout:none;user-select:none;-webkit-user-drag:none}
 .imgview-x{position:fixed;top:14px;left:14px;background:rgba(255,255,255,.14);color:#fff}
+
+/* شارة «قريبًا» للأقسام اللي لسه مش جاهزة */
+.soon-badge{display:inline-block;margin-inline-start:6px;padding:2px 9px;border-radius:999px;
+  font-size:11px;font-weight:800;letter-spacing:0;vertical-align:middle;
+  background:#F1EDFF;color:#6C4CF1;border:1px solid #DDD4FF}
+.soon-row{opacity:.72;cursor:default}
+.soon-row .title{display:flex;align-items:center;gap:2px}
 </style>
 </head>
 <body>
@@ -3392,6 +3399,20 @@ function route(){
 }
 const NAV_ROUTES = ['home', 'inbox', 'chat', 'tests', 'me'];
 
+/* أقسام لسه مش جاهزة: بتتقفل بشارة «قريبًا» ومفيش دخول عليها */
+const SOON = {
+  rank: { label: 'التصنيفات', note: 'الترتيب والأرقام هيفتح أول ما يبقى في ناس كفاية على همسة.' }
+};
+function soonBadge(){ return '<span class="soon-badge">قريبًا</span>'; }
+function viewSoon(key){
+  const s = SOON[key] || {};
+  return '<div class="screen">' + topbar('<button class="icon-btn" onclick="A.go(\'#/\')">✕</button>') +
+    '<div class="card center" style="padding:26px 18px"><div class="avatar lg" style="margin:0 auto 10px;background:linear-gradient(135deg,#6C4CF1,#F45B8A)">🚧</div>' +
+    '<h2 style="margin:6px 0">' + esc(s.label || '') + ' ' + soonBadge() + '</h2>' +
+    '<p class="muted" style="margin:6px 0 0">' + esc(s.note || 'القسم ده لسه بيتظبط، وهيفتح قريب.') + '</p></div>' +
+    '<button class="btn ghost" onclick="A.go(\'#/\')">رجوع للرئيسية</button></div>';
+}
+
 function maybeIntro2(){
   if (!S.me) return;
   if (localStorage.getItem('hamsa_intro2_seen') === '1') return;
@@ -3436,6 +3457,7 @@ async function render(){
   if (S.banned && r.name !== 'support') { app.className = 'app no-nav'; app.innerHTML = bannedView(); return; }
   const needAuth = ['inbox', 'chat', 'chatThread', 'groupNew', 'groupThread', 'groupInfo', 'joinGroup', 'safety', 'code', 'tests', 'testNew', 'testBank', 'testOwner', 'me', 'couples', 'coupleNew', 'coupleOwner'].includes(r.name);
   if (needAuth && !S.me) { location.hash = '#/login'; return; }
+  if (SOON[r.name]) { app.className = 'app no-nav'; app.innerHTML = viewSoon(r.name); return; }
   app.className = 'app' + (NAV_ROUTES.includes(r.name) ? '' : ' no-nav') + ((r.name === 'chatThread' || r.name === 'groupThread') ? ' chat-route' : '');
   let html = '';
   try {
@@ -3568,7 +3590,7 @@ function viewLanding(){
     '<div class="card flat"><div class="row"><div class="avatar sm">' + IC.mail + '</div><div class="grow"><div class="title">رسايل من غير اسم</div><div class="sub">لينك همستك، وأي حد يبعتلك اللي في نفسه من غير اسم</div></div></div>' +
     '<div class="row"><div class="avatar sm g2">' + IC.star + '</div><div class="grow"><div class="title">اختبارات لكل حد</div><div class="sub">صداقة، أخوات، أهل، شلة، زمايل، واللي بتحبه — جاوب وابعت اللينك</div></div></div>' +
     '<div class="row"><div class="avatar sm g3">' + IC.heart + '</div><div class="grow"><div class="title">المرتبطين</div><div class="sub">اختبار للاتنين اللي بينهم حاجة، من غير حساب</div></div></div>' +
-    '<div class="row" onclick="A.go(\'#/rank\')" style="cursor:pointer"><div class="avatar sm g3">🏆</div><div class="grow"><div class="title">التصنيفات</div><div class="sub">الأكثر متابعة، واللي وصلهم رسايل أكتر، والأكثر زيارات</div></div><div style="color:var(--ink-3)">‹</div></div>' +
+    '<div class="row soon-row"><div class="avatar sm g3">🏆</div><div class="grow"><div class="title">التصنيفات ' + soonBadge() + '</div><div class="sub">هنفتحها قريب — لسه بنجهز الأرقام</div></div></div>' +
     '<div class="row" onclick="A.go(\'#/wall\')" style="cursor:pointer"><div class="avatar sm g4">' + IC.chat + '</div><div class="grow"><div class="title">حائط همسة</div><div class="sub">رسايل وافق أصحابها تظهر للكل</div></div><div style="color:var(--ink-3)">‹</div></div></div>' +
     '<p class="footer-note">' + esc(APP.name) + ' · النسخة ' + APP.version + (DEMO ? ' · نسخة تجريبية' : '') + '</p>' +
     '</div>';
@@ -4911,7 +4933,7 @@ async function viewMe(){
       '<div class="stat"><b>' + (S.stats.views_today || 0) + '</b><span>النهاردة</span></div>' +
       '</div><p class="muted" style="margin-top:10px;font-size:12px">أرقام بس، من غير أي أسماء.</p></div>' : '') +
     '<div class="card flat"><div class="row" onclick="A.go(\'#/bag\')" style="cursor:pointer"><div class="grow"><div class="title">حقيبتك</div><div class="sub">الألقاب وإطارات الصورة والاسم ولون اليوزرنيم</div></div><div style="color:var(--ink-3)">‹</div></div></div>' +
-    '<div class="card flat"><div class="row" onclick="A.go(\'#/rank\')" style="cursor:pointer"><div class="grow"><div class="title">التصنيفات</div><div class="sub">مين الأكثر متابعة ورسايل وزيارات</div></div><div style="color:var(--ink-3)">‹</div></div></div>' +
+    '<div class="card flat"><div class="row soon-row"><div class="grow"><div class="title">التصنيفات ' + soonBadge() + '</div><div class="sub">هنفتحها قريب</div></div></div></div>' +
     '<div class="card flat"><div class="row" onclick="A.go(\'#/subscribe\')" style="cursor:pointer"><div class="grow"><div class="title">الاشتراك</div><div class="sub">الباقات والمزايا · فضي وذهبي وبلاتيني</div></div><div style="color:var(--ink-3)">‹</div></div></div>' +
     '<div class="card"><h3>مزايا باقتك</h3>' +
       '<p class="muted" style="margin-bottom:10px">باقتك دلوقتي: ' + ((TIERS[tierOf(me)] || {}).label || 'مجاني') + ' · رسايل لحد ' + (TIER_MAX[tierOf(me)] || 500) + ' حرف</p>' +
@@ -6557,6 +6579,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxz73k9b';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxz801zm';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
 </body>
 </html>
