@@ -3,155 +3,361 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>همسة — لوحة الإدارة</title>
+<title>إدارة همسة</title>
 <meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#6C4CF1">
+<link rel="manifest" href="/admin.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#F4F1FF;--card:#fff;--ink:#1B1533;--ink-3:#8B85A3;--brand:#6C4CF1;--bad:#E0455F;--ok:#12A67A}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:Cairo,system-ui,sans-serif}
-.wrap{max-width:760px;margin:0 auto;padding:18px 14px 40px}
-h1{font-size:22px;margin:6px 0 14px}
-.card{background:var(--card);border-radius:16px;padding:16px;margin-bottom:12px;box-shadow:0 6px 18px rgba(108,76,241,.08)}
+:root{--bg:#F4F1FF;--card:#fff;--ink:#1B1533;--ink3:#8B85A3;--brand:#6C4CF1;--soft:#EFEBFF;--bad:#E0455F;--ok:#12A67A;--line:#EDE9FA}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:Cairo,system-ui,-apple-system,sans-serif}
+body{padding-bottom:82px}
+.wrap{max-width:680px;margin:0 auto;padding:14px 14px 8px}
+h1{font-size:20px;margin:4px 0 12px}
+h2{font-size:16px;margin:0 0 10px}
+h3{font-size:15px;margin:0 0 8px}
+.card{background:var(--card);border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 6px 18px rgba(108,76,241,.08)}
 label{display:block;font-size:13px;font-weight:700;color:#5A5478;margin:10px 0 6px}
-input{width:100%;padding:12px 14px;border-radius:12px;border:1.5px solid #E4E0F5;font:inherit;background:#fff}
-button{padding:11px 18px;border:0;border-radius:12px;background:var(--brand);color:#fff;font:inherit;font-weight:800;cursor:pointer}
-button.ghost{background:#EFEBFF;color:var(--brand)}
-button.small{padding:7px 12px;font-size:13px;border-radius:10px}
+input,select,textarea{width:100%;padding:12px 14px;border-radius:12px;border:1.5px solid #E4E0F5;font:inherit;background:#fff;color:var(--ink)}
+button{padding:11px 16px;border:0;border-radius:12px;background:var(--brand);color:#fff;font:inherit;font-weight:800;cursor:pointer}
+button.ghost{background:var(--soft);color:var(--brand)}
+button.small{padding:7px 11px;font-size:12.5px;border-radius:10px}
 button.danger{background:var(--bad)}
-.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px}
-.stat{background:#F7F5FF;border-radius:12px;padding:10px;text-align:center}
-.stat b{display:block;font-size:20px}
-.stat span{font-size:12px;color:var(--ink-3)}
-.user{border-bottom:1px solid #F0EDFB;padding:10px 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+button.x{background:#FDECEF;color:var(--bad);padding:4px 9px;border-radius:9px;font-size:12px;font-weight:800;border:0}
+.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.grow{flex:1;min-width:0}
+.muted{color:var(--ink3);font-size:12.5px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:9px}
+.stat{background:#F7F5FF;border-radius:12px;padding:9px;text-align:center}
+.stat b{display:block;font-size:19px}
+.stat span{font-size:11.5px;color:var(--ink3)}
+.user{border-bottom:1px solid var(--line);padding:10px 0;display:flex;gap:9px;align-items:center}
 .user:last-child{border-bottom:0}
-.u-name{font-weight:800}
-.u-sub{font-size:12px;color:var(--ink-3);direction:ltr}
-select{padding:8px 10px;border-radius:10px;border:1.5px solid #E4E0F5;font:inherit;background:#fff}
+.u-name{font-weight:800;font-size:14.5px}
+.u-sub{font-size:12px;color:var(--ink3);direction:ltr}
 .err{color:var(--bad);font-size:13px;margin-top:8px}
-.hidden{display:none}
-.pill{background:#EFEBFF;color:var(--brand);border-radius:999px;padding:2px 10px;font-size:12px;font-weight:800}
+.hidden{display:none!important}
+.pill{background:var(--soft);color:var(--brand);border-radius:999px;padding:2px 10px;font-size:11.5px;font-weight:800}
+.pill.warn{background:#FFF3E0;color:#A9701B}
+.pill.ok{background:#E7F6F3;color:#0F7F6C}
+.tabs{position:fixed;inset-inline:0;bottom:0;display:flex;background:#fff;border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:50}
+.tabs button{flex:1;background:transparent;color:var(--ink3);font-size:11.5px;font-weight:800;padding:6px 2px;border-radius:12px;display:flex;flex-direction:column;gap:2px;align-items:center}
+.tabs button .ic{font-size:18px;line-height:1}
+.tabs button.on{color:var(--brand);background:var(--soft)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:10px}
+.fitem{background:#F9F8FF;border:1.5px solid var(--line);border-radius:14px;padding:8px;text-align:center;cursor:pointer}
+.fitem.on{border-color:var(--brand);background:#F1ECFF}
+.fitem img{width:100%;height:64px;object-fit:contain;display:block;margin-bottom:4px}
+.fitem b{font-size:11.5px;display:block;font-weight:800}
+.sw{width:26px;height:26px;border-radius:50%;display:inline-block;border:2px solid #fff;box-shadow:0 0 0 1.5px var(--line)}
+.c-uc_a{background:#6C4CF1}.c-uc_b{background:#E2557F}.c-uc_c{background:#0F7F6C}.c-uc_d{background:#A97C1B}.c-uc_e{background:#1B1730}
+.sheet{position:fixed;inset:0;background:rgba(20,14,40,.45);z-index:80;display:flex;align-items:flex-end;justify-content:center}
+.sheet>div{background:#fff;width:100%;max-width:680px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:16px 14px calc(20px + env(safe-area-inset-bottom))}
+.fb{border-bottom:1px solid var(--line);padding:10px 0}
+.fb:last-child{border-bottom:0}
+.chip{display:inline-flex;align-items:center;gap:6px;background:#F7F5FF;border:1.5px solid var(--line);border-radius:999px;padding:5px 10px;font-size:12.5px;font-weight:800;margin:0 0 6px 6px}
+.ttchip{display:inline-flex;font-size:11.5px;font-weight:800;padding:4px 10px;border-radius:999px;background:var(--soft);color:var(--brand)}
+.ttchip.ct-b{background:#FDEBF1;color:#E2557F}.ttchip.ct-c{background:#E6F6F2;color:#0F7F6C}
+.ttchip.ct-d{background:#FFF6E0;color:#A97C1B}.ttchip.ct-e{background:#EEEEF3;color:#1B1730}
+.head{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.head .logo{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#6C4CF1,#B18CFF);color:#fff;display:grid;place-items:center;font-weight:800}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1>لوحة إدارة همسة</h1>
+  <div class="head"><div class="logo">ه</div><div class="grow"><h1 style="margin:0">إدارة همسة</h1><div class="muted" id="whoami">لوحة تحكم التطبيق</div></div>
+    <button class="ghost small hidden" id="outBtn" onclick="logout()">خروج</button></div>
 
   <div id="setupBox" class="card hidden">
-    <p style="margin:0 0 8px">أول مرة: اختار كلمة سر الإدارة. هتتحفظ مشفّرة على السيرفر، ومش هتظهر تاني.</p>
+    <p class="muted" style="margin:0 0 6px">أول مرة: اكتب إيميلك وكلمة السر بتاعتك. بتتحفظ مشفّرة على السيرفر، ومحدش يشوفها.</p>
+    <label>إيميل الإدارة</label>
+    <input id="setupEmail" type="email" inputmode="email" dir="ltr" autocomplete="email" placeholder="you@gmail.com">
     <label>كلمة السر (٨ حروف على الأقل)</label>
     <input id="setupPass" type="password" autocomplete="new-password">
     <label>تأكيد كلمة السر</label>
     <input id="setupPass2" type="password" autocomplete="new-password">
-    <div class="row" style="margin-top:14px"><button onclick="doSetup()">احفظ كلمة السر</button></div>
+    <div class="row" style="margin-top:14px"><button onclick="doSetup()">احفظ وابدأ</button></div>
     <div id="setupErr" class="err"></div>
   </div>
 
   <div id="loginBox" class="card hidden">
-    <label>كلمة سر الإدارة</label>
+    <label>إيميل الإدارة</label>
+    <input id="email" type="email" inputmode="email" dir="ltr" autocomplete="username" placeholder="you@gmail.com">
+    <label>كلمة السر</label>
     <input id="pass" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()">
     <div class="row" style="margin-top:14px"><button onclick="doLogin()">دخول</button></div>
     <div id="loginErr" class="err"></div>
   </div>
 
   <div id="panel" class="hidden">
-    <div class="card"><div class="stats" id="stats"></div></div>
-    <div class="card">
-      <div class="row">
-        <input id="q" placeholder="دوّر باليوزر أو الاسم" style="flex:1;min-width:160px" oninput="debouncedLoad()">
-        <button class="ghost small" onclick="load()">تحديث</button>
-        <button class="ghost small" onclick="logout()">خروج</button>
-      </div>
-    </div>
-    <div class="card" id="users"></div>
+    <div id="t-overview"></div>
+    <div id="t-reports" class="hidden"></div>
+    <div id="t-frames" class="hidden"></div>
+    <div id="t-users" class="hidden"></div>
+    <div id="t-titles" class="hidden"></div>
   </div>
 </div>
-<script>
-const KEY = 'hamsa_admin_token';
-const API = 'https://nhwxyyqwpvpimobqpmaa.supabase.co';
-const ANON = 'sb_publishable_B0_HFSZiJOO9bxDJj5LBeg_qfJTHk7j';
-const $ = (id) => document.getElementById(id);
-let token = localStorage.getItem(KEY) || '';
-let timer = null;
 
-async function rpc(name, body) {
-  const res = await fetch(API + '/rest/v1/rpc/' + name, {
-    method: 'POST',
-    headers: { apikey: ANON, 'Content-Type': 'application/json', Authorization: 'Bearer ' + ANON },
-    body: JSON.stringify(body || {})
-  });
-  const txt = await res.text();
-  let data = null; try { data = txt ? JSON.parse(txt) : null; } catch (e) { data = txt; }
-  if (!res.ok) throw new Error((data && (data.message || data.msg)) || 'خطأ ' + res.status);
+<div class="tabs hidden" id="tabs">
+  <button data-t="overview" class="on" onclick="tab('overview')"><span class="ic">📊</span>نظرة</button>
+  <button data-t="reports" onclick="tab('reports')"><span class="ic">📬</span>بلاغات</button>
+  <button data-t="users" onclick="tab('users')"><span class="ic">👤</span>مستخدمين</button>
+  <button data-t="frames" onclick="tab('frames')"><span class="ic">🖼️</span>إطارات</button>
+  <button data-t="titles" onclick="tab('titles')"><span class="ic">🏅</span>ألقاب</button>
+</div>
+
+<script>
+const KEY='hamsa_admin_token', AKEY='hamsa_admin_email';
+const API='https://nhwxyyqwpvpimobqpmaa.supabase.co';
+const ANON='sb_publishable_B0_HFSZiJOO9bxDJj5LBeg_qfJTHk7j';
+const $=(id)=>document.getElementById(id);
+let token=localStorage.getItem(KEY)||'';
+const TITLES={msg_10:'مشهور',msg_100:'نجم',msg_500:'أسطورة',age_6m:'معانا ٦ شهور',age_1y:'سنة معانا',age_2y:'سنتين معانا',age_5y:'خمس سنين',tier_silver:'فضي',tier_gold:'ذهبي',tier_plat:'بلاتيني',y2027:'٢٠٢٧'};
+const COLORS={uc_a:'بنفسجي',uc_b:'وردي',uc_c:'تركواز',uc_d:'ذهبي',uc_e:'أسود'};
+const KIND={photo:'إطار صورة',name:'إطار اسم',color:'لون يوزرنيم'};
+const CTMAP={uc_a:'a',uc_b:'b',uc_c:'c',uc_d:'d',uc_e:'e'};
+let CATALOG=[], CUSTOM=[], CURUSER=null;
+
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+async function rpc(name,body){
+  const res=await fetch(API+'/rest/v1/rpc/'+name,{method:'POST',headers:{apikey:ANON,'Content-Type':'application/json',Authorization:'Bearer '+ANON},body:JSON.stringify(body||{})});
+  const txt=await res.text(); let data=null; try{data=txt?JSON.parse(txt):null;}catch(e){data=txt;}
+  if(!res.ok) throw new Error((data&&(data.message||data.msg))||'خطأ '+res.status);
   return data;
 }
-function show(which) {
-  $('setupBox').classList.toggle('hidden', which !== 'setup');
-  $('loginBox').classList.toggle('hidden', which !== 'login');
-  $('panel').classList.toggle('hidden', which !== 'panel');
+function show(which){
+  $('setupBox').classList.toggle('hidden',which!=='setup');
+  $('loginBox').classList.toggle('hidden',which!=='login');
+  $('panel').classList.toggle('hidden',which!=='panel');
+  $('tabs').classList.toggle('hidden',which!=='panel');
+  $('outBtn').classList.toggle('hidden',which!=='panel');
 }
-async function boot() {
-  try {
-    const r = await rpc('admin_login', { p_password: '' });
-    if (r && r.error === 'setup') { show('setup'); return; }
-  } catch (e) {}
-  if (token) {
-    try { await load(); show('panel'); return; } catch (e) { token = ''; localStorage.removeItem(KEY); }
-  }
+async function boot(){
+  try{ const r=await rpc('admin_login',{p_email:'',p_password:''}); if(r&&r.error==='setup'){show('setup');return;} }catch(e){}
+  if(token){ try{ await loadAll(); show('panel'); return; }catch(e){ token=''; localStorage.removeItem(KEY); } }
+  const em=localStorage.getItem(AKEY); if(em) $('email').value=em;
   show('login');
 }
-async function doSetup() {
-  const a = $('setupPass').value, b = $('setupPass2').value;
-  $('setupErr').textContent = '';
-  if (a !== b) { $('setupErr').textContent = 'كلمتين السر مش زي بعض'; return; }
-  try { await rpc('admin_setup', { p_password: a }); show('login'); }
-  catch (e) { $('setupErr').textContent = e.message; }
+async function doSetup(){
+  const e=$('setupEmail').value.trim(), a=$('setupPass').value, b=$('setupPass2').value;
+  $('setupErr').textContent='';
+  if(!e||e.indexOf('@')<0){$('setupErr').textContent='اكتب إيميل صح';return;}
+  if(a!==b){$('setupErr').textContent='كلمتين السر مش زي بعض';return;}
+  try{ await rpc('admin_setup',{p_email:e,p_password:a}); localStorage.setItem(AKEY,e); $('email').value=e; show('login'); $('pass').focus(); }
+  catch(err){$('setupErr').textContent=err.message;}
 }
-async function doLogin() {
-  $('loginErr').textContent = '';
-  try {
-    const r = await rpc('admin_login', { p_password: $('pass').value });
-    if (!r || !r.ok) throw new Error('كلمة السر غلط');
-    token = r.token; localStorage.setItem(KEY, token);
-    await load(); show('panel');
-  } catch (e) { $('loginErr').textContent = e.message; }
+async function doLogin(){
+  $('loginErr').textContent='';
+  try{
+    const e=$('email').value.trim();
+    const r=await rpc('admin_login',{p_email:e,p_password:$('pass').value});
+    if(!r||!r.ok) throw new Error(r&&r.error==='setup'?'مفيش كلمة سر متسجلة، اعمل حساب جديد':'الإيميل أو كلمة السر غلط');
+    token=r.token; localStorage.setItem(KEY,token); localStorage.setItem(AKEY,e);
+    $('whoami').textContent=e;
+    await loadAll(); show('panel');
+  }catch(err){$('loginErr').textContent=err.message;}
 }
-function logout() { token = ''; localStorage.removeItem(KEY); show('login'); }
-function debouncedLoad() { clearTimeout(timer); timer = setTimeout(load, 350); }
-async function load() {
-  const s = await rpc('admin_stats', { p_token: token });
-  $('stats').innerHTML = [
-    ['users', 'حساب'], ['messages', 'رسالة'], ['groups', 'جروب'],
-    ['quizzes', 'اختبار'], ['statuses', 'ستوري'], ['polls', 'تصويت'], ['new_today', 'جديد النهاردة']
-  ].map(([k, label]) => '<div class="stat"><b>' + (s[k] || 0) + '</b><span>' + label + '</span></div>').join('');
-  const users = await rpc('admin_users', { p_token: token, p_q: $('q').value || null, p_limit: 60 });
-  $('users').innerHTML = '<div class="row" style="justify-content:space-between"><b>الحسابات (' + users.length + ')</b></div>' +
-    users.map(u => {
-      const tiers = ['free', 'silver', 'gold', 'platinum'];
-      return '<div class="user">' +
-        '<div style="flex:1;min-width:140px"><div class="u-name">' + esc(u.name || u.username) + (u.verified ? ' ✓' : '') + '</div>' +
-        '<div class="u-sub">@' + esc(u.username) + ' · ' + u.messages + ' رسالة · ' + u.followers + ' متابع</div></div>' +
-        '<select onchange="setTier(\'' + esc(u.username) + '\', this.value)">' +
-          tiers.map(t => '<option value="' + t + '"' + (u.tier === t ? ' selected' : '') + '>' + t + '</option>').join('') +
-        '</select>' +
-        '<button class="small ghost" onclick="sendNotice(\'' + esc(u.username) + '\')">إشعار</button>' +
-        '</div>';
-    }).join('');
+function logout(){ token=''; localStorage.removeItem(KEY); show('login'); }
+
+function tab(t){
+  ['overview','reports','users','frames','titles'].forEach(k=>$('t-'+k).classList.toggle('hidden',k!==t));
+  document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+  if(t==='overview') loadOverview();
+  if(t==='reports') loadReports();
+  if(t==='users') loadUsers();
+  if(t==='frames') loadFrames();
+  if(t==='titles') loadTitles();
 }
-async function setTier(username, tier) {
-  try { await rpc('admin_set_tier', { p_token: token, p_username: username, p_tier: tier }); }
-  catch (e) { alert(e.message); }
+async function loadAll(){
+  const s=await rpc('admin_stats',{p_token:token});
+  $('t-overview').innerHTML='<div class="card"><h2>نظرة سريعة</h2><div class="stats">'+
+    [['users','حساب'],['messages','رسالة'],['groups','جروب'],['quizzes','اختبار'],['statuses','ستوري'],['polls','تصويت'],['new_today','جديد النهاردة']]
+    .map(([k,l])=>'<div class="stat"><b>'+(s[k]||0)+'</b><span>'+l+'</span></div>').join('')+'</div></div>'+
+    '<div class="card"><h2>آخر الشغل</h2><div id="ov-recent" class="muted">بيتحمّل…</div></div>';
+  try{
+    const fb=await rpc('admin_feedback_list',{p_token:token});
+    const open=fb.filter(f=>f.status!=='done').length;
+    $('ov-recent').innerHTML='في <b>'+open+'</b> شكوى/اقتراح مفتوح من '+fb.length+' إجمالي. <button class="small ghost" onclick="tab(\'reports\')">افتح البلاغات</button>';
+  }catch(e){ $('ov-recent').textContent='مش عارفين نحمّل البلاغات'; }
+  $('whoami').textContent=localStorage.getItem(AKEY)||'لوحة تحكم التطبيق';
+  tab('overview');
 }
-async function sendNotice(username) {
-  const title = prompt('عنوان الإشعار', 'رسالة من الإدارة');
-  if (title === null) return;
-  const body = prompt('نص الرسالة', '') || '';
-  try { await rpc('admin_notice_send', { p_token: token, p_username: username, p_title: title, p_body: body }); alert('اتبعت'); }
-  catch (e) { alert(e.message); }
+function loadOverview(){}
+
+async function loadReports(){
+  $('t-reports').innerHTML='<div class="card"><h2>الشكاوى والاقتراحات</h2><div id="fbList" class="muted">بيتحمّل…</div></div>'+
+    '<div class="card"><h2>البلاغات عن رسايل وحسابات</h2><div id="rpList" class="muted">بيتحمّل…</div></div>';
+  try{
+    const fb=await rpc('admin_feedback_list',{p_token:token});
+    $('fbList').innerHTML = fb.length? fb.map(f=>
+      '<div class="fb"><div class="row"><span class="pill '+(f.status==='done'?'ok':'warn')+'">'+(f.status==='done'?'اتعالج':'جديد')+'</span>'+
+      '<span class="muted">'+(f.kind==='complaint'?'شكوى':f.kind==='report'?'بلاغ':'اقتراح')+' · '+(f.from_user?('@'+esc(f.from_user)):'زائر')+'</span></div>'+
+      '<div style="margin:6px 0;line-height:1.7">'+esc(f.body)+'</div>'+
+      '<div class="row"><button class="small '+(f.status==='done'?'ghost':'')+'" onclick="fbSet('+f.id+',\''+(f.status==='done'?'open':'done')+'\')">'+(f.status==='done'?'رجّعه جديد':'تم')+'</button></div></div>').join('')
+      : '<p class="muted">مفيش شكاوى ولا اقتراحات لسه.</p>';
+  }catch(e){ $('fbList').textContent='مش عارفين نحمّل: '+e.message; }
+  try{
+    const rp=await rpc('admin_reports_list',{p_token:token});
+    $('rpList').innerHTML = rp.length? rp.map(r=>
+      '<div class="fb"><div class="row"><span class="pill '+(r.status==='done'?'ok':'warn')+'">'+(r.status==='done'?'اتعالج':'جديد')+'</span>'+
+      '<span class="muted">'+esc(r.kind||'بلاغ')+' · '+(r.target_user?('@'+esc(r.target_user)):'—')+(r.reporter?(' · من @'+esc(r.reporter)):'')+'</span></div>'+
+      (r.body?'<div style="margin:6px 0">'+esc(String(r.body).slice(0,200))+'</div>':'')+
+      (r.note?'<div class="muted">'+esc(r.note)+'</div>':'')+
+      '<div class="row" style="margin-top:6px"><button class="small '+(r.status==='done'?'ghost':'')+'" onclick="rpSet('+r.id+',\''+(r.status==='done'?'open':'done')+'\')">'+(r.status==='done'?'رجّعه جديد':'تم')+'</button></div></div>').join('')
+      : '<p class="muted">مفيش بلاغات لسه.</p>';
+  }catch(e){ $('rpList').textContent='مش عارفين نحمّل: '+e.message; }
 }
-function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+async function fbSet(id,action){ try{ await rpc('admin_feedback_set',{p_token:token,p_id:id,p_action:action}); loadReports(); }catch(e){ alert(e.message); } }
+async function rpSet(id,action){ try{ await rpc('admin_report_set',{p_token:token,p_id:id,p_action:action}); loadReports(); }catch(e){ alert(e.message); } }
+
+async function loadFrames(){
+  try{ if(!CATALOG.length) CATALOG=await rpc('admin_frames',{p_token:token}); }catch(e){ CATALOG=[]; }
+  const sec=(kind,title)=>{
+    const items=CATALOG.filter(c=>c.kind===kind);
+    return '<div class="card"><h2>'+title+'</h2><div class="grid">'+items.map(c=>
+      '<div class="fitem"><img src="'+esc(c.url)+'" alt=""><b>'+esc(c.label)+'</b><div class="muted" style="direction:ltr">'+esc(c.item)+'</div></div>').join('')+'</div></div>';
+  };
+  $('t-frames').innerHTML = sec('photo','إطارات الصور')+sec('name','إطارات الاسم')+
+    '<div class="card"><h2>ألوان اليوزرنيم</h2><div class="grid">'+Object.keys(COLORS).map(k=>
+      '<div class="fitem"><span class="sw c-'+k+'" style="margin:14px auto"></span><b>'+COLORS[k]+'</b><div class="muted" style="direction:ltr">'+k+'</div></div>').join('')+'</div></div>';
+}
+
+async function loadUsers(q){
+  const term = q!==undefined ? q : (($('uq')||{}).value||'');
+  $('t-users').innerHTML='<div class="card"><h2>المستخدمين</h2>'+
+    '<input id="uq" placeholder="دوّر باليوزرنيم أو الاسم" value="'+esc(term)+'" oninput="debounceUsers()">'+
+    '<div id="ulist" class="muted" style="margin-top:10px">بيتحمّل…</div></div>';
+  try{
+    const us=await rpc('admin_users',{p_token:token,p_q:term||null,p_limit:60});
+    $('ulist').innerHTML = us.length? us.map(u=>
+      '<div class="user"><div class="grow"><div class="u-name">'+esc(u.name||u.username)+(u.verified?' ✓':'')+'</div>'+
+      '<div class="u-sub">@'+esc(u.username)+' · '+u.messages+' رسالة</div></div>'+
+      '<span class="pill">'+esc(u.tier)+'</span>'+
+      '<button class="small" onclick="openUser(\''+esc(u.username)+'\')">افتح</button></div>').join('')
+      : '<p class="muted">مفيش نتايج.</p>';
+  }catch(e){ $('ulist').textContent='مش عارفين نحمّل: '+e.message; }
+}
+let utimer=null;
+function debounceUsers(){ clearTimeout(utimer); const v=($('uq')||{}).value||''; utimer=setTimeout(()=>loadUsers(v),350); }
+
+async function openUser(username){
+  try{
+    const u=await rpc('admin_user_detail',{p_token:token,p_username:username});
+    CURUSER=u;
+    if(!CATALOG.length){ try{ CATALOG=await rpc('admin_frames',{p_token:token}); }catch(e){} }
+    const old=$('usheet'); if(old) old.remove();
+    const box=document.createElement('div'); box.id='usheet'; box.className='sheet';
+    box.innerHTML='<div>'+userSheet(u)+'</div>';
+    box.addEventListener('click',e=>{ if(e.target===box) box.remove(); });
+    document.body.appendChild(box);
+  }catch(e){ alert(e.message); }
+}
+function ownedChips(u,kind,list){
+  const label=(id)=> kind==='color' ? (COLORS[id]||id) : ((CATALOG.filter(c=>c.kind===kind&&c.item===id)[0]||{}).label||id);
+  const cur = kind==='photo'?u.equipped_photo_frame : kind==='name'?u.equipped_name_frame : u.username_color;
+  return list.length? list.map(id=>'<span class="chip">'+(id===cur?'✓ ':'')+esc(label(id))+
+    ' <button class="x" onclick="revokeItem(\''+kind+'\',\''+esc(id)+'\')">قفل</button></span>').join('') : '<span class="muted">مفيش</span>';
+}
+function userSheet(u){
+  const revoked=(u.revoked||[]).map(r=>'<span class="chip">'+esc(r.item)+' <button class="x" onclick="unrevokeItem(\''+r.kind+'\',\''+esc(r.item)+'\')">استعادة</button></span>').join('');
+  const custom=(u.custom_titles||[]).map(t=>'<span class="ttchip ct-'+(CTMAP[t.color]||'a')+'" style="margin:0 0 6px 6px">'+esc(t.name)+
+    ' <button class="x" style="margin-inline-start:6px" onclick="revokeTitle(\''+t.id+'\')">شيل</button></span>').join('');
+  const earned=(u.earned_titles||[]).filter(k=>TITLES[k]).map(k=>'<span class="chip">'+esc(TITLES[k])+'</span>').join('');
+  const tierSel=['free','silver','gold','platinum'].map(t=>'<option value="'+t+'"'+(u.tier===t?' selected':'')+'>'+t+'</option>').join('');
+  return '<div class="row"><div class="grow"><h2 style="margin:0">'+esc(u.name||u.username)+'</h2>'+
+    '<div class="u-sub">@'+esc(u.username)+'</div></div><button class="ghost small" onclick="closeUser()">اقفل</button></div>'+
+    '<div class="card"><div class="row"><span class="muted">الباقة</span><select style="width:auto" onchange="setTier(\''+esc(u.username)+'\',this.value)">'+tierSel+'</select></div></div>'+
+    '<div class="card"><h3>إطارات الصورة</h3>'+ownedChips(u,'photo',u.photo_frames||[])+
+      '<div class="row" style="margin-top:8px"><button class="small ghost" onclick="picker(\'photo\')">＋ إدي إطار</button></div></div>'+
+    '<div class="card"><h3>إطارات الاسم</h3>'+ownedChips(u,'name',u.name_frames||[])+
+      '<div class="row" style="margin-top:8px"><button class="small ghost" onclick="picker(\'name\')">＋ إدي إطار</button></div></div>'+
+    '<div class="card"><h3>لون اليوزرنيم</h3>'+ownedChips(u,'color',u.colors||[])+
+      '<div class="row" style="margin-top:8px"><button class="small ghost" onclick="picker(\'color\')">＋ إدي لون</button></div></div>'+
+    '<div class="card"><h3>الألقاب</h3>'+(custom||'<span class="muted">مفيش ألقاب مخصصة</span>')+
+      '<div class="muted" style="margin:8px 0 4px">ألقاب التطبيق:</div><div>'+(earned||'<span class="muted">مفيش</span>')+'</div>'+
+      '<div class="row" style="margin-top:8px"><button class="small ghost" onclick="titlePicker()">＋ إدي لقب</button></div></div>'+
+    (revoked?'<div class="card"><h3>مقفول عنه</h3>'+revoked+'</div>':'');
+}
+function closeUser(){ const b=$('usheet'); if(b) b.remove(); }
+async function picker(kind){
+  let items=[];
+  if(kind==='color') items=Object.keys(COLORS).map(k=>({item:k,label:COLORS[k]}));
+  else items=CATALOG.filter(c=>c.kind===kind);
+  const own = kind==='photo'? (CURUSER.photo_frames||[]) : kind==='name'? (CURUSER.name_frames||[]) : (CURUSER.colors||[]);
+  const old=$('pick'); if(old) old.remove();
+  const box=document.createElement('div'); box.id='pick'; box.className='sheet'; box.style.zIndex=90;
+  box.innerHTML='<div><h2>'+KIND[kind]+'</h2><div class="grid">'+items.map(c=>{
+    const has=own.indexOf(c.item)>=0;
+    return '<div class="fitem'+(has?' on':'')+'" onclick="'+(has?'':'grantItem(\''+kind+'\',\''+esc(c.item)+'\',\''+esc(c.label)+'\')')+'">'+
+      (c.url?'<img src="'+esc(c.url)+'" alt="">':'<span class="sw c-'+c.item+'" style="margin:14px auto"></span>')+
+      '<b>'+esc(c.label)+'</b><div class="muted">'+(has?'معاه':'إديه')+'</div></div>';
+  }).join('')+'</div><div class="row" style="margin-top:12px"><button class="ghost" onclick="document.getElementById(\'pick\').remove()">اقفل</button></div></div>';
+  box.addEventListener('click',e=>{ if(e.target===box) box.remove(); });
+  document.body.appendChild(box);
+}
+async function grantItem(kind,item,label){
+  try{ await rpc('admin_grant_item',{p_token:token,p_username:CURUSER.username,p_kind:kind,p_item:item,p_label:label||null});
+    const p=$('pick'); if(p)p.remove(); await openUser(CURUSER.username); }
+  catch(e){ alert(e.message); }
+}
+async function revokeItem(kind,item){
+  if(!confirm('تقفل '+item+' عن '+CURUSER.username+'؟ مش هيقدر يستخدمه تاني.')) return;
+  try{ await rpc('admin_revoke_item',{p_token:token,p_username:CURUSER.username,p_kind:kind,p_item:item}); await openUser(CURUSER.username); }
+  catch(e){ alert(e.message); }
+}
+async function unrevokeItem(kind,item){
+  try{ await rpc('admin_unrevoke_item',{p_token:token,p_username:CURUSER.username,p_kind:kind,p_item:item}); await openUser(CURUSER.username); }
+  catch(e){ alert(e.message); }
+}
+async function setTier(username,tier){
+  try{ await rpc('admin_set_tier',{p_token:token,p_username:username,p_tier:tier}); }catch(e){ alert(e.message); }
+}
+async function titlePicker(){
+  try{ CUSTOM=await rpc('admin_titles',{p_token:token}); }catch(e){ CUSTOM=[]; }
+  const old=$('tpick'); if(old) old.remove();
+  const box=document.createElement('div'); box.id='tpick'; box.className='sheet'; box.style.zIndex=90;
+  box.innerHTML='<div><h2>إدي لقب</h2>'+(CUSTOM.length? CUSTOM.map(t=>
+    '<div class="user"><div class="grow"><span class="ttchip ct-'+(CTMAP[t.color]||'a')+'">'+esc(t.name)+'</span></div>'+
+    '<button class="small" onclick="grantTitle(\''+t.id+'\')">إديه</button></div>').join('')
+    : '<p class="muted">مفيش ألقاب مخصصة. اعمل واحد من تاب الألقاب.</p>')+
+    '<div class="row" style="margin-top:12px"><button class="ghost" onclick="document.getElementById(\'tpick\').remove()">اقفل</button></div></div>';
+  box.addEventListener('click',e=>{ if(e.target===box) box.remove(); });
+  document.body.appendChild(box);
+}
+async function grantTitle(id){
+  try{ await rpc('admin_title_grant',{p_token:token,p_username:CURUSER.username,p_title:id});
+    const p=$('tpick'); if(p)p.remove(); await openUser(CURUSER.username); }
+  catch(e){ alert(e.message); }
+}
+async function revokeTitle(id){
+  try{ await rpc('admin_title_revoke',{p_token:token,p_username:CURUSER.username,p_title:id}); await openUser(CURUSER.username); }
+  catch(e){ alert(e.message); }
+}
+
+async function loadTitles(){
+  try{ CUSTOM=await rpc('admin_titles',{p_token:token}); }catch(e){ CUSTOM=[]; }
+  $('t-titles').innerHTML='<div class="card"><h2>لقب جديد</h2>'+
+    '<label>اسم اللقب</label><input id="tname" placeholder="مثال: ملك همسة" maxlength="40">'+
+    '<label>اللون</label><div class="row" id="tcolors">'+Object.keys(COLORS).map((k,i)=>
+      '<button class="chip'+(i===0?' on':'')+'" data-c="'+k+'" onclick="pickColor(this,\''+k+'\')"><span class="sw c-'+k+'"></span>'+COLORS[k]+'</button>').join('')+'</div>'+
+    '<div class="row" style="margin-top:12px"><button onclick="createTitle()">اعمل اللقب</button></div></div>'+
+    '<div class="card"><h2>الألقاب المخصصة ('+CUSTOM.length+')</h2>'+
+    (CUSTOM.length? CUSTOM.map(t=>'<div class="user"><div class="grow"><span class="ttchip ct-'+(CTMAP[t.color]||'a')+'">'+esc(t.name)+'</span></div>'+
+      '<button class="small ghost" onclick="tab(\'users\')">إديه لمستخدم</button></div>').join('')
+      : '<p class="muted">مفيش ألقاب مخصصة لسه.</p>')+'</div>'+
+    '<div class="card"><h2>ألقاب التطبيق</h2><div>'+Object.keys(TITLES).map(k=>'<span class="chip">'+esc(TITLES[k])+'</span>').join('')+'</div>'+
+    '<p class="muted" style="margin-top:8px">دي ألقاب بتتفتح لوحدها مع الرسايل والوقت والباقة، مش بتتدي من هنا.</p></div>';
+  window._tcolor='uc_a';
+}
+function pickColor(btn,c){ window._tcolor=c; document.querySelectorAll('#tcolors .chip').forEach(b=>b.classList.toggle('on',b===btn)); }
+async function createTitle(){
+  const nm=($('tname')||{}).value||'';
+  if(!nm.trim()){ alert('اكتب اسم اللقب'); return; }
+  try{ await rpc('admin_title_create',{p_token:token,p_name:nm.trim(),p_color:window._tcolor||'uc_a'}); loadTitles(); }
+  catch(e){ alert(e.message); }
+}
 boot();
 </script>
 </body>
