@@ -2107,6 +2107,9 @@ class SupabaseAPI {
     if (!this._sessionFrom(d)) throw new Error('الاسم أو الإيميل أو كلمة السر غلط');
     return this.me();
   }
+  async pinList(){ try { return (await this._req('/rest/v1/rpc/pin_list', { method: 'POST', body: {} })) || []; } catch(e){ return []; } }
+  async pinSet(kind, target){ return await this._req('/rest/v1/rpc/pin_set', { method: 'POST', body: { p_kind: kind, p_target: target } }); }
+  async pinDel(kind, target){ return await this._req('/rest/v1/rpc/pin_del', { method: 'POST', body: { p_kind: kind, p_target: target } }); }
   async setContactEmail(email){ return await this._req('/rest/v1/rpc/set_contact_email', { method: 'POST', body: { p_email: email || '' } }); }
   async setRecovery(code){
     await this._req('/rest/v1/rpc/set_recovery', { method: 'POST', body: { p_code: code } });
@@ -3750,7 +3753,14 @@ async function viewChat(){
   try { rows = await api.chatList(); } catch(e){ rows = []; }
   try { groups = await api.groupList(); } catch(e){ groups = []; }
   rows = (rows || []).concat(groups || []).sort((a, b) => String(b.last_at || '').localeCompare(String(a.last_at || '')));
+  let pins = [];
+  try { pins = await api.pinList(); } catch(e){ pins = []; }
+  const isPinned = (r) => (pins || []).some(p => p.kind === (r.is_group ? 'group' : 'chat') && p.target === r.id);
+  const pinAt = (r) => { const p = (pins || []).find(x => x.kind === (r.is_group ? 'group' : 'chat') && x.target === r.id); return p ? p.at : ''; };
+  rows = rows.map(r => Object.assign({}, r, { pinned: isPinned(r), pin_at: pinAt(r) }))
+    .sort((a, b) => (b.pinned - a.pinned) || (a.pinned ? String(b.pin_at).localeCompare(String(a.pin_at)) : String(b.last_at || '').localeCompare(String(a.last_at || ''))));
   S.chats = rows;
+  S.pins = pins || [];
   const unread = rows.reduce((n, r) => n + (r.unread || 0), 0);
   return '<div class="screen">' + topbar() +
     '<h1 style="font-size:24px">الشات</h1>' +
@@ -3760,6 +3770,7 @@ async function viewChat(){
       '<button class="btn small" onclick="A.chatStart()">ابدأ</button></div>' +
     (rows.length ? rows.map(r =>
       '<div class="row" onclick="A.go(\'' + (r.is_group ? '#/g/' : '#/chat/') + r.id + '\')" data-lp="row" data-kind="' + (r.is_group ? 'group' : 'chat') + '" data-id="' + r.id + '" data-name="' + esc(r.name || r.username || '') + '" style="cursor:pointer;padding:12px 0">' +
+        (r.pinned ? '<span style="font-size:12px">📌</span>' : '') +
         avHtml(r.name || r.username, r.photo || r.avatar, 'avatar sm') +
         '<div class="grow" style="margin-inline-start:10px;min-width:0">' +
           '<div class="title" style="display:flex;gap:6px;align-items:center">' + esc(r.name || r.username) +
@@ -5281,6 +5292,45 @@ const A = {
     } catch(e){ toast(e.message || 'مش عارفين نحذف'); }
   },
   async chatMenu(kind, id, name){
+    const pinned = (S.pins || []).some(function(p){ return p.kind === kind && p.target === id; });
+    const items = [{ k: 'pin', label: pinned ? '📌 إلغاء التثبيت' : '📌 تثبيت في الأعلى' }];
+    items.push(kind === 'group' ? { k: 'leave', label: '🚪 خروج من المجموعة', danger: false } : { k: 'del', label: '🗑️ حذف الشات', danger: true });
+    const pick = await A.sheetMenu(name || '', items);
+    if (!pick) return;
+    if (pick === 'pin') {
+      try {
+        if (pinned) { await api.pinDel(kind, id); toast('اتشال التثبيت'); }
+        else { await api.pinSet(kind, id); toast('اتثبت فوق 📌'); }
+        render();
+      } catch(e){ toast(e.message || 'مش عارفين نثبت'); }
+      return;
+    }
+    if (pick === 'leave') return A.groupLeaveFlow(id, name);
+    if (pick === 'del') {
+      const ok = await confirmBox({ icon: '🗑️', title: 'تحذف الشات ده؟', body: ('الشات' + (name ? ' مع ' + name : '') + ' هيتشال من قايمة شاتاتك بس.'), ok: 'احذف' });
+      if (!ok) return;
+      try { await api.chatDelete(id); toast('اتحذف من شاتاتك'); A.go('#/chat'); render(); } catch(e){ toast(e.message || 'مش عارفين نحذف'); }
+      return;
+    }
+  },
+  sheetMenu(title, items){
+    return new Promise(function(resolve){
+      const old = document.getElementById('sheetm'); if (old) old.remove();
+      const box = document.createElement('div');
+      box.id = 'sheetm'; box.className = 'achv-back';
+      box.innerHTML = '<div class="achv-card" style="text-align:right">' +
+        (title ? '<div class="row" style="border:0;padding:0 0 8px"><div class="grow"><h3 style="margin:0">' + esc(title) + '</h3></div><button class="icon-btn" data-pick="">✕</button></div>' : '') +
+        items.map(function(it){ return '<button class="btn ghost" style="width:100%;margin-top:8px;justify-content:flex-start' + (it.danger ? ';color:var(--bad)' : '') + '" data-pick="' + it.k + '">' + it.label + '</button>'; }).join('') +
+        '</div>';
+      document.body.appendChild(box);
+      box.addEventListener('click', function(e){
+        const b = e.target.closest('[data-pick]');
+        if (!b) { if (e.target === box) { box.remove(); resolve(''); } return; }
+        const v = b.getAttribute('data-pick'); box.remove(); resolve(v);
+      });
+    });
+  },
+  async _oldChatMenu(kind, id, name){
     if (kind === 'group') return A.groupLeaveFlow(id, name);
     const ok = await confirmBox({
       icon: '🗑️',
@@ -5698,6 +5748,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxytbbyc';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxytgtvy';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
 </body>
 </html>
