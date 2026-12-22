@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>همسة — لوحة الإدارة</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F4F1FF;--card:#fff;--ink:#1B1533;--ink-3:#8B85A3;--brand:#6C4CF1;--bad:#E0455F;--ok:#12A67A}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Cairo,system-ui,sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:18px 14px 40px}
+h1{font-size:22px;margin:6px 0 14px}
+.card{background:var(--card);border-radius:16px;padding:16px;margin-bottom:12px;box-shadow:0 6px 18px rgba(108,76,241,.08)}
+label{display:block;font-size:13px;font-weight:700;color:#5A5478;margin:10px 0 6px}
+input{width:100%;padding:12px 14px;border-radius:12px;border:1.5px solid #E4E0F5;font:inherit;background:#fff}
+button{padding:11px 18px;border:0;border-radius:12px;background:var(--brand);color:#fff;font:inherit;font-weight:800;cursor:pointer}
+button.ghost{background:#EFEBFF;color:var(--brand)}
+button.small{padding:7px 12px;font-size:13px;border-radius:10px}
+button.danger{background:var(--bad)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px}
+.stat{background:#F7F5FF;border-radius:12px;padding:10px;text-align:center}
+.stat b{display:block;font-size:20px}
+.stat span{font-size:12px;color:var(--ink-3)}
+.user{border-bottom:1px solid #F0EDFB;padding:10px 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.user:last-child{border-bottom:0}
+.u-name{font-weight:800}
+.u-sub{font-size:12px;color:var(--ink-3);direction:ltr}
+select{padding:8px 10px;border-radius:10px;border:1.5px solid #E4E0F5;font:inherit;background:#fff}
+.err{color:var(--bad);font-size:13px;margin-top:8px}
+.hidden{display:none}
+.pill{background:#EFEBFF;color:var(--brand);border-radius:999px;padding:2px 10px;font-size:12px;font-weight:800}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>لوحة إدارة همسة</h1>
+
+  <div id="setupBox" class="card hidden">
+    <p style="margin:0 0 8px">أول مرة: اختار كلمة سر الإدارة. هتتحفظ مشفّرة على السيرفر، ومش هتظهر تاني.</p>
+    <label>كلمة السر (٨ حروف على الأقل)</label>
+    <input id="setupPass" type="password" autocomplete="new-password">
+    <label>تأكيد كلمة السر</label>
+    <input id="setupPass2" type="password" autocomplete="new-password">
+    <div class="row" style="margin-top:14px"><button onclick="doSetup()">احفظ كلمة السر</button></div>
+    <div id="setupErr" class="err"></div>
+  </div>
+
+  <div id="loginBox" class="card hidden">
+    <label>كلمة سر الإدارة</label>
+    <input id="pass" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()">
+    <div class="row" style="margin-top:14px"><button onclick="doLogin()">دخول</button></div>
+    <div id="loginErr" class="err"></div>
+  </div>
+
+  <div id="panel" class="hidden">
+    <div class="card"><div class="stats" id="stats"></div></div>
+    <div class="card">
+      <div class="row">
+        <input id="q" placeholder="دوّر باليوزر أو الاسم" style="flex:1;min-width:160px" oninput="debouncedLoad()">
+        <button class="ghost small" onclick="load()">تحديث</button>
+        <button class="ghost small" onclick="logout()">خروج</button>
+      </div>
+    </div>
+    <div class="card" id="users"></div>
+  </div>
+</div>
+<script>
+const KEY = 'hamsa_admin_token';
+const API = 'https://nhwxyyqwpvpimobqpmaa.supabase.co';
+const ANON = 'sb_publishable_B0_HFSZiJOO9bxDJj5LBeg_qfJTHk7j';
+const $ = (id) => document.getElementById(id);
+let token = localStorage.getItem(KEY) || '';
+let timer = null;
+
+async function rpc(name, body) {
+  const res = await fetch(API + '/rest/v1/rpc/' + name, {
+    method: 'POST',
+    headers: { apikey: ANON, 'Content-Type': 'application/json', Authorization: 'Bearer ' + ANON },
+    body: JSON.stringify(body || {})
+  });
+  const txt = await res.text();
+  let data = null; try { data = txt ? JSON.parse(txt) : null; } catch (e) { data = txt; }
+  if (!res.ok) throw new Error((data && (data.message || data.msg)) || 'خطأ ' + res.status);
+  return data;
+}
+function show(which) {
+  $('setupBox').classList.toggle('hidden', which !== 'setup');
+  $('loginBox').classList.toggle('hidden', which !== 'login');
+  $('panel').classList.toggle('hidden', which !== 'panel');
+}
+async function boot() {
+  try {
+    const r = await rpc('admin_login', { p_password: '' });
+    if (r && r.error === 'setup') { show('setup'); return; }
+  } catch (e) {}
+  if (token) {
+    try { await load(); show('panel'); return; } catch (e) { token = ''; localStorage.removeItem(KEY); }
+  }
+  show('login');
+}
+async function doSetup() {
+  const a = $('setupPass').value, b = $('setupPass2').value;
+  $('setupErr').textContent = '';
+  if (a !== b) { $('setupErr').textContent = 'كلمتين السر مش زي بعض'; return; }
+  try { await rpc('admin_setup', { p_password: a }); show('login'); }
+  catch (e) { $('setupErr').textContent = e.message; }
+}
+async function doLogin() {
+  $('loginErr').textContent = '';
+  try {
+    const r = await rpc('admin_login', { p_password: $('pass').value });
+    if (!r || !r.ok) throw new Error('كلمة السر غلط');
+    token = r.token; localStorage.setItem(KEY, token);
+    await load(); show('panel');
+  } catch (e) { $('loginErr').textContent = e.message; }
+}
+function logout() { token = ''; localStorage.removeItem(KEY); show('login'); }
+function debouncedLoad() { clearTimeout(timer); timer = setTimeout(load, 350); }
+async function load() {
+  const s = await rpc('admin_stats', { p_token: token });
+  $('stats').innerHTML = [
+    ['users', 'حساب'], ['messages', 'رسالة'], ['groups', 'جروب'],
+    ['quizzes', 'اختبار'], ['statuses', 'ستوري'], ['polls', 'تصويت'], ['new_today', 'جديد النهاردة']
+  ].map(([k, label]) => '<div class="stat"><b>' + (s[k] || 0) + '</b><span>' + label + '</span></div>').join('');
+  const users = await rpc('admin_users', { p_token: token, p_q: $('q').value || null, p_limit: 60 });
+  $('users').innerHTML = '<div class="row" style="justify-content:space-between"><b>الحسابات (' + users.length + ')</b></div>' +
+    users.map(u => {
+      const tiers = ['free', 'silver', 'gold', 'platinum'];
+      return '<div class="user">' +
+        '<div style="flex:1;min-width:140px"><div class="u-name">' + esc(u.name || u.username) + (u.verified ? ' ✓' : '') + '</div>' +
+        '<div class="u-sub">@' + esc(u.username) + ' · ' + u.messages + ' رسالة · ' + u.followers + ' متابع</div></div>' +
+        '<select onchange="setTier(\'' + esc(u.username) + '\', this.value)">' +
+          tiers.map(t => '<option value="' + t + '"' + (u.tier === t ? ' selected' : '') + '>' + t + '</option>').join('') +
+        '</select>' +
+        '<button class="small ghost" onclick="sendNotice(\'' + esc(u.username) + '\')">إشعار</button>' +
+        '</div>';
+    }).join('');
+}
+async function setTier(username, tier) {
+  try { await rpc('admin_set_tier', { p_token: token, p_username: username, p_tier: tier }); }
+  catch (e) { alert(e.message); }
+}
+async function sendNotice(username) {
+  const title = prompt('عنوان الإشعار', 'رسالة من الإدارة');
+  if (title === null) return;
+  const body = prompt('نص الرسالة', '') || '';
+  try { await rpc('admin_notice_send', { p_token: token, p_username: username, p_title: title, p_body: body }); alert('اتبعت'); }
+  catch (e) { alert(e.message); }
+}
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+boot();
+</script>
+</body>
+</html>
