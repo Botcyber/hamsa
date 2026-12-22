@@ -2204,6 +2204,10 @@ class SupabaseAPI {
   async setRecovery(code){
     await this._req('/rest/v1/rpc/set_recovery', { method: 'POST', body: { p_code: code } });
   }
+  async changePassword(oldPw, newPw){
+    if (!newPw || newPw.length < 6) throw new Error('كلمة السر الجديدة لازم ٦ حروف على الأقل');
+    await this._req('/rest/v1/rpc/change_password', { method: 'POST', body: { p_old: oldPw || '', p_new: newPw } });
+  }
   async resetPassword({ username, code, password }){
     if (!password || password.length < 6) throw new Error('كلمة السر لازم ٦ حروف على الأقل');
     await this._req('/rest/v1/rpc/reset_password', { method: 'POST', auth: false,
@@ -3372,6 +3376,7 @@ function route(){
   if (parts[0] === 'me') return { name: 'me' };
   if (parts[0] === 'about') return { name: 'about' };
   if (parts[0] === 'support') return { name: 'support' };
+  if (parts[0] === 'password') return { name: 'password' };
   return { name: 'home' };
 }
 const NAV_ROUTES = ['home', 'inbox', 'chat', 'tests', 'me'];
@@ -3460,6 +3465,7 @@ async function render(){
       case 'me': html = await viewMe(); break;
       case 'about': html = viewAbout(); break;
       case 'support': html = await viewSupport(); break;
+      case 'password': html = viewPassword(); break;
     }
   } catch (e) {
     try { console.error('[hamsa] render failed:', e); } catch(_){}
@@ -3583,7 +3589,9 @@ function viewRecover(){
       '<div class="field"><label>كود الاستعادة</label><input class="input" name="code" dir="ltr" placeholder="HMSA-XXXX-XXXX"></div>' +
       '<div class="field"><label>كلمة السر الجديدة</label><input class="input" type="password" name="password" placeholder="6 حروف على الأقل"></div>' +
       '<button class="btn" type="submit">غيّر كلمة السر</button></form>' +
-    '<p class="center muted" style="margin-top:16px">الكود بيظهر مرة واحدة وقت التسجيل. لو ضاع، اعمل حساب جديد باسم تاني.</p>' +
+    '<div class="card flat" style="margin-top:12px"><div class="row" onclick="A.recoverHelp()" style="cursor:pointer"><div class="grow">' +
+      '<div class="title">مش معايا كود الاستعادة</div><div class="sub">ابعت طلب للدعم وهنساعدك ترجّع حسابك</div></div><div style="color:var(--ink-3)">‹</div></div></div>' +
+    '<p class="center muted" style="margin-top:12px;font-size:12px">الكود بيظهر مرة واحدة وقت التسجيل.</p>' +
     '</div>';
 }
 
@@ -4714,6 +4722,20 @@ async function viewSupport(){
       '<button class="btn" type="submit" style="margin-top:8px;width:100%">ابعت</button></form></div>';
 }
 
+function viewPassword(){
+  return '<div class="screen">' + topbar('<button class="icon-btn" onclick="A.go(\'#/me\')">‹</button>') +
+    '<h1 style="font-size:22px;margin:0 0 4px">تغيير كلمة السر</h1>' +
+    '<p class="muted" style="margin:0 0 10px;font-size:12px;line-height:1.7">اكتب كلمة السر القديمة، وبعدها الجديدة مرتين.</p>' +
+    '<form class="card" onsubmit="return A.changePassword(event)">' +
+      '<div class="field"><label>كلمة السر القديمة</label><input class="input" type="password" name="old" autocomplete="current-password"></div>' +
+      '<div class="field"><label>كلمة السر الجديدة</label><input class="input" type="password" name="new1" autocomplete="new-password" placeholder="6 حروف على الأقل"></div>' +
+      '<div class="field"><label>كررها تاني</label><input class="input" type="password" name="new2" autocomplete="new-password"></div>' +
+      '<button class="btn" type="submit" style="width:100%">غيّر كلمة السر</button></form>' +
+    '<div class="card flat" style="margin-top:10px"><div class="row" onclick="A.pwForgot()" style="cursor:pointer"><div class="grow">' +
+      '<div class="title">مش فاكر كلمة السر القديمة؟</div><div class="sub">ابعت طلب للدعم وهنساعدك ترجّع حسابك</div></div><div style="color:var(--ink-3)">‹</div></div></div>' +
+    '</div>';
+}
+
 async function viewMe(){
   const me = S.me;
   if (!S.stats) { try { S.stats = await api.myStats(); } catch(e){ S.stats = null; } }
@@ -4773,6 +4795,7 @@ async function viewMe(){
     (S.staff ? '<div class="card flat"><a href="/admin.html" style="text-decoration:none;color:inherit"><div class="row" style="cursor:pointer"><div class="grow"><div class="title">لوحة الإدارة</div><div class="sub">تطبيق منفصل — الباقات والحسابات</div></div><div style="color:var(--ink-3)">‹</div></div></a></div>' : '') +
     '<div class="card flat"><div class="row" onclick="A.go(\'#/safety\')" style="cursor:pointer"><div class="grow"><div class="title">الإبلاغات والحجب</div><div class="sub">الرسايل اللي بلّغت عنها والأجهزة المحظورة</div></div><div style="color:var(--ink-3)">‹</div></div>' +
     '<div class="row" onclick="A.feedbackOpen(\'' + esc(me.username) + '\')" style="cursor:pointer"><div class="grow"><div class="title">للاقتراحات والشكاوي</div><div class="sub">قول لنا رأيك، أو اشتكي من حاجة</div></div><div style="color:var(--ink-3)">‹</div></div>' +
+    '<div class="row" onclick="A.go(\'#/password\')" style="cursor:pointer"><div class="grow"><div class="title">تغيير كلمة السر</div><div class="sub">بدّلها في أي وقت</div></div><div style="color:var(--ink-3)">‹</div></div>' +
     '<div class="row" onclick="A.go(\'#/support\')" style="cursor:pointer"><div class="grow"><div class="title">تواصل مع فريق همسة</div><div class="sub">شات مباشر معانا — بنرد عليك هنا</div></div><div style="color:var(--ink-3)">‹</div></div>' +
     '<div class="row" onclick="A.go(\'#/about\')" style="cursor:pointer"><div class="grow"><div class="title">عن ' + esc(APP.name) + '</div><div class="sub">النسخة ' + APP.version + '</div></div><div style="color:var(--ink-3)">‹</div></div>' +
     '<div class="row" onclick="A.logout()" style="cursor:pointer"><div class="grow"><div class="title" style="color:var(--bad)">تسجيل الخروج</div></div></div></div>' +
@@ -4937,6 +4960,14 @@ const A = {
     return false;
   },
 
+  async recoverHelp(){
+    const u = (document.querySelector('input[name=username]') || {}).value || S.lastUser || '';
+    try {
+      await api.supportSend('نسيت كلمة السر ومش معايا كود الاستعادة. اسم المستخدم: ' + (u || 'مش مكتوب') + '.', device(), u || null);
+      toast('وصلنا طلبك، هنرد عليك في شات الدعم');
+      A.go('#/support');
+    } catch(e){ toast(e.message || 'مش عارفين نبعت الطلب دلوقتي'); }
+  },
   async recover(ev){
     ev.preventDefault();
     const f = ev.target; S.authErr = '';
@@ -4952,6 +4983,30 @@ const A = {
     return false;
   },
 
+  async changePassword(ev){
+    ev.preventDefault();
+    const f = ev.target;
+    const oldPw = f.old.value, n1 = f.new1.value, n2 = f.new2.value;
+    if (!n1 || n1.length < 6) { toast('كلمة السر الجديدة لازم ٦ حروف على الأقل'); return false; }
+    if (n1 !== n2) { toast('كلمتين السر مش زي بعض'); return false; }
+    const btn = f.querySelector('button[type=submit]'); btn.disabled = true; btn.textContent = 'لحظة…';
+    try {
+      await api.changePassword(oldPw, n1);
+      toast('كلمة السر اتغيرت ✅');
+      A.go('#/me');
+    } catch(e){
+      btn.disabled = false; btn.textContent = 'غيّر كلمة السر';
+      toast(e.message || 'مش عارفين نغيّرها دلوقتي');
+    }
+    return false;
+  },
+  async pwForgot(){
+    try {
+      await api.supportSend('نسيت كلمة السر ومحتاج مساعدة أرجّع حسابي (' + ((S.me && S.me.username) || '') + ').', device(), (S.me && S.me.username) || null);
+      toast('وصلنا طلبك، هنرد عليك في شات الدعم');
+      A.go('#/support');
+    } catch(e){ toast(e.message || 'مش عارفين نبعت الطلب دلوقتي'); }
+  },
   async logout(){ try { await api.signOut(); } catch(e){} S.me = null; S.banned = ''; A.resetPerUser(); location.hash = '#/login'; render(); },
   resetPerUser(){ S.stats = null; S.bag = null; S.fbInbox = null; S.listsPublic = null; S._achvDone = false; },
 
@@ -6260,6 +6315,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxz1uddn';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxz3hqy9';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
 </body>
 </html>
