@@ -4688,21 +4688,21 @@ async function viewSupport(){
   const bubbles = rows.length ? rows.map(m => {
     const mine = !!m.mine;
     return '<div style="display:flex;flex-direction:column;align-items:' + (mine ? 'flex-end' : 'flex-start') + ';margin:10px 0">' +
-      (mine ? '' : '<div style="font-size:11px;font-weight:800;color:var(--ink-3);margin:0 6px 3px">فريق همسة</div>') +
+      (mine ? '' : '<div style="font-size:11px;font-weight:800;color:var(--ink-3);margin:0 6px 3px">مساعد همسة ✦</div>') +
       '<div style="max-width:82%;padding:10px 13px;border-radius:16px;line-height:1.7;font-size:14px;' +
         (mine ? 'background:var(--brand);color:#fff;border-end-end-radius:6px' : 'background:var(--card-2,#f2eefc);color:var(--ink);border-end-start-radius:6px') + '">' +
         esc(m.body).replace(/\n/g, '<br>') + '</div>' +
       '<div style="font-size:11px;color:var(--ink-3);margin:3px 6px 0">' + timeAgo(m.created_at) + '</div></div>';
   }).join('') : '<div class="card empty" style="margin-top:6px"><div class="big">💬</div>' +
-      '<h3 style="margin:6px 0">كلّم فريق همسة</h3>' +
-      '<p class="muted" style="line-height:1.8">اكتبلنا أي حاجة عن همسة: مشكلة، اقتراح، أو استفسار. بنرد هنا في نفس الشات.</p></div>';
+      '<h3 style="margin:6px 0">كلّم مساعد همسة</h3>' +
+      '<p class="muted" style="line-height:1.8">اكتب أي حاجة عن همسة: مشكلة، اقتراح، أو استفسار. الرد بيجيلك هنا في نفس الشات.</p></div>';
   return '<div class="screen">' + topbar('<button class="icon-btn" onclick="A.supportBack()">‹</button>') +
-    '<h1 style="font-size:22px;margin:0 0 4px">فريق همسة</h1>' +
-    '<p class="muted" style="margin:0 0 10px;font-size:12px;line-height:1.7">شات مباشر مع فريق همسة. الكلام كله عن التطبيق؛ أي حاجة برا همسة مش بنقدر نساعد فيها.</p>' +
+    '<h1 style="font-size:22px;margin:0 0 4px">مساعد همسة ✦</h1>' +
+    '<p class="muted" style="margin:0 0 10px;font-size:12px;line-height:1.7">شات مباشر مع مساعد همسة. الكلام كله عن التطبيق؛ أي حاجة برا همسة مش هنقدر نساعد فيها.</p>' +
     (!signedIn() ? '<div class="field"><label>اسم المستخدم بتاعك (لو عندك حساب)</label><input class="input" id="supUser" dir="ltr" autocomplete="off" placeholder="username"></div>' : '') +
     '<div class="card" style="min-height:160px;max-height:52vh;overflow:auto">' + bubbles + '</div>' +
     '<form onsubmit="return A.supportSend(event)" style="margin-top:10px">' +
-      '<textarea class="input" name="body" rows="2" maxlength="2000" placeholder="اكتب رسالتك لفريق همسة…"></textarea>' +
+      '<textarea class="input" name="body" rows="2" maxlength="2000" placeholder="اكتب رسالتك لمساعد همسة…"></textarea>' +
       '<button class="btn" type="submit" style="margin-top:8px;width:100%">ابعت</button></form></div>';
 }
 
@@ -6243,6 +6243,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxyzs5hp';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxz143uf';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
 </body>
 </html>
