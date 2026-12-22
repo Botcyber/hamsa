@@ -754,7 +754,8 @@ body.theme-midnight textarea.composer::placeholder{color:#8E94B8}
 <div id="app" class="app"></div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <script>window.HAMSA_CONFIG = {"appName":"همسة","supabaseUrl":"https://nhwxyyqwpvpimobqpmaa.supabase.co","supabaseAnonKey":"sb_publishable_B0_HFSZiJOO9bxDJj5LBeg_qfJTHk7j","publicBase":"https://hamsaapp.duckdns.org","vapidPublic":"BJqC2hdiZAJ9OjqtnS-BRUBb1t7dKmKjKP-yNqoUiBB3aapJLKWDHVKR1M0z_YIcTaAgSv9kkVJtX_q-TvRAxLU"};</script>
-<script>/* ---------- مساعد همسة: مساعد مكتوب، بيجاوب من ملف المعرفة ده بس ---------- */
+<script>window.HAMSA_FACTS={"titles":{"msg_10":{"label":"مشهور","how":"١٠ حسابات"},"msg_100":{"label":"نجم","how":"100 رسالة"},"msg_500":{"label":"أسطورة","how":"500 رسالة"},"age_6m":{"label":"معانا ٦ شهور","how":"٦ شهور"},"age_1y":{"label":"سنة معانا","how":"سنة"},"age_2y":{"label":"سنتين معانا","how":"سنتين"},"age_5y":{"label":"خمس سنين","how":"٥ سنين"},"tier_silver":{"label":"فضي","how":"باقة فضية"},"tier_gold":{"label":"ذهبي","how":"باقة ذهبية"},"tier_plat":{"label":"بلاتيني","how":"باقة بلاتينية"},"y2027":{"label":"٢٠٢٧","how":"تدخل في ٢٠٢٧"}},"colors":{"uc_a":{"label":"بنفسجي"},"uc_b":{"label":"وردي"},"uc_c":{"label":"تركواز"},"uc_d":{"label":"ذهبي"},"uc_e":{"label":"أسود"}},"photoFrames":13,"nameFrames":8,"frameHow":{"pf_1":"جايزة خاصة","pf_2":"جايزة خاصة","pf_3":"جايزة خاصة","pf_4":"جايزة خاصة","pf_5":"جايزة خاصة","pf_6":"جايزة خاصة","pf_7":"جايزة خاصة","pf_8":"جايزة خاصة","pf_9":"جايزة خاصة","pf_10":"جايزة خاصة","pf_11":"جايزة خاصة","pf_12":"جايزة خاصة","pf_13":"جايزة خاصة","nf_1":"جايزة خاصة","nf_2":"جايزة خاصة","nf_3":"جايزة خاصة","nf_4":"جايزة خاصة","nf_5":"جايزة خاصة","nf_6":"جايزة خاصة","nf_7":"جايزة خاصة","nf_8":"جايزة خاصة","uc_a":"بالباقة الفضية","uc_b":"بالباقة الذهبية","uc_c":"بالباقة الذهبية","uc_d":"بالباقة البلاتينية","uc_e":"بالباقة البلاتينية"},"themes":[{"id":"default","label":"الأساسي"},{"id":"rose","label":"وردي"},{"id":"mint","label":"نعناعي"},{"id":"sand","label":"رملي"},{"id":"midnight","label":"ليلي"}],"tierMax":{"free":500,"silver":800,"gold":1200,"platinum":2000},"tiers":{"free":{"label":"مجاني"},"silver":{"label":"فضي"},"gold":{"label":"ذهبي"},"platinum":{"label":"بلاتيني"}},"labels":{"bag":"حقيبتك","bagTitle":"حقيبتك","leaveGroup":"خروج من المجموعة","leaveReport":"خروج وبلاغ","addMembers":"ضيف أعضاء","newInvite":"لينك جديد","kick":"طرد","reportGroup":"بلّغ عن المجموعة","statusFrom":"تنزيل ستوري","publishMsg":"انشرها في صفحتك","forgot":"نسيت كلمة السر؟","recoveryCode":"كود الاستعادة","sendAnon":"ابعت من غير اسم","wallOptIn":"اوافق تظهر رسالتي في حائط همسة","delQuiz":"امسح الاختبار","delCouple":"امسح الدعوة","perks":"مزايا باقتك","removeItem":"شيله","removeTitle":"شيل اللقب","subscribeBtn":"اشتراك","editBtn":"تعديل بياناتك","feedback":"للاقتراحات والشكاوي","privacyToggle":"اسمح للناس تشوف قوائمي","reports":"الإبلاغات والحجب","wall":"حائط همسة","story":"الستوري","blocked":"أجهزة محظورة","loginBtn":"دخول","joinBtn":"اعمل حسابك"},"limits":{"statusMax":20,"notifDays":7,"imageMaxMB":8}};
+/* ---------- مساعد همسة: مساعد مكتوب، بيجاوب من ملف المعرفة ده بس ---------- */
 const AI_KB = [
   { id:'start', t:'أبدأ منين', r:{l:'افتح حسابي',u:'#/me'},
     k:['ابدا','ابدأ','ابدا منين','ازاي استخدم','ازاي ابدأ','جديد','اول مره','مبتدئ','شرح التطبيق','علمني'],
@@ -775,7 +776,7 @@ const AI_KB = [
     k:['ازاي ابعت رساله لحد','ابعت رساله','ارسال رساله','ابعت صوره','ارسل صوره','صورة في الرساله','الزائر','من غير حساب','رساله مجهوله','ازاي الناس تبعتلي','حد يبعتلي','اكتب رساله'],
     intro:'أي حد عنده لينك صفحتك يقدر يبعتلك رسالة من غير ما يعمل حساب، ومن غير ما تعرف مين هو.',
     steps:['هو يفتح اللينك من أي متصفح.','يكتب في الخانة اللي تحت اسمك — ممكن كلام أو صورة.','لو حب، يعلّم على «اوافق تظهر رسالتي في حائط همسة» عشان تظهر للكل من غير أسماء.','يدوس «ابعت من غير اسم» وتظهرله رسالة «رسالتك وصلت».'],
-    more:['أقصى طول للرسالة بيعتمد على باقة صاحب الصفحة، وبيبان مكتوب تحت الخانة وهو بيكتب.','مفيش إشعار بيوصل للراسل، ومش هيشوف اسمه أبداً.'],
+    more:[function(){ const mb = AIF().limits && AIF().limits.imageMaxMB; return 'أقصى طول للرسالة بيعتمد على باقة صاحب الصفحة، وبيبان مكتوب تحت الخانة وهو بيكتب.' + (mb ? ' والصورة الواحدة لحد ' + mb + ' ميجا.' : ''); },'مفيش إشعار بيوصل للراسل، ومش هيشوف اسمه أبداً.'],
     chips:['هل هعرف مين بعت؟','طول الرسالة كام حرف؟'] },
 
   { id:'inbox', t:'رسايلي', r:{l:'افتح رسايلي',u:'#/inbox'},
@@ -889,9 +890,21 @@ const AI_KB = [
   { id:'frames', t:'الإطارات', r:{l:'افتح الحقيبة',u:'#/bag'},
     k:['اطار','اطارات','ايطار','برواز','فريم','اطار الصوره','اطار الاسم','فريمات','ازاي اجيب اطار','شكل الاسم','الاطار'],
     intro:'الإطارات في همسة نوعين: إطار حوالين صورتك، وإطار حوالين اسمك. مفيش عليهم سعر — دي جوائز.',
-    steps:['افتح «حسابي» ← «حقيبتك».','هتلاقي قسم «إطارات الصورة» وقسم «إطارات الاسم».','اللي معاك بيبان ملوّن — دوس على الإطار اللي عاجبك ويلبس على طول.','هتشوفه في البروفايل بتاعك، وفي الشات، وفي الجروبات.','عايز تشيله؟ تحت القسم دوس «شيله» ويرجع شكلك العادي.'],
+    steps:['افتح «حسابي» ← «' + AIL('bagTitle','حقيبتك') + '».',function(){ return 'في الحقيبة قسم «إطارات الصورة» فيه ' + (AIF().photoFrames || 0) + ' إطار، وقسم «إطارات الاسم» فيه ' + (AIF().nameFrames || 0) + ' إطار.'; },'اللي معاك بيبان ملوّن — دوس على الإطار اللي عاجبك ويلبس على طول.','هتشوفه في البروفايل بتاعك، وفي الشات، وفي الجروبات.',function(){ return 'عايز تشيله؟ تحت القسم دوس «' + AIL('removeItem','شيله') + '» ويرجع شكلك العادي.'; }],
     cost:'الإطارات مفيش عليها فلوس ومفيش باقة بتبيعها — دي جوائز بنوزعها في مسابقات همسة، والمسابقات بنعلن عنها في صفحاتنا من «حسابي» ← «مواقع التواصل الخاصة بنا».',
-    cond:['إطار الصورة وإطار الاسم: جايزة خاصة من مسابقات همسة.','ألوان اليوزرنيم هي اللي بتفتح بالباقات: بنفسجي بالفضية، وردي وتركواز بالذهبية، ذهبي وأسود بالبلاتينية.'],
+    cond:[function(){
+      const how = AIF().frameHow || {};
+      const vals = Object.keys(how).filter(function(k){ return k.indexOf('pf_') === 0 || k.indexOf('nf_') === 0; })
+        .map(function(k){ return how[k]; }).filter(function(v, i, a){ return a.indexOf(v) === i; });
+      return 'شرط إطارات الصورة والاسم في التطبيق: ' + (vals.length ? vals.join(' / ') : 'مكتوب تحت كل إطار في الحقيبة') + '.';
+    },function(){
+      const how = AIF().frameHow || {};
+      const out = Object.keys(how).filter(function(k){ return k.indexOf('uc_') === 0; }).map(function(k){
+        const lbl = (AIF().colors || {})[k] ? (AIF().colors || {})[k].label : k;
+        return lbl + ': ' + how[k];
+      });
+      return out.length ? 'ألوان اليوزرنيم في التطبيق: ' + out.join(' · ') + '.' : '';
+    }],
     more:['الإطار بيفضل محفوظ على حسابك، مش على الجهاز — يعني لو دخلت من موبايل تاني هتلاقيه.','الإطارات بتظهر للناس في كل مكان: صفحتك، الشات، وقايمة أعضاء الجروب.'],
     ifFail:['لو لبست إطار ومش ظاهر: اقفل التطبيق وافتحه تاني، أو افتح اللينك بـ ?v=9 مرة واحدة عشان تجيب آخر نسخة.','لو الإطار لسه مقفول عندك، يبقى الشرط اللي مكتوب تحته لسه متحققش.'],
     chips:['الألقاب إزاي أجيبها؟','لون اليوزرنيم إزاي؟','الباقات والأسعار'] },
@@ -900,7 +913,12 @@ const AI_KB = [
     k:['لقب','القاب','الالقاب','شيب','بادج','توثيق','موثق','علامه','نجم','مشهور','اسطوره','لقبي'],
     intro:'الألقاب بتظهر جنب اسمك، وبتفتح مع الوقت والنشاط مش بالفلوس.',
     steps:['افتح «حسابي» ← «حقيبتك» ← قسم «الألقاب».','اللي فتحته بيبان ملوّن — دوس عليه ويلبس جنب اسمك.','اللي مقفول مكتوب تحته الشرط بالظبط.'],
-    more:['الألقاب اللي في همسة دلوقتي: «مشهور» بعد ١٠ رسايل توصلك، «نجم» بعد ١٠٠، «أسطورة» بعد ٥٠٠.','ألقاب الوقت: «معانا ٦ شهور»، «سنة معانا»، «سنتين معانا»، «خمس سنين».','ألقاب الباقات: «فضي» و«ذهبي» و«بلاتيني» بتفتح مع الباقة.'],
+    more:[function(){
+      const T = AIF().titles || {};
+      const ids = Object.keys(T);
+      if (!ids.length) return 'الألقاب كلها مكتوبة في الحقيبة، وجنب كل لقب الشرط اللي بيفتحه.';
+      return 'الألقاب اللي في التطبيق دلوقتي (' + ids.length + '): ' + ids.map(function(id){ return '«' + T[id].label + '» ' + (T[id].how || ''); }).join(' · ') + '.';
+    }],
     ifFail:['لو لقب المفروض تاخده مش ظاهر: اسحب الصفحة لتحت كده عشان تتحدث، أو اقفل التطبيق وافتحه تاني.'],
     chips:['الإطارات إزاي أجيبها؟','الباقات والأسعار'] },
 
@@ -908,7 +926,12 @@ const AI_KB = [
     k:['لون اليوزرنيم','الوان','لون اسمي','لون','الاسم الملون','يوزرنيم ملون'],
     intro:'لون اليوزرنيم بيتفتح مع الباقة، وبيظهر في اسمك في كل مكان.',
     steps:['افتح «حسابي» ← «حقيبتك» ← «لون اليوزرنيم».','اختار اللون اللي عاجبك ودوس عليه.','تحت القسم «شيله» لو عايز ترجع للون العادي.'],
-    more:['الألوان: بنفسجي مع الباقة الفضية، وردي وتركواز مع الذهبية، ذهبي وأسود مع البلاتينية.'],
+    more:[function(){
+      const C = AIF().colors || {}; const how = AIF().frameHow || {};
+      const ids = Object.keys(C);
+      if (!ids.length) return 'الألوان وجنبها شرط كل لون مكتوبة في الحقيبة.';
+      return 'الألوان اللي في التطبيق (' + ids.length + '): ' + ids.map(function(id){ return C[id].label + (how[id] ? ' ' + how[id] : ''); }).join(' · ') + '.';
+    }],
     chips:['الباقات والأسعار','إزاي أشترك؟'] },
 
   { id:'plans', t:'الباقات والأسعار', r:{l:'افتح الباقات',u:'#/subscribe'},
@@ -958,7 +981,7 @@ const AI_KB = [
     k:['ستوري','ستوريهات','ستوري الواتس','حاله','حالات','ستوري همسه','نزل ستوري','ستوري ٢٤ ساعه'],
     intro:'الستوري في همسة بتعيش ٢٤ ساعة وبعدها تختفي لوحدها.',
     steps:['الستوري بتتاخد من رسالة وصلتك: افتح «رسايلي» ودوس «تنزيل ستوري» تحت الرسالة.','اختار انت عايز مين يشوفها: الكل، المتابعين، الأصدقاء، أو خاص.','دوس تنزيل، وهتلاقيها في «الستوري».'],
-    more:['أقصى حاجة ٢٠ ستوري في نفس الوقت.','تحت كل ستوري بتشوف مين شافها (رقم بس، من غير أسماء) وفاضل كام ساعة وتختفي.','تقدر تمسح أي ستوري بنفسك في أي وقت.'],
+    more:[function(){ return 'أقصى حاجة ' + (AIF().limits && AIF().limits.statusMax ? AIF().limits.statusMax : 20) + ' ستوري في نفس الوقت.'; },'تحت كل ستوري بتشوف مين شافها (رقم بس، من غير أسماء) وفاضل كام ساعة وتختفي.','تقدر تمسح أي ستوري بنفسك في أي وقت.'],
     chips:['إزاي أقرا رسايلي؟','الحائط إيه؟'] },
 
   { id:'wall', t:'حائط همسة', r:{l:'افتح الحائط',u:'#/wall'},
@@ -1006,7 +1029,7 @@ const AI_KB = [
   { id:'notif', t:'الإشعارات', r:{l:'افتح الإشعارات',u:'#/notifications'},
     k:['اشعار','اشعارات','نوتفيكيشن','الجرس','مش بيوصلني اشعار','تنبيهات','notifications'],
     intro:'الإشعارات في همسة نوعين: اللي جوه التطبيق (الجرس)، واللي بتوصل على الموبايل.',
-    steps:['جوه التطبيق: دوس على الجرس وهتلاقي رسايل جديدة، وبلاغات، ورسايل من النظام.','على الموبايل: لازم تسمح للمتصفح بالإشعارات من إعدادات الموقع، وبعدها بتفعّل الإشعارات من التطبيق.','الإشعارات بتتشال بعد ٧ أيام، لكن الرسايل نفسها بتفضل في «رسايلي» للأبد.'],
+    steps:['جوه التطبيق: دوس على الجرس وهتلاقي رسايل جديدة، وبلاغات، ورسايل من النظام.','على الموبايل: لازم تسمح للمتصفح بالإشعارات من إعدادات الموقع، وبعدها بتفعّل الإشعارات من التطبيق.',function(){ return 'الإشعارات بتتشال بعد ' + (AIF().limits && AIF().limits.notifDays ? AIF().limits.notifDays : 7) + ' أيام، لكن الرسايل نفسها بتفضل في «رسايلي» للأبد.'; }],
     ifFail:['لو الإشعارات مش بتوصل: اتأكد إنك سمحت للموقع بالإشعارات من إعدادات المتصفح، وإن التطبيق مش مقفول من البطارية.'],
     chips:['إزاي أقرا رسايلي؟'] },
 
@@ -1059,9 +1082,14 @@ const AI_KB = [
     chips:['إزاي أبلغ عن مشكلة؟'] }
 ];
 
+/* ---------- حقائق التطبيق (بتتولد من المصدر وقت البناء) ---------- */
+function AIF(){ return window.HAMSA_FACTS || {}; }
+function AIL(k, fb){ const f = AIF().labels || {}; return f[k] || fb; }
+function AIR(x){ return typeof x === 'function' ? x() : x; }
+
 /* ---------- تطبيع الكلام وفهمه ---------- */
 const AI_STOP = new Set(['في','من','علي','علي','عن','الي','مع','انا','هو','هي','ده','دي','ايه','هل','ممكن','بس','كل','حاجه','حاجه','عشان','علشان','مش','او','ثم','بعد','قبل','دلوقتي','فين','اكون','اقدر','بتاع','بتاعه','ازاي','ازاى','ليه','لو','كان','كانت','هو','هيا','بقا','بقي','يعني','كده','كدا','همسه','التطبيق','عندي','عندك','ليا','ليك','عليا','عليك','ولا','زي','زيه','برضو','بردو','جدا','اوووي','خالص','طيب','تمام','ماشي']);
-const AI_IRR = { 'رسايل':'رسال','رساله':'رسال','رسائل':'رسال','جوائز':'جايز','مزايا':'ميز','شاتات':'شات','جروبات':'جروب','اطارات':'اطار','باقات':'باق','الاقتراحات':'اقتراح','اشعارات':'اشعار','المحادثات':'محادث','بيانات':'بيان' };
+const AI_IRR = { 'رسايل':'رسال','رساله':'رسال','رسائل':'رسال','جوائز':'جايز','مزايا':'ميز','شاتات':'شات','جروبات':'جروب','اطارات':'اطار','باقات':'باق','الاقتراحات':'اقتراح','اشعارات':'اشعار','المحادثات':'محادث','بيانات':'بيان','الوان':'لون','القاب':'لقب','الاسماء':'اسم','الصور':'صور','الاطارات':'اطار','الباقات':'باق','الرسايل':'رسال','الجروبات':'جروب','الاشعارات':'اشعار' };
 function aiNorm(s){
   return String(s || '').toLowerCase()
     .replace(/[\u064B-\u0652\u0670\u0640]/g, '')
@@ -1140,43 +1168,43 @@ function aiCost(e){
 }
 function aiRender(e, part){
   const L = [];
-  L.push(e.intro);
+  L.push(AIR(e.intro));
   if (part === 'more' && e.more && e.more.length) {
     L.push('');
-    e.more.forEach(function(x){ L.push('• ' + x); });
-    if (e.ifFail && e.ifFail.length) { L.push(''); L.push('ولو حصلت مشكلة: ' + e.ifFail[0]); }
+    e.more.forEach(function(x){ L.push('• ' + AIR(x)); });
+    if (e.ifFail && e.ifFail.length) { L.push(''); L.push('ولو حصلت مشكلة: ' + AIR(e.ifFail[0])); }
     return L.join('\n');
   }
   if (part === 'fail' && e.ifFail && e.ifFail.length) {
     L.push('');
     L.push('لو مش مظبوط، جرّب ده:');
-    e.ifFail.forEach(function(x){ L.push('• ' + x); });
+    e.ifFail.forEach(function(x){ L.push('• ' + AIR(x)); });
     return L.join('\n');
   }
   if (part === 'cost') {
     const c = aiCost(e);
     if (c) { L.push(''); L.push(c); }
     else { L.push(''); L.push('مفيش فلوس على الحاجة دي — كل حاجة أساسية في همسة مجانية.'); }
-    if (e.more && e.more.length) { L.push(''); L.push('• ' + e.more[0]); }
+    if (e.more && e.more.length) { L.push(''); L.push('• ' + AIR(e.more[0])); }
     return L.join('\n');
   }
   if (e.steps && e.steps.length) {
     L.push('');
-    e.steps.forEach(function(s, i){ L.push(aiAr(i + 1) + '. ' + s); });
+    e.steps.forEach(function(s, i){ L.push(aiAr(i + 1) + '. ' + AIR(s)); });
   }
   const c = aiCost(e);
   if (c) { L.push(''); L.push(c); }
   if (e.cond && e.cond.length) {
     L.push('');
-    e.cond.forEach(function(x){ L.push('• ' + x); });
+    e.cond.forEach(function(x){ L.push('• ' + AIR(x)); });
   }
   if (e.more && e.more.length) {
     L.push('');
-    L.push('• ' + e.more[0]);
+    L.push('• ' + AIR(e.more[0]));
   }
   if (e.ifFail && e.ifFail.length) {
     L.push('');
-    L.push('لو حصلت مشكلة: ' + e.ifFail[0]);
+    L.push('لو حصلت مشكلة: ' + AIR(e.ifFail[0]));
   }
   return L.join('\n');
 }
@@ -1252,12 +1280,23 @@ const AI = {
       if (s > bs) { bs = s; best = e; }
     });
 
+    // سؤال عن باقة معيّنة بالاسم
+    const tierWord = ['فضي', 'فضيه', 'ذهب', 'بلاتين'].some(function(w){ return plain.indexOf(w) >= 0; });
+    if (tierWord && /(باق|سعر|بكام|جنيه|فيها|بتدي|مزايا)/.test(plain)) {
+      const pl = this.byId('plans');
+      const d = this.planDetail(plain);
+      if (d) {
+        this.state = { id: 'plans', depth: 0, lastQ: raw };
+        return this.pack(pl, pl.intro + '\n\n' + d, false);
+      }
+    }
+
     const explicitFollow = this.has(plain, AI_FOLLOW) || this.has(plain, AI_Q_COST) || this.has(plain, AI_Q_FAIL);
     const prev = this.state.id ? this.byId(this.state.id) : null;
     const strongNew = bs >= 2.6;
 
     // متابعة على نفس الموضوع
-    if (prev && explicitFollow && !strongNew) {
+    if (prev && explicitFollow && !strongNew && qtoks.length <= 3) {
       let part = 'more';
       if (this.has(plain, AI_Q_COST)) part = 'cost';
       else if (this.has(plain, AI_Q_FAIL)) part = 'fail';
@@ -1267,7 +1306,7 @@ const AI = {
       this.state.lastQ = raw;
       return this.pack(prev, aiRender(prev, part), true);
     }
-    if (prev && qtoks.length <= 2 && bs < 1.6) {
+    if (prev && qtoks.length <= 3 && bs < 1.6) {
       this.state.depth = this.state.depth + 1;
       this.state.lastQ = raw;
       return this.pack(prev, aiRender(prev, this.state.depth >= 2 ? 'cond' : 'more'), true);
@@ -1295,7 +1334,7 @@ const AI = {
       return this.pack(best, aiRender(best, 'main'), false);
     }
 
-    if (best && bs >= 0.55) {
+    if (best && bs >= 1.0) {
       this.state = { id: best.id, depth: 1, lastQ: raw };
       const txt = 'مش متأكد إني فهمت سؤالك بالظبط، بس أقرب حاجة عندي هي «' + best.t + '»:\n\n' + aiRender(best, 'main') +
         '\n\nلو مش ده اللي تقصده، قولي بكلمة تانية وأنا أدور تاني.';
@@ -5015,6 +5054,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxykllk7';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxykvp1r';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
 </body>
 </html>
