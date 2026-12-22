@@ -813,6 +813,20 @@ body.theme-midnight .ch-lock{background:#2A2418;border-color:#4A3C22;color:#E8D6
 .spec-title{font-size:12px;font-weight:800;color:var(--ink-3);margin:10px 0 4px}
 .perks.specs li{color:var(--ink-2)}
 .perks.specs li b{color:var(--ink)}
+
+/* ستوري: حلقة متوهجة + شريط */
+.av-ring{display:inline-flex;align-items:center;justify-content:center;padding:3px;border-radius:50%;
+  background:conic-gradient(from 200deg,#F43F8E,#8B5CF6,#22D3EE,#F43F8E);box-shadow:0 0 0 2px #fff,0 0 14px rgba(139,92,246,.45);
+  animation:avglow 2.4s ease-in-out infinite}
+.av-ring .avatar{border:2px solid #fff}
+@keyframes avglow{0%,100%{box-shadow:0 0 0 2px #fff,0 0 10px rgba(139,92,246,.35)}50%{box-shadow:0 0 0 2px #fff,0 0 20px rgba(244,63,142,.55)}}
+.story-bar{display:flex;gap:12px;overflow-x:auto;padding:4px 2px 10px;margin:2px 0 6px;scrollbar-width:none}
+.story-bar::-webkit-scrollbar{display:none}
+.story-item{display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;padding:0;cursor:pointer;flex:0 0 auto;width:66px}
+.story-ring{display:inline-flex;padding:3px;border-radius:50%;background:conic-gradient(from 200deg,#F43F8E,#8B5CF6,#22D3EE,#F43F8E);box-shadow:0 0 12px rgba(139,92,246,.4);animation:avglow 2.4s ease-in-out infinite}
+.story-ring .avatar{border:2px solid #fff}
+.story-name{font-size:11.5px;color:var(--ink-2);max-width:66px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sv-cap{margin-top:12px;background:rgba(255,255,255,.92);color:#241C3B;border-radius:12px;padding:10px 12px;font-size:13.5px;line-height:1.7;text-align:start}
 </style>
 </head>
 <body>
@@ -2177,8 +2191,8 @@ class SupabaseAPI {
   async notificationsFeed(){ try { const d = await this._req('/rest/v1/rpc/notifications_feed', { method: 'POST', body: {} }); return Array.isArray(d) ? d : []; } catch(e){ return []; } }
   async notificationsCount(){ try { return (await this._req('/rest/v1/rpc/notifications_count', { method: 'POST', body: {} })) || 0; } catch(e){ return 0; } }
   async noticeRead(id){ try { await this._req('/rest/v1/rpc/notice_read', { method: 'POST', body: { p_id: id } }); return true; } catch(e){ return false; } }
-  async statusCreate(body, image, audience, messageId){
-    const d = await this._req('/rest/v1/rpc/status_create', { method: 'POST', body: { p_body: body || '', p_image: image || null, p_audience: audience || 'all', p_message_id: messageId || null } });
+  async statusCreate(body, image, audience, messageId, caption){
+    const d = await this._req('/rest/v1/rpc/status_create', { method: 'POST', body: { p_body: body || '', p_image: image || null, p_audience: audience || 'all', p_message_id: messageId || null, p_caption: caption || null } });
     return d || {};
   }
   async statusMine(){ try { const d = await this._req('/rest/v1/rpc/status_mine', { method: 'POST', body: {} }); return Array.isArray(d) ? d : []; } catch(e){ return []; } }
@@ -3755,6 +3769,11 @@ async function viewChat(){
   rows = (rows || []).concat(groups || []).sort((a, b) => String(b.last_at || '').localeCompare(String(a.last_at || '')));
   let pins = [];
   try { pins = await api.pinList(); } catch(e){ pins = []; }
+  let feed = [];
+  try { feed = await api.statusFeed(); } catch(e){ feed = []; }
+  S.statusFeedCache = feed || [];
+  const storyOf = {};
+  (feed || []).forEach(function(st){ if (!storyOf[st.owner]) storyOf[st.owner] = st.id; });
   const isPinned = (r) => (pins || []).some(p => p.kind === (r.is_group ? 'group' : 'chat') && p.target === r.id);
   const pinAt = (r) => { const p = (pins || []).find(x => x.kind === (r.is_group ? 'group' : 'chat') && x.target === r.id); return p ? p.at : ''; };
   rows = rows.map(r => Object.assign({}, r, { pinned: isPinned(r), pin_at: pinAt(r) }))
@@ -3768,10 +3787,20 @@ async function viewChat(){
     '<div class="search-row" style="margin:12px 0">' +
       '<input class="input" id="chatUser" placeholder="ابدأ شات: اكتب @اليوزرنيم" dir="ltr">' +
       '<button class="btn small" onclick="A.chatStart()">ابدأ</button></div>' +
+    (Object.keys(storyOf).length
+      ? '<div class="story-bar">' + Object.keys(storyOf).map(function(u){
+          const st = (feed || []).filter(function(x){ return x.owner === u; })[0] || {};
+          return '<button class="story-item" onclick="A.statusOpen(\'' + storyOf[u] + '\')">' +
+            '<span class="story-ring"><span class="story-av">' + avHtml(st.owner_name || u, st.owner_avatar, 'avatar sm') + '</span></span>' +
+            '<span class="story-name">' + esc(st.owner_name || u) + '</span></button>';
+        }).join('') + '</div>'
+      : '') +
     (rows.length ? rows.map(r =>
       '<div class="row" onclick="A.go(\'' + (r.is_group ? '#/g/' : '#/chat/') + r.id + '\')" data-lp="row" data-kind="' + (r.is_group ? 'group' : 'chat') + '" data-id="' + r.id + '" data-name="' + esc(r.name || r.username || '') + '" style="cursor:pointer;padding:12px 0">' +
         (r.pinned ? '<span style="font-size:12px">📌</span>' : '') +
+        (storyOf[r.username] ? '<span class="av-ring">' : '') +
         avHtml(r.name || r.username, r.photo || r.avatar, 'avatar sm') +
+        (storyOf[r.username] ? '</span>' : '') +
         '<div class="grow" style="margin-inline-start:10px;min-width:0">' +
           '<div class="title" style="display:flex;gap:6px;align-items:center">' + esc(r.name || r.username) +
           (r.verified ? vBadge({verified:true}) : '') +
@@ -4941,6 +4970,8 @@ const A = {
         '<div class="sub">' + timeAgo(m.created_at) + '</div></div>' +
         '<span style="font-size:20px">' + (sel[m.id] ? '☑️' : '⬜') + '</span></div>').join('')
         : '<p class="muted">لسه مفيش رسايل توصل.</p>') + '</div>' +
+      '<label style="font-size:13px;font-weight:700;color:var(--ink-2)">الرد</label>' +
+      '<input class="input" id="statusCap" maxlength="120" placeholder="نص صغير يظهر تحت الستوري (اختياري)" value="' + esc(S.statusCap || '') + '" style="margin:6px 0 14px" oninput="A.statusCapSet(this.value)">' +
       '<label style="font-size:13px;font-weight:700;color:var(--ink-2)">مين يشوفها؟</label>' +
       '<div class="chip-list" style="margin:8px 0 12px">' + AUD.map(a =>
         '<button class="chip ' + (aud === a[0] ? 'on' : '') + '" onclick="A.pickAud(\'' + a[0] + '\')">' + a[1] + '</button>').join('') + '</div>' +
@@ -4992,7 +5023,7 @@ const A = {
         (s.mine ? '<button class="sv-x" onclick="A.statusMenu(event)" aria-label="خيارات">⋯</button>' : '') +
         '<button class="sv-x" onclick="A.viewerClose()">✕</button></div>' +
       '<div class="sv-stage">' +
-        '<div class="sv-text">' + (s.body ? esc(s.body) : '') + (s.image_url ? '<img class="sv-img" src="' + esc(s.image_url) + '">' : '') + '</div>' +
+        '<div class="sv-text">' + (s.body ? esc(s.body) : '') + (s.image_url ? '<img class="sv-img" src="' + esc(s.image_url) + '">' : '') + (s.caption ? '<div class="sv-cap">' + esc(s.caption) + '</div>' : '') + '</div>' +
         '<div class="sv-zone l" onclick="A.viewerPrev()"></div>' +
         '<div class="sv-zone r" onclick="A.viewerNext()"></div>' +
       '</div>' +
@@ -5049,6 +5080,7 @@ const A = {
       '<button class="btn ghost" onclick="A.statusCancel()">إلغاء</button></div></div>';
     document.body.appendChild(box);
   },
+  statusCapSet(v){ S.statusCap = v; },
   statusAud(a){ S.statusAudience = a; A.statusSheet(); },
   statusCancel(){ const b = document.getElementById('statusmodal'); if (b) b.remove(); },
   async statusPublish(){
@@ -5057,7 +5089,8 @@ const A = {
     const btn = b ? [...b.querySelectorAll('button')].find(x => x.textContent.trim() === 'انشر ستوري') : null;
     if (btn) { btn.disabled = true; btn.textContent = 'بينزل…'; }
     try {
-      await api.statusCreate(src.body || '', src.image || null, S.statusAudience || 'all', src.id || null);
+      const cap = (document.getElementById('statusCap') || {}).value || S.statusCap || '';
+      await api.statusCreate(src.body || '', src.image || null, S.statusAudience || 'all', src.id || null, cap);
       A.statusCancel(); toast('نزلت الستوري 💜 هتفضل 24 ساعة');
     } catch(e){
       if (btn) { btn.disabled = false; btn.textContent = 'انشر ستوري'; }
@@ -5748,6 +5781,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxytgtvy';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxyu7h4m';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
 </body>
 </html>
