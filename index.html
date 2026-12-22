@@ -2415,14 +2415,25 @@ class SupabaseAPI {
   async adminSetTier(username, tier){
     await this._req('/rest/v1/rpc/admin_set_tier', { method: 'POST', body: { p_username: username, p_tier: tier } });
   }
-  async uploadAvatar(blob){
+  async uploadAvatar(blob, onProgress){
     const s = await this._ensure(); if (!s) throw new Error('لازم تدخل الأول');
+    const self = this;
     const path = s.user.id + '/a-' + Date.now() + '.jpg';
-    const res = await fetch(this.url + '/storage/v1/object/avatars/' + path, {
-      method: 'POST', headers: { apikey: this.key, Authorization: 'Bearer ' + s.access_token, 'Content-Type': 'image/jpeg', 'x-upsert': 'true' }, body: blob });
-    if (!res.ok) throw new Error('مش عارفين نرفع الصورة');
-    const url = this.url + '/storage/v1/object/public/avatars/' + path + '?v=' + Date.now();
-    await this._req('/rest/v1/profiles?id=eq.' + s.user.id, { method: 'PATCH', raw: true, body: { avatar_url: url } });
+    const up = self.url + '/storage/v1/object/avatars/' + path;
+    await new Promise(function(resolve, reject){
+      const xhr = new XMLHttpRequest();
+      xhr.open('POST', up);
+      xhr.setRequestHeader('apikey', self.key);
+      xhr.setRequestHeader('Authorization', 'Bearer ' + s.access_token);
+      xhr.setRequestHeader('Content-Type', 'image/jpeg');
+      xhr.setRequestHeader('x-upsert', 'true');
+      xhr.upload.onprogress = function(e){ if (e.lengthComputable && onProgress) onProgress(Math.round(e.loaded / e.total * 100)); };
+      xhr.onload = function(){ (xhr.status >= 200 && xhr.status < 300) ? resolve() : reject(new Error('الرفع فشل (' + xhr.status + ')')); };
+      xhr.onerror = function(){ reject(new Error('الرفع فشل — اتأكد من النت')); };
+      xhr.send(blob);
+    });
+    const url = self.url + '/storage/v1/object/public/avatars/' + path + '?v=' + Date.now();
+    await self._req('/rest/v1/profiles?id=eq.' + s.user.id, { method: 'PATCH', raw: true, body: { avatar_url: url } });
     return url;
   }
   async wall(){
@@ -3741,8 +3752,63 @@ function msgCard(m, compact){
     '<div class="meta"><span>' + timeAgo(m.created_at) + '</span>' +
     (compact ? '' : '<button class="del" onclick="event.stopPropagation();A.reportMsg(\'' + m.id + '\')">' + (m.reported_at ? 'اتبلّغ' : 'بلّغ') + '</button>' +
       (m.public_ok ? '<button class="del" onclick="A.' + (m.public_at ? 'unpublish' : 'publish') + '(\'' + m.id + '\')">' + (m.public_at ? 'شيلها من صفحتك' : 'انشرها في صفحتك') + '</button>' : '') +
+      '<button class="del" onclick="event.stopPropagation();A.shareMsg(\'' + m.id + '\')">مشاركة</button>' +
       '<button class="del" onclick="event.stopPropagation();A.blockMsg(\'' + m.id + '\',\'' + esc(m.sender_token || '') + '\')">احظر</button>' +
       '<button class="del" onclick="event.stopPropagation();A.delMsg(\'' + m.id + '\')">مسح</button>') + '</div></div>';
+}
+
+/* ---------- share a message as an image ---------- */
+function msgImage(text, imageUrl){
+  return new Promise(async function(resolve, reject){
+    try {
+      const W = 1080, H = 1920;
+      const c = document.createElement('canvas'); c.width = W; c.height = H;
+      const x = c.getContext('2d');
+      x.fillStyle = '#ffffff'; x.fillRect(0, 0, W, H);
+
+      await new Promise(function(res){
+        const img = new Image(); img.crossOrigin = 'anonymous';
+        img.onload = function(){ x.drawImage(img, W - 200, 64, 130, 130); res(); };
+        img.onerror = function(){ res(); };
+        img.src = '/icon-192.png';
+      });
+      x.direction = 'rtl'; x.textAlign = 'right';
+      x.fillStyle = '#5b21b6'; x.font = 'bold 46px system-ui, -apple-system, "Segoe UI", sans-serif';
+      x.fillText('همسة', W - 220, 150);
+
+      const bx = 90, bw = W - 180, by = 560, bh = 800, r = 44;
+      x.beginPath();
+      x.moveTo(bx + r, by); x.lineTo(bx + bw - r, by); x.quadraticCurveTo(bx + bw, by, bx + bw, by + r);
+      x.lineTo(bx + bw, by + bh - r); x.quadraticCurveTo(bx + bw, by + bh, bx + bw - r, by + bh);
+      x.lineTo(bx + r, by + bh); x.quadraticCurveTo(bx, by + bh, bx, by + bh - r);
+      x.lineTo(bx, by + r); x.quadraticCurveTo(bx, by, bx + r, by); x.closePath();
+      x.fillStyle = '#faf7ff'; x.fill();
+      x.lineWidth = 4; x.strokeStyle = '#e6d9ff'; x.stroke();
+
+      const maxW = bw - 120;
+      x.font = '600 50px system-ui, -apple-system, "Segoe UI", sans-serif';
+      x.fillStyle = '#1f1235';
+      const words = String(text || '').replace(/\s+/g, ' ').trim().split(' ');
+      const lines = []; let line = '';
+      for (let i = 0; i < words.length; i++) {
+        const t = line ? line + ' ' + words[i] : words[i];
+        if (x.measureText(t).width > maxW && line) { lines.push(line); line = words[i]; }
+        else line = t;
+      }
+      if (line) lines.push(line);
+      const shown = lines.slice(0, 9);
+      if (lines.length > 9) shown[8] = shown[8] + ' …';
+      const lh = 78;
+      let ty = by + bh / 2 - ((shown.length - 1) * lh) / 2 + 18;
+      shown.forEach(function(l){ x.fillText(l, W - 120, ty); ty += lh; });
+
+      x.textAlign = 'center'; x.direction = 'ltr';
+      x.fillStyle = '#9b8cb8'; x.font = '34px system-ui, sans-serif';
+      x.fillText('hamsaapp.duckdns.org', W / 2, H - 120);
+
+      c.toBlob(function(b){ b ? resolve(b) : reject(new Error('canvas')); }, 'image/png');
+    } catch(e){ reject(e); }
+  });
 }
 
 /* ---------- inbox ---------- */
@@ -5058,17 +5124,55 @@ const A = {
   },
   clearImg(){ S.imgFile = null; S.imgData = ''; const box = document.getElementById('imgPrev'); if (box) box.innerHTML = ''; },
 
+  async shareMsg(id){
+    const m = (S.msgs || []).filter(x => String(x.id) === String(id))[0];
+    if (!m) { toast('مش لاقيين الرسالة'); return; }
+    toast('بنجهّز صورة الرسالة…');
+    try {
+      const blob = await msgImage(m.body || '', m.image_url || '');
+      const file = new File([blob], 'hamsa.png', { type: 'image/png' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({ files: [file], text: 'همسة — رسالة من غير اسم' });
+        return;
+      }
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'hamsa.png';
+      document.body.appendChild(a); a.click(); a.remove();
+      toast('نزّلنا الصورة — شاركها من معرض الصور');
+    } catch(e){ if (e && e.name === 'AbortError') return; toast('مش عارفين نجهّز الصورة'); }
+  },
   async uploadAvatar(ev){
     const f = ev.target.files && ev.target.files[0];
     if (!f) return;
     if (!/^image\//.test(f.type)) { toast('اختار صورة بس'); return; }
-    toast('بنرفع الصورة…');
+    let bar = document.getElementById('avProg');
+    if (!bar) {
+      const card = document.querySelector('#editprof .achv-card') || document.body;
+      bar = document.createElement('div');
+      bar.id = 'avProg';
+      bar.style.cssText = 'height:10px;border-radius:8px;background:var(--card-2,#eee);overflow:hidden;margin:10px 0';
+      bar.innerHTML = '<div id="avProgFill" style="height:100%;width:0%;background:var(--brand);transition:width .15s"></div>' +
+        '<div id="avProgTxt" class="muted" style="font-size:12px;text-align:center;margin-top:6px">بنرفع الصورة… 0%</div>';
+      card.appendChild(bar);
+    }
+    const fill = document.getElementById('avProgFill');
+    const txt = document.getElementById('avProgTxt');
+    const setP = (p) => { if (fill) fill.style.width = p + '%'; if (txt) txt.textContent = 'بنرفع الصورة… ' + p + '%'; };
+    setP(0);
     try {
       const blob = await resizeImage(f, 480, 0.85);
-      const url = await api.uploadAvatar(blob);
+      setP(8);
+      const url = await api.uploadAvatar(blob, setP);
+      setP(100);
       S.me = Object.assign({}, S.me, { avatar_url: url });
-      toast('صورة البروفايل اتغيرت ✅'); render();
-    } catch(e){ toast(e.message || 'مش عارفين نرفع الصورة'); }
+      A.closeEdit();
+      toast('صورة البروفايل اتغيرت ✅');
+      render();
+    } catch(e){
+      if (txt) { txt.textContent = 'الرفع فشل — ' + (e.message || 'جرّب تاني'); txt.style.color = 'var(--bad)'; }
+      toast(e.message || 'مش عارفين نرفع الصورة');
+    }
   },
 
   async setVerified(username, value){
@@ -6315,6 +6419,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxz3hqy9';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxz4d5nn';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
 </body>
 </html>
