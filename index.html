@@ -764,6 +764,23 @@ body.theme-midnight textarea.composer::placeholder{color:#8E94B8}
 .ai-chips{-webkit-mask-image:linear-gradient(to right, transparent 0, #000 20px);mask-image:linear-gradient(to right, transparent 0, #000 20px)}
 .ai-chips .ai-chip{flex:0 0 auto;white-space:nowrap;max-width:none}
 .ai-form{flex:0 0 auto;padding-top:10px;border-top:0}
+
+/* ---------- التحدي ---------- */
+.ch-screen .card{max-width:520px}
+.ch-head{margin:6px 0 10px}
+.ch-pill{display:inline-block;background:rgba(108,76,241,.12);color:var(--brand);font-weight:800;font-size:12px;padding:5px 12px;border-radius:999px}
+.ch-timer{height:8px;border-radius:99px;background:rgba(108,76,241,.14);overflow:hidden;margin:10px 0 8px}
+.ch-timer i{display:block;height:100%;background:linear-gradient(90deg,var(--brand),var(--brand-2));transition:width .9s linear}
+.ch-vs{display:flex;justify-content:space-between;font-size:12px;font-weight:800;color:var(--ink-2)}
+.ch-opt{width:100%;margin-bottom:8px}
+.ch-opt[disabled]{opacity:.55}
+.ch-row{display:grid;grid-template-columns:40px 1fr 1fr;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}
+.ch-row:last-child{border-bottom:0}
+.ch-row-head{font-size:11px;font-weight:800;color:var(--ink-3);border-bottom:1px solid var(--line)}
+.ch-row .ok{color:#12855F;font-weight:900}
+.ch-row .no{color:#C6304B;font-weight:900}
+.ch-row .skip{color:var(--ink-3)}
+.ch-cat{border-color:rgba(108,76,241,.25)}
 </style>
 </head>
 <body>
@@ -1404,6 +1421,133 @@ window.HAMSA_QUESTIONS = [
   { q: "لو صحابي عملوا خطة ومش عاجباني، بعمل إيه؟", options: ["أقولهم وأقترح غيرها", "أمشي معاهم برضه", "أعتذر ومروحش", "أقعد وأنا مش مبسوط"] },
   { q: "أكتر حاجة بتخليكي/بتخليك تثق في حد؟", options: ["إنه بيحفظ السر", "إنه موجود في وقت الزنقة", "إنه صريح معايا", "إنه مبيوعدش كتير"] },
   { q: "الوقت المفضل عندي في اليوم؟", options: ["الصبح", "العصر", "بالليل", "بعد نص الليل"] }
+];
+
+;
+/* بنوك أسئلة الأنواع الجديدة: إجابة صح واحدة معروفة + مصدر لكل سؤال.
+   الأسئلة هنا للعرض بس — الإجابات الصح بتتسجل على السيرفر في جدول banks
+   والتصحيح بيحصل هناك، عشان محدش يقراها من المتصفح. */
+window.HAMSA_BANKS = [
+  {
+    id: 'movies', emoji: '🎬', name: 'أفلام', desc: 'شوف مين فيكم فاكر الأفلام صح',
+    questions: [
+      { q: 'فيلم Titanic اتعرض سنة كام؟', options: ['1995', '1997', '1999', '2001'], a: 1, src: 'Titanic (1997) — Paramount' },
+      { q: 'مين مخرج فيلم Inception؟', options: ['كريستوفر نولان', 'ستيفن سبيلبرغ', 'مارتن سكورسيزي', 'ديفيد فينشر'], a: 0, src: 'Inception (2010) — Warner Bros.' },
+      { q: 'سلسلة Harry Potter فيها كام فيلم؟', options: ['6', '7', '8', '9'], a: 2, src: '8 أفلام 2001–2011 — Warner Bros.' },
+      { q: 'مين بطل فيلم Gladiator؟', options: ['راسل كرو', 'براد بيت', 'توم كروز', 'ميل جيبسون'], a: 0, src: 'Gladiator (2000) — DreamWorks' },
+      { q: 'فيلم Parasite إنتاج أنهي بلد؟', options: ['اليابان', 'كوريا الجنوبية', 'الصين', 'تايلاند'], a: 1, src: 'Parasite (2019) — CJ Entertainment' },
+      { q: 'مين مخرج فيلم Pulp Fiction؟', options: ['كوينتن تارانتينو', 'جاي ريتشي', 'بول توماس أندرسون', 'كولين تريفورو'], a: 0, src: 'Pulp Fiction (1994) — Miramax' },
+      { q: 'مين مخرج فيلم Avatar (2009)؟', options: ['جيمس كاميرون', 'ريدلي سكوت', 'بيتر جاكسون', 'مايكل بي'], a: 0, src: 'Avatar (2009) — 20th Century' },
+      { q: 'شخصية Jack Sparrow بيلعبها مين؟', options: ['جوني ديب', 'أورلاندو بلوم', 'براد بيت', 'هيو جاكمان'], a: 0, src: 'Pirates of the Caribbean — Disney' },
+      { q: 'فيلم Spirited Away من أنهي استوديو؟', options: ['بيكسار', 'جييبلي', 'دريم ووركس', 'تويي'], a: 1, src: 'Spirited Away (2001) — Studio Ghibli' },
+      { q: 'مين بطل فيلم The Matrix؟', options: ['كيانو ريفز', 'لورنس فيشبورن', 'توم هاردي', 'ويل سميث'], a: 0, src: 'The Matrix (1999) — Warner Bros.' },
+      { q: 'فيلم Joker (2019) بطولة مين؟', options: ['خواكين فينيكس', 'جاريد ليتو', 'هيث ليدجر', 'جاك نيكلسون'], a: 0, src: 'Joker (2019) — Warner Bros.' },
+      { q: 'سلسلة The Godfather فيها كام جزء أساسي؟', options: ['2', '3', '4', '5'], a: 1, src: '1972 / 1974 / 1990 — Paramount' },
+      { q: 'مين مخرج فيلم E.T.؟', options: ['ستيفن سبيلبرغ', 'جورج لوكاس', 'روبرت زيميكس', 'تيم بيرتون'], a: 0, src: 'E.T. (1982) — Universal' },
+      { q: 'فيلم Frozen بيحصل في مملكة اسمها إيه؟', options: ['Arendelle', 'Corona', 'Avalor', 'DunBroch'], a: 0, src: 'Frozen (2013) — Disney' },
+      { q: 'مين بطل فيلم Forrest Gump؟', options: ['توم هانكس', 'تيم روبنز', 'كيفن كوستنر', 'روبن ويليامز'], a: 0, src: 'Forrest Gump (1994) — Paramount' },
+      { q: 'فيلم The Dark Knight الشرير فيه مين؟', options: ['الجوكر', 'بين', 'سكيركرو', 'كاتومان'], a: 0, src: 'The Dark Knight (2008) — Warner Bros.' },
+      { q: 'Toy Story من أنهي استوديو؟', options: ['بيكسار', 'دريم ووركس', 'إليومينيشن', 'وارنر'], a: 0, src: 'Toy Story (1995) — Pixar / Disney' },
+      { q: 'مين مخرج فيلم Psycho (1960)؟', options: ['ألفريد هيتشكوك', 'أورسون ويلز', 'بيلي وايلدر', 'ستانلي كوبريك'], a: 0, src: 'Psycho (1960) — Paramount' },
+      { q: 'فيلم Coco أحداثه في أنهي بلد؟', options: ['المكسيك', 'إسبانيا', 'البرازيل', 'الأرجنتين'], a: 0, src: 'Coco (2017) — Pixar' },
+      { q: 'فيلم La La Land نوعه إيه؟', options: ['موسيقي', 'رعب', 'خيال علمي', 'حربي'], a: 0, src: 'La La Land (2016) — Lionsgate' },
+      { q: 'مين بطل فيلم Rocky؟', options: ['سلفستر ستالون', 'أرنولد شوارزنيجر', 'بروس ويليس', 'ميل جيبسون'], a: 0, src: 'Rocky (1976) — United Artists' },
+      { q: 'فيلم Black Panther في بلد خيالي اسمه إيه؟', options: ['Wakanda', 'Zamunda', 'Latveria', 'Genosha'], a: 0, src: 'Black Panther (2018) — Marvel' },
+      { q: 'مين مخرج فيلم Get Out؟', options: ['جوردان بيل', 'آري أستر', 'روبرت إيجرز', 'مايك فلاناغان'], a: 0, src: 'Get Out (2017) — Universal' },
+      { q: 'فيلم The Shawshank Redemption أحداثه في إيه؟', options: ['سجن', 'مستشفى', 'سفينة', 'مدرسة'], a: 0, src: 'The Shawshank Redemption (1994) — Castle Rock' },
+      { q: 'مين مخرج سلسلة Lord of the Rings؟', options: ['بيتر جاكسون', 'كريستوفر نولان', 'ريدلي سكوت', 'جيمس كاميرون'], a: 0, src: 'The Lord of the Rings (2001–2003) — New Line' }
+    ]
+  },
+  {
+    id: 'songs', emoji: '🎵', name: 'أغاني', desc: 'مين فيكم عنده ودن موسيقية',
+    questions: [
+      { q: 'أغنية Shape of My Heart لمين؟', options: ['Sting', 'Phil Collins', 'Bryan Adams', 'Elton John'], a: 0, src: 'Sting — Ten Summoner\'s Tales (1993)' },
+      { q: 'مين مطرب Billie Jean؟', options: ['مايكل جاكسون', 'برينس', 'ستيفي وندر', 'لايونيل ريتشي'], a: 0, src: 'Michael Jackson — Thriller (1982)' },
+      { q: 'فرقة The Beatles بدأت في أنهي مدينة؟', options: ['ليفربول', 'لندن', 'مانشستر', 'دبلن'], a: 0, src: 'The Beatles — Liverpool, 1960' },
+      { q: 'أغنية Despacito بلغة إيه؟', options: ['الإسبانية', 'البرتغالية', 'الإيطالية', 'الفرنسية'], a: 0, src: 'Luis Fonsi ft. Daddy Yankee (2017)' },
+      { q: 'مين مطربة Rolling in the Deep؟', options: ['Adele', 'Beyoncé', 'Rihanna', 'Amy Winehouse'], a: 0, src: 'Adele — 21 (2010)' },
+      { q: 'مين مطرب Blinding Lights؟', options: ['The Weeknd', 'Drake', 'Bruno Mars', 'Post Malone'], a: 0, src: 'The Weeknd — After Hours (2019)' },
+      { q: 'فرقة Queen مغنيها الأساسي مين؟', options: ['فريدي ميركوري', 'روبرت بلانت', 'ميك جاجر', 'جون لينون'], a: 0, src: 'Queen — Freddie Mercury (1970–1991)' },
+      { q: 'مين مطرب Shape of You؟', options: ['Ed Sheeran', 'Shawn Mendes', 'Sam Smith', 'James Arthur'], a: 0, src: 'Ed Sheeran — ÷ (2017)' },
+      { q: 'أغنية Gangnam Style من أنهي بلد؟', options: ['كوريا الجنوبية', 'اليابان', 'الصين', 'فيتنام'], a: 0, src: 'PSY (2012)' },
+      { q: 'مين مطربة Bad Guy؟', options: ['Billie Eilish', 'Dua Lipa', 'Olivia Rodrigo', 'Halsey'], a: 0, src: 'Billie Eilish — When We All Fall Asleep (2019)' },
+      { q: 'أغنية Hello (2015) لمين؟', options: ['Adele', 'Taylor Swift', 'Sia', 'Lorde'], a: 0, src: 'Adele — 25 (2015)' },
+      { q: 'مين مطرب Thriller؟', options: ['مايكل جاكسون', 'برينس', 'ريك أستلي', 'جورج مايكل'], a: 0, src: 'Michael Jackson — Thriller (1982)' },
+      { q: 'فرقة ABBA من أنهي بلد؟', options: ['السويد', 'النرويج', 'الدنمارك', 'فنلندا'], a: 0, src: 'ABBA — Stockholm, 1972' },
+      { q: 'مين مطرب Imagine؟', options: ['جون لينون', 'بول مكارتني', 'بوب ديلان', 'ديفيد بوي'], a: 0, src: 'John Lennon (1971)' },
+      { q: 'أغنية Waka Waka (This Time for Africa) لمين؟', options: ['Shakira', 'Jennifer Lopez', 'Rihanna', 'Pitbull'], a: 0, src: 'Shakira — كأس العالم 2010' },
+      { q: 'مين مطرب Uptown Funk؟', options: ['Mark Ronson ft. Bruno Mars', 'Pharrell Williams', 'Justin Timberlake', 'Usher'], a: 0, src: 'Mark Ronson ft. Bruno Mars (2014)' },
+      { q: 'مين مطربة Someone Like You؟', options: ['Adele', 'Alicia Keys', 'Norah Jones', 'Duffy'], a: 0, src: 'Adele — 21 (2011)' },
+      { q: 'فرقة Pink Floyd أشهر ألبوماتها؟', options: ['The Dark Side of the Moon', 'Abbey Road', 'Nevermind', 'Rumours'], a: 0, src: 'Pink Floyd (1973)' },
+      { q: 'مين مطرب Perfect؟', options: ['Ed Sheeran', 'John Legend', 'Charlie Puth', 'Lewis Capaldi'], a: 0, src: 'Ed Sheeran — ÷ (2017)' },
+      { q: 'أغنية La Bamba أصلها من أنهي بلد؟', options: ['المكسيك', 'إسبانيا', 'كوبا', 'الأرجنتين'], a: 0, src: 'أغنية شعبية مكسيكية (فيراكروز)' },
+      { q: 'مين مطربة Like a Prayer؟', options: ['Madonna', 'Cyndi Lauper', 'Whitney Houston', 'Tina Turner'], a: 0, src: 'Madonna — Like a Prayer (1989)' },
+      { q: 'أغنية Hips Don\'t Lie لمين؟', options: ['Shakira', 'Beyoncé', 'J.Lo', 'Nelly Furtado'], a: 0, src: 'Shakira ft. Wyclef Jean (2006)' },
+      { q: 'مين مطرب My Way الشهيرة؟', options: ['Frank Sinatra', 'Dean Martin', 'Tony Bennett', 'Nat King Cole'], a: 0, src: 'Frank Sinatra (1969)' },
+      { q: 'فرقة Nirvana مغنيها مين؟', options: ['كورت كوبين', 'إيدي فيدر', 'كريس نوفوسيليك', 'ديف جروهل'], a: 0, src: 'Nirvana — Nevermind (1991)' },
+      { q: 'نشيد كأس العالم 1998 (La Copa de la Vida) لمين؟', options: ['Ricky Martin', 'Enrique Iglesias', 'Julio Iglesias', 'Shakira'], a: 0, src: 'Ricky Martin — فرنسا 1998' }
+    ]
+  },
+  {
+    id: 'celebrities', emoji: '⭐', name: 'مشاهير', desc: 'مين فيكم متابع الدنيا',
+    questions: [
+      { q: 'كريستيانو رونالدو من أنهي بلد؟', options: ['البرتغال', 'إسبانيا', 'البرازيل', 'الأرجنتين'], a: 0, src: 'منتخب البرتغال' },
+      { q: 'محمد صلاح بيلعب في أنهي نادي دلوقتي؟', options: ['ليفربول', 'تشيلسي', 'روما', 'ريال مدريد'], a: 0, src: 'Liverpool FC' },
+      { q: 'إيلون ماسك أسس أنهي شركة عربيات؟', options: ['تسلا', 'فورد', 'تويوتا', 'نيسان'], a: 0, src: 'Tesla, Inc.' },
+      { q: 'بيل جيتس أسس أنهي شركة؟', options: ['مايكروسوفت', 'أبل', 'آي بي إم', 'جوجل'], a: 0, src: 'Microsoft (1975)' },
+      { q: 'ستيف جوبز كان من مؤسسين أنهي شركة؟', options: ['آبل', 'مايكروسوفت', 'ديل', 'سوني'], a: 0, src: 'Apple Inc. (1976)' },
+      { q: 'محمد علي كلاي كان بيلعب إيه؟', options: ['ملاكمة', 'مصارعة', 'كرة سلة', 'جري'], a: 0, src: 'بطل العالم للوزن الثقيل' },
+      { q: 'أوسين بولت بطل في أنهي رياضة؟', options: ['ألعاب قوى', 'سباحة', 'دراجات', 'كرة قدم'], a: 0, src: '100م و200م — جامايكا' },
+      { q: 'سيرينا ويليامز بطلت في أنهي رياضة؟', options: ['تنس', 'جولف', 'سباحة', 'ملاكمة'], a: 0, src: 'WTA — 23 لقب جراند سلام' },
+      { q: 'نيمار من أنهي بلد؟', options: ['البرازيل', 'الأرجنتين', 'أوروجواي', 'كولومبيا'], a: 0, src: 'منتخب البرازيل' },
+      { q: 'ليونيل ميسي لعب أطول فترة في أنهي نادي؟', options: ['برشلونة', 'ريال مدريد', 'باريس سان جيرمان', 'إنتر ميامي'], a: 0, src: 'FC Barcelona (2004–2021)' },
+      { q: 'عادل إمام من أنهي بلد؟', options: ['مصر', 'سوريا', 'لبنان', 'الأردن'], a: 0, src: 'ممثل مصري' },
+      { q: 'أم كلثوم كانت من أنهي بلد؟', options: ['مصر', 'السودان', 'سوريا', 'المغرب'], a: 0, src: 'مطربة مصرية (1898–1975)' },
+      { q: 'جيف بيزوس أسس أنهي شركة؟', options: ['أمازون', 'علي بابا', 'إيباي', 'نتفليكس'], a: 0, src: 'Amazon (1994)' },
+      { q: 'مارك زوكربيرغ أسس أنهي منصة؟', options: ['فيسبوك', 'تويتر', 'سناب شات', 'لينكدإن'], a: 0, src: 'Facebook (2004)' },
+      { q: 'أينشتاين أشهر بنظريته عن إيه؟', options: ['النسبية', 'الجاذبية الأرضية', 'الضوء المرئي', 'الصوت'], a: 0, src: 'النسبية الخاصة 1905 والعامة 1915' },
+      { q: 'ماري كوري اشتهرت في مجال إيه؟', options: ['الإشعاع والكيمياء', 'الفلك', 'الطب الجراحي', 'الرياضيات'], a: 0, src: 'جائزة نوبل 1903 و1911' },
+      { q: 'نابليون بونابرت كان قائد أنهي بلد؟', options: ['فرنسا', 'إيطاليا', 'إسبانيا', 'النمسا'], a: 0, src: 'إمبراطور فرنسا (1804–1814)' },
+      { q: 'كليوباترا كانت ملكة في أنهي بلد؟', options: ['مصر', 'اليونان', 'روما', 'قرطاج'], a: 0, src: 'مملكة البطالمة — مصر' },
+      { q: 'شكسبير من أنهي بلد؟', options: ['إنجلترا', 'أيرلندا', 'اسكتلندا', 'فرنسا'], a: 0, src: 'Stratford-upon-Avon, England' },
+      { q: 'كريستيانو رونالدو رقمه الشهير إيه؟', options: ['7', '9', '10', '11'], a: 0, src: 'CR7' },
+      { q: 'ميسي رقمه الشهير إيه؟', options: ['10', '7', '9', '11'], a: 0, src: 'الرقم 10' },
+      { q: 'رونالدينيو من أنهي بلد؟', options: ['البرازيل', 'البرتغال', 'الأرجنتين', 'إسبانيا'], a: 0, src: 'منتخب البرازيل' },
+      { q: 'أوبرا وينفري اشتهرت بإيه؟', options: ['برنامج توك شو', 'السينما', 'الغنا', 'الرياضة'], a: 0, src: 'The Oprah Winfrey Show (1986–2011)' },
+      { q: 'ليدي دي (Lady Gaga) اسمها الحقيقي إيه؟', options: ['Stefani Germanotta', 'Adele Adkins', 'Taylor Swift', 'Katy Hudson'], a: 0, src: 'Stefani Joanne Angelina Germanotta' },
+      { q: 'روبرت داوني جونيور لعب دور مين في مارفل؟', options: ['آيرون مان', 'كابتن أمريكا', 'ثور', 'هالك'], a: 0, src: 'Iron Man (2008–2019)' }
+    ]
+  },
+  {
+    id: 'general', emoji: '🧠', name: 'معلومات عامة', desc: 'أسئلة معلومات سريعة',
+    questions: [
+      { q: 'أطول نهر في أفريقيا؟', options: ['النيل', 'الكونغو', 'النيجر', 'الزمبيزي'], a: 0, src: 'النيل — حوالي 6650 كم' },
+      { q: 'الشكل السداسي عنده كام ضلع؟', options: ['6', '5', '7', '8'], a: 0, src: 'هندسة — hexagon' },
+      { q: 'عاصمة اليابان إيه؟', options: ['طوكيو', 'أوساكا', 'كيوتو', 'سيول'], a: 0, src: 'طوكيو' },
+      { q: 'أكبر كوكب في المجموعة الشمسية؟', options: ['المشتري', 'زحل', 'نبتون', 'الأرض'], a: 0, src: 'المشتري' },
+      { q: 'السنة الكبيسة فيها كام يوم؟', options: ['366', '365', '364', '367'], a: 0, src: '29 فبراير' },
+      { q: 'النباتات بتاخد أنهي غاز من الهوا؟', options: ['ثاني أكسيد الكربون', 'الأكسجين', 'النيتروجين', 'الهيدروجين'], a: 0, src: 'البناء الضوئي' },
+      { q: 'عدد قارات الأرض؟', options: ['7', '5', '6', '8'], a: 0, src: 'جغرافيا' },
+      { q: 'عاصمة البرازيل إيه؟', options: ['برازيليا', 'ريو دي جانيرو', 'ساو باولو', 'سلفادور'], a: 0, src: 'برازيليا (من 1960)' },
+      { q: 'أسرع حيوان بري؟', options: ['الفهد', 'الأسد', 'الحصان', 'الغزال'], a: 0, src: 'الفهد — لحد ١١٠ كم/س' },
+      { q: 'أكبر محيط في العالم؟', options: ['الهادي', 'الأطلسي', 'الهندي', 'المتجمد الشمالي'], a: 0, src: 'المحيط الهادي' },
+      { q: 'فريق كرة القدم في الملعب كام لاعب؟', options: ['11', '10', '12', '9'], a: 0, src: 'قوانين الفيفا' },
+      { q: 'العنصر اللي رمزه O إيه؟', options: ['الأكسجين', 'الذهب', 'الحديد', 'الهيليوم'], a: 0, src: 'الجدول الدوري' },
+      { q: 'الشخص البالغ عنده كام سنة؟', options: ['32', '28', '30', '36'], a: 0, src: 'أسنان البالغين' },
+      { q: 'عاصمة مصر إيه؟', options: ['القاهرة', 'الإسكندرية', 'الجيزة', 'أسوان'], a: 0, src: 'القاهرة' },
+      { q: 'عدد كواكب المجموعة الشمسية؟', options: ['8', '9', '7', '10'], a: 0, src: 'الاتحاد الفلكي الدولي 2006' },
+      { q: 'أكبر صحراء حارة في العالم؟', options: ['الصحراء الكبرى', 'الربع الخالي', 'جوبي', 'كالاهاري'], a: 0, src: 'الصحراء الكبرى — أفريقيا' },
+      { q: 'عدد الثواني في الساعة؟', options: ['3600', '60', '600', '360'], a: 0, src: '60 × 60' },
+      { q: 'أعلى جبل في العالم فوق سطح البحر؟', options: ['إيفرست', 'كليمنجارو', 'مونت بلانك', 'K2'], a: 0, src: 'إيفرست — 8849 م' },
+      { q: 'حروف الأبجدية الإنجليزية كام؟', options: ['26', '24', '28', '25'], a: 0, src: 'A–Z' },
+      { q: 'العملة اليابانية إيه؟', options: ['الين', 'اليوان', 'الوون', 'البات'], a: 0, src: 'JPY' },
+      { q: 'أكبر عضو في جسم الإنسان؟', options: ['الجلد', 'الكبد', 'المخ', 'الرئة'], a: 0, src: 'الجلد' },
+      { q: 'أقرب كوكب للشمس؟', options: ['عطارد', 'الزهرة', 'الأرض', 'المريخ'], a: 0, src: 'عطارد' },
+      { q: 'السنة الهجرية فيها كام شهر؟', options: ['12', '10', '11', '13'], a: 0, src: 'التقويم الهجري' },
+      { q: 'فيتامين إيه اللي بييجي من الشمس؟', options: ['فيتامين D', 'فيتامين C', 'فيتامين A', 'فيتامين B12'], a: 0, src: 'فيتامين D' },
+      { q: 'عدد أيام الأسبوع؟', options: ['7', '6', '8', '5'], a: 0, src: 'تقويم' }
+    ]
+  }
 ];
 
 ;
@@ -2154,6 +2298,32 @@ class SupabaseAPI {
     const attempts = await this._req('/rest/v1/attempts?quiz_id=eq.' + encodeURIComponent(id) + '&select=guesser_name,score,total,created_at&order=created_at.desc&limit=200');
     return { quiz: q[0], attempts: attempts || [] };
   }
+  /* ---------- بنوك الأنواع الجديدة + التحدي ---------- */
+  async bankPublic(kind){
+    return await this._req('/rest/v1/rpc/bank_public', { method: 'POST', body: { p_kind: kind } });
+  }
+  async bankSubmit({ kind, name, answers }){
+    return await this._req('/rest/v1/rpc/bank_submit', { method: 'POST', body: { p_kind: kind, p_name: name, p_answers: answers } });
+  }
+  async challengeCreate({ kind, n, device, name }){
+    return await this._req('/rest/v1/rpc/challenge_create', { method: 'POST', body: { p_kind: kind, p_n: n, p_device: device, p_name: name } });
+  }
+  async challengeJoin({ id, code, device, name }){
+    return await this._req('/rest/v1/rpc/challenge_join', { method: 'POST', body: { p_id: id, p_code: code, p_device: device, p_name: name } });
+  }
+  async challengeStart({ id, device }){
+    return await this._req('/rest/v1/rpc/challenge_start', { method: 'POST', body: { p_id: id, p_device: device } });
+  }
+  async challengeState({ id, device }){
+    return await this._req('/rest/v1/rpc/challenge_state', { method: 'POST', body: { p_id: id, p_device: device } });
+  }
+  async challengeAnswer({ id, device, index, choice }){
+    return await this._req('/rest/v1/rpc/challenge_answer', { method: 'POST', body: { p_id: id, p_device: device, p_index: index, p_choice: choice } });
+  }
+  async challengeResult({ id, device }){
+    return await this._req('/rest/v1/rpc/challenge_result', { method: 'POST', body: { p_id: id, p_device: device } });
+  }
+
   async deleteQuiz(id){
     await this._req('/rest/v1/quizzes?id=eq.' + encodeURIComponent(id), { method: 'DELETE', raw: true });
   }
@@ -2408,6 +2578,171 @@ const actions = {
 };
 
 window.COUPLES = { viewList, viewNew, viewOwner, viewJoin, actions, questions: QS };
+})();
+
+;
+/* ---------- تحدي بين لاعبين: الواجهة بتعرض اللي السيرفر بيقوله بس ---------- */
+(function () {
+  const S = { id: null, timer: null, lastIndex: -1, busy: false, joined: false };
+  const el = (id) => document.getElementById(id);
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const ar = (n) => String(n).replace(/[0-9]/g, (d) => '٠١٢٣٤٥٦٧٨٩'[+d]);
+  const api = () => window.API;
+  const device = () => (window.A && window.A.deviceId) ? window.A.deviceId() : (localStorage.getItem('hamsa_device') || 'd_nodevice');
+  const myName = () => {
+    const me = window.__me || (window.S && window.S.me);
+    return (me && (me.display_name || me.username)) || 'لاعب';
+  };
+
+  function stop() { if (S.timer) { clearTimeout(S.timer); S.timer = null; } }
+
+  async function state() {
+    return api().challengeState({ id: S.id, device: device() });
+  }
+
+  function shell(inner, cls) {
+    return '<div class="screen ch-screen ' + (cls || '') + '">' + inner + '</div>';
+  }
+
+  function head(title) {
+    return '<div class="topbar"><div class="brand"><span class="dot">⚡</span>' + esc(title) + '</div>' +
+      '<div class="spacer"></div><button class="icon-btn" onclick="A.go(\'#/tests\')">✕</button></div>';
+  }
+
+  function viewJoin(id, code) {
+    return shell(head('تحدي') +
+      '<div class="card"><h2 style="margin-top:0">داخل تحدي</h2>' +
+      '<p class="muted">اكتب اسمك وادخل. اللعبة بتبدأ على طول، ١٠ ثواني لكل سؤال.</p>' +
+      '<form onsubmit="return CHALLENGE.join(event,\'' + esc(id) + '\')">' +
+      '<div class="field"><label>اسمك</label><input class="input" name="name" maxlength="24" value="' + esc(myName()) + '" required></div>' +
+      '<div class="field"><label>كود التحدي</label><input class="input" name="code" dir="ltr" maxlength="6" value="' + esc(code || '') + '" required></div>' +
+      '<button class="btn" type="submit">ادخل التحدي</button></form>' +
+      '<p class="muted" style="font-size:12px;margin-top:10px">مش هتقدر ترجع لسؤال فات ولا تغيّر إجابة بعد ما تدوس عليها.</p></div>');
+  }
+
+  function viewPlay(id) {
+    S.id = id; S.lastIndex = -1;
+    setTimeout(() => CHALLENGE.tick(), 30);
+    return shell(head('تحدي') + '<div id="chBox"><div class="card empty"><div class="big">⚡</div><div>بنحمّل التحدي…</div></div></div>', 'chat-route');
+  }
+
+  function renderWaiting(st) {
+    const link = location.origin + location.pathname + '#/ch/' + S.id + '/join';
+    return '<div class="card tint center" style="padding:22px 16px">' +
+      '<div class="avatar lg" style="margin:0 auto 10px;background:linear-gradient(135deg,#6C4CF1,#F45B8A)">⚡</div>' +
+      '<h2 style="margin:6px 0">مستنيين صاحبك</h2>' +
+      '<p class="muted">ابعتله اللينك أو الكود، وأول ما يدخل اللعبة بتبدأ لوحدها بعد ٣ ثواني.</p>' +
+      '<div class="linkbox" style="margin-top:10px"><div class="url" dir="ltr">' + esc(link) + '</div>' +
+      '<button class="btn small soft" onclick="A.copy(\'' + esc(link) + '\')">نسخ</button></div>' +
+      '<div style="font-size:30px;font-weight:900;letter-spacing:6px;margin:14px 0" dir="ltr">' + esc(st.code || '') + '</div>' +
+      '<button class="btn" onclick="A.share(\'' + esc(link) + '\',\'تحدي همسة\')">شارك اللينك</button>' +
+      '</div>' +
+      '<div class="card"><h3>إزاي اللعبة ماشية</h3><ul class="perks" style="margin:0;padding-inline-start:18px">' +
+      '<li>١٠ ثواني لكل سؤال، والسؤال بيمشي لوحده لما الوقت يخلص.</li>' +
+      '<li>مفيش رجوع لسؤال فات، ومفيش تغيير لإجابة بعد ما تدوس.</li>' +
+      '<li>لو قفلت الصفحة وفتحتها تاني، بترجع على نفس السؤال ونفس الوقت الفاضل.</li>' +
+      '<li>في الآخر بتشوفوا مين جاوب صح أكتر، سؤال بسؤال.</li></ul></div>';
+  }
+
+  function renderRunning(st) {
+    const i = st.index;
+    const q = st.question || null;
+    const top = '<div class="ch-head"><div class="ch-pill">سؤال ' + ar(i + 1) + ' من ' + ar(st.n) + '</div>' +
+      '<div class="ch-timer"><i id="chBar" style="width:100%"></i></div>' +
+      '<div class="ch-vs"><span>' + esc(st.me.name) + ' · ' + ar(st.me.score) + '</span>' +
+      '<span>' + esc(st.opponent.name || 'خصمك') + ' · ' + ar(st.opponent.score) + '</span></div></div>';
+    if (!q) {
+      return top + '<div class="card empty"><div class="big">⏳</div><div>استعد…</div>' +
+        '<p class="muted">اللعبة بتبدأ في ' + Math.max(0, Math.ceil((st.remaining_ms || 0) / 1000)) + ' ثانية</p></div>';
+    }
+    const answered = st.me.answered_now;
+    const opts = (q.options || []).map((o, k) =>
+      '<button class="opt ch-opt" data-k="' + k + '" ' + (answered ? 'disabled' : '') + ' onclick="CHALLENGE.answer(' + k + ')">' +
+      '<span class="k">' + ar(k + 1) + '</span>' + esc(o) + '</button>').join('');
+    return top + '<div class="card"><h2 style="margin:2px 0 14px;font-size:20px;line-height:1.6">' + esc(q.q) + '</h2>' + opts +
+      (answered ? '<p class="muted center" style="margin-top:12px">جاوبت. مستنيين السؤال اللي بعده…</p>' : '') +
+      '</div>';
+  }
+
+  function renderDone(res) {
+    const me = res.me, opp = res.opponent;
+    const rows = (res.rows || []).map((r) => {
+      const cls = (v) => v === true ? 'ok' : v === false ? 'no' : 'skip';
+      const lbl = (v) => v === true ? '✓' : v === false ? '✕' : '—';
+      return '<div class="ch-row"><span>' + ar(r.i + 1) + '</span>' +
+        '<span class="' + cls(r.me) + '">' + lbl(r.me) + '</span>' +
+        '<span class="' + cls(r.opp) + '">' + lbl(r.opp) + '</span></div>';
+    }).join('');
+    const win = me.score > opp.score ? 'كسبت! 🏆' : me.score < opp.score ? 'خسرت المرة دي' : 'تعادل 🤝';
+    return '<div class="card tint center" style="padding:22px 16px">' +
+      '<h2 style="margin:0 0 6px">' + win + '</h2>' +
+      '<p class="muted">' + esc(me.name) + ' ' + ar(me.score) + ' — ' + ar(opp.score) + ' ' + esc(opp.name || 'الخصم') + '</p>' +
+      (opp.joined ? '' : '<p class="muted">خصمك مدخلش التحدي.</p>') +
+      '</div>' +
+      '<div class="card"><h3>سؤال بسؤال</h3>' +
+      '<div class="ch-row ch-row-head"><span>#</span><span>' + esc(me.name) + '</span><span>' + esc(opp.name || 'الخصم') + '</span></div>' + rows + '</div>' +
+      '<button class="btn" style="margin-top:14px" onclick="A.go(\'#/tests\')">تحدي تاني</button>';
+  }
+
+  async function tick() {
+    if (!S.id) return;
+    if (!el('chBox')) { stop(); return; }   // خرجنا من الشاشة
+    let st;
+    try { st = await state(); } catch (e) { st = { ok: false, error: 'net' }; }
+    if (!st || st.ok === false) {
+      el('chBox').innerHTML = '<div class="card empty"><div class="big">🤷</div><div>التحدي مش موجود</div>' +
+        '<p class="muted">' + esc((st && st.error) || '') + '</p><button class="btn" onclick="A.go(\'#/tests\')">رجوع</button></div>';
+      stop(); return;
+    }
+    if (st.status === 'waiting') {
+      el('chBox').innerHTML = renderWaiting(st);
+    } else if (st.status === 'running') {
+      el('chBox').innerHTML = renderRunning(st);
+      S.lastIndex = st.index;
+      const bar = el('chBar');
+      if (bar) bar.style.width = Math.max(0, Math.min(100, (st.remaining_ms || 0) / 100)) + '%';
+    } else {
+      let res = null;
+      try { res = await api().challengeResult({ id: S.id, device: device() }); } catch (e) { res = null; }
+      if (res && res.ok) el('chBox').innerHTML = renderDone(res);
+      else el('chBox').innerHTML = '<div class="card empty"><div>خلص التحدي</div><button class="btn" onclick="A.go(\'#/tests\')">رجوع</button></div>';
+      stop(); return;
+    }
+    S.timer = setTimeout(tick, 1000);
+  }
+
+  window.CHALLENGE = {
+    viewPlay, viewJoin,
+    async start(id) { await api().challengeStart({ id: id, device: device() }); },
+    async answer(k) {
+      if (S.busy) return;
+      S.busy = true;
+      const st = await state();
+      const r = await api().challengeAnswer({ id: S.id, device: device(), index: st.index, choice: k });
+      S.busy = false;
+      if (r && r.ok === false) {
+        const msg = { late: 'الوقت خلص', duplicate: 'جاوبت السؤال ده قبل كده', not_current: 'السؤال ده اتقفل' }[r.error] || 'مش عارفين نسجل الإجابة';
+        if (window.toast) toast(msg);
+      }
+      stop(); tick();
+    },
+    async join(ev, id) {
+      ev.preventDefault();
+      const f = ev.target;
+      const name = (f.name.value || '').trim();
+      const code = (f.code.value || '').trim();
+      try {
+        const r = await api().challengeJoin({ id: id, code: code, device: device(), name: name });
+        if (!r || r.ok === false) {
+          const msg = { bad_code: 'الكود غلط', full: 'التحدي كامل', already_started: 'التحدي بدأ خلاص' }[r && r.error] || 'مش عارفين ندخلك';
+          if (window.toast) toast(msg); else alert(msg);
+          return false;
+        }
+        A.go('#/ch/' + id);
+      } catch (e) { if (window.toast) toast('مش عارفين ندخلك'); }
+      return false;
+    }
+  };
 })();
 
 ;
@@ -2748,6 +3083,8 @@ function route(){
   if (parts[0] === 'u' && parts[1]) return { name: 'public', username: decodeURIComponent(parts[1]) };
   if (parts[0] === 't' && parts[1] && parts[2] === 'play') return { name: 'play', id: parts[1] };
   if (parts[0] === 't' && parts[1]) return { name: 'testOwner', id: parts[1] };
+  if (parts[0] === 'ch' && parts[1] && parts[2] === 'join') return { name: 'challengeJoin', id: parts[1] };
+  if (parts[0] === 'ch' && parts[1]) return { name: 'challengePlay', id: parts[1] };
   if (parts[0] === 'couples' && parts[1] === 'new') return { name: 'coupleNew' };
   if (parts[0] === 'couples') return { name: 'couples' };
   if (parts[0] === 'c' && parts[1] && parts[2] === 'join') return { name: 'coupleJoin', id: parts[1] };
@@ -2835,6 +3172,8 @@ async function render(){
       case 'coupleNew': html = await window.COUPLES.viewNew(); break;
       case 'coupleOwner': html = await window.COUPLES.viewOwner(r.id); break;
       case 'coupleJoin': html = await window.COUPLES.viewJoin(r.id); break;
+      case 'challengePlay': html = window.CHALLENGE.viewPlay(r.id); break;
+      case 'challengeJoin': html = window.CHALLENGE.viewJoin(r.id, (location.search.match(/[?&]c=([A-Za-z0-9]+)/) || [])[1] || ''); break;
       case 'safety': html = await viewSafety(); break;
       case 'wall': html = await viewWall(); break;
       case 'search': html = await viewSearch(r.q); break;
@@ -3806,6 +4145,11 @@ async function viewTests(){
     '<div class="cat-grid">' + cat.map(t =>
       '<button class="cat" onclick="A.newTest(\'' + t.id + '\')"><span class="ce">' + t.emoji + '</span>' +
       '<b>' + esc(t.name) + '</b><span class="cd">' + esc(t.desc) + '</span></button>').join('') + '</div>' +
+    '<div class="section-title"><h2>أنواع جديدة · تحدي مع صاحبك</h2></div>' +
+    '<p class="muted" style="margin-top:-4px">١٠ ثواني لكل سؤال، والنتيجة في الآخر سؤال بسؤال.</p>' +
+    '<div class="cat-grid">' + (window.HAMSA_BANKS || []).map(b =>
+      '<button class="cat ch-cat" onclick="A.newChallenge(\'' + b.id + '\')"><span class="ce">' + b.emoji + '</span>' +
+      '<b>' + esc(b.name) + '</b><span class="cd">' + esc(b.desc) + ' · ' + b.questions.length + ' سؤال</span></button>').join('') + '</div>' +
     '<div class="section-title"><h2>اختباراتي</h2></div>' +
     (list.length ? list.map(q =>
       '<div class="card flat" style="margin-bottom:12px;cursor:pointer" onclick="A.go(\'#/t/' + q.id + '\')">' +
@@ -4790,6 +5134,15 @@ const A = {
     if (f) { if (f.requestSubmit) f.requestSubmit(); else f.dispatchEvent(new Event('submit',{cancelable:true,bubbles:true})); }
     return false;
   },
+  deviceId(){ return device(); },
+  async newChallenge(kind){
+    const me = S.me || {};
+    const name = me.display_name || me.username || 'لاعب';
+    const r = await api.challengeCreate({ kind: kind, n: 10, device: device(), name: name });
+    if (!r || r.ok === false) { toast('مش عارفين نعمل التحدي دلوقتي'); return; }
+    S.chLast = r;
+    A.go('#/ch/' + r.id);
+  },
   aiOpen(){
     if (document.getElementById('aisheet')) return;
     const box = document.createElement('div');
@@ -5077,6 +5430,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxylnvg4';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxynf9v9';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
 </body>
 </html>
