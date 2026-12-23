@@ -549,26 +549,26 @@ async function sendBroadcast(){
 /* ---------- تحديث التطبيق ---------- */
 async function loadAppUpdate(){
   $('t-update').innerHTML='<div class="card"><h2>تحديث التطبيق</h2>'+
-    '<p class="muted">مقفول افتراضيًا. مفيش إنذار ولا إجبار غير لما تشغّله من هنا بنفسك.</p>'+
+    '<p class="muted">مقفول افتراضيًا. مفيش إنذار ولا إجبار غير لما تشغّله من هنا بنفسك. الإنذار بيظهر للأجهزة اللي versionCode بتاعها أقل من الرقم اللي هنا.</p>'+
     '<label style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="auEnabled" style="width:auto"> تحديث إجباري شغّال</label>'+
-    '<label>رقم النسخة المطلوبة</label><input id="auVersion" dir="ltr" placeholder="1.9.5">'+
+    '<label>أقل نسخة مسموحة (versionCode)</label><input id="auCode" type="number" inputmode="numeric" dir="ltr" placeholder="19">'+
     '<label>نص الرسالة</label><input id="auMsg" placeholder="فيه تحديث جديد، حدّث التطبيق عشان تكمّل">'+
-    '<label>لينك ملف الـ APK</label><input id="auUrl" dir="ltr" placeholder="/app/hamsa-1.9.5.apk">'+
+    '<label>لينك ملف الـ APK</label><input id="auUrl" dir="ltr" placeholder="https://hamsaapp.duckdns.org/app/hamsa-1.9.6.apk">'+
     '<div class="row" style="margin-top:12px"><button onclick="saveAppUpdate()">حفظ</button></div>'+
     '<div id="auMsgOut" class="muted" style="margin-top:8px"></div></div>';
   try{
     const r=await rpc('admin_app_update_get',{p_token:token});
     $('auEnabled').checked=!!r.enabled;
-    $('auVersion').value=r.version||'';
+    $('auCode').value=(r.min_version_code||'');
     $('auMsg').value=r.message||'';
-    $('auUrl').value=r.apk_url||'/app/hamsa-1.9.5.apk';
+    $('auUrl').value=r.apk_url||'https://hamsaapp.duckdns.org/app/hamsa-1.9.6.apk';
   }catch(e){ $('auMsgOut').textContent=e.message; }
 }
 async function saveAppUpdate(){
   const out=$('auMsgOut');
   try{
     await rpc('admin_app_update_set',{p_token:token,p_enabled:$('auEnabled').checked,
-      p_version:$('auVersion').value.trim(),p_message:$('auMsg').value.trim(),p_apk_url:$('auUrl').value.trim()});
+      p_min_version_code: parseInt($('auCode').value||'0',10)||0,p_message:$('auMsg').value.trim(),p_apk_url:$('auUrl').value.trim()});
     out.textContent='اتحفظ ✅';
   }catch(e){ out.textContent=e.message; }
 }
