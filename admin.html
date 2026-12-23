@@ -607,7 +607,7 @@ function loadStreakAdmin(){
     try{
       const url=await fileToDataURL(f);
       window._skImage=url;
-      $('skPrev').innerHTML='<img src="'+url+'" style="width:64px;height:64px;object-fit:contain;border-radius:12px;background:#f4f1ff;padding:4px">';
+      $('skPrev').innerHTML='<img src="'+esc(url)+'" style="width:64px;height:64px;object-fit:contain;border-radius:12px;background:#f4f1ff;padding:4px">';
     }catch(e){ $('skPrev').textContent='مش عارفين نقرا الصورة: '+e.message; }
   };
   loadStreakList();
@@ -643,7 +643,7 @@ async function loadStreakList(){
   const list=rows||[];
   if(!list.length){ box.innerHTML='<p class="muted">مفيش ملابس لسه.</p>'; return; }
   box.innerHTML='<div class="muted" style="margin-bottom:6px">'+list.length+' لبسة</div>'+list.map(c=>
-    '<div class="user"><img src="'+c.image+'" style="width:46px;height:46px;object-fit:contain;border-radius:12px;background:#f4f1ff;padding:3px">'+
+    '<div class="user"><img src="'+esc(c.image)+'" style="width:46px;height:46px;object-fit:contain;border-radius:12px;background:#f4f1ff;padding:3px">'+
     '<div class="grow" style="margin-inline-start:10px"><div class="u-name">'+esc(c.label||'بدون اسم')+'</div>'+
     '<div class="u-sub">'+(c.owner_name?('لـ @'+esc(c.owner_name)):'لكل الحسابات')+' · متلبسة في '+c.worn_by+' ستريك</div></div>'+
     '<button class="small ghost" onclick="delStreakCloth('+c.id+')">امسح</button></div>').join('');
