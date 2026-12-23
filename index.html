@@ -3038,6 +3038,11 @@ function translate(msg){
   if (/invalid login credentials/i.test(m)) return 'الاسم أو كلمة السر غلط';
   if (/password should be/i.test(m)) return 'كلمة السر قصيرة، لازم ٦ حروف على الأقل';
   if (/rate limit|too many/i.test(m)) return 'محاولات كتير، استنى دقيقة وجرب تاني';
+  if (/token has expired|invalid.*token|otp.*expired/i.test(m)) return 'الكود غلط أو انتهت صلاحيته — اطلب كود جديد';
+  if (/user not found|no user/i.test(m)) return 'مفيش حساب بالإيميل ده';
+  if (/email.*not.*confirmed/i.test(m)) return 'لازم تأكد إيميلك الأول';
+  if (/only request this after/i.test(m)) return 'استنى شوية قبل ما تطلب كود تاني';
+  if (/same password|should be different/i.test(m)) return 'كلمة السر الجديدة لازم تكون مختلفة عن القديمة';
   return m;
 }
 window.SupabaseAPI = SupabaseAPI;
@@ -7435,6 +7440,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxzgi8c7';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxzgjz6n';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
 </body>
 </html>
