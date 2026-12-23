@@ -1055,6 +1055,7 @@ html[data-mode="dark"] .ss-sec{border-color:rgba(255,255,255,.1)}
 .chead-row{justify-content:flex-start}
 .chead-row .cname{flex:0 1 auto;min-width:0}
 .streak-flame{flex:0 0 auto}
+.chead-namewrap{display:inline-flex;align-items:center;gap:6px;min-width:0}
 </style>
 </head>
 <body>
@@ -4980,7 +4981,7 @@ async function viewChatThread(id){
   return '<div class="screen chat-screen">' +
     '<div class="chat-head"><button class="icon-btn" onclick="A.go(\'#/chat\')">‹</button>' +
       '<a href="#/u/' + encodeURIComponent(d.username) + '" style="display:flex;gap:8px;align-items:center;text-decoration:none;color:inherit">' +
-      chatAvatar(S.chat.peer) + '<div class="chead-txt"><div class="chead-row">' + chatName(S.chat.peer, true) + '<span id="streakFlame" class="streak-flame"></span></div>' +
+      chatAvatar(S.chat.peer) + '<div class="chead-txt"><div class="chead-row"><span class="chead-namewrap">' + chatName(S.chat.peer, true) + '<span id="streakFlame" class="streak-flame"></span></span></div>' +
       '<div class="sub gsub" dir="ltr">@' + esc(d.username || '') + '</div></div></a></div>' +
     '<div id="chatBody" class="chat-body">' + (body || '<p class="muted center" style="margin-top:30px">ابدأ الكلام…</p>') + '</div>' +
     '<div id="streakLayer" class="streak-layer"></div>' +
@@ -8023,6 +8024,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxzk3wat';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxzk5io7';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
 </body>
 </html>
