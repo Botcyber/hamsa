@@ -132,6 +132,7 @@ button.x{background:#FDECEF;color:var(--bad);padding:4px 9px;border-radius:9px;f
     <div id="t-groups" class="hidden"></div>
     <div id="t-broadcast" class="hidden"></div>
     <div id="t-streak" class="hidden"></div>
+    <div id="t-wall" class="hidden"></div>
     <div id="t-update" class="hidden"></div>
   </div>
 </div>
@@ -146,6 +147,7 @@ button.x{background:#FDECEF;color:var(--bad);padding:4px 9px;border-radius:9px;f
   <button data-t="groups" onclick="tab('groups')"><span class="ic">👥</span>مجموعات</button>
   <button data-t="broadcast" onclick="tab('broadcast')"><span class="ic">📣</span>رسالة</button>
   <button data-t="streak" onclick="tab('streak')"><span class="ic">🎒</span>استريك</button>
+  <button data-t="wall" onclick="tab('wall')"><span class="ic">📌</span>الحائط</button>
   <button data-t="update" onclick="tab('update')"><span class="ic">⬆️</span>تحديث</button>
 </div>
 
@@ -162,7 +164,7 @@ const CTMAP={uc_a:'a',uc_b:'b',uc_c:'c',uc_d:'d',uc_e:'e'};
 let CATALOG=[], CUSTOM=[], CURUSER=null;
 
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-const GATED=['admin_ban_user','admin_ban_device','admin_delete_account','admin_broadcast_send','admin_set_tier','admin_streak_add','admin_streak_del','admin_grant_item','admin_revoke_item','admin_unban_user','admin_unban_device','admin_title_delete','admin_trash_restore'];
+const GATED=['admin_wall_add','admin_wall_update','admin_wall_del','admin_wall_move','admin_ban_user','admin_ban_device','admin_delete_account','admin_broadcast_send','admin_set_tier','admin_streak_add','admin_streak_del','admin_grant_item','admin_revoke_item','admin_unban_user','admin_unban_device','admin_title_delete','admin_trash_restore'];
 async function pinState(){ try{ return await rpcRaw('admin_pin_state',{p_token:token}); }catch(e){ return null; } }
 async function ensurePin(){
   let st=null;
@@ -238,7 +240,7 @@ function paintMode(){
 }
 
 function tab(t){
-  ['overview','reports','users','frames','titles','bans','groups','broadcast','streak','update'].forEach(k=>$('t-'+k).classList.toggle('hidden',k!==t));
+  ['overview','reports','users','frames','titles','bans','groups','broadcast','streak','wall','update'].forEach(k=>$('t-'+k).classList.toggle('hidden',k!==t));
   document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
   if(t==='overview') loadOverview();
   if(t==='reports') loadReports();
@@ -249,7 +251,53 @@ function tab(t){
   if(t==='groups') loadGroups();
   if(t==='broadcast') loadBroadcast();
   if(t==='streak') loadStreakAdmin();
+  if(t==='wall') loadWall();
   if(t==='update') loadAppUpdate();
+}
+function loadWall(){
+  const box=$('t-wall');
+  box.innerHTML='<div class="card"><h2>📌 حائط همسة</h2>'+
+    '<p class="muted">الكلام اللي بتكتبه هنا هو الوحيد اللي بيظهر للمستخدمين في الحائط. لو مفيش كلام، مفيش حائط خالص.</p>'+
+    '<label>الكلام</label><textarea id="wlBody" rows="4" maxlength="600" placeholder="اكتب اللي عايز يظهر على الحائط…"></textarea>'+
+    '<label style="margin-top:8px">التوقيع (اختياري)</label><input id="wlAuthor" placeholder="مثال: همسة" maxlength="40">'+
+    '<button class="btn" style="margin-top:10px" onclick="addWall()">انشر على الحائط</button></div>'+
+    '<div class="card"><h2>الموجود</h2><div id="wlList" class="muted">بيتحمّل…</div></div>';
+  renderWallList();
+}
+async function renderWallList(){
+  const box=$('wlList'); if(!box) return;
+  try{
+    const items=await rpcRaw('admin_wall_list',{p_token:token});
+    if(!items||!items.length){ box.innerHTML='<div class="muted">الحائط فاضي — مفيش حاجة بتظهر للمستخدمين.</div>'; return; }
+    box.innerHTML=items.map((w,i)=>
+      '<div class="row" style="align-items:flex-start;gap:8px">'+
+        '<div class="grow"><div style="white-space:pre-wrap">'+escH(w.body)+'</div>'+
+        '<div class="muted" style="font-size:12px">'+(w.author?escH(w.author)+' · ':'')+new Date(w.created_at).toLocaleString('ar-EG')+'</div></div>'+
+        '<div style="display:flex;flex-direction:column;gap:4px">'+
+          '<button class="small ghost" onclick="moveWall('+w.id+',\'up\')" '+(i===0?'disabled':'')+'>▲</button>'+
+          '<button class="small ghost" onclick="moveWall('+w.id+',\'down\')" '+(i===items.length-1?'disabled':'')+'>▼</button>'+
+          '<button class="small ghost" onclick="editWall('+w.id+')">تعديل</button>'+
+          '<button class="small ghost" onclick="delWall('+w.id+')">مسح</button>'+
+        '</div></div>').join('');
+  }catch(e){ box.textContent=e.message; }
+}
+function escH(t){ return String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+async function addWall(){
+  const body=($('wlBody').value||'').trim(); if(!body){ alert('اكتب الكلام الأول'); return; }
+  try{ await rpc('admin_wall_add',{p_token:token,p_body:body,p_author:($('wlAuthor').value||'').trim()||null});
+    $('wlBody').value=''; $('wlAuthor').value=''; renderWallList(); }
+  catch(e){ alert(e.message); }
+}
+async function editWall(id){
+  const nb=prompt('الكلام الجديد:'); if(nb===null) return;
+  try{ await rpc('admin_wall_update',{p_token:token,p_id:id,p_body:nb}); renderWallList(); }catch(e){ alert(e.message); }
+}
+async function delWall(id){
+  if(!confirm('تمسح الكلام ده من الحائط؟')) return;
+  try{ await rpc('admin_wall_del',{p_token:token,p_id:id}); renderWallList(); }catch(e){ alert(e.message); }
+}
+async function moveWall(id,dir){
+  try{ await rpc('admin_wall_move',{p_token:token,p_id:id,p_dir:dir}); renderWallList(); }catch(e){ alert(e.message); }
 }
 function pinCardHTML(){
   return '<div class="card" id="pinCard"><h2>🔒 PIN الأدمن</h2>'+
