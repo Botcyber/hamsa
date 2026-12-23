@@ -2590,14 +2590,20 @@ class SupabaseAPI {
     const rows = await this._req('/rest/v1/profiles?id=eq.' + s.user.id + '&select=id,username,display_name,bio,avatar_url,tier,theme,hide_brand,equipped_title,equipped_frame,equipped_photo_frame,equipped_name_frame,username_color,verified');
     return rows && rows[0] ? rows[0] : null;
   }
-  async signUp({ username, displayName, password }){
+  async signUp({ username, displayName, password, email }){
     username = String(username || '').toLowerCase().trim();
     if (!/^[a-z0-9_]{3,20}$/.test(username)) throw new Error('الاسم لازم يكون حروف إنجليزي وأرقام، من ٣ لـ ٢٠ حرف');
     if (!password || password.length < 6) throw new Error('كلمة السر لازم ٦ حروف على الأقل');
     const taken = await this._req('/rest/v1/profiles?username=eq.' + encodeURIComponent(username) + '&select=id', { auth: false });
     if (taken && taken.length) throw new Error('الاسم ده محجوز، جرّب غيره');
+    const real = String(email || '').trim().toLowerCase();
+    if (real && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(real)) throw new Error('الإيميل مش صح');
+    if (real) {
+      const used = await this._req('/rest/v1/profiles?contact_email=eq.' + encodeURIComponent(real) + '&select=id', { auth: false });
+      if (used && used.length) throw new Error('الإيميل ده عليه حساب بالفعل');
+    }
     const d = await this._req('/auth/v1/signup', { method: 'POST', auth: false,
-      body: { email: this._email(username), password, data: { username, display_name: displayName } } });
+      body: { email: real || this._email(username), password, data: { username, display_name: displayName } } });
     const s = this._sessionFrom(d) || this._sessionFrom(d && d.session);
     if (!s || !s.user) throw new Error('الحساب اتعمل بس محتاج تأكيد إيميل من إعدادات السيرفر.');
     const dn = (displayName || '').trim().slice(0, 60) || username;
@@ -4130,13 +4136,13 @@ function viewAuth(mode){
   const join = mode === 'join';
   return '<div class="screen">' + topbar('<button class="icon-btn" onclick="A.go(\'#/\')">✕</button>') +
     '<h1>' + (join ? 'اعمل حسابك' : 'أهلًا بيك تاني') + '</h1>' +
-    '<p class="muted">' + (join ? 'اسم مستخدم وكلمة سر وخلاص. الإيميل اختياري — ولو نسيت كلمة السر عندك كود استعادة.' : 'دخل باسم المستخدم أو الإيميل، وبعدها كلمة السر.') + '</p>' +
+    '<p class="muted">' + (join ? 'اسم مستخدم وكلمة سر وخلاص. الإيميل اختياري — لو كتبته تسترجع كلمة السر بكود على الإيميل، ولو من غير إيميل عندك كود استعادة.' : 'دخل باسم المستخدم أو الإيميل، وبعدها كلمة السر.') + '</p>' +
     (S.authErr ? '<div class="err">' + esc(S.authErr) + '</div>' : '') +
     '<form class="card" onsubmit="return A.auth(event,\'' + mode + '\')">' +
       '<div class="field"><label>' + (join ? 'اسم المستخدم' : 'اسم المستخدم أو الإيميل') + '</label><input class="input" name="username" autocapitalize="none" autocorrect="off" placeholder="' + (join ? 'مثال: sheko' : 'sheko أو you@mail.com') + '" value="' + esc(S.lastUser || '') + '"' + (join ? ' oninput="A.unCheck(this)"' : '') + '>' +
         (join ? '<div class="sub" id="unStat" style="font-size:12px;margin-top:4px;color:var(--ink-3)">حروف إنجليزي وأرقام بس، من ٣ لـ ٢٠ حرف.</div><div id="unSug" class="chip-list" style="margin-top:6px"></div>' : '') + '</div>' +
       (join ? '<div class="field"><label>اسمك اللي هيظهر</label><input class="input" name="display" placeholder="مثال: شيكو" maxlength="40"></div>' : '') +
-      (join ? '<div class="field"><label>إيميلك (اختياري)</label><input class="input" type="email" name="email" placeholder="you@mail.com" dir="ltr" autocapitalize="none" autocorrect="off"><div class="sub" style="font-size:12px;color:var(--ink-3);margin-top:4px">مش بيظهر لأي حد. استعادة كلمة السر بكود الاستعادة، مش بالإيميل.</div></div>' : '') +
+      (join ? '<div class="field"><label>إيميلك (اختياري)</label><input class="input" type="email" name="email" placeholder="you@mail.com" dir="ltr" autocapitalize="none" autocorrect="off"><div class="sub" style="font-size:12px;color:var(--ink-3);margin-top:4px">مش بيظهر لأي حد. لو كتبته هتقدر تسترجع كلمة السر بكود يوصلك على الإيميل.</div></div>' : '') +
       '<div class="field"><label>كلمة السر</label><input class="input" type="password" name="password" placeholder="6 حروف على الأقل"></div>' +
       '<button class="btn" type="submit">' + (join ? 'يلا نبدأ' : 'دخول') + '</button>' +
     '</form>' +
@@ -5767,7 +5773,7 @@ const A = {
       catch(ge){ if (String(ge.message || '').indexOf('محظور') >= 0) { S.banned = ge.message; throw new Error(ge.message); } }
       if (mode === 'join') {
         const code = newCode();
-        S.me = await api.signUp({ username: f.username.value, displayName: f.display.value, password: f.password.value });
+        S.me = await api.signUp({ username: f.username.value, displayName: f.display.value, password: f.password.value, email: f.email ? f.email.value : '' });
         try { await api.setRecovery(code); S.newCode = code; } catch(e){ S.newCode = ''; }
         const em = f.email ? String(f.email.value || '').trim() : '';
         if (em) { try { await api.setContactEmail(em); } catch(e){ toast(e.message || 'الإيميل مش صح'); } }
@@ -7228,7 +7234,7 @@ const A = {
       '<form onsubmit="return A.saveProfileSheet(event)">' +
       '<div class="field"><label>الاسم اللي بيظهر</label><input class="input" name="display" maxlength="60" value="' + esc(me.display_name) + '"></div>' +
       '<div class="field"><label>نبذة قصيرة</label><textarea class="input" name="bio" maxlength="160" style="min-height:80px">' + esc(me.bio || '') + '</textarea></div>' +
-      '<div class="field"><label>إيميلك (اختياري)</label><input class="input" name="email" type="email" dir="ltr" autocapitalize="none" autocorrect="off" placeholder="you@mail.com" value="' + esc(me.contact_email || '') + '"><div class="sub" style="font-size:12px;color:var(--ink-3);margin-top:4px">مش بيظهر لأي حد. استعادة كلمة السر بكود الاستعادة، مش بالإيميل.</div></div>' +
+      '<div class="field"><label>إيميلك (اختياري)</label><input class="input" name="email" type="email" dir="ltr" autocapitalize="none" autocorrect="off" placeholder="you@mail.com" value="' + esc(me.contact_email || '') + '"><div class="sub" style="font-size:12px;color:var(--ink-3);margin-top:4px">مش بيظهر لأي حد. لو كتبته هتقدر تسترجع كلمة السر بكود يوصلك على الإيميل.</div></div>' +
       '<div class="achv-btns" style="flex-direction:column"><button class="btn" type="submit">حفظ</button>' +
       '<button class="btn ghost" type="button" onclick="A.closeEdit()">إلغاء</button></div></form></div>';
     document.body.appendChild(box);
@@ -7440,6 +7446,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxzgtpn1';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxzgw7g7';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
 </body>
 </html>
