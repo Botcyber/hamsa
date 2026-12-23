@@ -2844,6 +2844,7 @@ class SupabaseAPI {
     return this.session;
   }
   async keepAlive(){ try { await this._ensure(); } catch(e){} }
+  async appPing(version, app){ try { return await this._req('/rest/v1/rpc/app_ping', { method: 'POST', body: { p_version: Number(version) || 0, p_app: String(app || '') } }); } catch(e){ return null; } }
 
   async init(){ await this._ensure(); }
   async me(){
@@ -8039,6 +8040,38 @@ function bannedView(){
     '<p class="muted" style="line-height:1.8">لو في حاجة غلط، كلّم فريق همسة وهنراجع الموضوع.</p>' +
     '<button class="btn" style="margin-top:14px" onclick="A.go(\'#/support\')">تواصل مع فريق همسة</button></div></div>';
 }
+/* ---------- تسجيل نسخة التطبيق اللي المستخدم داخل بيها ---------- */
+function appVersionInfo(){
+  const ua = String(navigator.userAgent || '');
+  const N = window.HamsaNative || null;
+  const pick = function(){
+    if (!N) return 0;
+    const names = ['appVersionCode', 'versionCode', 'appVersion', 'version', 'getAppVersionCode', 'getVersionCode', 'getAppVersion'];
+    for (let i = 0; i < names.length; i++) {
+      try {
+        const v = N[names[i]];
+        const n = typeof v === 'function' ? v.call(N) : v;
+        const code = parseInt(String(n || '').replace(/[^0-9.]/g, '').split('.')[0], 10);
+        if (code) return code;
+      } catch(e){}
+    }
+    return 0;
+  };
+  let code = pick();
+  if (!code) {
+    const m = ua.match(/HamsaApp\/(\d+)/i) || ua.match(/Hamsa[\/ ](\d+)\.(\d+)\.(\d+)/i);
+    if (m) code = parseInt(m[1], 10) || 0;
+  }
+  const isApk = !!N || /; wv\)/i.test(ua) || /HamsaApp/i.test(ua) || !!window.__hamsaNative;
+  return { code: code || 0, app: isApk ? 'apk' : 'web' };
+}
+async function reportAppVersion(){
+  try {
+    if (!S.me) return;
+    const v = appVersionInfo();
+    await api.appPing(v.code, v.app);
+  } catch(e){}
+}
 function offlineView(){
   return '<div class="screen"><div class="card empty" style="margin-top:40px">' +
     '<div class="big">📶</div><h2>النت وقع شوية</h2>' +
@@ -8070,6 +8103,7 @@ async function boot(){
     }
   });
   if (!location.hash) location.hash = '#/';
+  if (S.me) setTimeout(reportAppVersion, 900);
   setInterval(function(){ if (S.me) api.keepAlive(); }, 20 * 60 * 1000);
   document.addEventListener('visibilitychange', function(){
     if (document.visibilityState === 'visible' && S.me) api.keepAlive();
@@ -8325,6 +8359,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='my0ckta4';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='my0d367v';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
 </body>
 </html>
