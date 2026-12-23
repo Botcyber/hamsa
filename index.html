@@ -3920,6 +3920,8 @@ function showAchievements(keys){
 async function render(){
   const r = route();
   const app = el('app');
+  if (r.name === 'reset' && S._route !== 'reset') S.reset = null;
+  S._route = r.name;
   if (S.banned && r.name !== 'support') { app.className = 'app no-nav'; app.innerHTML = bannedView(); return; }
   const needAuth = ['inbox', 'chat', 'chatThread', 'groupNew', 'groupThread', 'groupInfo', 'joinGroup', 'safety', 'code', 'tests', 'testNew', 'testBank', 'testOwner', 'me', 'couples', 'coupleNew', 'coupleOwner', 'friends'].includes(r.name);
   if (needAuth && !S.me) { location.hash = '#/login'; return; }
@@ -4114,6 +4116,7 @@ function viewReset(){
         '<button class="btn" type="submit">غيّر كلمة السر</button>' +
       '</form>' +
       '<button class="btn ghost" style="margin-top:10px" onclick="A.resetAgain()">ماجاتش؟ ابعت الكود تاني</button>' +
+      '<button class="btn ghost" style="margin-top:8px" onclick="A.resetEdit()">مش الإيميل ده؟ غيّره</button>' +
       '<p class="center muted" style="margin-top:14px"><a href="#/recover" style="color:var(--brand);font-weight:700">مش معايا إيميل على حسابي</a></p>' +
       '</div>';
   }
@@ -6091,6 +6094,11 @@ const A = {
     }
     return false;
   },
+  resetEdit(){
+    S.authErr = '';
+    S.reset = { step: 'email', email: (S.reset && S.reset.email) || '' };
+    render();
+  },
   async resetAgain(){
     if (!S.reset || !S.reset.email) return;
     try { await api.recoverEmail(S.reset.email); toast('بعتنا الكود تاني'); }
@@ -7446,6 +7454,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxzgw7g7';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxzh1cea';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
 </body>
 </html>
