@@ -1,7 +1,7 @@
 {
  "android": {
-  "force": false,
-  "minVersionCode": 0,
+  "force": true,
+  "minVersionCode": 21,
   "apkUrl": "https://hamsaapp.duckdns.org/app/hamsa-1.9.8.apk",
   "version": "1.9.8",
   "message": "",
