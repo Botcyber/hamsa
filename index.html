@@ -4362,7 +4362,7 @@ function viewRecover(){
     '<p class="muted">دخل اسم المستخدم وكود الاستعادة اللي ظهرلك وقت التسجيل، واختار كلمة سر جديدة.</p>' +
     (S.authErr ? '<div class="err">' + esc(S.authErr) + '</div>' : '') +
     '<form class="card" onsubmit="return A.recover(event)">' +
-      '<div class="field"><label>اسم المستخدم</label><input class="input" name="username" autocapitalize="none" autocorrect="off" placeholder="مثال: sheko" value="' + esc(S.lastUser || '') + '"></div>' +
+      '<div class="field"><label>اسم المستخدم</label><input class="input" name="username" autocapitalize="none" autocorrect="off" placeholder="مثال: sheko" value="' + esc(S.lastUser || '') + '"><div class="sub" style="font-size:12.5px;margin-top:4px;color:var(--ink-2);line-height:1.5">اسم المستخدم اللي سجلت بيه: حروف إنجليزي وأرقام بس (٣–٢٠ حرف)</div></div>' +
       '<div class="field"><label>كود الاستعادة</label><input class="input" name="code" dir="ltr" placeholder="HMSA-XXXX-XXXX"></div>' +
       '<div class="field"><label>كلمة السر الجديدة</label><input class="input" type="password" name="password" placeholder="6 حروف على الأقل"></div>' +
       '<button class="btn" type="submit">غيّر كلمة السر</button></form>' +
@@ -4417,7 +4417,7 @@ function viewAuth(mode){
     (S.authErr ? '<div class="err">' + esc(S.authErr) + '</div>' : '') +
     '<form class="card" onsubmit="return A.auth(event,\'' + mode + '\')">' +
       '<div class="field"><label>' + (join ? 'اسم المستخدم' : 'اسم المستخدم أو الإيميل') + '</label><input class="input" name="username" autocapitalize="none" autocorrect="off" placeholder="' + (join ? 'مثال: sheko' : 'sheko أو you@mail.com') + '" value="' + esc(S.lastUser || '') + '"' + (join ? ' oninput="A.unCheck(this)"' : '') + '>' +
-        (join ? '<div class="sub" id="unStat" style="font-size:12px;margin-top:4px;color:var(--ink-3)">حروف إنجليزي وأرقام بس، من ٣ لـ ٢٠ حرف.</div><div id="unSug" class="chip-list" style="margin-top:6px"></div>' : '') + '</div>' +
+        (join ? '<div class="sub" id="unStat" style="font-size:12.5px;margin-top:4px;color:var(--ink-2);line-height:1.5">اسم المستخدم: حروف إنجليزي وأرقام بس (٣–٢٠ حرف)</div><div id="unSug" class="chip-list" style="margin-top:6px"></div>' : '') + '</div>' +
       (join ? '<div class="field"><label>اسمك اللي هيظهر</label><input class="input" name="display" placeholder="مثال: شيكو" maxlength="40"></div>' : '') +
       (join ? '<div class="field"><label>إيميلك</label><input class="input" type="email" name="email" placeholder="you@mail.com" dir="ltr" autocapitalize="none" autocorrect="off"><div class="sub" style="font-size:12px;color:var(--ink-3);margin-top:4px">مش بيظهر لأي حد. عليه هتسترجع كلمة السر لو نسيتها، فاكتبه صح.</div></div>' : '') +
       '<div class="field"><label>كلمة السر</label><input class="input" type="password" name="password" placeholder="6 حروف على الأقل"></div>' +
@@ -6067,13 +6067,13 @@ const A = {
     if (!st) return;
     if (bad) {
       st.style.color = 'var(--bad)';
-      st.textContent = 'اليوزر بالإنجليزي بس — ممنوع عربي أو أرقام عربية.';
+      st.textContent = 'الاسم بالإنجليزي والأرقام بس — العربي مش مقبول هنا.';
       S.unLock = true;
       const btn = el.form && el.form.querySelector('button[type=submit]'); if (btn) btn.disabled = true;
       return;
     }
     S.unLock = false;
-    if (clean.length < 3) { st.style.color = 'var(--ink-3)'; st.textContent = '٣ حروف على الأقل.'; return; }
+    if (clean.length < 3) { st.style.color = 'var(--ink-2)'; st.textContent = 'اسم المستخدم: حروف إنجليزي وأرقام بس (٣–٢٠ حرف)'; return; }
     st.style.color = 'var(--ink-3)'; st.textContent = 'بنتأكد إن الاسم متاح…';
     clearTimeout(A._unT);
     A._unT = setTimeout(async () => {
@@ -8193,6 +8193,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxzlw89f';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxzzbyue';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
 </body>
 </html>
