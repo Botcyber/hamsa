@@ -3966,6 +3966,7 @@ async function render(){
   if (r.name === 'reset' && S._route !== 'reset') S.reset = null;
   S._route = r.name;
   if (S.banned && r.name !== 'support') { app.className = 'app no-nav'; app.innerHTML = bannedView(); return; }
+  if (S.me && !String(S.me.contact_email || '').trim()) { app.className = 'app no-nav'; app.innerHTML = emailGateView(); return; }
   const needAuth = ['inbox', 'chat', 'chatThread', 'groupNew', 'groupThread', 'groupInfo', 'joinGroup', 'safety', 'code', 'tests', 'testNew', 'testBank', 'testOwner', 'me', 'couples', 'coupleNew', 'coupleOwner', 'friends'].includes(r.name);
   if (needAuth && !S.me) { location.hash = '#/login'; return; }
   if (SOON[r.name]) { app.className = 'app no-nav'; app.innerHTML = viewSoon(r.name); return; }
@@ -4125,6 +4126,16 @@ function viewCode(){
     '<button class="btn small soft" style="margin-top:14px" onclick="A.copy(\'' + esc(c) + '\')">انسخ الكود</button></div>' +
     '<button class="btn" onclick="A.codeDone()">حفظته، يلا نكمل</button>' +
     '</div>';
+}
+function emailGateView(){
+  return '<div class="screen">' + topbar('') +
+    '<div class="card" style="margin-top:28px;text-align:center;padding:26px 18px">' +
+      '<div style="font-size:44px;line-height:1;margin-bottom:10px">✉️</div>' +
+      '<h1 style="font-size:22px;margin:0 0 10px">لازم تضيف إيميل</h1>' +
+      '<p class="muted" style="margin:0 0 18px">عشان تكمّل في همسة لازم يكون على حسابك إيميل. بيه بس ترجّع كلمة السر لو نسيتها، ومش بيظهر لأي حد.</p>' +
+      '<button class="btn" onclick="A.editProfile()">الذهاب</button>' +
+      '<button class="btn ghost" style="margin-top:10px" onclick="A.logout()">خروج</button>' +
+    '</div></div>';
 }
 function viewRecover(){
   return '<div class="screen">' + topbar('<button class="icon-btn" onclick="A.go(\'#/login\')">✕</button>') +
@@ -7296,7 +7307,7 @@ const A = {
       '<form onsubmit="return A.saveProfileSheet(event)">' +
       '<div class="field"><label>الاسم اللي بيظهر</label><input class="input" name="display" maxlength="60" value="' + esc(me.display_name) + '"></div>' +
       '<div class="field"><label>نبذة قصيرة</label><textarea class="input" name="bio" maxlength="160" style="min-height:80px">' + esc(me.bio || '') + '</textarea></div>' +
-      '<div class="field"><label>إيميلك (اختياري)</label><input class="input" name="email" type="email" dir="ltr" autocapitalize="none" autocorrect="off" placeholder="you@mail.com" value="' + esc(me.contact_email || '') + '"><div class="sub" style="font-size:12px;color:var(--ink-3);margin-top:4px">مش بيظهر لأي حد. لو كتبته هتقدر تسترجع كلمة السر بكود يوصلك على الإيميل.</div></div>' +
+      '<div class="field"><label>إيميلك</label><input class="input" name="email" type="email" dir="ltr" autocapitalize="none" autocorrect="off" placeholder="you@mail.com" value="' + esc(me.contact_email || '') + '"><div class="sub" style="font-size:12px;color:var(--ink-3);margin-top:4px">مش بيظهر لأي حد. عليه هتسترجع كلمة السر لو نسيتها.</div></div>' +
       '<div class="achv-btns" style="flex-direction:column"><button class="btn" type="submit">حفظ</button>' +
       '<button class="btn ghost" type="button" onclick="A.closeEdit()">إلغاء</button></div></form></div>';
     document.body.appendChild(box);
@@ -7309,7 +7320,16 @@ const A = {
     try {
       const p = await api.updateProfile({ displayName: f.display.value, bio: f.bio.value });
       S.me = Object.assign({}, S.me, p);
-      if (f.email) { await api.setContactEmail(f.email.value); S.me.contact_email = String(f.email.value || '').trim().toLowerCase() || null; }
+      if (f.email) {
+        const emNew = String(f.email.value || '').trim();
+        if (!emNew) {
+          btn.disabled = false; btn.textContent = 'حفظ';
+          toast('لازم تكتب إيميل عشان تكمّل');
+          return false;
+        }
+        await api.setContactEmail(emNew);
+        S.me.contact_email = emNew.toLowerCase() || null;
+      }
       A.closeEdit(); toast('اتحفظ ✅'); render();
     } catch(e){ toast(e.message || 'مش عارفين نحفظ'); btn.disabled = false; btn.textContent = 'حفظ'; }
     return false;
@@ -7508,6 +7528,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxzhgvcx';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxzhnqfz';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
 </body>
 </html>
