@@ -162,7 +162,29 @@ const CTMAP={uc_a:'a',uc_b:'b',uc_c:'c',uc_d:'d',uc_e:'e'};
 let CATALOG=[], CUSTOM=[], CURUSER=null;
 
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+const GATED=['admin_ban_user','admin_ban_device','admin_delete_account','admin_broadcast_send','admin_set_tier','admin_streak_add','admin_streak_del','admin_grant_item','admin_revoke_item','admin_unban_user','admin_unban_device','admin_title_delete','admin_trash_restore'];
+async function pinState(){ try{ return await rpcRaw('admin_pin_state',{p_token:token}); }catch(e){ return null; } }
+async function ensurePin(){
+  let st=null;
+  try{ st=await pinState(); }catch(e){ return true; }
+  if(!st||!st.pin||st.elevated) return true;
+  const pin=prompt('اكتب PIN الأدمن (٤ لـ ٨ أرقام) — بيتطلب قبل الأكشنز الخطيرة:');
+  if(pin===null) return false;
+  try{
+    const r=await rpcRaw('admin_elevate',{p_token:token,p_pin:String(pin).trim()});
+    if(r&&r.ok) return true;
+    alert(r&&r.error==='locked'?'محاولات PIN كتير — الباب مقفول ربع ساعة':'PIN غلط');
+  }catch(e){ alert(e.message); }
+  return false;
+}
 async function rpc(name,body){
+  if(GATED.includes(name)){
+    const ok=await ensurePin();
+    if(!ok) throw new Error('اتلغى — محتاج PIN');
+  }
+  return rpcRaw(name,body);
+}
+async function rpcRaw(name,body){
   const res=await fetch(API+'/rest/v1/rpc/'+name,{method:'POST',headers:{apikey:ANON,'Content-Type':'application/json',Authorization:'Bearer '+ANON},body:JSON.stringify(body||{})});
   const txt=await res.text(); let data=null; try{data=txt?JSON.parse(txt):null;}catch(e){data=txt;}
   if(!res.ok) throw new Error((data&&(data.message||data.msg))||'خطأ '+res.status);
@@ -229,6 +251,42 @@ function tab(t){
   if(t==='streak') loadStreakAdmin();
   if(t==='update') loadAppUpdate();
 }
+function pinCardHTML(){
+  return '<div class="card" id="pinCard"><h2>🔒 PIN الأدمن</h2>'+
+    '<p class="muted" id="pinState">بيتحمّل…</p>'+
+    '<div class="row" style="gap:8px;flex-wrap:wrap">'+
+      '<button class="small" onclick="setPin()">تعيين / تغيير الـ PIN</button>'+
+      '<button class="small ghost" onclick="resetPin()">نسيته؟ صفّره بكلمة السر</button>'+
+    '</div>'+
+    '<p class="muted" style="margin-top:8px;font-size:12px">الـ PIN بيتطلب قبل: الحظر، فك الحظر، مسح حساب، البث، تغيير الباقة، إضافة/مسح ملابس، منح أو سحب عناصر. بعد ما تكتبه الباب بيفضل مفتوح ١٠ دقايق.</p></div>';
+}
+async function renderPin(){
+  const el=document.getElementById('pinState'); if(!el) return;
+  try{
+    const st=await pinState();
+    if(!st){ el.textContent='مش قادرين نقرا حالة الـ PIN'; return; }
+    el.innerHTML = st.pin
+      ? ('مفعّل ✅ ' + (st.elevated ? 'والباب مفتوح دلوقتي' + (st.minutes?(' ('+st.minutes+' دقيقة فاضلة)'):'') : 'ومقفول دلوقتي — هيتطلب قبل أي أكشن خطير'))
+      : 'مش مفعّل — الأكشنز الخطيرة بتشتغل من غير PIN. حطه عشان تتأمّن.';
+  }catch(e){ el.textContent=e.message; }
+}
+async function setPin(){
+  try{
+    const st=await pinState();
+    let oldp=null;
+    if(st&&st.pin){ oldp=prompt('اكتب الـ PIN الحالي:'); if(oldp===null) return; }
+    const p1=prompt('PIN جديد (٤ لـ ٨ أرقام):'); if(p1===null) return;
+    const p2=prompt('اكتبه تاني:'); if(p2===null) return;
+    if(String(p1).trim()!==String(p2).trim()){ alert('الرقمين مش زي بعض'); return; }
+    await rpcRaw('admin_pin_set',{p_token:token,p_pin:String(p1).trim(),p_old_pin:oldp?String(oldp).trim():null});
+    alert('تم ✅'); renderPin();
+  }catch(e){ alert(e.message); }
+}
+async function resetPin(){
+  const pw=prompt('عشان تصفّر الـ PIN اكتب كلمة سر الأدمن:'); if(pw===null) return;
+  try{ await rpcRaw('admin_pin_reset',{p_token:token,p_password:pw}); alert('اتصفّر — حط PIN جديد'); renderPin(); }
+  catch(e){ alert(e.message); }
+}
 async function loadAll(){
   const s=await rpc('admin_stats',{p_token:token});
   $('t-overview').innerHTML='<div class="card"><h2>نظرة سريعة</h2><div class="stats">'+
@@ -240,6 +298,8 @@ async function loadAll(){
     const open=fb.filter(f=>f.status!=='done').length;
     $('ov-recent').innerHTML='في <b>'+open+'</b> شكوى/اقتراح مفتوح من '+fb.length+' إجمالي. <button class="small ghost" onclick="tab(\'reports\')">افتح البلاغات</button>';
   }catch(e){ $('ov-recent').textContent='مش عارفين نحمّل البلاغات'; }
+  $('t-overview').innerHTML += pinCardHTML();
+  renderPin();
   $('whoami').textContent=localStorage.getItem(AKEY)||'لوحة تحكم التطبيق';
   tab('overview');
 }
