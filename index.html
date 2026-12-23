@@ -932,6 +932,14 @@ body.theme-midnight .ch-lock{background:#2A2418;border-color:#4A3C22;color:#E8D6
 .q-val.ok{color:#12A67A;font-weight:700}
 .q-val.bad{color:#E0455F;font-weight:700}
 .q-val.skip{color:#9A8CAA}
+
+/* ---------- الأصدقاء: أزرار كل صف والقائمة ---------- */
+.friend-actions{display:flex;align-items:center;gap:6px}
+.icon-btn.dots{width:34px;height:34px;border-radius:12px;font-size:20px;line-height:1;font-weight:800;color:var(--ink-2);box-shadow:none;background:#fff}
+.fmenu{margin-top:10px;border-top:1px solid var(--line);padding-top:6px;display:flex;flex-direction:column}
+.fmenu-item{background:none;border:0;text-align:start;padding:11px 6px;font-family:inherit;font-size:14px;font-weight:700;color:var(--ink);cursor:pointer;border-radius:10px}
+.fmenu-item:active{background:#F6F1FF}
+.fmenu-item.danger{color:#E0455F}
 </style>
 </head>
 <body>
@@ -4995,9 +5003,13 @@ async function viewList(username, kind){
 /* ---------- الأصدقاء وطلبات الصداقة ---------- */
 async function viewFriends(){
   const me = S.me;
-  let reqs = [], fr = [];
+  let reqs = [], fr = [], following = {};
   try { reqs = await api.friendRequests(); } catch(e){ reqs = []; }
   try { const d = await api.socialList(me.username, 'friends'); fr = (d && d.items) || []; } catch(e){ fr = []; }
+  try {
+    const d2 = await api.socialList(me.username, 'following');
+    ((d2 && d2.items) || []).forEach(p => { following[String(p.username).toLowerCase()] = true; });
+  } catch(e){}
   S.freq = reqs.length;
   const personRow = (r, extra) =>
     '<div class="card flat" style="margin-bottom:10px">' +
@@ -5009,6 +5021,26 @@ async function viewFriends(){
       '</div></div>';
   const acceptBtn = (u) => '<button class="btn small" onclick="A.friendDo(\'' + esc(u) + '\',\'accept\')">قبول</button>';
   const declineBtn = (u) => '<button class="btn small ghost" onclick="A.friendDo(\'' + esc(u) + '\',\'decline\')">رفض</button>';
+  const friendRow = (r) => {
+    const u = String(r.username);
+    const isFol = !!following[u.toLowerCase()];
+    const open = S.fmenu === u;
+    const chatBtn = '<button class="btn small soft" onclick="A.chatWith(\'' + esc(u) + '\')">شات</button>';
+    const dotsBtn = '<button class="icon-btn dots" aria-label="خيارات" onclick="A.fmenu(\'' + esc(u) + '\')">⋯</button>';
+    const menu = open
+      ? '<div class="fmenu">' +
+          '<button class="fmenu-item" onclick="A.followToggle(\'' + esc(u) + '\',' + (isFol ? 'true' : 'false') + ')">' + (isFol ? 'إلغاء المتابعة' : 'متابعة') + '</button>' +
+          '<button class="fmenu-item danger" onclick="A.unfriend(\'' + esc(u) + '\',\'' + esc(r.display_name) + '\')">إزالة الصديق</button>' +
+        '</div>'
+      : '';
+    return '<div class="card flat" style="margin-bottom:10px">' +
+      '<div class="row" style="border:0;padding:0">' +
+        '<div class="av-wrap' + photoFrameClass(r) + '" style="margin:0;cursor:pointer" onclick="A.go(\'#/u/' + encodeURIComponent(u) + '\')">' + avHtml(r.display_name, r.avatar_url, 'avatar sm') + '</div>' +
+        '<div class="grow" style="cursor:pointer" onclick="A.go(\'#/u/' + encodeURIComponent(u) + '\')"><div class="title">' + esc(r.display_name) + vBadge(r) + '</div>' +
+        '<div class="sub" dir="ltr">@' + esc(u) + '</div></div>' +
+        '<div class="friend-actions">' + chatBtn + dotsBtn + '</div>' +
+      '</div>' + menu + '</div>';
+  };
   return '<div class="screen">' + topbar('<button class="icon-btn" onclick="A.go(\'#/search\')" aria-label="دوّر على حد">' + IC.user + '</button>') +
     '<h1 style="font-size:24px">الأصدقاء</h1>' +
     '<p class="muted">أصدقاؤك وطلبات الصداقة في مكان واحد.</p>' +
@@ -5020,7 +5052,7 @@ async function viewFriends(){
     '<div class="section-title"><h2 style="margin:0">أصدقاؤك</h2>' +
       (fr.length ? '<span class="muted">' + fr.length + '</span>' : '') + '</div>' +
     (fr.length
-      ? fr.map(r => personRow(r, '<div style="color:var(--ink-3)">‹</div>')).join('')
+      ? fr.map(friendRow).join('')
       : '<div class="card flat empty" style="padding:18px"><div class="big">🫂</div><div>لسه مفيش أصدقاء</div><p class="muted" style="margin-top:8px;font-size:13px">دوّر على حد بالاسم وابعتله طلب صداقة.</p><button class="btn" style="margin-top:12px" onclick="A.go(\'#/search\')">دوّر على حد</button></div>') +
     '</div>';
 }
@@ -5076,6 +5108,7 @@ function viewProfileOther(p, sent, soc, pwall, info){
       (info && info.created_at ? '<p class="muted" style="margin-top:10px;font-size:12px">معانا من ' + esc(monthYear(info.created_at)) + '</p>' : '') +
       (soc
         ? '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px">' + socialButtons(p, rel, soc.is_following) +
+          '<button class="btn small soft" onclick="A.chatWith(\'' + esc(p.username) + '\')">شات</button>' +
           '</div>' +
           (soc.can_see_lists === false ? '<p class="muted" style="margin-top:8px;font-size:12px">القوائم مخفية صاحب الصفحة.</p>' : '')
         : '') +
@@ -5955,6 +5988,23 @@ const A = {
     } catch(e){ toast(e.message || 'مش عارفين نغيّرها'); }
   },
 
+  fmenu(u){ S.fmenu = (S.fmenu === u ? null : u); render(); },
+  async followToggle(u, isFol){
+    try {
+      await api.socialDo(u, isFol ? 'unfollow' : 'follow');
+      toast(isFol ? 'اتشالت المتابعة' : 'بقيت بتتابعه');
+      S.fmenu = null; render();
+    } catch(e){ toast(e.message || 'مش عارفين نعمل ده'); }
+  },
+  async unfriend(u, name){
+    const ok = await confirmBox({ icon: '💔', title: 'تشيل ' + (name || '@' + u) + ' من أصدقائك؟', body: 'الصداقة هتتشال من الطرفين، يعني هو كمان مش هيبقى صديقك.', ok: 'شيله' });
+    if (!ok) return;
+    try {
+      await api.socialDo(u, 'unfriend');
+      toast('اتشال من أصدقائك');
+      S.fmenu = null; render();
+    } catch(e){ toast(e.message || 'مش عارفين نعمل ده'); }
+  },
   async friendDo(u, act){
     try {
       await api.socialDo(u, act);
@@ -7290,6 +7340,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxzfp21l';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxzfyvka';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
 </body>
 </html>
