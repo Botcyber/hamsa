@@ -1037,6 +1037,21 @@ body.theme-midnight .ch-lock{background:#2A2418;border-color:#4A3C22;color:#E8D6
 .clothes-grid .cl.on{border-color:#7c5cff;background:rgba(124,92,255,.1)}
 html[data-mode="dark"] .streak-req{background:#1b1b22;border-color:rgba(124,92,255,.45)}
 html[data-mode="dark"] .streak-kinds .sk,html[data-mode="dark"] .clothes-grid .cl{border-color:rgba(255,255,255,.14)}
+
+/* نافذة الستريك */
+.ss-art{display:flex;align-items:center;justify-content:center;padding:6px 0 2px}
+.ss-name{text-align:center;font-weight:900;font-size:16px;margin-top:4px}
+.ss-sec{margin-top:14px;border-top:1px solid rgba(0,0,0,.07);padding-top:12px}
+.ss-h{font-size:12.5px;font-weight:900;opacity:.75;margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.ss-h .max{color:#ff5ea8;font-size:11px;background:rgba(255,94,168,.12);padding:1px 7px;border-radius:999px}
+.ss-clothes{display:flex;gap:8px;flex-wrap:wrap}
+.ss-clothes img{width:44px;height:44px;object-fit:contain;background:rgba(124,92,255,.08);border-radius:12px;padding:4px}
+.ss-empty{font-size:12.5px;opacity:.6}
+.ss-sub{font-size:12px;opacity:.7;margin-top:6px}
+.lv-bar{height:12px;border-radius:999px;background:rgba(124,92,255,.16);overflow:hidden}
+.lv-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,#7c5cff,#ff5ea8);transition:width .3s}
+.lv-ticks{display:flex;justify-content:space-between;font-size:10.5px;opacity:.55;margin-top:3px;font-weight:700}
+html[data-mode="dark"] .ss-sec{border-color:rgba(255,255,255,.1)}
 </style>
 </head>
 <body>
@@ -6753,21 +6768,42 @@ const A = {
     const old = document.getElementById('streakSheet'); if (old) old.remove();
     const box = document.createElement('div');
     box.id = 'streakSheet'; box.className = 'achv-back';
-    box.innerHTML = '<div class="achv-card" style="text-align:right;max-height:88vh;overflow:auto">' +
-      '<div class="row" style="border:0;padding:0;align-items:center"><div class="grow"><h3 style="margin:0">' + (has ? 'الستريك' : 'ستريك جديد') + '</h3>' +
-      '<div class="sub">' + (has ? ('المستوى ' + d.level + ' · ' + Math.max(1, d.days || 0) + ' يوم متواصل' + (d.active ? '' : ' · واقف دلوقتي')) : 'اختار الشكل واكتب اسم، والطلب هيوصل للطرف التاني') + '</div></div>' +
-      '<button class="icon-btn" onclick="A.streakClose()" aria-label="اقفل">✕</button></div>' +
-      '<div class="streak-kinds">' + STREAK_KINDS.map(function(k){
-        return '<button class="sk' + (k.id === S._streakKind ? ' on' : '') + '" data-k="' + k.id + '" onclick="A.streakKindPick(\'' + k.id + '\')">' +
-          (k.emoji ? '<span>' + k.emoji + '</span>' : '<span class="skegg">' + streakEggSvg(24) + '</span>') + '<b>' + k.label + '</b></button>';
-      }).join('') + '</div>' +
-      '<div class="field" style="margin-top:12px"><label>اسم الستريك</label><input class="input" id="streakName" maxlength="20" value="' + esc(has ? d.streak.name : '') + '" placeholder="مثال: كتكوتنا"></div>' +
-      (has && !d.streak.can_rename ? '<p class="muted" style="font-size:12px">الاسم بيتغير كل ٣٠ يوم بس.</p>' : '') +
-      (has
-        ? '<button class="btn" onclick="A.streakSaveName()"' + (d.streak.can_rename ? '' : ' disabled') + '>حفظ الاسم</button>' +
-          '<button class="btn ghost" style="margin-top:8px" onclick="A.streakClothes()">الملابس</button>'
-        : '<button class="btn" onclick="A.streakAsk()">موافق</button>') +
-      '</div>';
+    let inner = '';
+    if (!has) {
+      inner = '<div class="row" style="border:0;padding:0;align-items:center"><div class="grow"><h3 style="margin:0">ستريك جديد</h3>' +
+        '<div class="sub">اختار الشكل واكتب اسم، والطلب هيوصل للطرف التاني. الشكل مش بيتغير بعد كده.</div></div>' +
+        '<button class="icon-btn" onclick="A.streakClose()" aria-label="اقفل">✕</button></div>' +
+        '<div class="streak-kinds">' + STREAK_KINDS.map(function(k){
+          return '<button class="sk' + (k.id === S._streakKind ? ' on' : '') + '" data-k="' + k.id + '" onclick="A.streakKindPick(\'' + k.id + '\')">' +
+            (k.emoji ? '<span>' + k.emoji + '</span>' : '<span class="skegg">' + streakEggSvg(24) + '</span>') + '<b>' + k.label + '</b></button>';
+        }).join('') + '</div>' +
+        '<div class="field" style="margin-top:12px"><label>اسم الستريك</label><input class="input" id="streakName" maxlength="20" placeholder="مثال: كتكوتنا"></div>' +
+        '<button class="btn" onclick="A.streakAsk()">موافق</button>';
+    } else {
+      const st = d.streak;
+      const lvl = Math.min(20, Math.max(0, d.level || 0));
+      const worn = (st.clothes || []).filter(function(c){ return c && c.image; });
+      const clothesHtml = worn.length
+        ? '<div class="ss-clothes">' + worn.map(function(c){ return '<img src="' + esc(c.image) + '" alt="">'; }).join('') + '</div>'
+        : '<div class="ss-empty">مفيش ملابس متلبّسة</div>';
+      const ticks = [0,5,10,15,20].map(function(n){ return '<span>' + n + '</span>'; }).join('');
+      inner = '<div class="row" style="border:0;padding:0;align-items:center"><div class="grow"><h3 style="margin:0">' + esc(st.name || '') + '</h3>' +
+        '<div class="sub">' + (d.active ? 'شغّال' : 'واقف — محتاج يوم فيه كلام من الطرفين') + '</div></div>' +
+        '<button class="icon-btn" onclick="A.streakClose()" aria-label="اقفل">✕</button></div>' +
+        '<div class="ss-art">' + streakArt(st.kind, d.level, d.active) + '</div>' +
+        '<div class="ss-name">' + esc(st.name || '') + '</div>' +
+        '<div class="ss-sec"><div class="ss-h">الملابس</div>' + clothesHtml +
+          '<button class="btn ghost small" style="margin-top:8px" onclick="A.streakClothes()">اختار ملابس</button></div>' +
+        '<div class="ss-sec"><div class="ss-h">المستويات ' + (lvl >= 20 ? '<b class="max">ماكس</b>' : '') + '</div>' +
+          '<div class="lv-bar"><div class="lv-fill" style="width:' + Math.round(lvl / 20 * 100) + '%"></div></div>' +
+          '<div class="lv-ticks">' + ticks + '</div>' +
+          '<div class="ss-sub">' + (lvl >= 20 ? 'وصلت لآخر مستوى' : ('المستوى ' + lvl + ' من ٢٠ · ' + Math.max(0, d.days || 0) + ' يوم متواصل')) + '</div></div>' +
+        '<div class="ss-sec"><div class="ss-h">الاسم</div>' +
+          '<input class="input" id="streakName" maxlength="20" value="' + esc(st.name || '') + '">' +
+          (st.can_rename ? '' : '<p class="muted" style="font-size:12px;margin:6px 0 0">الاسم بيتغير كل ٣٠ يوم بس.</p>') +
+          '<button class="btn" style="margin-top:8px" onclick="A.streakSaveName()"' + (st.can_rename ? '' : ' disabled') + '>حفظ الاسم</button></div>';
+    }
+    box.innerHTML = '<div class="achv-card" style="text-align:right;max-height:88vh;overflow:auto">' + inner + '</div>';
     document.body.appendChild(box);
   },
   streakClose(){ const b = document.getElementById('streakSheet'); if (b) b.remove(); },
@@ -6798,7 +6834,6 @@ const A = {
     const nm = ((document.getElementById('streakName') || {}).value || '').trim();
     if (!nm) { toast('اكتب اسم'); return; }
     try {
-      if (S._streakKind && S._streakKind !== S.streak.streak.kind) await api.streakSetKind(S.streakChat, S._streakKind);
       if (nm !== S.streak.streak.name) await api.streakRename(S.streakChat, nm);
       A.streakClose();
       toast('اتحفظ');
@@ -7985,6 +8020,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxzjznit';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxzk2k61';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
 </body>
 </html>
