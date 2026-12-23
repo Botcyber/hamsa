@@ -4108,7 +4108,7 @@ function viewReset(){
   if (st.step === 'code') {
     return '<div class="screen">' + head +
       '<h1 style="font-size:24px">حط الكود</h1>' +
-      '<p class="muted">لو الإيميل <b dir="ltr">' + esc(st.email) + '</b> على حساب في همسة، يبقى وصلك كود من ٦ أرقام. لو مش لاقيه بص في السبام.</p>' +
+      '<p class="muted">لو الإيميل <b dir="ltr">' + esc(st.email) + '</b> على حساب في همسة، يبقى وصلك كود من ٦ أرقام من <b dir="ltr">hamsaappteams@gmail.com</b>. لو مش لاقيه في الإنبوكس، بص في مجلد السبام وعلّم على الرسالة «مش سبام» عشان المرة الجاية توصلك عادي.</p>' +
       (S.authErr ? '<div class="err">' + esc(S.authErr) + '</div>' : '') +
       '<form class="card" onsubmit="return A.resetFinish(event)">' +
         '<div class="field"><label>الكود</label><input class="input" name="code" inputmode="numeric" autocomplete="one-time-code" dir="ltr" maxlength="8" placeholder="123456"></div>' +
@@ -4128,6 +4128,7 @@ function viewReset(){
       '<div class="field"><label>إيميلك</label><input class="input" type="email" name="email" dir="ltr" autocapitalize="none" autocorrect="off" placeholder="you@mail.com" value="' + esc(st.email || '') + '"></div>' +
       '<button class="btn" type="submit">ابعتلي الكود</button>' +
     '</form>' +
+    '<p class="center muted" style="margin-top:10px;font-size:12px">الرسالة بتيجي من <b dir="ltr">hamsaappteams@gmail.com</b>. لو مالقيتها في الإنبوكس، بص في مجلد السبام.</p>' +
     '<div class="card flat" style="margin-top:12px"><div class="row" onclick="A.go(\'#/recover\')" style="cursor:pointer"><div class="grow">' +
       '<div class="title">مش معايا إيميل على حسابي</div><div class="sub">استرجع بكود الاستعادة HMSA</div></div><div style="color:var(--ink-3)">‹</div></div></div>' +
     '<p class="center muted" style="margin-top:12px;font-size:12px">الإيميل اختياري في همسة — اللي مسجّلش إيميل بيستخدم كود الاستعادة.</p>' +
@@ -7454,6 +7455,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxzh1cea';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxzh8k0t';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
 </body>
 </html>
