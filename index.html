@@ -4489,8 +4489,6 @@ async function viewHome(){
   const latest = msgs.slice(0, 2);
   try { S.ncount = await api.notificationsCount(); } catch(e){ S.ncount = 0; }
   const qc = await quizCount();
-  let wallPosts = [];
-  try { wallPosts = await api.wall(); } catch(e){ wallPosts = []; }
   let reqN = 0;
   try { reqN = (await api.friendRequests()).length; } catch(e){ reqN = 0; }
   S.freq = reqN;
@@ -4524,11 +4522,6 @@ async function viewHome(){
       tile('#/tests', IC.star, 'الاختبارات', 'صداقة، أهل، شلة وأكتر', 'g2') +
       tile('#/couples', IC.heart, 'المرتبطين', 'اختبار للاتنين', 'g3') +
     '</div>' +
-    (wallPosts && wallPosts.length
-      ? '<div class="section-title"><h2>حائط همسة</h2></div>' + wallPosts.slice(0, 3).map(w =>
-          '<div class="card wall-card"><div class="wall-body">' + esc(w.body) + '</div>' +
-          '<div class="wall-meta">' + (w.author ? esc(w.author) + ' · ' : '') + timeAgo(w.created_at) + '</div></div>').join('')
-      : '') +
     '<div class="section-title"><h2>أحدث الرسايل</h2><span class="link" onclick="A.go(\'#/inbox\')">كل الرسايل</span></div>' +
     (latest.length ? latest.map(m => msgCard(m, true)).join('') : '<div class="card flat empty"><div class="big">📭</div><div>لسه مفيش رسايل. ابعت اللينك لصحابك الأول.</div></div>') +
     '</div>';
@@ -5293,19 +5286,10 @@ async function viewSearch(q){
     '</div>';
 }
 
-/* ---------- حائط همسة (من الأدمن بس) ---------- */
+/* ---------- حائط همسة: مفيش عرض للمستخدم دلوقتي (المحتوى من الأدمن بس) ---------- */
 async function viewWall(){
-  let items = [];
-  try { items = await api.wall(); } catch(e){ items = []; }
-  if (!items.length) { location.hash = '#/'; return ''; }
-  return '<div class="screen">' + topbar('<button class="icon-btn" onclick="A.go(\'#/\')">✕</button>') +
-    '<h1 style="font-size:24px">حائط همسة</h1>' +
-    items.map(w =>
-      '<div class="card wall-card">' +
-        '<div class="wall-body">' + esc(w.body) + '</div>' +
-        '<div class="wall-meta">' + (w.author ? esc(w.author) + ' · ' : '') + timeAgo(w.created_at) + '</div>' +
-      '</div>').join('') +
-    '</div>';
+  location.hash = '#/';
+  return '';
 }
 
 /* ---------- friends / followers / following lists ---------- */
@@ -8197,6 +8181,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxzlumyh';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxzlusxm';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
 </body>
 </html>
