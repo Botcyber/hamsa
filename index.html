@@ -2792,6 +2792,9 @@ class SupabaseAPI {
     const d = await this._req('/rest/v1/rpc/social_do', { method: 'POST', body: { p_username: username, p_action: action } });
     return d || {};
   }
+  async friendRequests(){
+    try { const d = await this._req('/rest/v1/rpc/friend_requests', { method: 'POST', body: {} }); return (d && d.items) || []; } catch(e){ return []; }
+  }
   async profileWall(username){
     const d = await this._req('/rest/v1/rpc/profile_wall', { method: 'POST', auth: false, body: { p_username: username, p_limit: 30 } });
     return Array.isArray(d) ? d : [];
@@ -3773,6 +3776,7 @@ const IC = {
   chat: SVG('<path d="M20.5 11.7c0 4-3.8 7.2-8.5 7.2-1 0-2-.15-2.9-.42L4.5 20.5l1.25-3.5C4.4 15.9 3.5 13.9 3.5 11.7c0-4 3.8-7.2 8.5-7.2s8.5 3.2 8.5 7.2Z"/>'),
   star: SVG('<path d="M12 3.6l2.5 5.1 5.6.8-4 3.9 1 5.6-5.1-2.7-5.1 2.7 1-5.6-4-3.9 5.6-.8Z"/>'),
   user: SVG('<circle cx="12" cy="8.2" r="3.7"/><path d="M4.8 20.2c.6-3.4 3.6-5.6 7.2-5.6s6.6 2.2 7.2 5.6"/>'),
+  users: SVG('<circle cx="9" cy="8.4" r="3.2"/><path d="M3.4 19.6c.5-3 3-4.9 5.6-4.9s5.1 1.9 5.6 4.9"/><circle cx="16.8" cy="9.4" r="2.6"/><path d="M15.6 14.9c2.3.1 4.3 1.8 4.8 4.5"/>'),
   mail: SVG('<rect x="3.2" y="5.6" width="17.6" height="12.8" rx="3.2"/><path d="M4.4 7.4 12 13l7.6-5.6"/>'),
   heart: SVG('<path d="M12 20.2s-7.6-4.4-7.6-9.4a4.4 4.4 0 0 1 7.6-3.1 4.4 4.4 0 0 1 7.6 3.1c0 5-7.6 9.4-7.6 9.4Z"/>'),
   pencil: SVG('<path d="M4 20h4l10.5-10.5a2.8 2.8 0 0 0-4-4L4 16v4Z"/><path d="M13.6 6.4l4 4"/>'),
@@ -3799,6 +3803,7 @@ function route(){
   if (parts[0] === 'tests' && parts[1] === 'new') return { name: 'testNew' };
   if (parts[0] === 'tests' && parts[1] === 'bank' && parts[2]) return { name: 'testBank', kind: decodeURIComponent(parts[2]) };
   if (parts[0] === 'tests') return { name: 'tests' };
+  if (parts[0] === 'friends') return { name: 'friends' };
   if (parts[0] === 'u' && parts[1] && parts[2]) return { name: 'list', username: decodeURIComponent(parts[1]), kind: parts[2] };
   if (parts[0] === 'u' && parts[1]) return { name: 'public', username: decodeURIComponent(parts[1]) };
   if (parts[0] === 't' && parts[1] && parts[2] === 'play') return { name: 'play', id: parts[1] };
@@ -3825,7 +3830,7 @@ function route(){
   if (parts[0] === 'password') return { name: 'password' };
   return { name: 'home' };
 }
-const NAV_ROUTES = ['home', 'inbox', 'chat', 'tests', 'me'];
+const NAV_ROUTES = ['home', 'inbox', 'chat', 'tests', 'friends', 'me'];
 
 /* أقسام لسه مش جاهزة: بتتقفل بشارة «قريبًا» ومفيش دخول عليها */
 const SOON = {
@@ -3884,7 +3889,7 @@ async function render(){
   const r = route();
   const app = el('app');
   if (S.banned && r.name !== 'support') { app.className = 'app no-nav'; app.innerHTML = bannedView(); return; }
-  const needAuth = ['inbox', 'chat', 'chatThread', 'groupNew', 'groupThread', 'groupInfo', 'joinGroup', 'safety', 'code', 'tests', 'testNew', 'testBank', 'testOwner', 'me', 'couples', 'coupleNew', 'coupleOwner'].includes(r.name);
+  const needAuth = ['inbox', 'chat', 'chatThread', 'groupNew', 'groupThread', 'groupInfo', 'joinGroup', 'safety', 'code', 'tests', 'testNew', 'testBank', 'testOwner', 'me', 'couples', 'coupleNew', 'coupleOwner', 'friends'].includes(r.name);
   if (needAuth && !S.me) { location.hash = '#/login'; return; }
   if (SOON[r.name]) { app.className = 'app no-nav'; app.innerHTML = viewSoon(r.name); return; }
   app.className = 'app' + (NAV_ROUTES.includes(r.name) ? '' : ' no-nav') + ((r.name === 'chatThread' || r.name === 'groupThread') ? ' chat-route' : '');
@@ -3903,6 +3908,7 @@ async function render(){
       case 'chatThread': html = await viewChatThread(r.id); break;
       case 'public': html = await viewPublic(r.username); break;
       case 'list': html = await viewList(r.username, r.kind); break;
+      case 'friends': html = await viewFriends(); break;
       case 'tests': html = await viewTests(); break;
       case 'testBank': html = viewTestBank(r.kind); break;
       case 'testNew': html = await viewTestNew(); break;
@@ -3989,6 +3995,7 @@ function nav(active){
     item('#/inbox', IC.chat, 'رسايلي', 'inbox') +
     item('#/chat', IC.chat2 || IC.chat, 'الشات', 'chat') +
     item('#/tests', IC.star, 'اختباراتي', 'tests') +
+    item('#/friends', IC.users, 'الأصدقاء', 'friends') +
     item('#/me', IC.user, 'حسابي', 'me') +
     '</div></nav>';
 }
@@ -4150,6 +4157,9 @@ async function viewHome(){
   const latest = msgs.slice(0, 2);
   try { S.ncount = await api.notificationsCount(); } catch(e){ S.ncount = 0; }
   const qc = await quizCount();
+  let reqN = 0;
+  try { reqN = (await api.friendRequests()).length; } catch(e){ reqN = 0; }
+  S.freq = reqN;
   const tile = (href, icon, title, sub, cls) =>
     '<button class="tile" onclick="A.go(\'' + href + '\')"><span class="ti ' + (cls || '') + '">' + icon + '</span>' +
     '<b>' + title + '</b><span>' + sub + '</span></button>';
@@ -4176,6 +4186,7 @@ async function viewHome(){
       '<div class="stat"><b>' + qc + '</b><span>اختبار</span></div>' +
     '</div>' +
     '<div class="tiles">' +
+      tile('#/friends', IC.users, 'الأصدقاء', reqN ? reqN + ' طلب صداقة جديد' : 'أصدقاؤك وطلباتك', 'g1') +
       tile('#/tests', IC.star, 'الاختبارات', 'صداقة، أهل، شلة وأكتر', 'g2') +
       tile('#/couples', IC.heart, 'المرتبطين', 'اختبار للاتنين', 'g3') +
       tile('#/wall', IC.chat, 'الحائط', 'رسايل الكل', 'g4') +
@@ -4978,6 +4989,39 @@ async function viewList(username, kind){
             '<div class="grow"><div class="title">' + esc(r.display_name) + vBadge(r) + ' ' + tierBadge(r.tier) + '</div>' +
             '<div class="sub" dir="ltr"><span class="uname' + userColorClass(r) + '">@' + esc(r.username) + '</span></div></div><div style="color:var(--ink-3)">‹</div></div></div>').join('')
         : '<div class="card empty"><div class="big">🫥</div><div>لسه مفيش حد هنا</div><p class="muted" style="margin-top:10px">' + (kind === 'friends' ? 'مفيش أصدقاء لسه.' : kind === 'followers' ? 'مفيش حد بيتابعه لسه.' : 'مش متابع حد لسه.') + '</p></div>')) +
+    '</div>';
+}
+
+/* ---------- الأصدقاء وطلبات الصداقة ---------- */
+async function viewFriends(){
+  const me = S.me;
+  let reqs = [], fr = [];
+  try { reqs = await api.friendRequests(); } catch(e){ reqs = []; }
+  try { const d = await api.socialList(me.username, 'friends'); fr = (d && d.items) || []; } catch(e){ fr = []; }
+  S.freq = reqs.length;
+  const personRow = (r, extra) =>
+    '<div class="card flat" style="margin-bottom:10px">' +
+      '<div class="row" style="border:0;padding:0">' +
+        '<div class="av-wrap' + photoFrameClass(r) + '" style="margin:0;cursor:pointer" onclick="A.go(\'#/u/' + encodeURIComponent(r.username) + '\')">' + avHtml(r.display_name, r.avatar_url, 'avatar sm') + '</div>' +
+        '<div class="grow" style="cursor:pointer" onclick="A.go(\'#/u/' + encodeURIComponent(r.username) + '\')"><div class="title">' + esc(r.display_name) + vBadge(r) + '</div>' +
+        '<div class="sub" dir="ltr">@' + esc(r.username) + '</div></div>' +
+        (extra || '') +
+      '</div></div>';
+  const acceptBtn = (u) => '<button class="btn small" onclick="A.friendDo(\'' + esc(u) + '\',\'accept\')">قبول</button>';
+  const declineBtn = (u) => '<button class="btn small ghost" onclick="A.friendDo(\'' + esc(u) + '\',\'decline\')">رفض</button>';
+  return '<div class="screen">' + topbar('<button class="icon-btn" onclick="A.go(\'#/search\')" aria-label="دوّر على حد">' + IC.user + '</button>') +
+    '<h1 style="font-size:24px">الأصدقاء</h1>' +
+    '<p class="muted">أصدقاؤك وطلبات الصداقة في مكان واحد.</p>' +
+    '<div class="section-title"><h2 style="margin:0">طلبات الصداقة</h2>' +
+      (reqs.length ? '<span class="muted">' + reqs.length + ' طلب</span>' : '') + '</div>' +
+    (reqs.length
+      ? reqs.map(r => personRow(r, '<div style="display:flex;gap:8px">' + acceptBtn(r.username) + declineBtn(r.username) + '</div>')).join('')
+      : '<div class="card flat empty" style="padding:18px"><div class="big">📭</div><div>مفيش طلبات صداقة جديدة</div><p class="muted" style="margin-top:8px;font-size:13px">لما حد يبعتلك طلب هتلاقيه هنا.</p></div>') +
+    '<div class="section-title"><h2 style="margin:0">أصدقاؤك</h2>' +
+      (fr.length ? '<span class="muted">' + fr.length + '</span>' : '') + '</div>' +
+    (fr.length
+      ? fr.map(r => personRow(r, '<div style="color:var(--ink-3)">‹</div>')).join('')
+      : '<div class="card flat empty" style="padding:18px"><div class="big">🫂</div><div>لسه مفيش أصدقاء</div><p class="muted" style="margin-top:8px;font-size:13px">دوّر على حد بالاسم وابعتله طلب صداقة.</p><button class="btn" style="margin-top:12px" onclick="A.go(\'#/search\')">دوّر على حد</button></div>') +
     '</div>';
 }
 
@@ -5911,6 +5955,13 @@ const A = {
     } catch(e){ toast(e.message || 'مش عارفين نغيّرها'); }
   },
 
+  async friendDo(u, act){
+    try {
+      await api.socialDo(u, act);
+      toast(act === 'accept' ? 'بقيتوا أصدقاء 💜' : 'الطلب اترفض');
+      render();
+    } catch(e){ toast(e.message || 'مش عارفين نعمل ده'); }
+  },
   async social(action, username){
     try {
       await api.socialDo(username, action);
@@ -7239,6 +7290,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxzfheak';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxzfp21l';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
 </body>
 </html>
