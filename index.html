@@ -2622,7 +2622,7 @@ class SupabaseAPI {
   async init(){ await this._ensure(); }
   async me(){
     const s = await this._ensure(); if (!s || !s.user) return null;
-    const rows = await this._req('/rest/v1/profiles?id=eq.' + s.user.id + '&select=id,username,display_name,bio,avatar_url,tier,theme,hide_brand,equipped_title,equipped_frame,equipped_photo_frame,equipped_name_frame,username_color,verified,contact_email');
+    const rows = await this._req('/rest/v1/profiles?id=eq.' + s.user.id + '&select=id,username,display_name,bio,avatar_url,tier,theme,hide_brand,equipped_title,equipped_frame,equipped_photo_frame,equipped_name_frame,username_color,verified,contact_email,is_system');
     return rows && rows[0] ? rows[0] : null;
   }
   async signUp({ username, displayName, password, email }){
@@ -3966,7 +3966,7 @@ async function render(){
   if (r.name === 'reset' && S._route !== 'reset') S.reset = null;
   S._route = r.name;
   if (S.banned && r.name !== 'support') { app.className = 'app no-nav'; app.innerHTML = bannedView(); return; }
-  if (S.me && !String(S.me.contact_email || '').trim()) { app.className = 'app no-nav'; app.innerHTML = emailGateView(); return; }
+  if (S.me && !S.me.is_system && !String(S.me.contact_email || '').trim()) { app.className = 'app no-nav'; app.innerHTML = emailGateView(); return; }
   const needAuth = ['inbox', 'chat', 'chatThread', 'groupNew', 'groupThread', 'groupInfo', 'joinGroup', 'safety', 'code', 'tests', 'testNew', 'testBank', 'testOwner', 'me', 'couples', 'coupleNew', 'coupleOwner', 'friends'].includes(r.name);
   if (needAuth && !S.me) { location.hash = '#/login'; return; }
   if (SOON[r.name]) { app.className = 'app no-nav'; app.innerHTML = viewSoon(r.name); return; }
@@ -7528,6 +7528,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxzhscv7';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxzhw2zn';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
 </body>
 </html>
