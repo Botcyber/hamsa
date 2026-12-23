@@ -3687,7 +3687,7 @@ function resizeImage(file, max, q){
 }
 function socialButtons(p, rel, following){
   const u = esc(p.username);
-  const msg = '<button class="btn small" onclick="A.focusComposer()">رسالة</button>';
+  const msg = '<button class="btn small" onclick="A.chatWith(\'' + u + '\')">رسالة</button>';
   let fr;
   if (rel === 'friends') fr = '<button class="btn small soft" onclick="A.social(\'unfriend\',\'' + u + '\')">إزالة صديق</button>';
   else if (rel === 'asked') fr = '<button class="btn small soft" onclick="A.social(\'decline\',\'' + u + '\')">طلب مرسل</button>';
@@ -5023,15 +5023,15 @@ function viewProfileOther(p, sent, soc, pwall, info){
       (p.bio ? '<p style="margin-top:12px">' + esc(p.bio) + '</p>' : '') +
     '</div>' +
     '<div class="card"><h3>عن ' + esc(p.display_name) + '</h3>' +
-      '<div class="stats" style="margin-top:8px">' +
-        (info && info.created_at ? '<div class="stat"><b style="font-size:15px">' + esc(monthYear(info.created_at)) + '</b><span>معانا من</span></div>' : '') +
-        (soc ? '<div class="stat"><b>' + (soc.friends || 0) + '</b><span>أصدقاء</span></div>' +
+      (soc ? '<div class="stats" style="margin-top:8px">' +
+          '<div class="stat"><b>' + (soc.friends || 0) + '</b><span>أصدقاء</span></div>' +
           '<div class="stat"><b>' + (soc.followers || 0) + '</b><span>متابعين</span></div>' +
-          '<div class="stat"><b>' + (soc.following || 0) + '</b><span>بيتابع</span></div>' : '') +
-      '</div>' +
+          '<div class="stat"><b>' + (soc.following || 0) + '</b><span>بيتابع</span></div>' +
+        '</div>' : '') +
+      (info && info.created_at ? '<p class="muted" style="margin-top:10px;font-size:12px">معانا من ' + esc(monthYear(info.created_at)) + '</p>' : '') +
       (soc
         ? '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px">' + socialButtons(p, rel, soc.is_following) +
-          '<button class="btn small ghost" onclick="A.chatWith(\'' + esc(p.username) + '\')">شات</button></div>' +
+          '</div>' +
           (soc.can_see_lists === false ? '<p class="muted" style="margin-top:8px;font-size:12px">القوائم مخفية صاحب الصفحة.</p>' : '')
         : '') +
     '</div>' +
@@ -7238,6 +7238,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxzfe08d';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxzffsw4';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
 </body>
 </html>
