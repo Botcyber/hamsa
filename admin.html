@@ -100,6 +100,7 @@ button.x{background:#FDECEF;color:var(--bad);padding:4px 9px;border-radius:9px;f
     <div id="t-users" class="hidden"></div>
     <div id="t-titles" class="hidden"></div>
     <div id="t-bans" class="hidden"></div>
+    <div id="t-groups" class="hidden"></div>
   </div>
 </div>
 
@@ -110,6 +111,7 @@ button.x{background:#FDECEF;color:var(--bad);padding:4px 9px;border-radius:9px;f
   <button data-t="frames" onclick="tab('frames')"><span class="ic">🖼️</span>إطارات</button>
   <button data-t="titles" onclick="tab('titles')"><span class="ic">🏅</span>ألقاب</button>
   <button data-t="bans" onclick="tab('bans')"><span class="ic">🚫</span>حظر</button>
+  <button data-t="groups" onclick="tab('groups')"><span class="ic">👥</span>مجموعات</button>
 </div>
 
 <script>
@@ -166,7 +168,7 @@ async function doLogin(){
 function logout(){ token=''; localStorage.removeItem(KEY); show('login'); }
 
 function tab(t){
-  ['overview','reports','users','frames','titles','bans'].forEach(k=>$('t-'+k).classList.toggle('hidden',k!==t));
+  ['overview','reports','users','frames','titles','bans','groups'].forEach(k=>$('t-'+k).classList.toggle('hidden',k!==t));
   document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
   if(t==='overview') loadOverview();
   if(t==='reports') loadReports();
@@ -174,6 +176,7 @@ function tab(t){
   if(t==='frames') loadFrames();
   if(t==='titles') loadTitles();
   if(t==='bans') loadBans();
+  if(t==='groups') loadGroups();
 }
 async function loadAll(){
   const s=await rpc('admin_stats',{p_token:token});
@@ -452,6 +455,62 @@ async function banDevice(){
 }
 async function unbanUser(u){ try{ await rpc('admin_unban_user',{p_token:token,p_username:u}); loadBans(); }catch(e){ alert(e.message); } }
 async function unbanDevice(d){ try{ await rpc('admin_unban_device',{p_token:token,p_device:d}); loadBans(); }catch(e){ alert(e.message); } }
+
+/* ---------- المجموعات ---------- */
+function relTime(iso){
+  if(!iso) return 'مفيش';
+  const d=new Date(iso).getTime(); if(isNaN(d)) return 'مفيش';
+  const s=Math.floor((Date.now()-d)/1000);
+  if(s<60) return 'دلوقتي';
+  if(s<3600) return 'من '+Math.floor(s/60)+' دقيقة';
+  if(s<86400) return 'من '+Math.floor(s/3600)+' ساعة';
+  if(s<2592000) return 'من '+Math.floor(s/86400)+' يوم';
+  return 'من '+Math.floor(s/2592000)+' شهر';
+}
+function engageOf(g){
+  const m7=g.msgs_7d||0, a7=g.active_7d||0;
+  if(m7>=20 && a7>=2) return {t:'جيد', c:'ok'};
+  if(m7>=5) return {t:'متوسط', c:'warn'};
+  return {t:'ضعيف', c:''};
+}
+function groupsShell(){
+  $('t-groups').innerHTML='<div class="card"><h2>المجموعات</h2>'+
+    '<input id="gSearch" placeholder="دوّر باسم الجروب" oninput="clearTimeout(window._gt);window._gt=setTimeout(loadGroups,350)">'+
+    '<div id="gList" class="muted" style="margin-top:12px">بيتحمّل…</div></div>';
+}
+async function loadGroups(){
+  if(!$('gList')) groupsShell();
+  const box=$('gList'); box.textContent='بيتحمّل…';
+  const q=($('gSearch')&&$('gSearch').value||'').trim();
+  let rows=[];
+  try{ rows=await rpc('admin_groups',{p_token:token,p_q:q||null}); }
+  catch(e){ box.textContent='مش عارفين نحمّل: '+e.message; return; }
+  const list=rows||[];
+  if(!list.length){ box.innerHTML='<p class="muted">مفيش مجموعات'+(q?' بالاسم ده':'')+'.</p>'; return; }
+  box.innerHTML='<div class="muted" style="margin-bottom:6px">'+list.length+' جروب</div>'+list.map(g=>{
+    const e=engageOf(g);
+    return '<div class="user"><div class="grow">'+
+      '<div class="u-name">'+esc(g.name||'جروب')+
+        (g.verified?' <span class="pill ok">موثّق</span>':'')+
+        (g.official?' <span class="pill">رسمي</span>':'')+
+        (g.locked?' <span class="pill warn">مقفول</span>':'')+'</div>'+
+      '<div class="u-sub">'+g.members+' عضو · '+g.msgs+' رسالة</div>'+
+      '<div class="muted" style="margin-top:2px">آخر تفاعل: '+relTime(g.last_at)+' · النشاط في ٧ أيام: '+g.msgs_7d+' رسالة من '+g.active_7d+' عضو</div>'+
+      '</div>'+
+      '<div style="text-align:left">'+
+        '<div class="pill '+e.c+'" style="margin-bottom:6px;display:inline-block">التفاعل: '+e.t+'</div><br>'+
+        (g.verified
+          ? '<button class="small ghost" onclick="verifyGroup(\''+g.id+'\',false)">شيل التوثيق</button>'
+          : '<button class="small" onclick="verifyGroup(\''+g.id+'\',true)">توثيق</button>')+
+      '</div></div>';
+  }).join('');
+}
+async function verifyGroup(id,on){
+  try{
+    await rpc('admin_group_verify',{p_token:token,p_group:id,p_verified:!!on});
+    loadGroups();
+  }catch(e){ alert(e.message); }
+}
 
 async function loadTitles(){
   try{ CUSTOM=await rpc('admin_titles',{p_token:token}); }catch(e){ CUSTOM=[]; }
