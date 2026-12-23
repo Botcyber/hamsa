@@ -4990,8 +4990,9 @@ function sendFormCard(p){
     '<textarea class="input" name="body" maxlength="' + maxLen + '" placeholder="اكتب هنا…" oninput="A.count(this)">' + esc((readDraft() && readDraft().u === p.username) ? readDraft().b : '') + '</textarea>' +
     '<div class="emoji-row">' + ['😍','😂','🥺','💜','🔥','👏','🙏','😅','😭','✨','💔','🤍'].map(e => '<button type="button" class="em" onclick="A.emoji(\'' + e + '\')">' + e + '</button>').join('') + '</div>' +
     '<div id="imgPrev">' + (S.imgData ? '<div class="preview"><img src="' + esc(S.imgData) + '"><button type="button" class="x" onclick="A.clearImg()">✕</button></div>' : '') + '</div>' +
-    '<div class="send-row"><label class="attach">📷 صورة<input type="file" accept="image/*" onchange="A.pickImg(event)" hidden></label>' +
-    '<span class="hint" id="counter">' + maxLen + ' حرف كحد أقصى</span></div>' +
+    '<div class="send-row" style="align-items:center;gap:8px">' +
+    '<label class="attach" aria-label="صورة" title="صورة">📷<input type="file" accept="image/*" onchange="A.pickImg(event)" hidden></label>' +
+    '<span class="hint" id="counter" style="margin-inline-start:auto">' + maxLen + ' حرف كحد أقصى</span></div>' +
     '<label class="check"><input type="checkbox" name="pub"> اوافق تظهر رسالتي في حائط همسة من غير اسمي</label>' +
     '<button class="btn" style="margin-top:12px" type="submit">ابعت من غير اسم</button></form></div>';
 }
@@ -7238,6 +7239,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxzffsw4';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxzfheak';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
 </body>
 </html>
