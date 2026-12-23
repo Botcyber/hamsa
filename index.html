@@ -1056,6 +1056,17 @@ html[data-mode="dark"] .ss-sec{border-color:rgba(255,255,255,.1)}
 .chead-row .cname{flex:0 1 auto;min-width:0}
 .streak-flame{flex:0 0 auto}
 .chead-namewrap{display:inline-flex;align-items:center;gap:6px;min-width:0}
+
+/* إصلاحات الستريك — دفعة شيكو */
+.toast{z-index:100000 !important}
+.cloth{position:absolute;transform:translateX(-50%);pointer-events:none;object-fit:contain}
+.streak-add{position:absolute;right:12px;left:auto;top:auto;bottom:calc(var(--nav-h, 0px) + 84px);display:inline-flex;align-items:center;gap:8px;
+  padding:11px 16px;border-radius:16px;border:2px solid rgba(255,255,255,.35);color:#fff;font-family:inherit;font-weight:900;font-size:14.5px;
+  background:linear-gradient(135deg,#7c5cff,#ff5ea8);box-shadow:0 10px 22px rgba(124,92,255,.42);pointer-events:auto}
+.streak-add .plus{font-size:17px;line-height:1;font-weight:900}
+.streak-req{top:44%}
+.btn.danger{background:linear-gradient(135deg,#e11d48,#b91c1c);color:#fff;border:0}
+.streak-kinds{grid-template-columns:repeat(4,1fr)}
 </style>
 </head>
 <body>
@@ -2966,6 +2977,7 @@ class SupabaseAPI {
   async streakSetKind(chat, kind){ return await this._req('/rest/v1/rpc/streak_set_kind', { method: 'POST', body: { p_chat: chat, p_kind: kind } }); }
   async streakClothes(chat){ try { return await this._req('/rest/v1/rpc/streak_clothes_list', { method: 'POST', body: { p_chat: chat } }); } catch(e){ return []; } }
   async streakWearAsk(chat, items){ return await this._req('/rest/v1/rpc/streak_wear_ask', { method: 'POST', body: { p_chat: chat, p_items: items } }); }
+  async streakCancel(chat){ return await this._req('/rest/v1/rpc/streak_cancel', { method: 'POST', body: { p_chat: chat } }); }
   async streakWearDecide(id, accept){ return await this._req('/rest/v1/rpc/streak_wear_decide', { method: 'POST', body: { p_req: id, p_accept: !!accept } }); }
   async broadcastLatest(){
     try { return await this._req('/rest/v1/rpc/broadcast_latest', { method: 'POST', body: {} }); } catch(e){ return null; }
@@ -6794,7 +6806,7 @@ const A = {
       inner = '<div class="row" style="border:0;padding:0;align-items:center"><div class="grow"><h3 style="margin:0">' + esc(st.name || '') + '</h3>' +
         '<div class="sub">' + (d.active ? 'شغّال' : 'واقف — محتاج يوم فيه كلام من الطرفين') + '</div></div>' +
         '<button class="icon-btn" onclick="A.streakClose()" aria-label="اقفل">✕</button></div>' +
-        '<div class="ss-art">' + streakArt(st.kind, d.level, d.active) + '</div>' +
+        '<div class="ss-art">' + streakArt(st.kind, d.level, d.active, st.clothes) + '</div>' +
         '<div class="ss-name">' + esc(st.name || '') + '</div>' +
         '<div class="ss-sec"><div class="ss-h">الملابس</div>' + clothesHtml +
           '<button class="btn ghost small" style="margin-top:8px" onclick="A.streakClothes()">اختار ملابس</button></div>' +
@@ -6805,7 +6817,8 @@ const A = {
         '<div class="ss-sec"><div class="ss-h">الاسم</div>' +
           '<input class="input" id="streakName" maxlength="20" value="' + esc(st.name || '') + '">' +
           (st.can_rename ? '' : '<p class="muted" style="font-size:12px;margin:6px 0 0">الاسم بيتغير كل ٣٠ يوم بس.</p>') +
-          '<button class="btn" style="margin-top:8px" onclick="A.streakSaveName()"' + (st.can_rename ? '' : ' disabled') + '>حفظ الاسم</button></div>';
+          '<button class="btn" style="margin-top:8px" onclick="A.streakSaveName()"' + (st.can_rename ? '' : ' disabled') + '>حفظ الاسم</button></div>' +
+        '<button class="btn danger" style="margin-top:16px" onclick="A.streakCancelAsk()">إلغاء الاستريك</button>';
     }
     box.innerHTML = '<div class="achv-card" style="text-align:right;max-height:88vh;overflow:auto">' + inner + '</div>';
     document.body.appendChild(box);
@@ -6874,12 +6887,40 @@ const A = {
     let items = (d.streak.clothes || []).filter(function(c){ return c && c.id; }).slice();
     const has = items.some(function(c){ return Number(c.id) === Number(id); });
     if (has) items = items.filter(function(c){ return Number(c.id) !== Number(id); });
-    else items.push({ id: picked.id, label: picked.label || '', image: picked.image || '' });
+    else {
+      items = items.filter(function(c){ return (c.slot || 'hat') !== (picked.slot || 'hat'); });
+      items.push({ id: picked.id, label: picked.label || '', image: picked.image || '', slot: picked.slot || 'hat' });
+    }
     try {
       await api.streakWearAsk(S.streakChat, items);
       A.clothesClose();
       toast('اتبعت طلب اللبس للطرف التاني');
     } catch(e){ toast(e.message || 'مش عارفين'); }
+  },
+  streakCancelAsk(){
+    const d = S.streak; if (!d || !d.streak) return;
+    const nm = d.streak.name || 'الستريك';
+    const old = document.getElementById('cancelSheet'); if (old) old.remove();
+    const box = document.createElement('div');
+    box.id = 'cancelSheet'; box.className = 'achv-back';
+    box.innerHTML = '<div class="achv-card" style="text-align:right">' +
+      '<h3 style="margin:0 0 6px">هل تريد إلغاء الاستريك؟</h3>' +
+      '<p class="muted" style="font-size:13px;line-height:1.7">لو ألغيت «' + esc(nm) + '»: الأيام اللي جمعتوها هترجع صفر، والمستوى وحجم الحيوان هيرجعوا من الأول، والملابس المتلبّسة هتتشال، والحيوان هيختفي من الشات خالص. مش هينفع ترجعوه غير بطلب جديد من الأول، والطرف التاني هيوصله إنك ألغيته.</p>' +
+      '<div class="row" style="border:0;padding:0;gap:8px;margin-top:14px">' +
+      '<button class="btn danger" style="flex:1" onclick="A.streakCancelNow()">أيوة، الغيه</button>' +
+      '<button class="btn ghost" style="flex:1" onclick="A.streakCancelClose()">رجوع</button></div></div>';
+    document.body.appendChild(box);
+  },
+  streakCancelClose(){ const b = document.getElementById('cancelSheet'); if (b) b.remove(); },
+  async streakCancelNow(){
+    A.streakCancelClose();
+    try {
+      await api.streakCancel(S.streakChat);
+      A.streakClose();
+      toast('الستريك اتلغى');
+      STREAK.load(S.streakChat);
+      render();
+    } catch(e){ toast(e.message || 'مش عارفين نلغي'); }
   },
   async streakWearDecide(id, ok){
     try {
@@ -7838,11 +7879,23 @@ window.addEventListener('focus', function(){ checkBroadcast(); });
 const STREAK_KINDS = [
   { id: 'egg', label: 'بيضة' },
   { id: 'chick', label: 'كتكوت', emoji: '🐣' },
-  { id: 'flame', label: 'لهب', emoji: '🔥' },
+  { id: 'flame', label: 'لهب' },
   { id: 'rabbit', label: 'أرنب', emoji: '🐰' },
   { id: 'heart', label: 'قلب', emoji: '💜' },
-  { id: 'fox', label: 'تعلب', emoji: '🦊' }
+  { id: 'fox', label: 'تعلب', emoji: '🦊' },
+  { id: 'robot', label: 'روبوت', emoji: '🤖' },
+  { id: 'person', label: 'شخص', emoji: '🧍' }
 ];
+const SLOT_GEO = {
+  egg:    { hat:{t:-6,l:50,w:76}, glasses:{t:28,l:50,w:58}, scarf:{t:62,l:50,w:64}, shirt:{t:60,l:50,w:78}, pants:{t:80,l:50,w:64} },
+  chick:  { hat:{t:-4,l:50,w:78}, glasses:{t:26,l:50,w:58}, scarf:{t:64,l:50,w:62}, shirt:{t:62,l:50,w:76}, pants:{t:82,l:50,w:62} },
+  flame:  { hat:{t:0,l:50,w:70},  glasses:{t:34,l:50,w:52}, scarf:{t:68,l:50,w:58}, shirt:{t:66,l:50,w:70}, pants:{t:84,l:50,w:56} },
+  rabbit: { hat:{t:-10,l:50,w:68}, glasses:{t:32,l:50,w:52}, scarf:{t:68,l:50,w:58}, shirt:{t:66,l:50,w:70}, pants:{t:84,l:50,w:56} },
+  heart:  { hat:{t:-2,l:50,w:72}, glasses:{t:28,l:50,w:56}, scarf:{t:64,l:50,w:62}, shirt:{t:62,l:50,w:74}, pants:{t:82,l:50,w:58} },
+  fox:    { hat:{t:-4,l:50,w:78}, glasses:{t:30,l:50,w:56}, scarf:{t:66,l:50,w:60}, shirt:{t:64,l:50,w:72}, pants:{t:84,l:50,w:56} },
+  robot:  { hat:{t:-4,l:50,w:76}, glasses:{t:26,l:50,w:62}, scarf:{t:62,l:50,w:60}, shirt:{t:60,l:50,w:74}, pants:{t:82,l:50,w:58} },
+  person: { hat:{t:-8,l:50,w:66}, glasses:{t:20,l:50,w:48}, scarf:{t:50,l:50,w:54}, shirt:{t:48,l:50,w:64}, pants:{t:74,l:50,w:50} }
+};
 function streakKind(id){ return STREAK_KINDS.find(function(k){ return k.id === id; }) || STREAK_KINDS[0]; }
 function streakEggSvg(size){
   return '<svg width="' + size + '" height="' + Math.round(size * 1.15) + '" viewBox="0 0 60 70" aria-hidden="true">' +
@@ -7860,13 +7913,29 @@ function streakEggBody(){
     '<path d="M24 50q6 6 12 0" stroke="#2B2350" stroke-width="2.6" fill="none" stroke-linecap="round"/>' +
     '</svg>';
 }
-function streakArt(kind, level, active){
+function streakFlameBody(){
+  return '<svg viewBox="0 0 60 70" aria-hidden="true" style="width:100%;height:100%;display:block">' +
+    '<path d="M30 3c11 15 23 19 23 35 0 16-10 27-23 27S7 54 7 38C7 21 19 18 30 3z" fill="#ff7a3d"/>' +
+    '<path d="M30 20c6 10 13 13 13 22 0 10-6 16-13 16s-13-6-13-16c0-9 7-12 13-22z" fill="#ffc247"/>' +
+    '<ellipse cx="24" cy="43" rx="3.8" ry="5" fill="#2B2350"/><ellipse cx="36" cy="43" rx="3.8" ry="5" fill="#2B2350"/>' +
+    '<circle cx="25.3" cy="41" r="1.4" fill="#fff"/><circle cx="37.3" cy="41" r="1.4" fill="#fff"/>' +
+    '<path d="M25 53q5 5 10 0" stroke="#2B2350" stroke-width="2.4" fill="none" stroke-linecap="round"/>' +
+    '</svg>';
+}
+function streakArt(kind, level, active, clothes){
   const k = streakKind(kind);
   const lv = Math.min(20, Math.max(1, level || 1));
   const size = Math.round(48 + lv * 3);
   const body = (k.id === 'egg') ? streakEggBody()
+    : (k.id === 'flame') ? streakFlameBody()
     : '<span style="font-size:' + Math.round(size * 0.82) + 'px;line-height:1;display:block">' + k.emoji + '</span>';
-  return '<span class="streak-art' + (active ? '' : ' off') + '" style="width:' + size + 'px;height:' + size + 'px">' + body + '</span>';
+  const geo = SLOT_GEO[k.id] || SLOT_GEO.egg;
+  const worn = (clothes || []).map(function(c){
+    if (!c || !c.image) return '';
+    const g = geo[c.slot] || geo.hat;
+    return '<img class="cloth" src="' + esc(c.image) + '" alt="" style="top:' + g.t + '%;left:' + g.l + '%;width:' + g.w + '%">';
+  }).join('');
+  return '<span class="streak-art' + (active ? '' : ' off') + '" style="width:' + size + 'px;height:' + size + 'px">' + body + worn + '</span>';
 }
 const STREAK = {
   async load(chatId){
@@ -7894,17 +7963,14 @@ const STREAK = {
     const p = d.pos || { x: 78, y: 14 };
     if (!d.streak) {
       layer.innerHTML = req +
-        '<button class="streak-add" id="streakAdd" style="left:' + p.x + '%;top:' + p.y + '%" onclick="A.streakOpen()" aria-label="اعمل ستريك">' +
-        '<span>＋</span><b>ستريك</b></button>';
+        '<button class="streak-add" id="streakAdd" onclick="A.streakOpen()" aria-label="اعمل ستريك">' +
+        '<span class="plus">＋</span><b>ستريك</b></button>';
       return;
     }
     const s2 = d.streak;
-    const clothes = (s2.clothes || []).map(function(c){
-      return (c && c.image) ? '<img class="streak-cloth" src="' + esc(c.image) + '" alt="">' : '';
-    }).join('');
     layer.innerHTML = req +
       '<div class="streak-float' + (d.active ? '' : ' off') + '" id="streakFloat" style="left:' + p.x + '%;top:' + p.y + '%" data-x="' + p.x + '" data-y="' + p.y + '">' +
-        '<div class="streak-figure" onclick="A.streakOpen()" title="' + esc(s2.name || '') + '">' + streakArt(s2.kind, d.level, d.active) + clothes + '</div>' +
+        '<div class="streak-figure" onclick="A.streakOpen()" title="' + esc(s2.name || '') + '">' + streakArt(s2.kind, d.level, d.active, s2.clothes) + '</div>' +
         '<div class="streak-name">' + esc(s2.name || '') + '</div>' +
       '</div>';
     const el = document.getElementById('streakFloat');
@@ -8025,6 +8091,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxzk95wx';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxzkiet7';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
 </body>
 </html>
