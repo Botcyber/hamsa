@@ -2552,9 +2552,9 @@ class SupabaseAPI {
   _write(s){ this.session = s; try { s ? localStorage.setItem(SKEY, JSON.stringify(s)) : localStorage.removeItem(SKEY); } catch(e){} }
   _email(username){ return String(username).toLowerCase().trim() + '@users.hamsa.app'; }
 
-  async _req(path, { method = 'GET', body, auth = true, raw = false, base, prefer } = {}){
+  async _req(path, { method = 'GET', body, auth = true, raw = false, base, prefer, token } = {}){
     const headers = { apikey: this.key, 'Content-Type': 'application/json' };
-    const tok = auth && this.session ? this.session.access_token : this.key;
+    const tok = token || (auth && this.session ? this.session.access_token : this.key);
     headers.Authorization = 'Bearer ' + tok;
     if (prefer) headers.Prefer = prefer;
     else if (method === 'POST' && !raw) headers.Prefer = 'return=representation';
@@ -2799,6 +2799,18 @@ class SupabaseAPI {
   async socialDo(username, action){
     const d = await this._req('/rest/v1/rpc/social_do', { method: 'POST', body: { p_username: username, p_action: action } });
     return d || {};
+  }
+  async recoverEmail(email){
+    await this._req('/auth/v1/recover', { method: 'POST', auth: false, raw: true, body: { email: String(email || '').trim() } });
+    return true;
+  }
+  async verifyRecovery(email, code){
+    const d = await this._req('/auth/v1/verify', { method: 'POST', auth: false, raw: true, body: { type: 'recovery', email: String(email || '').trim(), token: String(code || '').trim() } });
+    return d || {};
+  }
+  async setPasswordByToken(accessToken, password){
+    await this._req('/auth/v1/user', { method: 'PUT', token: accessToken, raw: true, body: { password: password } });
+    return true;
   }
   async friendRequests(){
     try { const d = await this._req('/rest/v1/rpc/friend_requests', { method: 'POST', body: {} }); return (d && d.items) || []; } catch(e){ return []; }
@@ -3826,6 +3838,7 @@ function route(){
   if (parts[0] === 'wall') return { name: 'wall' };
   if (parts[0] === 'search') return { name: 'search', q: decodeURIComponent(parts[1] || '') };
   if (parts[0] === 'recover') return { name: 'recover' };
+  if (parts[0] === 'reset') return { name: 'reset' };
   if (parts[0] === 'code') return { name: 'code' };
   if (parts[0] === 'bag') return { name: 'bag' };
   if (parts[0] === 'statuses') return { name: 'statuses' };
@@ -3932,6 +3945,7 @@ async function render(){
       case 'wall': html = await viewWall(); break;
       case 'search': html = await viewSearch(r.q); break;
       case 'recover': html = viewRecover(); break;
+      case 'reset': html = viewReset(); break;
       case 'code': html = viewCode(); break;
       case 'bag': html = await viewBag(); break;
       case 'statuses': html = await viewStatuses(); break;
@@ -4069,6 +4083,40 @@ function viewRecover(){
     '<div class="card flat" style="margin-top:12px"><div class="row" onclick="A.recoverHelp()" style="cursor:pointer"><div class="grow">' +
       '<div class="title">مش معايا كود الاستعادة</div><div class="sub">ابعت طلب للدعم وهنساعدك ترجّع حسابك</div></div><div style="color:var(--ink-3)">‹</div></div></div>' +
     '<p class="center muted" style="margin-top:12px;font-size:12px">الكود بيظهر مرة واحدة وقت التسجيل.</p>' +
+    '<p class="center muted" style="margin-top:8px"><a href="#/reset" style="color:var(--brand);font-weight:700">عندك إيميل على حسابك؟ استرجع بيه</a></p>' +
+    '</div>';
+}
+
+/* ---------- استعادة كلمة السر بالإيميل ---------- */
+function viewReset(){
+  if (!S.reset) S.reset = { step: 'email', email: '' };
+  const st = S.reset;
+  const head = topbar('<button class="icon-btn" onclick="A.go(\'#/login\')">✕</button>');
+  if (st.step === 'code') {
+    return '<div class="screen">' + head +
+      '<h1 style="font-size:24px">حط الكود</h1>' +
+      '<p class="muted">بعتنا كود من ٦ أرقام على <b dir="ltr">' + esc(st.email) + '</b>. لو مش لاقيه بص في السبام.</p>' +
+      (S.authErr ? '<div class="err">' + esc(S.authErr) + '</div>' : '') +
+      '<form class="card" onsubmit="return A.resetFinish(event)">' +
+        '<div class="field"><label>الكود</label><input class="input" name="code" inputmode="numeric" autocomplete="one-time-code" dir="ltr" maxlength="8" placeholder="123456"></div>' +
+        '<div class="field"><label>كلمة السر الجديدة</label><input class="input" type="password" name="password" placeholder="6 حروف على الأقل"></div>' +
+        '<button class="btn" type="submit">غيّر كلمة السر</button>' +
+      '</form>' +
+      '<button class="btn ghost" style="margin-top:10px" onclick="A.resetAgain()">ماجاتش؟ ابعت الكود تاني</button>' +
+      '<p class="center muted" style="margin-top:14px"><a href="#/recover" style="color:var(--brand);font-weight:700">مش معايا إيميل على حسابي</a></p>' +
+      '</div>';
+  }
+  return '<div class="screen">' + head +
+    '<h1 style="font-size:24px">نسيت كلمة السر؟</h1>' +
+    '<p class="muted">اكتب الإيميل اللي على حسابك، وهنبعتلك كود من ٦ أرقام تغيّر بيه كلمة السر.</p>' +
+    (S.authErr ? '<div class="err">' + esc(S.authErr) + '</div>' : '') +
+    '<form class="card" onsubmit="return A.resetSend(event)">' +
+      '<div class="field"><label>إيميلك</label><input class="input" type="email" name="email" dir="ltr" autocapitalize="none" autocorrect="off" placeholder="you@mail.com" value="' + esc(st.email || '') + '"></div>' +
+      '<button class="btn" type="submit">ابعتلي الكود</button>' +
+    '</form>' +
+    '<div class="card flat" style="margin-top:12px"><div class="row" onclick="A.go(\'#/recover\')" style="cursor:pointer"><div class="grow">' +
+      '<div class="title">مش معايا إيميل على حسابي</div><div class="sub">استرجع بكود الاستعادة HMSA</div></div><div style="color:var(--ink-3)">‹</div></div></div>' +
+    '<p class="center muted" style="margin-top:12px;font-size:12px">الإيميل اختياري في همسة — اللي مسجّلش إيميل بيستخدم كود الاستعادة.</p>' +
     '</div>';
 }
 
@@ -6012,6 +6060,53 @@ const A = {
       render();
     } catch(e){ toast(e.message || 'مش عارفين نعمل ده'); }
   },
+  async resetSend(ev){
+    ev.preventDefault();
+    const f = ev.target;
+    const email = String(f.email.value || '').trim();
+    if (!email || email.indexOf('@') < 0) { S.authErr = 'اكتب إيميل صح'; render(); return false; }
+    S.authErr = '';
+    S.reset = { step: 'email', email: email };
+    render();
+    try {
+      await api.recoverEmail(email);
+      S.reset = { step: 'code', email: email };
+      S.authErr = '';
+      toast('بعتنا الكود على إيميلك');
+      render();
+    } catch(e){
+      S.authErr = e.message || 'مش عارفين نبعت الكود دلوقتي';
+      render();
+    }
+    return false;
+  },
+  async resetAgain(){
+    if (!S.reset || !S.reset.email) return;
+    try { await api.recoverEmail(S.reset.email); toast('بعتنا الكود تاني'); }
+    catch(e){ toast(e.message || 'مش عارفين نبعت الكود'); }
+  },
+  async resetFinish(ev){
+    ev.preventDefault();
+    const f = ev.target;
+    const code = String(f.code.value || '').replace(/\s+/g, '');
+    const pass = String(f.password.value || '');
+    if (code.length < 4) { S.authErr = 'اكتب الكود اللي وصلك'; render(); return false; }
+    if (pass.length < 6) { S.authErr = 'كلمة السر 6 حروف على الأقل'; render(); return false; }
+    S.authErr = '';
+    try {
+      const d = await api.verifyRecovery(S.reset.email, code);
+      if (!d || !d.access_token) throw new Error('الكود غلط أو انتهى');
+      await api.setPasswordByToken(d.access_token, pass);
+      S.reset = null;
+      S.authErr = '';
+      toast('اتغيرت كلمة السر، ادخل بيها دلوقتي');
+      A.go('#/login');
+    } catch(e){
+      S.authErr = e.message || 'الكود غلط أو انتهى';
+      render();
+    }
+    return false;
+  },
   async social(action, username){
     try {
       await api.socialDo(username, action);
@@ -7340,6 +7435,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxzfyvka';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxzgi8c7';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
 </body>
 </html>
