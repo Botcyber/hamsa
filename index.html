@@ -4247,7 +4247,7 @@ async function render(){
   chatPoll(r);
   if (r.name === 'chatThread') setTimeout(function(){ STREAK.load(r.id); }, 60);
   if (S.me) setTimeout(maybeAchievements, 700);
-  if (S.me && !S.waDone && S.waRoute !== r.name) { S.waRoute = r.name; setTimeout(checkWaInvite, 600); }
+  if (S.me && !S.waDone) { const _wk = S.me.id + ':' + r.name; if (S.waRoute !== _wk) { S.waRoute = _wk; setTimeout(checkWaInvite, 600); } }
 }
 
 /* ---------- دعوة قناة واتساب ---------- */
@@ -8238,6 +8238,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='my02zu3p';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='my031x8q';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
 </body>
 </html>
