@@ -2756,7 +2756,7 @@ class SupabaseAPI {
   _write(s){ this.session = s; try { s ? localStorage.setItem(SKEY, JSON.stringify(s)) : localStorage.removeItem(SKEY); } catch(e){} }
   _email(username){ return String(username).toLowerCase().trim() + '@users.hamsa.app'; }
 
-  async _req(path, { method = 'GET', body, auth = true, raw = false, base, prefer, token } = {}){
+  async _reqRaw(path, { method = 'GET', body, auth = true, raw = false, base, prefer, token } = {}){
     const headers = { apikey: this.key, 'Content-Type': 'application/json' };
     const tok = token || (auth && this.session ? this.session.access_token : this.key);
     headers.Authorization = 'Bearer ' + tok;
@@ -2771,30 +2771,74 @@ class SupabaseAPI {
     }
     return data;
   }
+  /* أي طلب محتاج توكن: بنتأكد من الجلسة الأول، ولو رجع 401 بنجدّد مرة ونعيد الطلب.
+     الشبكة لو وقعت مش بنمسح الجلسة — بس لو السيرفر رفض الـ refresh token نفسه. */
+  async _req(path, opts = {}){
+    const needAuth = opts.auth !== false;
+    if (needAuth) { try { await this._ensure(); } catch(e){} }
+    try { return await this._reqRaw(path, opts); }
+    catch(e){
+      if (needAuth && e && e.status === 401 && this.session && this.session.refresh_token){
+        const ok = await this._refresh(true);
+        if (ok) return await this._reqRaw(path, opts);
+      }
+      throw e;
+    }
+  }
+  _cacheMe(row){ try { if (row) localStorage.setItem('hamsa_me_v1', JSON.stringify(row)); } catch(e){} }
+  cachedMe(){ try { return JSON.parse(localStorage.getItem('hamsa_me_v1') || 'null'); } catch(e){ return null; } }
   _sessionFrom(data){
     if (!data || !data.access_token) return null;
     const s = { access_token: data.access_token, refresh_token: data.refresh_token,
       expires_at: Date.now() + (data.expires_in || 3600) * 1000, user: data.user || (data.session && data.session.user) };
     this._write(s); return s;
   }
+  async _refresh(force){
+    const s = this.session;
+    if (!s || !s.refresh_token) return false;
+    if (!force && s.expires_at && Date.now() < s.expires_at - 60000) return true;
+    try {
+      const d = await this._reqRaw('/auth/v1/token?grant_type=refresh_token', { method: 'POST', body: { refresh_token: s.refresh_token }, auth: false });
+      const ns = this._sessionFrom(d);
+      if (!ns) return false;
+      try { console.log('[hamsa] session refreshed'); } catch(e){}
+      return true;
+    } catch(e){
+      const st = e && e.status;
+      if (st === 400 || st === 401 || st === 403){
+        try { console.warn('[hamsa] session ended by server:', (e && e.message) || st); } catch(_){}
+        this._write(null);
+      } else {
+        try { console.warn('[hamsa] refresh failed, keeping session (network?):', (e && e.message) || st); } catch(_){}
+      }
+      return false;
+    }
+  }
   async _ensure(){
     if (!this.session) return null;
     if (this.session.expires_at && Date.now() > this.session.expires_at - 60000 && this.session.refresh_token){
-      try {
-        const d = await this._req('/auth/v1/token?grant_type=refresh_token', { method: 'POST', body: { refresh_token: this.session.refresh_token }, auth: false, base: this.url });
-        this._sessionFrom(d);
-      } catch(e){ this._write(null); return null; }
+      await this._refresh(false);
     }
     return this.session;
   }
+  async keepAlive(){ try { await this._ensure(); } catch(e){} }
 
   async init(){ await this._ensure(); }
   async me(){
     const s = await this._ensure(); if (!s || !s.user) return null;
-    const rows = await this._req('/rest/v1/profiles?id=eq.' + s.user.id + '&select=id,username,display_name,bio,avatar_url,tier,theme,equipped_title,equipped_frame,equipped_photo_frame,equipped_name_frame,username_color,verified,is_system');
-    const row = rows && rows[0] ? rows[0] : null;
-    if (row) { try { row.contact_email = await this._req('/rest/v1/rpc/my_contact_email', { method: 'POST', body: {} }); } catch(e){ row.contact_email = null; } }
-    return row;
+    try {
+      const rows = await this._req('/rest/v1/profiles?id=eq.' + s.user.id + '&select=id,username,display_name,bio,avatar_url,tier,theme,equipped_title,equipped_frame,equipped_photo_frame,equipped_name_frame,username_color,verified,is_system');
+      const row = rows && rows[0] ? rows[0] : null;
+      if (!row) return null;
+      try { row.contact_email = await this._req('/rest/v1/rpc/my_contact_email', { method: 'POST', body: {} }); } catch(e){ const c = this.cachedMe(); row.contact_email = (c && c.contact_email) || null; }
+      this._cacheMe(row);
+      return row;
+    } catch(e){
+      if (e && (e.status === 401 || e.status === 403)) return null;   // السيرفر رفض الجلسة فعلاً
+      const cached = this.cachedMe();                                  // مشكلة شبكة: نكمل بالبروفايل المحفوظ
+      if (cached && cached.id === s.user.id) return cached;
+      throw e;
+    }
   }
   async signUp({ username, displayName, password, email }){
     username = String(username || '').toLowerCase().trim();
@@ -4187,6 +4231,7 @@ async function render(){
   if (r.name === 'reset' && S._route !== 'reset') S.reset = null;
   S._route = r.name;
   if (S.banned && r.name !== 'support') { app.className = 'app no-nav'; app.innerHTML = bannedView(); return; }
+  if (S.offline && !S.me && api.session) { app.className = 'app no-nav'; app.innerHTML = offlineView(); return; }
   if (S.me && !S.me.is_system && !String(S.me.contact_email || '').trim()) { app.className = 'app no-nav'; app.innerHTML = emailGateView(); return; }
   const needAuth = ['inbox', 'chat', 'chatThread', 'groupNew', 'groupThread', 'groupInfo', 'joinGroup', 'safety', 'code', 'tests', 'testNew', 'testBank', 'testOwner', 'me', 'couples', 'coupleNew', 'coupleOwner', 'friends'].includes(r.name);
   if (needAuth && !S.me) { location.hash = '#/login'; return; }
@@ -6240,7 +6285,12 @@ const A = {
       A.go('#/support');
     } catch(e){ toast(e.message || 'مش عارفين نبعت الطلب دلوقتي'); }
   },
-  async logout(){ try { await api.signOut(); } catch(e){} S.me = null; S.banned = ''; A.resetPerUser(); location.hash = '#/login'; render(); },
+  async logout(){ try { await api.signOut(); } catch(e){} try { localStorage.removeItem('hamsa_me_v1'); } catch(e){} S.me = null; S.banned = ''; S.offline = false; A.resetPerUser(); location.hash = '#/login'; render(); },
+  async retryBoot(){
+    try { S.me = await api.me(); } catch(e){ S.me = api.cachedMe(); }
+    if (S.me) S.offline = false;
+    render();
+  },
   resetPerUser(){ S.stats = null; S.bag = null; S.fbInbox = null; S.listsPublic = null; S._achvDone = false; },
 
   async send(ev, toUserId, username){
@@ -7967,6 +8017,12 @@ function bannedView(){
     '<p class="muted" style="line-height:1.8">لو في حاجة غلط، كلّم فريق همسة وهنراجع الموضوع.</p>' +
     '<button class="btn" style="margin-top:14px" onclick="A.go(\'#/support\')">تواصل مع فريق همسة</button></div></div>';
 }
+function offlineView(){
+  return '<div class="screen"><div class="card empty" style="margin-top:40px">' +
+    '<div class="big">📶</div><h2>النت وقع شوية</h2>' +
+    '<p class="muted" style="line-height:1.8;margin-top:10px">إنت لسه مسجّل دخول عادي — جرّب تاني وهترجع على طول.</p>' +
+    '<button class="btn" style="margin-top:14px" onclick="A.retryBoot()">جرّب تاني</button></div></div>';
+}
 async function boot(){
   applyMode(currentMode());
   try { await api.init(); } catch(e){}
@@ -7976,7 +8032,12 @@ async function boot(){
       S.banned = e.message || 'حسابك محظور في همسة';
     }
   }
-  try { S.me = S.banned ? null : await api.me(); } catch(e){ S.me = null; }
+  try { S.me = S.banned ? null : await api.me(); }
+  catch(e){
+    S.me = null;
+    for (let i = 0; i < 2 && !S.me; i++) { await new Promise(r => setTimeout(r, 1200)); try { S.me = await api.me(); } catch(_){} }
+    if (!S.me) { const c = api.cachedMe(); if (c) S.me = c; else if (api.session) S.offline = true; }
+  }
   if (S.me) { try { S.staff = await api.isStaff(); } catch(e){ S.staff = false; } try { await api.touchSeen(); } catch(e){}
     try { const cts = await api.customTitles(); (cts || []).forEach(t => { CT[t.id] = t; }); } catch(e){}
     if (!S.banned) setTimeout(giftCheck, 1200); }
@@ -7987,6 +8048,10 @@ async function boot(){
     }
   });
   if (!location.hash) location.hash = '#/';
+  setInterval(function(){ if (S.me) api.keepAlive(); }, 20 * 60 * 1000);
+  document.addEventListener('visibilitychange', function(){
+    if (document.visibilityState === 'visible' && S.me) api.keepAlive();
+  });
   await render();
   setTimeout(checkBroadcast, 800);
 }
@@ -8238,6 +8303,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='my031x8q';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='my0ce5ny';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
 </body>
 </html>
