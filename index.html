@@ -4648,7 +4648,7 @@ async function viewChat(){
         '<div class="grow" style="margin-inline-start:10px;min-width:0">' +
           '<div class="title" style="display:flex;gap:6px;align-items:center">' +
           (r.is_group
-            ? esc(r.name || r.username) + '<span class="sub">· ' + (r.members || 0) + ' عضو</span>'
+            ? esc(r.name || r.username) + (r.verified ? vBadge({ verified: true }) : '') + '<span class="sub">· ' + (r.members || 0) + ' عضو</span>'
             : chatName({ name: r.name || r.username, verified: r.verified, equipped_name_frame: r.name_frame,
                          equipped_title: r.title, username_color: r.user_color })) +
           (r.unread ? '<span class="anon-new" style="margin:0">' + r.unread + '</span>' : '') + '</div>' +
@@ -7535,6 +7535,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxzi1ds6';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxzi8xor';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
 </body>
 </html>
