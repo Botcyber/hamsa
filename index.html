@@ -4100,7 +4100,7 @@ function viewReset(){
   if (st.step === 'code') {
     return '<div class="screen">' + head +
       '<h1 style="font-size:24px">حط الكود</h1>' +
-      '<p class="muted">بعتنا كود من ٦ أرقام على <b dir="ltr">' + esc(st.email) + '</b>. لو مش لاقيه بص في السبام.</p>' +
+      '<p class="muted">لو الإيميل <b dir="ltr">' + esc(st.email) + '</b> على حساب في همسة، يبقى وصلك كود من ٦ أرقام. لو مش لاقيه بص في السبام.</p>' +
       (S.authErr ? '<div class="err">' + esc(S.authErr) + '</div>' : '') +
       '<form class="card" onsubmit="return A.resetFinish(event)">' +
         '<div class="field"><label>الكود</label><input class="input" name="code" inputmode="numeric" autocomplete="one-time-code" dir="ltr" maxlength="8" placeholder="123456"></div>' +
@@ -6077,7 +6077,7 @@ const A = {
       await api.recoverEmail(email);
       S.reset = { step: 'code', email: email };
       S.authErr = '';
-      toast('بعتنا الكود على إيميلك');
+      toast('لو الإيميل ده على حساب، الكود في السكة');
       render();
     } catch(e){
       S.authErr = e.message || 'مش عارفين نبعت الكود دلوقتي';
@@ -7440,6 +7440,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxzglndf';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxzgtpn1';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
 </body>
 </html>
