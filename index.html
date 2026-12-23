@@ -2777,8 +2777,10 @@ class SupabaseAPI {
   async init(){ await this._ensure(); }
   async me(){
     const s = await this._ensure(); if (!s || !s.user) return null;
-    const rows = await this._req('/rest/v1/profiles?id=eq.' + s.user.id + '&select=id,username,display_name,bio,avatar_url,tier,theme,equipped_title,equipped_frame,equipped_photo_frame,equipped_name_frame,username_color,verified,contact_email,is_system');
-    return rows && rows[0] ? rows[0] : null;
+    const rows = await this._req('/rest/v1/profiles?id=eq.' + s.user.id + '&select=id,username,display_name,bio,avatar_url,tier,theme,equipped_title,equipped_frame,equipped_photo_frame,equipped_name_frame,username_color,verified,is_system');
+    const row = rows && rows[0] ? rows[0] : null;
+    if (row) { try { row.contact_email = await this._req('/rest/v1/rpc/my_contact_email', { method: 'POST', body: {} }); } catch(e){ row.contact_email = null; } }
+    return row;
   }
   async signUp({ username, displayName, password, email }){
     username = String(username || '').toLowerCase().trim();
@@ -2790,8 +2792,8 @@ class SupabaseAPI {
     if (!real) throw new Error('لازم تكتب إيميل عشان تعمل حساب');
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(real)) throw new Error('الإيميل مش صح');
     if (real) {
-      const used = await this._req('/rest/v1/profiles?contact_email=eq.' + encodeURIComponent(real) + '&select=id', { auth: false });
-      if (used && used.length) throw new Error('الإيميل ده عليه حساب بالفعل');
+      const used = await this._req('/rest/v1/rpc/email_registered', { method: 'POST', auth: false, body: { p_email: real } });
+      if (used === true) throw new Error('الإيميل ده عليه حساب بالفعل');
     }
     const d = await this._req('/auth/v1/signup', { method: 'POST', auth: false,
       body: { email: real || this._email(username), password, data: { username, display_name: displayName } } });
@@ -8202,6 +8204,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxzla6ai';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxzlbii8';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
 </body>
 </html>
