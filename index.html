@@ -2790,13 +2790,29 @@ class SupabaseAPI {
   _sessionFrom(data){
     if (!data || !data.access_token) return null;
     const s = { access_token: data.access_token, refresh_token: data.refresh_token,
-      expires_at: Date.now() + (data.expires_in || 3600) * 1000, user: data.user || (data.session && data.session.user) };
+      expires_at: Date.now() + (data.expires_in || 3600) * 1000,
+      user: data.user || (data.session && data.session.user) || (this.session && this.session.user) };
     this._write(s); return s;
   }
   async _refresh(force){
     const s = this.session;
     if (!s || !s.refresh_token) return false;
     if (!force && s.expires_at && Date.now() < s.expires_at - 60000) return true;
+    /* تحديث واحد بس في نفس الوقت: لو أكتر من طلب استنى نفس الـ refresh،
+       لأن استعمال نفس الـ refresh token مرتين بيخلي سوبابيز تلغي الجلسة كلها. */
+    if (this._refreshing) return this._refreshing;
+    this._refreshing = this._doRefresh();
+    try { return await this._refreshing; } finally { this._refreshing = null; }
+  }
+  async _doRefresh(){
+    const s = this.session;
+    if (!s || !s.refresh_token) return false;
+    /* تاب/جهاز تاني على نفس المتصفح ممكن يكون جدّد قبلي: نستخدم الجلسة الجديدة بدل ما نجدّد تاني */
+    const disk = this._read();
+    if (disk && disk.refresh_token && disk.refresh_token !== s.refresh_token && disk.expires_at && disk.expires_at > Date.now() + 60000){
+      this.session = disk;
+      return true;
+    }
     try {
       const d = await this._reqRaw('/auth/v1/token?grant_type=refresh_token', { method: 'POST', body: { refresh_token: s.refresh_token }, auth: false });
       const ns = this._sessionFrom(d);
@@ -8303,6 +8319,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='my0ce5ny';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='my0ceo2y';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
 </body>
 </html>
