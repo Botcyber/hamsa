@@ -4314,7 +4314,6 @@ function viewLanding(){
     '<div class="row"><div class="avatar sm g2">' + IC.star + '</div><div class="grow"><div class="title">اختبارات لكل حد</div><div class="sub">صداقة، أخوات، أهل، شلة، زمايل، واللي بتحبه — جاوب وابعت اللينك</div></div></div>' +
     '<div class="row"><div class="avatar sm g3">' + IC.heart + '</div><div class="grow"><div class="title">المرتبطين</div><div class="sub">اختبار للاتنين اللي بينهم حاجة، من غير حساب</div></div></div>' +
     '<div class="row soon-row"><div class="avatar sm g3">🏆</div><div class="grow"><div class="title">التصنيفات ' + soonBadge() + '</div><div class="sub">هنفتحها قريب — لسه بنجهز الأرقام</div></div></div>' +
-    '<div class="row" onclick="A.go(\'#/wall\')" style="cursor:pointer"><div class="avatar sm g4">' + IC.chat + '</div><div class="grow"><div class="title">حائط همسة</div><div class="sub">رسايل وافق أصحابها تظهر للكل</div></div><div style="color:var(--ink-3)">‹</div></div></div>' +
     '<p class="footer-note">' + esc(APP.name) + ' · النسخة ' + APP.version + (DEMO ? ' · نسخة تجريبية' : '') + '</p>' +
     '</div>';
 }
@@ -4490,6 +4489,8 @@ async function viewHome(){
   const latest = msgs.slice(0, 2);
   try { S.ncount = await api.notificationsCount(); } catch(e){ S.ncount = 0; }
   const qc = await quizCount();
+  let wallPosts = [];
+  try { wallPosts = await api.wall(); } catch(e){ wallPosts = []; }
   let reqN = 0;
   try { reqN = (await api.friendRequests()).length; } catch(e){ reqN = 0; }
   S.freq = reqN;
@@ -4522,8 +4523,12 @@ async function viewHome(){
       tile('#/friends', IC.users, 'الأصدقاء', reqN ? reqN + ' طلب صداقة جديد' : 'أصدقاؤك وطلباتك', 'g1') +
       tile('#/tests', IC.star, 'الاختبارات', 'صداقة، أهل، شلة وأكتر', 'g2') +
       tile('#/couples', IC.heart, 'المرتبطين', 'اختبار للاتنين', 'g3') +
-      tile('#/wall', IC.chat, 'الحائط', 'رسايل الكل', 'g4') +
     '</div>' +
+    (wallPosts && wallPosts.length
+      ? '<div class="section-title"><h2>حائط همسة</h2></div>' + wallPosts.slice(0, 3).map(w =>
+          '<div class="card wall-card"><div class="wall-body">' + esc(w.body) + '</div>' +
+          '<div class="wall-meta">' + (w.author ? esc(w.author) + ' · ' : '') + timeAgo(w.created_at) + '</div></div>').join('')
+      : '') +
     '<div class="section-title"><h2>أحدث الرسايل</h2><span class="link" onclick="A.go(\'#/inbox\')">كل الرسايل</span></div>' +
     (latest.length ? latest.map(m => msgCard(m, true)).join('') : '<div class="card flat empty"><div class="big">📭</div><div>لسه مفيش رسايل. ابعت اللينك لصحابك الأول.</div></div>') +
     '</div>';
@@ -4546,7 +4551,6 @@ function msgCard(m, compact){
     (compact ? '' : '<div class="status-cta"><button class="btn small" onclick="event.stopPropagation();A.statusFrom(\'' + m.id + '\')">تنزيل ستوري</button></div>') +
     '<div class="meta"><span>' + timeAgo(m.created_at) + '</span>' +
     (compact ? '' : '<button class="del" onclick="event.stopPropagation();A.reportMsg(\'' + m.id + '\')">' + (m.reported_at ? 'اتبلّغ' : 'بلّغ') + '</button>' +
-      (m.public_ok ? '<button class="del" onclick="A.' + (m.public_at ? 'unpublish' : 'publish') + '(\'' + m.id + '\')">' + (m.public_at ? 'شيلها من صفحتك' : 'انشرها في صفحتك') + '</button>' : '') +
       '<button class="del" onclick="event.stopPropagation();A.shareMsg(\'' + m.id + '\')">مشاركة</button>' +
       '<button class="del" onclick="event.stopPropagation();A.blockMsg(\'' + m.id + '\',\'' + esc(m.sender_token || '') + '\')">احظر</button>' +
       '<button class="del" onclick="event.stopPropagation();A.delMsg(\'' + m.id + '\')">مسح</button>') + '</div></div>';
@@ -5289,21 +5293,18 @@ async function viewSearch(q){
     '</div>';
 }
 
-/* ---------- public wall ---------- */
+/* ---------- حائط همسة (من الأدمن بس) ---------- */
 async function viewWall(){
   let items = [];
-  try { items = await api.wall(); } catch(e){}
+  try { items = await api.wall(); } catch(e){ items = []; }
+  if (!items.length) { location.hash = '#/'; return ''; }
   return '<div class="screen">' + topbar('<button class="icon-btn" onclick="A.go(\'#/\')">✕</button>') +
     '<h1 style="font-size:24px">حائط همسة</h1>' +
-    '<p class="muted">رسايل مجهولة، أصحابها وافقوا تظهر للكل. مفيش أسماء.</p>' +
-    (items.length ? items.map(m =>
+    items.map(w =>
       '<div class="card wall-card">' +
-        (m.body ? '<div class="wall-body">' + esc(m.body) + '</div>' : '') +
-        (m.image_url ? '<div class="msg-img"><img src="' + esc(m.image_url) + '" alt=""></div>' : '') +
-        '<div class="wall-meta"><span class="av-dot">' + (m.to_avatar ? '<img src="' + esc(m.to_avatar) + '">' : esc(String(m.to_name || '?').charAt(0))) + '</span>' +
-        'لـ ' + esc(m.to_name || 'حد') + vBadge({ verified: m.to_verified }) + ' · ' + timeAgo(m.created_at) + '</div>' +
-      '</div>').join('')
-      : '<div class="card empty"><div class="big">🕊️</div><div>الحائط لسه فاضي</div><p class="muted" style="margin-top:10px">لما حد يبعت رسالة ويوافق تظهر، هتلاقيها هنا.</p></div>') +
+        '<div class="wall-body">' + esc(w.body) + '</div>' +
+        '<div class="wall-meta">' + (w.author ? esc(w.author) + ' · ' : '') + timeAgo(w.created_at) + '</div>' +
+      '</div>').join('') +
     '</div>';
 }
 
@@ -5402,7 +5403,6 @@ function sendFormCard(p){
     '<div class="send-row" style="align-items:center;gap:8px">' +
     '<label class="attach" aria-label="صورة" title="صورة">📷<input type="file" accept="image/*" onchange="A.pickImg(event)" hidden></label>' +
     '<span class="hint" id="counter" style="margin-inline-start:auto">' + maxLen + ' حرف كحد أقصى</span></div>' +
-    '<label class="check"><input type="checkbox" name="pub"> اوافق تظهر رسالتي في حائط همسة من غير اسمي</label>' +
     '<button class="btn" style="margin-top:12px" type="submit">ابعت من غير اسم</button></form></div>';
 }
 
@@ -7060,15 +7060,8 @@ const A = {
     } catch(e){ toast(e.message || 'مش عارفين نغير اللينك'); }
   },
 
-  async publish(id){
-    if (!await confirmBox({ icon: '✨', title: 'تنشر الرسالة دي؟', body: 'هتظهر في حائط همسة لأي حد يفتح التطبيق، من غير اسم صاحبها.', ok: 'انشر', cancel: 'لأ' })) return;
-    try { await api.publishMessage(id); toast('بقت في الحائط ✨'); render(); }
-    catch(e){ toast(e.message || 'مش عارفين ننشر'); }
-  },
-  async unpublish(id){
-    try { await api.unpublishMessage(id); toast('شيلناها من الحائط'); render(); }
-    catch(e){ toast('مش عارفين نشيلها'); }
-  },
+
+
 
   async delMsg(id){
     if (!await confirmBox({ icon: '🗑️', title: 'تمسح الرسالة دي؟', body: 'الرسالة هتتشال من رسايلي ومش هترجع تاني.', ok: 'امسح' })) return;
@@ -8204,6 +8197,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxzldyjk';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxzlumyh';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
 </body>
 </html>
