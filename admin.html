@@ -128,6 +128,7 @@ button.x{background:#FDECEF;color:var(--bad);padding:4px 9px;border-radius:9px;f
     <div id="t-bans" class="hidden"></div>
     <div id="t-groups" class="hidden"></div>
     <div id="t-broadcast" class="hidden"></div>
+    <div id="t-streak" class="hidden"></div>
     <div id="t-update" class="hidden"></div>
   </div>
 </div>
@@ -141,6 +142,7 @@ button.x{background:#FDECEF;color:var(--bad);padding:4px 9px;border-radius:9px;f
   <button data-t="bans" onclick="tab('bans')"><span class="ic">🚫</span>حظر</button>
   <button data-t="groups" onclick="tab('groups')"><span class="ic">👥</span>مجموعات</button>
   <button data-t="broadcast" onclick="tab('broadcast')"><span class="ic">📣</span>رسالة</button>
+  <button data-t="streak" onclick="tab('streak')"><span class="ic">🎒</span>استريك</button>
   <button data-t="update" onclick="tab('update')"><span class="ic">⬆️</span>تحديث</button>
 </div>
 
@@ -211,7 +213,7 @@ function paintMode(){
 }
 
 function tab(t){
-  ['overview','reports','users','frames','titles','bans','groups','broadcast','update'].forEach(k=>$('t-'+k).classList.toggle('hidden',k!==t));
+  ['overview','reports','users','frames','titles','bans','groups','broadcast','streak','update'].forEach(k=>$('t-'+k).classList.toggle('hidden',k!==t));
   document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
   if(t==='overview') loadOverview();
   if(t==='reports') loadReports();
@@ -221,6 +223,7 @@ function tab(t){
   if(t==='bans') loadBans();
   if(t==='groups') loadGroups();
   if(t==='broadcast') loadBroadcast();
+  if(t==='streak') loadStreakAdmin();
   if(t==='update') loadAppUpdate();
 }
 async function loadAll(){
@@ -583,6 +586,72 @@ async function sendBroadcast(){
     out.textContent='اتبعتت ✅ هتظهر لكل مستخدم مرة واحدة.';
     loadBroadcastList();
   }catch(e){ out.textContent=e.message; }
+}
+
+/* ---------- ستريك: ملابس ---------- */
+function loadStreakAdmin(){
+  $('t-streak').innerHTML='<div class="card"><h2>ملابس الستريك</h2>'+
+    '<p class="muted">من غير اسم مستخدم = اللبسة تظهر لكل الحسابات. لو كتبت اسم مستخدم، تبقى لحسابه لوحده. أي لبسة بتتلبس لازم الطرف التاني يوافق عليها في الشات.</p>'+
+    '<label>اسم اللبسة</label><input id="skLabel" placeholder="مثال: طاقية صوف">'+
+    '<label>لحساب معين (اتركه فاضي = الكل)</label><input id="skOwner" dir="ltr" placeholder="username">'+
+    '<label>الصورة (PNG أو SVG بخلفية شفافة)</label><input id="skFile" type="file" accept="image/*">'+
+    '<div id="skPrev" class="muted" style="margin-top:8px"></div>'+
+    '<div class="row" style="margin-top:12px"><button onclick="addStreakCloth()">أضف اللبسة</button></div>'+
+    '<div id="skOut" class="muted" style="margin-top:8px"></div></div>'+
+    '<div class="card"><h2>الموجود</h2><div id="skList" class="muted">بيتحمّل…</div></div>';
+  window._skImage='';
+  $('skFile').onchange=async function(){
+    const f=this.files&&this.files[0];
+    window._skImage='';
+    if(!f){ $('skPrev').textContent=''; return; }
+    try{
+      const url=await fileToDataURL(f);
+      window._skImage=url;
+      $('skPrev').innerHTML='<img src="'+url+'" style="width:64px;height:64px;object-fit:contain;border-radius:12px;background:#f4f1ff;padding:4px">';
+    }catch(e){ $('skPrev').textContent='مش عارفين نقرا الصورة: '+e.message; }
+  };
+  loadStreakList();
+}
+async function fileToDataURL(file){
+  if(/svg/i.test(file.type)){
+    const t=await file.text();
+    return 'data:image/svg+xml;utf8,'+encodeURIComponent(t);
+  }
+  const bmp=await createImageBitmap(file);
+  const max=256, sc=Math.min(1,max/Math.max(bmp.width,bmp.height));
+  const c=document.createElement('canvas');
+  c.width=Math.max(1,Math.round(bmp.width*sc)); c.height=Math.max(1,Math.round(bmp.height*sc));
+  c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
+  return c.toDataURL('image/png');
+}
+async function addStreakCloth(){
+  const out=$('skOut'); out.textContent='';
+  if(!window._skImage){ out.textContent='اختار صورة الأول'; return; }
+  try{
+    await rpc('admin_streak_add',{p_token:token,p_label:($('skLabel').value||'').trim(),
+      p_image:window._skImage,p_owner:($('skOwner').value||'').trim()||null});
+    out.textContent='اتضافت ✅';
+    $('skLabel').value=''; $('skOwner').value=''; $('skFile').value=''; $('skPrev').textContent=''; window._skImage='';
+    loadStreakList();
+  }catch(e){ out.textContent=e.message; }
+}
+async function loadStreakList(){
+  const box=$('skList'); if(!box) return;
+  let rows=[];
+  try{ rows=await rpc('admin_streak_clothes',{p_token:token}); }
+  catch(e){ box.textContent='مش عارفين نحمّل: '+e.message; return; }
+  const list=rows||[];
+  if(!list.length){ box.innerHTML='<p class="muted">مفيش ملابس لسه.</p>'; return; }
+  box.innerHTML='<div class="muted" style="margin-bottom:6px">'+list.length+' لبسة</div>'+list.map(c=>
+    '<div class="user"><img src="'+c.image+'" style="width:46px;height:46px;object-fit:contain;border-radius:12px;background:#f4f1ff;padding:3px">'+
+    '<div class="grow" style="margin-inline-start:10px"><div class="u-name">'+esc(c.label||'بدون اسم')+'</div>'+
+    '<div class="u-sub">'+(c.owner_name?('لـ @'+esc(c.owner_name)):'لكل الحسابات')+' · متلبسة في '+c.worn_by+' ستريك</div></div>'+
+    '<button class="small ghost" onclick="delStreakCloth('+c.id+')">امسح</button></div>').join('');
+}
+async function delStreakCloth(id){
+  if(!confirm('تمسح اللبسة دي؟')) return;
+  try{ await rpc('admin_streak_del',{p_token:token,p_id:id}); loadStreakList(); }
+  catch(e){ alert(e.message); }
 }
 
 /* ---------- تحديث التطبيق ---------- */
