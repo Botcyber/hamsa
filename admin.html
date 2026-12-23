@@ -6,6 +6,9 @@
 <title>إدارة همسة</title>
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#6C4CF1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://*.supabase.co; connect-src 'self' https://*.supabase.co wss://*.supabase.co; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'" />
+<meta name="referrer" content="no-referrer" />
+
 <script>try{var _m=localStorage.getItem("hamsa_mode");if(_m!=="dark"&&_m!=="light")_m="light";document.documentElement.dataset.mode=_m;}catch(e){}</script>
 <link rel="manifest" href="/admin.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -192,7 +195,7 @@ async function doLogin(){
   try{
     const e=$('email').value.trim();
     const r=await rpc('admin_login',{p_email:e,p_password:$('pass').value});
-    if(!r||!r.ok) throw new Error(r&&r.error==='setup'?'مفيش كلمة سر متسجلة، اعمل حساب جديد':'الإيميل أو كلمة السر غلط');
+    if(!r||!r.ok) throw new Error(r&&r.error==='setup'?'مفيش كلمة سر متسجلة، اعمل حساب جديد':(r&&r.error==='locked'?'محاولات دخول كتير — الباب مقفول ربع ساعة، استنى وجرب تاني':'الإيميل أو كلمة السر غلط'));
     token=r.token; localStorage.setItem(KEY,token); localStorage.setItem(AKEY,e);
     $('whoami').textContent=e;
     await loadAll(); show('panel');
