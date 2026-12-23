@@ -1095,6 +1095,10 @@ html[data-mode="dark"] .ss-sec{border-color:rgba(255,255,255,.1)}
 .about-ver-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
 .about-ver-row:last-of-type{border-bottom:0}
 .about-ver-row b{font-size:15px;color:var(--brand);letter-spacing:.3px}
+
+/* حائط همسة: الاسم فوق والكلام تحته */
+.wall-name{font-weight:900;font-size:14.5px;color:var(--brand);margin-bottom:6px}
+.wall-meta{font-size:12px;color:var(--ink-3);margin-top:8px}
 </style>
 </head>
 <body>
@@ -4179,7 +4183,7 @@ async function render(){
   let html = '';
   try {
     switch (r.name) {
-      case 'home': html = S.me ? await viewHome() : viewLanding(); break;
+      case 'home': html = S.me ? await viewHome() : await viewLanding(); break;
       case 'join': html = viewAuth('join'); break;
       case 'login': html = viewAuth('login'); break;
       case 'inbox': html = await viewInbox(); break;
@@ -4299,7 +4303,9 @@ function linkCard(url){
 }
 
 /* ---------- landing ---------- */
-function viewLanding(){
+async function viewLanding(){
+  let wallItems = [];
+  try { wallItems = await api.wall(); } catch(e){ wallItems = []; }
   return '<div class="screen">' +
     topbar() +
     '<div class="hero">' +
@@ -4314,6 +4320,12 @@ function viewLanding(){
     '<div class="row"><div class="avatar sm g2">' + IC.star + '</div><div class="grow"><div class="title">اختبارات لكل حد</div><div class="sub">صداقة، أخوات، أهل، شلة، زمايل، واللي بتحبه — جاوب وابعت اللينك</div></div></div>' +
     '<div class="row"><div class="avatar sm g3">' + IC.heart + '</div><div class="grow"><div class="title">المرتبطين</div><div class="sub">اختبار للاتنين اللي بينهم حاجة، من غير حساب</div></div></div>' +
     '<div class="row soon-row"><div class="avatar sm g3">🏆</div><div class="grow"><div class="title">التصنيفات ' + soonBadge() + '</div><div class="sub">هنفتحها قريب — لسه بنجهز الأرقام</div></div></div>' +
+    '<div class="section-title"><h2>حائط همسة</h2></div>' +
+    (wallItems.length
+      ? wallItems.map(w =>
+          '<div class="card wall-card"><div class="wall-name">' + esc(w.author || APP.name) + '</div>' +
+          '<div class="wall-body">' + esc(w.body) + '</div></div>').join('')
+      : '<div class="card flat empty"><div class="muted">الحائط فاضي دلوقتي.</div></div>') +
     '<p class="footer-note">' + esc(APP.name) + ' · النسخة ' + APP.version + (DEMO ? ' · نسخة تجريبية' : '') + '</p>' +
     '</div>';
 }
@@ -8181,6 +8193,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxzlusxm';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxzlw89f';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
 </body>
 </html>
