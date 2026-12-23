@@ -258,8 +258,8 @@ function loadWall(){
   const box=$('t-wall');
   box.innerHTML='<div class="card"><h2>📌 حائط همسة</h2>'+
     '<p class="muted">الكلام اللي بتكتبه هنا هو الوحيد اللي بيظهر للمستخدمين في الحائط. لو مفيش كلام، مفيش حائط خالص.</p>'+
-    '<label>الكلام</label><textarea id="wlBody" rows="4" maxlength="600" placeholder="اكتب اللي عايز يظهر على الحائط…"></textarea>'+
-    '<label style="margin-top:8px">التوقيع (اختياري)</label><input id="wlAuthor" placeholder="مثال: همسة" maxlength="40">'+
+    '<label>الاسم</label><input id="wlAuthor" placeholder="مثال: همسة" maxlength="40"><label style="margin-top:8px">الكلام</label><textarea id="wlBody" rows="4" maxlength="600" placeholder="اكتب اللي عايز يظهر على الحائط…"></textarea>'+
+    ''+
     '<button class="btn" style="margin-top:10px" onclick="addWall()">انشر على الحائط</button></div>'+
     '<div class="card"><h2>الموجود</h2><div id="wlList" class="muted">بيتحمّل…</div></div>';
   renderWallList();
@@ -271,7 +271,7 @@ async function renderWallList(){
     if(!items||!items.length){ box.innerHTML='<div class="muted">الحائط فاضي — مفيش حاجة بتظهر للمستخدمين.</div>'; return; }
     box.innerHTML=items.map((w,i)=>
       '<div class="row" style="align-items:flex-start;gap:8px">'+
-        '<div class="grow"><div style="white-space:pre-wrap">'+escH(w.body)+'</div>'+
+        '<div class="grow"><div style="font-weight:800">'+escH(w.author||'همسة')+'</div><div style="white-space:pre-wrap">'+escH(w.body)+'</div>'+
         '<div class="muted" style="font-size:12px">'+(w.author?escH(w.author)+' · ':'')+new Date(w.created_at).toLocaleString('ar-EG')+'</div></div>'+
         '<div style="display:flex;flex-direction:column;gap:4px">'+
           '<button class="small ghost" onclick="moveWall('+w.id+',\'up\')" '+(i===0?'disabled':'')+'>▲</button>'+
