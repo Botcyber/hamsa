@@ -2853,6 +2853,12 @@ class SupabaseAPI {
     const d = await this._req('/rest/v1/rpc/social_do', { method: 'POST', body: { p_username: username, p_action: action } });
     return d || {};
   }
+  async broadcastLatest(){
+    try { return await this._req('/rest/v1/rpc/broadcast_latest', { method: 'POST', body: {} }); } catch(e){ return null; }
+  }
+  async broadcastAck(id){
+    try { await this._req('/rest/v1/rpc/broadcast_ack', { method: 'POST', body: { p_id: id } }); return true; } catch(e){ return false; }
+  }
   async emailRegistered(email){
     // بيرجع true/false، ولو الفحص نفسه فشل بيرجع null عشان منمنعش حد حقيقي
     try {
@@ -7312,6 +7318,10 @@ const A = {
   },
 
   codeDone(){ const h = S.afterCode || '#/'; S.afterCode = null; A.go(h); },
+  async bcastDone(id){
+    const el = document.getElementById('bcastBox'); if (el) el.remove();
+    try { await api.broadcastAck(id); } catch(e){}
+  },
   editProfile(){
     const old = document.getElementById('editprof'); if (old) old.remove();
     const me = S.me || {};
@@ -7536,10 +7546,40 @@ async function boot(){
   });
   if (!location.hash) location.hash = '#/';
   await render();
+  setTimeout(checkBroadcast, 800);
 }
 Object.assign(A, (window.COUPLES && window.COUPLES.actions) || {});
 window.HAMSA_API = api;
 window.toast = toast;
+/* ---------- رسالة من النظام ---------- */
+function bcastBox(b){
+  const old = document.getElementById('bcastBox'); if (old) old.remove();
+  const box = document.createElement('div');
+  box.id = 'bcastBox'; box.className = 'achv-back';
+  box.innerHTML = '<div class="achv-card" style="text-align:right;max-height:86vh;display:flex;flex-direction:column">' +
+    '<div class="row" style="border:0;padding:0;align-items:flex-start"><div class="grow">' +
+      '<h3 style="margin:0 0 4px">' + esc(b.subject || 'رسالة من همسة') + '</h3>' +
+      '<div class="sub">' + timeAgo(b.created_at) + '</div></div>' +
+      '<span style="font-size:22px">📣</span></div>' +
+    '<div style="overflow:auto;flex:1;min-height:0;margin:14px 0;font-size:15px;line-height:1.9;white-space:pre-wrap;word-break:break-word">' + esc(b.body || '') + '</div>' +
+    '<button class="btn" onclick="A.bcastDone(' + Number(b.id) + ')">تمام</button></div>';
+  document.body.appendChild(box);
+}
+async function checkBroadcast(){
+  if (!S.me || S.banned) return;
+  if (S._bcastBusy) return;
+  if (document.getElementById('bcastBox')) return;
+  S._bcastBusy = true;
+  try {
+    const b = await api.broadcastLatest();
+    if (b && b.id && !document.getElementById('bcastBox')) bcastBox(b);
+  } catch(e){}
+  S._bcastBusy = false;
+}
+setInterval(function(){ if (document.visibilityState === 'visible') checkBroadcast(); }, 60000);
+document.addEventListener('visibilitychange', function(){ if (document.visibilityState === 'visible') checkBroadcast(); });
+window.addEventListener('focus', function(){ checkBroadcast(); });
+
 /* ---------- السحب لتحت: تحديث شامل للتطبيق من أي صفحة ---------- */
 function fullRefresh(){
   // بنحمّل التطبيق من جديد من السيرفر (مش من الكاش) وبنفضل في نفس الصفحة
@@ -7609,6 +7649,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxziflsh';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxziqrxx';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
 </body>
 </html>
