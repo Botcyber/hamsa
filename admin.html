@@ -594,6 +594,13 @@ function loadStreakAdmin(){
     '<p class="muted">من غير اسم مستخدم = اللبسة تظهر لكل الحسابات. لو كتبت اسم مستخدم، تبقى لحسابه لوحده. أي لبسة بتتلبس لازم الطرف التاني يوافق عليها في الشات.</p>'+
     '<label>اسم اللبسة</label><input id="skLabel" placeholder="مثال: طاقية صوف">'+
     '<label>لحساب معين (اتركه فاضي = الكل)</label><input id="skOwner" dir="ltr" placeholder="username">'+
+    '<label>المكان على الحيوان</label><select id="skSlot">'+
+      '<option value="hat">طاقية / كاب (على الدماغ)</option>'+
+      '<option value="glasses">نظارة (على الوش)</option>'+
+      '<option value="scarf">شال (حوالين الرقبة)</option>'+
+      '<option value="shirt">تيشيرت (على الجسم)</option>'+
+      '<option value="pants">بنطلون (على الرجلين)</option>'+
+    '</select>'+
     '<label>الصورة (PNG أو SVG بخلفية شفافة)</label><input id="skFile" type="file" accept="image/*">'+
     '<div id="skPrev" class="muted" style="margin-top:8px"></div>'+
     '<div class="row" style="margin-top:12px"><button onclick="addStreakCloth()">أضف اللبسة</button></div>'+
@@ -629,7 +636,8 @@ async function addStreakCloth(){
   if(!window._skImage){ out.textContent='اختار صورة الأول'; return; }
   try{
     await rpc('admin_streak_add',{p_token:token,p_label:($('skLabel').value||'').trim(),
-      p_image:window._skImage,p_owner:($('skOwner').value||'').trim()||null});
+      p_image:window._skImage,p_owner:($('skOwner').value||'').trim()||null,
+      p_slot:($('skSlot')&&$('skSlot').value)||'hat'});
     out.textContent='اتضافت ✅';
     $('skLabel').value=''; $('skOwner').value=''; $('skFile').value=''; $('skPrev').textContent=''; window._skImage='';
     loadStreakList();
@@ -645,12 +653,17 @@ async function loadStreakList(){
   box.innerHTML='<div class="muted" style="margin-bottom:6px">'+list.length+' لبسة</div>'+list.map(c=>
     '<div class="user"><img src="'+esc(c.image)+'" style="width:46px;height:46px;object-fit:contain;border-radius:12px;background:#f4f1ff;padding:3px">'+
     '<div class="grow" style="margin-inline-start:10px"><div class="u-name">'+esc(c.label||'بدون اسم')+'</div>'+
-    '<div class="u-sub">'+(c.owner_name?('لـ @'+esc(c.owner_name)):'لكل الحسابات')+' · متلبسة في '+c.worn_by+' ستريك</div></div>'+
-    '<button class="small ghost" onclick="delStreakCloth('+c.id+')">امسح</button></div>').join('');
+    '<div class="u-sub">'+(c.owner_name?('لـ @'+esc(c.owner_name)):'لكل الحسابات')+' · '+(SLOT_AR[c.slot]||c.slot||'')+' · متلبسة في '+c.worn_by+' ستريك</div></div>'+
+    '<div style="display:flex;flex-direction:column;gap:6px">'+
+      (c.owner_name?('<button class="small ghost" onclick="delStreakCloth('+c.id+',\'account\')">امسح من الحساب</button>'):'')+
+      '<button class="small ghost" onclick="delStreakCloth('+c.id+',\'all\')">امسح من الكل</button>'+
+    '</div></div>').join('');
 }
-async function delStreakCloth(id){
-  if(!confirm('تمسح اللبسة دي؟')) return;
-  try{ await rpc('admin_streak_del',{p_token:token,p_id:id}); loadStreakList(); }
+const SLOT_AR={hat:'طاقية/كاب',glasses:'نظارة',scarf:'شال',shirt:'تيشيرت',pants:'بنطلون'};
+async function delStreakCloth(id,scope){
+  const txt = scope==='account' ? 'تمسح اللبسة دي من الحساب ده؟' : 'تمسح اللبسة دي من كل الحسابات؟ (هتتشال من أي ستريك لابسها)';
+  if(!confirm(txt)) return;
+  try{ await rpc('admin_streak_del',{p_token:token,p_id:id,p_scope:scope||'all'}); loadStreakList(); }
   catch(e){ alert(e.message); }
 }
 
