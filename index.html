@@ -1067,6 +1067,31 @@ html[data-mode="dark"] .ss-sec{border-color:rgba(255,255,255,.1)}
 .streak-req{top:44%}
 .btn.danger{background:linear-gradient(135deg,#e11d48,#b91c1c);color:#fff;border:0}
 .streak-kinds{grid-template-columns:repeat(4,1fr)}
+
+/* ---------- عن همسة ---------- */
+.about-hero{text-align:center;padding:8px 4px 2px}
+.about-logo{width:76px;height:76px;border-radius:26px;margin:0 auto 12px;display:grid;place-items:center;font-size:34px;
+  background:linear-gradient(135deg,var(--brand),var(--brand-2));box-shadow:0 14px 30px rgba(108,76,241,.32)}
+.about-hero h1{margin:0;font-size:26px;line-height:1.3}
+.about-tag{color:var(--ink-2);font-size:14px;line-height:1.85;margin:8px auto 0;max-width:300px}
+.about-pills{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.about-sec{margin-top:16px;background:var(--card);border-radius:var(--r-lg);padding:16px 16px 15px;
+  box-shadow:var(--shadow);border:1px solid var(--card-line,rgba(255,255,255,.7))}
+.about-sec-h{display:flex;align-items:center;gap:10px;margin-bottom:11px}
+.about-sec-h h3{margin:0;font-size:16.5px}
+.about-ico{width:34px;height:34px;border-radius:12px;display:grid;place-items:center;font-size:17px;background:var(--brand-soft);flex:none}
+.about-feats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.about-feat{background:#FBFAFF;border:1px solid var(--line);border-radius:14px;padding:10px 11px}
+.about-feat b{display:block;font-size:13.5px;margin-bottom:3px;line-height:1.5}
+.about-feat span{display:block;font-size:12px;color:var(--ink-3);line-height:1.65}
+.about-list{margin:0;padding:0;list-style:none}
+.about-list li{position:relative;padding-inline-start:19px;margin-bottom:9px;font-size:13.5px;line-height:1.85;color:var(--ink-2)}
+.about-list li:last-child{margin-bottom:0}
+.about-list li::before{content:'•';position:absolute;inset-inline-start:4px;top:-1px;color:var(--brand);font-weight:900;font-size:16px}
+.about-list b{color:var(--ink);font-weight:800}
+.about-ver-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+.about-ver-row:last-of-type{border-bottom:0}
+.about-ver-row b{font-size:15px;color:var(--brand);letter-spacing:.3px}
 </style>
 </head>
 <body>
@@ -3638,6 +3663,24 @@ window.COUPLES = { viewList, viewNew, viewOwner, viewJoin, actions, questions: Q
 const CFG = window.HAMSA_CONFIG || {};
 const APP = { name: CFG.appName || 'همسة', nameLatin: 'Hamsa', version: '1.2.0',
   tagline: 'رسايل من غير اسم، واختبار يقولك مين بيعرفك بجد.' };
+/* النسخة بتتقرا من ملف التحديث نفسه (app-update.json) — مصدر واحد، ومفيش رقم مكتوب بالإيد */
+function verFromApk(u){ const m = String(u || '').match(/(\d+\.\d+\.\d+)/); return m ? m[1] : ''; }
+(function syncVersion(){
+  if (!location.protocol.startsWith('http')) return;
+  fetch('app-update.json?_=' + Date.now(), { cache: 'no-store' })
+    .then(function(r){ return r.ok ? r.json() : null; })
+    .then(function(d){
+      const a = (d && d.android) || {};
+      const v = a.version || verFromApk(a.apkUrl);
+      const code = parseInt(a.versionCode || a.minVersionCode || 0, 10) || 0;
+      if (!v && !code) return;
+      if (v) APP.version = v;
+      if (code) APP.versionCode = code;
+      if (a.apkUrl) APP.apkUrl = a.apkUrl;
+      if (location.hash.indexOf('/about') >= 0) render();
+    })
+    .catch(function(){});
+})();
 const DEMO = !CFG.supabaseUrl;
 const api = DEMO ? new window.LocalAPI() : new window.SupabaseAPI(CFG);
 const QS = window.HAMSA_QUESTIONS || [];
@@ -5913,12 +5956,78 @@ async function viewRank(kind){
     '</div>';
 }
 
+function aboutSec(ico, title, body){
+  return '<div class="about-sec"><div class="about-sec-h"><span class="about-ico">' + ico + '</span><h3>' + title + '</h3></div>' + body + '</div>';
+}
+function aboutList(items){
+  return '<ul class="about-list">' + items.map(function(t){ return '<li>' + t + '</li>'; }).join('') + '</ul>';
+}
 function viewAbout(){
+  const feats = [
+    ['💌', 'صارحني', 'صفحة باسمك تستقبل رسايل من غير اسم.'],
+    ['🧠', 'اختبار الصداقة', 'أسئلة عنك، وصاحبك يجاوب ويطلع النتيجة.'],
+    ['💞', 'المرتبطين', 'اختبار ليكم انتو الاتنين، ونتيجة توضّح اتفاقكم.'],
+    ['🔥', 'الستريك', 'عداد أيام بيكبر معاكم، ومستويات وملابس للأشكال.'],
+    ['💬', 'الشات والمجموعات', 'كلام عادي ومجموعات، مع إشعارات أول بأول.'],
+    ['🏆', 'الترتيب', 'نقاط ومستويات وترتيب بين الناس.'],
+  ].map(function(f){ return '<div class="about-feat"><b>' + f[0] + ' ' + f[1] + '</b><span>' + f[2] + '</span></div>'; }).join('');
+
+  const canDo = aboutList([
+    'تعمل صفحة <b>صارحني</b> باسمك، وتشاركها بلينك واحد مع أي حد.',
+    'تستقبل رسايل من غير اسم، وتقراها لوحدك — محدش تاني بيشوفها.',
+    'ترد على أي رسالة، وتعمل <b>اختبار</b> وتشوف نتيجتك انت كمان.',
+    'تدعي شريكك على <b>المرتبطين</b> وتطلعوا نتيجة واحدة ليكم انتو الاتنين.',
+    'تجمّعوا <b>ستريك</b> يومي، تفتحوا مستويات، وتلبسوا الشكل بتاعكم ملابس.',
+    'تكسب نقاط وتطلع في <b>الترتيب</b>، وتفعّل الإشعارات عشان متفوّتش حاجة.',
+  ]);
+
+  const respect = aboutList([
+    '<b>الرسالة من غير اسم، بس مش من غير مسؤولية.</b> اللي بيتبعت لازم يبقى كلام محترم.',
+    'ممنوع السب والقذف والتنمر والتهديد، وأي كلام بيجرح حد أو بيهدد سلامته.',
+    'ممنوع تنشر رقم حد أو صورته أو أي حاجة خاصة بيه من غير إذنه.',
+    'لو وصلك كلام مسيء، <b>بلّغ</b> عنه أو <b>احظر</b> المرسل — والرسالة مش هتوصلك تاني.',
+    'اللي بيتجاوز القواعد حسابه بيتوقف، ولو التجاوز واضح من غير إنذار.',
+  ]);
+
+  const rules = aboutList([
+    '<b>حساب واحد لكل شخص</b>، وباسمك انت — ممنوع انتحال شخصية حد أو شركة.',
+    'ممنوع المحتوى الجنسي أو العنيف أو اللي يخالف القانون في بلدك.',
+    'ممنوع استخدام همسة للتنمر أو المضايقة أو مطاردة حد.',
+    'ممنوع محاولة اختراق التطبيق، أو سحب بيانات الناس بطرق آلية، أو إساءة استخدامه.',
+    'ممنوع السبام والرسايل الدعائية والروابط المضللة.',
+    'إحنا بنشيل أي محتوى مخالف، وبنوقف الحساب اللي بيتكرر منه التجاوز.',
+    'أي شكوى أو استفسار: كلّم <b>«مساعد همسة»</b> من جوه التطبيق.',
+  ]);
+
+  const privacy = aboutList([
+    'الرسالة بتوصل <b>من غير اسم</b>، وصاحب الصفحة بس اللي يقدر يقراها.',
+    'إيميلك وبيانات حسابك مش بتظهر لأي حد تاني جوه التطبيق.',
+    'التبليغ والحظر بيشتغلوا على المرسل، عشان الرسالة المسيئة متوصلش تاني.',
+    'الرسايل والنتايج بتتحفظ على السيرفر عشان التطبيق يشتغل، ومش بنبيع بيانات حد.',
+    'تقدر تمسح أي رسالة، وتحظر المرسل، وتتحكم في اللي بيظهر من قوايمك.',
+  ]);
+
+  const ver = esc(APP.version || '');
+  const verCard =
+    '<div class="about-sec about-ver">' +
+      '<div class="about-ver-row"><span>النسخة الحالية</span><b dir="ltr">' + ver + (DEMO ? ' · demo' : '') + '</b></div>' +
+      (APP.versionCode ? '<div class="about-ver-row"><span>رقم البناء</span><b dir="ltr">' + APP.versionCode + '</b></div>' : '') +
+      '<p class="muted" style="margin:10px 0 0">الرقم ده بيتقرا من ملف التحديث بتاع التطبيق، فأول ما تنزل نسخة جديدة بيتغيّر لوحده من غير ما حد يكتبه.</p>' +
+    '</div>';
+
   return '<div class="screen">' + topbar('<button class="icon-btn" onclick="A.go(\'#/me\')">✕</button>') +
-    '<h1 style="font-size:24px">عن ' + esc(APP.name) + '</h1>' +
-    '<p>' + esc(APP.tagline) + '</p>' +
-    '<div class="card"><h3>الخصوصية</h3><p class="muted">الرسايل بتوصل من غير اسم، وصاحب الصفحة بس اللي يقدر يقراها. مفيش رسايل بتظهر لأي حد تاني.</p></div>' +
-    '<div class="card"><h3>النسخة</h3><p class="muted">' + APP.version + (DEMO ? ' — نسخة تجريبية محلية' : '') + '</p></div>' +
+    '<div class="about-hero">' +
+      '<div class="about-logo">💜</div>' +
+      '<h1>عن ' + esc(APP.name) + '</h1>' +
+      '<p class="about-tag">' + esc(APP.tagline) + '</p>' +
+      '<div class="about-pills"><span class="pill">النسخة ' + ver + '</span><span class="pill gray">مجاني بالكامل</span></div>' +
+    '</div>' +
+    aboutSec('🧩', 'إيه اللي جوه ' + esc(APP.name), '<div class="about-feats">' + feats + '</div>') +
+    aboutSec('✨', 'إيه اللي تقدر تعمله', canDo) +
+    aboutSec('🤝', 'الاحترام بين الناس', respect) +
+    aboutSec('📜', 'القوانين اللي بتحكم الاستخدام', rules) +
+    aboutSec('🔒', 'الخصوصية', privacy) +
+    verCard +
     '</div>';
 }
 
@@ -8091,6 +8200,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxzkiet7';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxzky031';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
 </body>
 </html>
