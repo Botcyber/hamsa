@@ -4982,12 +4982,78 @@ async function viewList(username, kind){
 }
 
 /* ---------- public profile ---------- */
+function sendFormCard(p){
+  const maxLen = TIER_MAX[tierOf(p)] || 500;
+  return '<div class="card"><h3>ابعت رسالة لـ' + esc(p.display_name) + '</h3>' +
+    '<p class="muted" style="margin-bottom:14px">مش هيشوف اسمك، فاكتب اللي في نفسك بصراحة. خليها حلوة.</p>' +
+    '<form onsubmit="return A.send(event,\'' + esc(p.id) + '\',\'' + esc(p.username) + '\')">' +
+    '<textarea class="input" name="body" maxlength="' + maxLen + '" placeholder="اكتب هنا…" oninput="A.count(this)">' + esc((readDraft() && readDraft().u === p.username) ? readDraft().b : '') + '</textarea>' +
+    '<div class="emoji-row">' + ['😍','😂','🥺','💜','🔥','👏','🙏','😅','😭','✨','💔','🤍'].map(e => '<button type="button" class="em" onclick="A.emoji(\'' + e + '\')">' + e + '</button>').join('') + '</div>' +
+    '<div id="imgPrev">' + (S.imgData ? '<div class="preview"><img src="' + esc(S.imgData) + '"><button type="button" class="x" onclick="A.clearImg()">✕</button></div>' : '') + '</div>' +
+    '<div class="send-row"><label class="attach">📷 صورة<input type="file" accept="image/*" onchange="A.pickImg(event)" hidden></label>' +
+    '<span class="hint" id="counter">' + maxLen + ' حرف كحد أقصى</span></div>' +
+    '<label class="check"><input type="checkbox" name="pub"> اوافق تظهر رسالتي في حائط همسة من غير اسمي</label>' +
+    '<button class="btn" style="margin-top:12px" type="submit">ابعت من غير اسم</button></form></div>';
+}
+
+/* صفحة حساب حد تاني للي داخل بحسابه: تفاصيل كاملة زي الأول */
+function viewProfileOther(p, sent, soc, pwall, info){
+  const brand = topbar('<button class="icon-btn" onclick="if(history.length>1){history.back()}else{A.go(\'#/\')}">‹</button>');
+  const rel = (soc && soc.relation) || null;
+  const wallCard = (pwall && pwall.length)
+    ? '<div class="card"><h3>كلام وصله ونشره</h3>' +
+      pwall.map(m => '<div class="msg" style="margin-top:10px">' +
+        (m.image_url ? '<img src="' + esc(m.image_url) + '" style="width:100%;border-radius:12px;margin-bottom:8px">' : '') +
+        '<div class="msg-body">' + esc(m.body) + '</div>' +
+        '<div class="muted" style="font-size:11px;margin-top:6px">' + esc(timeAgo(m.created_at)) + '</div></div>').join('') +
+      '</div>'
+    : '';
+  const sentCard = '<div class="card sent-card">' +
+    '<div class="sent-check">' + IC.check + '</div>' +
+    '<h2>رسالتك وصلت</h2>' +
+    '<p class="sent-line">وصلت لـ <b>' + esc(p.display_name) + '</b> من غير اسم.</p>' +
+    '<div class="sent-note">محدش هيعرف إنك اللي بعتها، ومش هتوصلك أي إشعار.</div>' +
+    '<button class="btn" onclick="A.sentAgain()">ابعت رسالة تانية</button></div>';
+  return '<div class="screen">' + brand +
+    '<div class="card tint center" style="padding:26px 18px">' +
+      '<div style="display:flex;justify-content:center;margin-bottom:16px"><div class="av-wrap' + photoFrameClass(p) + '">' + avHtml(p.display_name, p.avatar_url, 'avatar lg') + photoFrameSvg(p) + '</div></div>' +
+      '<h2 class="name-frame' + nameFrameClass(p) + '" style="margin-bottom:2px">' + esc(p.display_name) + vBadge(p) + '</h2>' +
+      (titleChip(p) ? '<div style="margin-top:6px">' + titleChip(p) + '</div>' : '') +
+      '<div class="muted"><span dir="ltr" class="uname' + userColorClass(p) + '">@' + esc(p.username) + '</span></div>' +
+      (p.bio ? '<p style="margin-top:12px">' + esc(p.bio) + '</p>' : '') +
+    '</div>' +
+    '<div class="card"><h3>عن ' + esc(p.display_name) + '</h3>' +
+      '<div class="stats" style="margin-top:8px">' +
+        (info && info.created_at ? '<div class="stat"><b style="font-size:15px">' + esc(monthYear(info.created_at)) + '</b><span>معانا من</span></div>' : '') +
+        (soc ? '<div class="stat"><b>' + (soc.friends || 0) + '</b><span>أصدقاء</span></div>' +
+          '<div class="stat"><b>' + (soc.followers || 0) + '</b><span>متابعين</span></div>' +
+          '<div class="stat"><b>' + (soc.following || 0) + '</b><span>بيتابع</span></div>' : '') +
+      '</div>' +
+      (soc
+        ? '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px">' + socialButtons(p, rel, soc.is_following) +
+          '<button class="btn small ghost" onclick="A.chatWith(\'' + esc(p.username) + '\')">شات</button></div>' +
+          (soc.can_see_lists === false ? '<p class="muted" style="margin-top:8px;font-size:12px">القوائم مخفية صاحب الصفحة.</p>' : '')
+        : '') +
+    '</div>' +
+    (sent ? sentCard : sendFormCard(p)) +
+    wallCard +
+    '<div class="card" style="text-align:center"><h3>للاقتراحات والشكاوي</h3>' +
+    '<p class="muted" style="margin-bottom:10px;font-size:13px">عندك شكوى أو اقتراح لهمسة؟ ابعتهولنا هنا.</p>' +
+    '<button class="btn soft" onclick="A.feedbackOpen(\'' + esc(p.username) + '\')">للاقتراحات والشكاوي</button></div>' +
+    '</div>';
+}
+
 async function viewPublic(username){
   const p = await api.getProfile(username);
   const isMine = !!(p && S.me && S.me.id === p.id);
   let info = null, soc = null, pwall = [];
   if (p && !isMine) { await api.trackView(p.username, device()); try { await api.visitProfile(p.username); } catch(e){} }
   if (p && isMine) {
+    try { info = await api.profileInfo(p.username); } catch(e){ info = null; }
+    try { soc = await api.socialInfo(p.username); } catch(e){ soc = null; }
+    try { pwall = await api.profileWall(p.username); } catch(e){ pwall = []; }
+  }
+  if (p && !isMine && S.me) {
     try { info = await api.profileInfo(p.username); } catch(e){ info = null; }
     try { soc = await api.socialInfo(p.username); } catch(e){ soc = null; }
     try { pwall = await api.profileWall(p.username); } catch(e){ pwall = []; }
@@ -4999,7 +5065,7 @@ async function viewPublic(username){
   const sent = S.publicSent === p.username;
   const themed = themeClass(p);
   S.viewTheme = themed;
-  if (!mine) return viewPublicVisitor(p, sent);
+  if (!mine) return S.me ? viewProfileOther(p, sent, soc, pwall, info) : viewPublicVisitor(p, sent);
   const brand = topbar('<button class="icon-btn" onclick="A.go(\'#/inbox\')">' + IC.chat + '</button>');
   return '<div class="screen">' + brand +
     '<div class="card tint center" style="padding:26px 18px">' +
@@ -5059,16 +5125,7 @@ async function viewPublic(username){
         ((S.warn || []).filter(w => !w.seen).length ? '<div class="card" style="border-color:#F1C9C9;background:#FFF7F7"><h3 style="color:#B42318;margin-bottom:6px">إنذار</h3>' +
           '<p class="muted" style="margin:0 0 10px;font-size:13px;line-height:1.7">وصلتنا رسايل من الجهاز ده فيها كلام مسيء. لو اتكرر، الجهاز ممكن يتوقف عن الإرسال. خليها محترمة.</p>' +
           '<button class="btn small soft" onclick="A.ackWarn(' + (S.warn.filter(w => !w.seen)[0] || {}).id + ')">فهمت</button></div>' : '') +
-        '<div class="card"><h3>ابعت رسالة لـ' + esc(p.display_name) + '</h3>' +
-        '<p class="muted" style="margin-bottom:14px">مش هيشوف اسمك، فاكتب اللي في نفسك بصراحة. خليها حلوة.</p>' +
-        '<form onsubmit="return A.send(event,\'' + esc(p.id) + '\',\'' + esc(p.username) + '\')">' +
-        '<textarea class="input" name="body" maxlength="' + (TIER_MAX[tierOf(p)] || 500) + '" placeholder="اكتب هنا…" oninput="A.count(this)">' + esc((readDraft() && readDraft().u === p.username) ? readDraft().b : '') + '</textarea>' +
-        '<div class="emoji-row">' + ['😍','😂','🥺','💜','🔥','👏','🙏','😅','😭','✨','💔','🤍'].map(e => '<button type="button" class="em" onclick="A.emoji(\'' + e + '\')">' + e + '</button>').join('') + '</div>' +
-        '<div id="imgPrev">' + (S.imgData ? '<div class="preview"><img src="' + esc(S.imgData) + '"><button type="button" class="x" onclick="A.clearImg()">✕</button></div>' : '') + '</div>' +
-        '<div class="send-row"><label class="attach">📷 صورة<input type="file" accept="image/*" onchange="A.pickImg(event)" hidden></label>' +
-        '<span class="hint" id="counter">' + (TIER_MAX[tierOf(p)] || 500) + ' حرف كحد أقصى</span></div>' +
-        '<label class="check"><input type="checkbox" name="pub"> اوافق تظهر رسالتي في حائط همسة من غير اسمي</label>' +
-        '<button class="btn" style="margin-top:12px" type="submit">ابعت من غير اسم</button></form></div>' +
+        sendFormCard(p) +
         (S.me ? '' : '<p class="center muted" style="margin-top:16px">عايز رسايل انت كمان؟ <a href="#/join" style="color:var(--brand);font-weight:700">اعمل صفحتك</a></p>'))) +
     '</div>';
 }
@@ -7181,6 +7238,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxzcyrde';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxzfe08d';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
 </body>
 </html>
