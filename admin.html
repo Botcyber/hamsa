@@ -101,6 +101,8 @@ button.x{background:#FDECEF;color:var(--bad);padding:4px 9px;border-radius:9px;f
     <div id="t-titles" class="hidden"></div>
     <div id="t-bans" class="hidden"></div>
     <div id="t-groups" class="hidden"></div>
+    <div id="t-broadcast" class="hidden"></div>
+    <div id="t-update" class="hidden"></div>
   </div>
 </div>
 
@@ -112,6 +114,8 @@ button.x{background:#FDECEF;color:var(--bad);padding:4px 9px;border-radius:9px;f
   <button data-t="titles" onclick="tab('titles')"><span class="ic">🏅</span>ألقاب</button>
   <button data-t="bans" onclick="tab('bans')"><span class="ic">🚫</span>حظر</button>
   <button data-t="groups" onclick="tab('groups')"><span class="ic">👥</span>مجموعات</button>
+  <button data-t="broadcast" onclick="tab('broadcast')"><span class="ic">📣</span>رسالة</button>
+  <button data-t="update" onclick="tab('update')"><span class="ic">⬆️</span>تحديث</button>
 </div>
 
 <script>
@@ -168,7 +172,7 @@ async function doLogin(){
 function logout(){ token=''; localStorage.removeItem(KEY); show('login'); }
 
 function tab(t){
-  ['overview','reports','users','frames','titles','bans','groups'].forEach(k=>$('t-'+k).classList.toggle('hidden',k!==t));
+  ['overview','reports','users','frames','titles','bans','groups','broadcast','update'].forEach(k=>$('t-'+k).classList.toggle('hidden',k!==t));
   document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
   if(t==='overview') loadOverview();
   if(t==='reports') loadReports();
@@ -177,6 +181,8 @@ function tab(t){
   if(t==='titles') loadTitles();
   if(t==='bans') loadBans();
   if(t==='groups') loadGroups();
+  if(t==='broadcast') loadBroadcast();
+  if(t==='update') loadAppUpdate();
 }
 async function loadAll(){
   const s=await rpc('admin_stats',{p_token:token});
@@ -505,6 +511,68 @@ async function loadGroups(){
       '</div></div>';
   }).join('');
 }
+/* ---------- رسالة من النظام ---------- */
+function loadBroadcast(){
+  $('t-broadcast').innerHTML='<div class="card"><h2>رسالة من النظام</h2>'+
+    '<p class="muted">بتظهر لكل المستخدمين مرة واحدة. الأحدث بس هو اللي بيظهر لو بعت أكتر من واحدة وهو مش موجود.</p>'+
+    '<label>الموضوع</label><input id="bcSubj" placeholder="مثال: تم إضافة كذا">'+
+    '<label>نص الرسالة</label><textarea id="bcBody" rows="4" placeholder="اكتب الرسالة…"></textarea>'+
+    '<div class="row" style="margin-top:12px"><button onclick="sendBroadcast()">إرسال لكل المستخدمين</button></div>'+
+    '<div id="bcMsg" class="muted" style="margin-top:8px"></div></div>'+
+    '<div class="card"><h2>آخر الرسايل</h2><div id="bcList" class="muted">بيتحمّل…</div></div>';
+  loadBroadcastList();
+}
+async function loadBroadcastList(){
+  const box=$('bcList'); if(!box) return;
+  try{
+    const rows=await rpc('admin_broadcast_list',{p_token:token})||[];
+    box.innerHTML = rows.length ? rows.map(b=>
+      '<div class="user"><div class="grow"><div class="u-name">'+esc(b.subject)+'</div>'+
+      '<div class="muted" style="white-space:pre-wrap">'+esc((b.body||'').slice(0,160))+'</div>'+
+      '<div class="u-sub">'+relTime(b.created_at)+' · #'+b.id+'</div></div></div>').join('')
+      : '<p class="muted">مفيش رسايل لسه.</p>';
+  }catch(e){ box.textContent='مش عارفين نحمّل: '+e.message; }
+}
+async function sendBroadcast(){
+  const subj=($('bcSubj').value||'').trim(), body=($('bcBody').value||'').trim();
+  const out=$('bcMsg');
+  if(!subj||!body){ out.textContent='اكتب الموضوع والنص'; return; }
+  if(!confirm('تبعت الرسالة دي لكل المستخدمين دلوقتي؟')) return;
+  try{
+    await rpc('admin_broadcast_send',{p_token:token,p_subject:subj,p_body:body});
+    $('bcSubj').value=''; $('bcBody').value='';
+    out.textContent='اتبعتت ✅ هتظهر لكل مستخدم مرة واحدة.';
+    loadBroadcastList();
+  }catch(e){ out.textContent=e.message; }
+}
+
+/* ---------- تحديث التطبيق ---------- */
+async function loadAppUpdate(){
+  $('t-update').innerHTML='<div class="card"><h2>تحديث التطبيق</h2>'+
+    '<p class="muted">مقفول افتراضيًا. مفيش إنذار ولا إجبار غير لما تشغّله من هنا بنفسك.</p>'+
+    '<label style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="auEnabled" style="width:auto"> تحديث إجباري شغّال</label>'+
+    '<label>رقم النسخة المطلوبة</label><input id="auVersion" dir="ltr" placeholder="1.9.5">'+
+    '<label>نص الرسالة</label><input id="auMsg" placeholder="فيه تحديث جديد، حدّث التطبيق عشان تكمّل">'+
+    '<label>لينك ملف الـ APK</label><input id="auUrl" dir="ltr" placeholder="/app/hamsa-1.9.5.apk">'+
+    '<div class="row" style="margin-top:12px"><button onclick="saveAppUpdate()">حفظ</button></div>'+
+    '<div id="auMsgOut" class="muted" style="margin-top:8px"></div></div>';
+  try{
+    const r=await rpc('admin_app_update_get',{p_token:token});
+    $('auEnabled').checked=!!r.enabled;
+    $('auVersion').value=r.version||'';
+    $('auMsg').value=r.message||'';
+    $('auUrl').value=r.apk_url||'/app/hamsa-1.9.5.apk';
+  }catch(e){ $('auMsgOut').textContent=e.message; }
+}
+async function saveAppUpdate(){
+  const out=$('auMsgOut');
+  try{
+    await rpc('admin_app_update_set',{p_token:token,p_enabled:$('auEnabled').checked,
+      p_version:$('auVersion').value.trim(),p_message:$('auMsg').value.trim(),p_apk_url:$('auUrl').value.trim()});
+    out.textContent='اتحفظ ✅';
+  }catch(e){ out.textContent=e.message; }
+}
+
 async function verifyGroup(id,on){
   try{
     await rpc('admin_group_verify',{p_token:token,p_group:id,p_verified:!!on});
