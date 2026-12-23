@@ -2632,7 +2632,8 @@ class SupabaseAPI {
     const taken = await this._req('/rest/v1/profiles?username=eq.' + encodeURIComponent(username) + '&select=id', { auth: false });
     if (taken && taken.length) throw new Error('الاسم ده محجوز، جرّب غيره');
     const real = String(email || '').trim().toLowerCase();
-    if (real && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(real)) throw new Error('الإيميل مش صح');
+    if (!real) throw new Error('لازم تكتب إيميل عشان تعمل حساب');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(real)) throw new Error('الإيميل مش صح');
     if (real) {
       const used = await this._req('/rest/v1/profiles?contact_email=eq.' + encodeURIComponent(real) + '&select=id', { auth: false });
       if (used && used.length) throw new Error('الإيميل ده عليه حساب بالفعل');
@@ -2840,6 +2841,13 @@ class SupabaseAPI {
   async socialDo(username, action){
     const d = await this._req('/rest/v1/rpc/social_do', { method: 'POST', body: { p_username: username, p_action: action } });
     return d || {};
+  }
+  async emailRegistered(email){
+    // بيرجع true/false، ولو الفحص نفسه فشل بيرجع null عشان منمنعش حد حقيقي
+    try {
+      const d = await this._req('/rest/v1/rpc/email_registered', { method: 'POST', auth: false, body: { p_email: String(email || '').trim() } });
+      return d === true;
+    } catch(e){ return null; }
   }
   async recoverEmail(email){
     await this._req('/auth/v1/recover', { method: 'POST', auth: false, raw: true, body: { email: String(email || '').trim() } });
@@ -4143,7 +4151,7 @@ function viewReset(){
   if (st.step === 'code') {
     return '<div class="screen">' + head +
       '<h1 style="font-size:24px">حط الكود</h1>' +
-      '<p class="muted">لو الإيميل <b dir="ltr">' + esc(st.email) + '</b> على حساب في همسة، يبقى وصلك كود من ٦ أرقام من <b dir="ltr">hamsaappteams@gmail.com</b>. لو مش لاقيه في الإنبوكس، بص في مجلد السبام وعلّم على الرسالة «مش سبام» عشان المرة الجاية توصلك عادي.</p>' +
+      '<p class="muted">بعتنا كود من ٦ أرقام على <b dir="ltr">' + esc(st.email) + '</b> من <b dir="ltr">hamsaappteams@gmail.com</b>. لو مش لاقيه في الإنبوكس، بص في مجلد السبام وعلّم على الرسالة «مش سبام» عشان المرة الجاية توصلك عادي.</p>' +
       (S.authErr ? '<div class="err">' + esc(S.authErr) + '</div>' : '') +
       '<form class="card" onsubmit="return A.resetFinish(event)">' +
         '<div class="field"><label>الكود</label><input class="input" name="code" inputmode="numeric" autocomplete="one-time-code" dir="ltr" maxlength="8" placeholder="123456"></div>' +
@@ -4166,7 +4174,7 @@ function viewReset(){
     '<p class="center muted" style="margin-top:10px;font-size:12px">الرسالة بتيجي من <b dir="ltr">hamsaappteams@gmail.com</b>. لو مالقيتها في الإنبوكس، بص في مجلد السبام.</p>' +
     '<div class="card flat" style="margin-top:12px"><div class="row" onclick="A.go(\'#/recover\')" style="cursor:pointer"><div class="grow">' +
       '<div class="title">مش معايا إيميل على حسابي</div><div class="sub">استرجع بكود الاستعادة HMSA</div></div><div style="color:var(--ink-3)">‹</div></div></div>' +
-    '<p class="center muted" style="margin-top:12px;font-size:12px">الإيميل اختياري في همسة — اللي مسجّلش إيميل بيستخدم كود الاستعادة.</p>' +
+    '<p class="center muted" style="margin-top:12px;font-size:12px">الحسابات القديمة اللي من غير إيميل بتستخدم كود الاستعادة HMSA.</p>' +
     '</div>';
 }
 
@@ -4175,13 +4183,13 @@ function viewAuth(mode){
   const join = mode === 'join';
   return '<div class="screen">' + topbar('<button class="icon-btn" onclick="A.go(\'#/\')">✕</button>') +
     '<h1>' + (join ? 'اعمل حسابك' : 'أهلًا بيك تاني') + '</h1>' +
-    '<p class="muted">' + (join ? 'اسم مستخدم وكلمة سر وخلاص. الإيميل اختياري — لو كتبته تسترجع كلمة السر بكود على الإيميل، ولو من غير إيميل عندك كود استعادة.' : 'دخل باسم المستخدم أو الإيميل، وبعدها كلمة السر.') + '</p>' +
+    '<p class="muted">' + (join ? 'اسم مستخدم وكلمة سر وإيميل. الإيميل مش بيظهر لأي حد، وبيه تسترجع كلمة السر لو نسيتها.' : 'دخل باسم المستخدم أو الإيميل، وبعدها كلمة السر.') + '</p>' +
     (S.authErr ? '<div class="err">' + esc(S.authErr) + '</div>' : '') +
     '<form class="card" onsubmit="return A.auth(event,\'' + mode + '\')">' +
       '<div class="field"><label>' + (join ? 'اسم المستخدم' : 'اسم المستخدم أو الإيميل') + '</label><input class="input" name="username" autocapitalize="none" autocorrect="off" placeholder="' + (join ? 'مثال: sheko' : 'sheko أو you@mail.com') + '" value="' + esc(S.lastUser || '') + '"' + (join ? ' oninput="A.unCheck(this)"' : '') + '>' +
         (join ? '<div class="sub" id="unStat" style="font-size:12px;margin-top:4px;color:var(--ink-3)">حروف إنجليزي وأرقام بس، من ٣ لـ ٢٠ حرف.</div><div id="unSug" class="chip-list" style="margin-top:6px"></div>' : '') + '</div>' +
       (join ? '<div class="field"><label>اسمك اللي هيظهر</label><input class="input" name="display" placeholder="مثال: شيكو" maxlength="40"></div>' : '') +
-      (join ? '<div class="field"><label>إيميلك (اختياري)</label><input class="input" type="email" name="email" placeholder="you@mail.com" dir="ltr" autocapitalize="none" autocorrect="off"><div class="sub" style="font-size:12px;color:var(--ink-3);margin-top:4px">مش بيظهر لأي حد. لو كتبته هتقدر تسترجع كلمة السر بكود يوصلك على الإيميل.</div></div>' : '') +
+      (join ? '<div class="field"><label>إيميلك</label><input class="input" type="email" name="email" required placeholder="you@mail.com" dir="ltr" autocapitalize="none" autocorrect="off"><div class="sub" style="font-size:12px;color:var(--ink-3);margin-top:4px">مش بيظهر لأي حد. عليه هتسترجع كلمة السر لو نسيتها، فاكتبه صح.</div></div>' : '') +
       '<div class="field"><label>كلمة السر</label><input class="input" type="password" name="password" placeholder="6 حروف على الأقل"></div>' +
       '<button class="btn" type="submit">' + (join ? 'يلا نبدأ' : 'دخول') + '</button>' +
     '</form>' +
@@ -5805,6 +5813,9 @@ const A = {
       const un = String(f.username.value || '');
       if (/[^a-z0-9_]/i.test(un)) { S.authErr = 'اليوزر بالإنجليزي بس'; render(); return false; }
       if (un.length < 3) { S.authErr = 'اليوزر ٣ حروف على الأقل'; render(); return false; }
+      const em0 = String((f.email && f.email.value) || '').trim();
+      if (!em0) { S.authErr = 'لازم تكتب إيميل عشان تعمل حساب'; render(); return false; }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em0)) { S.authErr = 'الإيميل مش صح'; render(); return false; }
     }
     const btn = f.querySelector('button[type=submit]'); btn.disabled = true; btn.textContent = 'لحظة…';
     try {
@@ -6119,10 +6130,17 @@ const A = {
     S.reset = { step: 'email', email: email };
     render();
     try {
+      const exists = await api.emailRegistered(email);
+      if (exists === false) {
+        S.authErr = 'هذا الإيميل غير مسجل لدينا';
+        S.reset = { step: 'email', email: email };
+        render();
+        return false;
+      }
       await api.recoverEmail(email);
       S.reset = { step: 'code', email: email };
       S.authErr = '';
-      toast('لو الإيميل ده على حساب، الكود في السكة');
+      toast('بعتنا الكود على إيميلك');
       render();
     } catch(e){
       S.authErr = e.message || 'مش عارفين نبعت الكود دلوقتي';
@@ -7490,6 +7508,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxzhb57b';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxzhfhd4';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
 </body>
 </html>
