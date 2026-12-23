@@ -1099,6 +1099,16 @@ html[data-mode="dark"] .ss-sec{border-color:rgba(255,255,255,.1)}
 /* حائط همسة: الاسم فوق والكلام تحته */
 .wall-name{font-weight:900;font-size:14.5px;color:var(--brand);margin-bottom:6px}
 .wall-meta{font-size:12px;color:var(--ink-3);margin-top:8px}
+
+/* ---------- دعوة قناة واتساب ---------- */
+.wa-ovl{position:fixed;inset:0;z-index:90000;background:rgba(10,7,24,.78);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:22px}
+.wa-card{width:100%;max-width:340px;background:var(--card);border-radius:22px;padding:22px 18px 16px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.45);animation:waIn .22s ease-out}
+@keyframes waIn{from{transform:translateY(12px) scale(.97);opacity:0}to{transform:none;opacity:1}}
+.wa-ico{font-size:34px;line-height:1;margin-bottom:8px}
+.wa-title{font-size:18px;font-weight:800;margin-bottom:6px;color:var(--ink)}
+.wa-text{font-size:13.5px;color:var(--ink-2);line-height:1.7;margin-bottom:16px}
+.wa-card .btn{width:100%;display:block;text-decoration:none}
+.wa-card .wa-go{margin-bottom:8px}
 </style>
 </head>
 <body>
@@ -2831,6 +2841,8 @@ class SupabaseAPI {
   async pinList(){ try { return (await this._req('/rest/v1/rpc/pin_list', { method: 'POST', body: {} })) || []; } catch(e){ return []; } }
   async pinSet(kind, target){ return await this._req('/rest/v1/rpc/pin_set', { method: 'POST', body: { p_kind: kind, p_target: target } }); }
   async pinDel(kind, target){ return await this._req('/rest/v1/rpc/pin_del', { method: 'POST', body: { p_kind: kind, p_target: target } }); }
+  async waInvite(){ return await this._req('/rest/v1/rpc/wa_invite', { method: 'POST', body: {} }); }
+  async waInviteDone(){ return await this._req('/rest/v1/rpc/wa_invite_done', { method: 'POST', body: {} }); }
   async setContactEmail(email){ return await this._req('/rest/v1/rpc/set_contact_email', { method: 'POST', body: { p_email: email || '' } }); }
   async setRecovery(code){
     await this._req('/rest/v1/rpc/set_recovery', { method: 'POST', body: { p_code: code } });
@@ -4235,6 +4247,31 @@ async function render(){
   chatPoll(r);
   if (r.name === 'chatThread') setTimeout(function(){ STREAK.load(r.id); }, 60);
   if (S.me) setTimeout(maybeAchievements, 700);
+  if (S.me && !S.waChecked) { S.waChecked = true; setTimeout(checkWaInvite, 600); }
+}
+
+/* ---------- دعوة قناة واتساب ---------- */
+async function checkWaInvite(){
+  try {
+    const d = await api.waInvite();
+    if (!d || !d.ok || !d.enabled || !String(d.url || '').trim() || d.done) return;
+    waInviteShow(d);
+  } catch(e){}
+}
+function waInviteShow(d){
+  if (document.getElementById('waOvl')) return;
+  const wrap = document.createElement('div');
+  wrap.id = 'waOvl';
+  wrap.className = 'wa-ovl';
+  wrap.innerHTML = '<div class="wa-card" role="dialog" aria-modal="true">' +
+      '<div class="wa-ico">💬</div>' +
+      '<div class="wa-title">' + esc(d.title || 'تابعنا على قناتنا على واتساب') + '</div>' +
+      (d.text ? '<div class="wa-text">' + esc(d.text) + '</div>' : '') +
+      '<a class="btn wa-go" href="' + esc(d.url) + '" target="_blank" rel="noopener noreferrer">الذهاب إلى القناة</a>' +
+      '<button class="btn ghost" type="button" onclick="A.waDone()">تم</button>' +
+    '</div>';
+  document.body.appendChild(wrap);
+  document.body.style.overflow = 'hidden';
 }
 
 /* keeps the open thread fresh: asks the server for anything newer than the last id */
@@ -6034,6 +6071,12 @@ function viewAbout(){
 /* ---------- actions ---------- */
 const A = {
   go(h){ if (location.hash === h) render(); else location.hash = h; },
+  async waDone(){
+    const w = document.getElementById('waOvl');
+    if (w) w.remove();
+    document.body.style.overflow = '';
+    try { await api.waInviteDone(); } catch(e){}
+  },
   copy(u){ copyText(u); },
   share(u, t){ shareLink(u, t); },
   sentAgain(){ S.publicSent = null; render(); },
@@ -8193,6 +8236,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxzziatp';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='my02vlj7';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
 </body>
 </html>
