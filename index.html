@@ -726,7 +726,7 @@ body.theme-midnight .cmsg .rx.add{background:#3A4066;border-color:#4A5183;color:
 .ai-head{display:flex;align-items:center;justify-content:space-between;font-size:15px}
 .ai-log{flex:1;min-height:120px;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:2px}
 .ai-msg{max-width:88%;padding:9px 12px;border-radius:14px;font-size:13.5px;line-height:1.65;white-space:pre-line}
-.ai-msg.bot{align-self:flex-end;background:#F1EDFF;color:var(--ink,#1B1533)}
+.ai-msg.bot{align-self:flex-end;background:var(--brand-soft,#F1EDFF);color:var(--ink,#1B1533)}
 .ai-msg.me{align-self:flex-start;background:linear-gradient(135deg,var(--brand),var(--brand-2));color:#fff}
 .ai-acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .ai-chips{display:flex;flex-wrap:wrap;gap:6px;overflow-y:auto;max-height:96px;padding:8px 0 4px;border-top:1px solid rgba(120,100,200,.14);margin-top:2px}
@@ -1109,6 +1109,12 @@ html[data-mode="dark"] .ss-sec{border-color:rgba(255,255,255,.1)}
 .wa-text{font-size:13.5px;color:var(--ink-2);line-height:1.7;margin-bottom:16px}
 .wa-card .btn{width:100%;display:block;text-decoration:none}
 .wa-card .wa-go{margin-bottom:8px}
+
+/* مساعد همسة في الوضع الليلي: الفقاعة والنص لازم يتبدلوا مع بعض */
+:root[data-mode="dark"] .ai-msg.bot{background:#241C4D;color:#EFEAFF}
+:root[data-mode="dark"] .ai-msg.me{color:#fff}
+:root[data-mode="dark"] .ai-chip{background:var(--card-2);border-color:var(--line);color:var(--ink)}
+:root[data-mode="dark"] .ai-chips{border-top-color:var(--line)}
 </style>
 </head>
 <body>
@@ -8319,6 +8325,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='my0ceo2y';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='my0ckta4';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
 </body>
 </html>
