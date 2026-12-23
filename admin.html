@@ -6,6 +6,7 @@
 <title>إدارة همسة</title>
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#6C4CF1">
+<script>try{var _m=localStorage.getItem("hamsa_mode");if(_m!=="dark"&&_m!=="light")_m="light";document.documentElement.dataset.mode=_m;}catch(e){}</script>
 <link rel="manifest" href="/admin.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
@@ -63,11 +64,36 @@ button.x{background:#FDECEF;color:var(--bad);padding:4px 9px;border-radius:9px;f
 .ttchip.ct-d{background:#FFF6E0;color:#A97C1B}.ttchip.ct-e{background:#EEEEF3;color:#1B1730}
 .head{display:flex;align-items:center;gap:10px;margin-bottom:6px}
 .head .logo{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#6C4CF1,#B18CFF);color:#fff;display:grid;place-items:center;font-weight:800}
+
+/* الوضع الليلي */
+:root[data-mode="dark"]{--bg:#0E0A1D;--card:#1A1436;--ink:#F3F0FC;--ink3:#9C95BA;--brand:#9074FF;--soft:#241C48;--line:#302856;color-scheme:dark}
+:root[data-mode="dark"] body{background:var(--bg);color:var(--ink)}
+:root[data-mode="dark"] .card{box-shadow:0 6px 18px rgba(0,0,0,.45)}
+:root[data-mode="dark"] label{color:#B9B2D6}
+:root[data-mode="dark"] input,:root[data-mode="dark"] select,:root[data-mode="dark"] textarea{background:#221A45;border-color:var(--line);color:var(--ink)}
+:root[data-mode="dark"] button.ghost{background:#241C48;color:#B9A8FF}
+:root[data-mode="dark"] .stat{background:#221A45}
+:root[data-mode="dark"] .chip{background:#221A45}
+:root[data-mode="dark"] .ttchip{background:#241C48;color:#C3B4FF}
+:root[data-mode="dark"] .ttchip.ct-b{background:#3A1B2A;color:#FF9DBB}
+:root[data-mode="dark"] .ttchip.ct-c{background:#12302A;color:#5FD9BC}
+:root[data-mode="dark"] .ttchip.ct-d{background:#3A2E14;color:#F3D18A}
+:root[data-mode="dark"] .ttchip.ct-e{background:#2A2740;color:#D7D2EA}
+:root[data-mode="dark"] .pill{background:#241C48;color:#C3B4FF}
+:root[data-mode="dark"] .pill.ok{background:#12302A;color:#5FD9BC}
+:root[data-mode="dark"] .pill.warn{background:#3A2A16;color:#F0B36A}
+:root[data-mode="dark"] button.x{background:#3A1524;color:#FF9DB1}
+:root[data-mode="dark"] .tabs{background:#1A1436;border-color:var(--line)}
+:root[data-mode="dark"] .tabs button.on{background:#241C48;color:#C3B4FF}
+:root[data-mode="dark"] .err{color:#FF9DB1}
+:root[data-mode="dark"] .user{border-color:var(--line)}
+:root[data-mode="dark"] .u-name{color:var(--ink)}
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="head"><div class="logo">ه</div><div class="grow"><h1 style="margin:0">إدارة همسة</h1><div class="muted" id="whoami">لوحة تحكم التطبيق</div></div>
+    <button class="ghost small" onclick="toggleMode()" id="modeBtn" aria-label="الوضع الليلي">🌙</button>
     <button class="ghost small hidden" id="outBtn" onclick="logout()">خروج</button></div>
 
   <div id="setupBox" class="card hidden">
@@ -145,6 +171,7 @@ function show(which){
   $('outBtn').classList.toggle('hidden',which!=='panel');
 }
 async function boot(){
+  paintMode();
   try{ const r=await rpc('admin_login',{p_email:'',p_password:''}); if(r&&r.error==='setup'){show('setup');return;} }catch(e){}
   if(token){ try{ await loadAll(); show('panel'); return; }catch(e){ token=''; localStorage.removeItem(KEY); } }
   const em=localStorage.getItem(AKEY); if(em) $('email').value=em;
@@ -170,6 +197,18 @@ async function doLogin(){
   }catch(err){$('loginErr').textContent=err.message;}
 }
 function logout(){ token=''; localStorage.removeItem(KEY); show('login'); }
+function toggleMode(){
+  const dark = document.documentElement.dataset.mode === 'dark';
+  const next = dark ? 'light' : 'dark';
+  document.documentElement.dataset.mode = next;
+  try{ localStorage.setItem('hamsa_mode', next); }catch(e){}
+  paintMode();
+}
+function paintMode(){
+  const dark = document.documentElement.dataset.mode === 'dark';
+  const b=$('modeBtn');
+  if(b){ b.textContent = dark ? '☀️' : '🌙'; b.setAttribute('aria-label', dark ? 'الوضع الفاتح' : 'الوضع الليلي'); }
+}
 
 function tab(t){
   ['overview','reports','users','frames','titles','bans','groups','broadcast','update'].forEach(k=>$('t-'+k).classList.toggle('hidden',k!==t));
