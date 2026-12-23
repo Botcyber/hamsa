@@ -4498,16 +4498,19 @@ function chatWho(o){
 }
 function msgRow(m, who, scope, canAll, noMenu, purgeOnly){
   const del = !!m.deleted;
-  const avatar = chatAvatar(who);
+  const one = scope === 'chat';            // شات فردي: صورة + نص بس، من غير إطار ولا اسم ولا لقب
+  const avatar = one
+    ? '<div class="cav">' + avHtml((who && (who.name || who.username)) || '?', who && who.avatar, 'avatar sm') + '</div>'
+    : chatAvatar(who);
   const menu = !noMenu;
+  const menuBtn = menu ? '<button class="cdel" onclick="event.stopPropagation();A.lpOpen(\'' + scope + '\',' + m.id + ',' + (canAll ? 1 : 0) + ',' + (purgeOnly ? 1 : 0) + ')" aria-label="خيارات">⋯</button>' : '';
   const bubble = '<div class="cmsg' + (m.mine ? ' mine' : '') + (del ? ' gone' : '') + '"' + (menu ? ' data-lp="msg" data-scope="' + scope + '" data-id="' + m.id + '" data-all="' + (canAll ? 1 : 0) + '" data-purge="' + (purgeOnly ? 1 : 0) + '"' : '') + '>' +
-    '<div class="csender">' + chatName(who) +
-      '<span class="cuname" dir="ltr">@' + esc(who.username || '') + '</span>' +
-      (menu ? '<button class="cdel" onclick="event.stopPropagation();A.lpOpen(\'' + scope + '\',' + m.id + ',' + (canAll ? 1 : 0) + ',' + (purgeOnly ? 1 : 0) + ')" aria-label="خيارات">⋯</button>' : '') + '</div>' +
+    (one ? '' : '<div class="csender">' + chatName(who) +
+      '<span class="cuname" dir="ltr">@' + esc(who.username || '') + '</span>' + menuBtn + '</div>') +
     (del ? '<div class="ctext gone-txt">اتمسحت الرسالة</div>'
       : ((m.image_url ? '<div class="msg-img g-img" onclick="event.stopPropagation();A.imgOpen(\'' + esc(m.image_url) + '\')"><img src="' + esc(m.image_url) + '" alt="" draggable="false" oncontextmenu="return false"></div>' : '') +
          (m.body ? '<div class="ctext">' + esc(m.body) + '</div>' : ''))) +
-    '<div class="cfoot"><div class="ctime">' + chatTime(m.created_at) +
+    '<div class="cfoot">' + (one ? menuBtn : '') + '<div class="ctime">' + chatTime(m.created_at) +
       (m.mine ? (m.read ? ' · اتقرت' : ' · اتبعتت') : '') + '</div>' +
       (del ? '' : reactChips(m.reactions, scope, m.id)) + '</div></div>';
   return '<div class="crow' + (m.mine ? ' mine' : '') + '">' + (m.mine ? avatar + bubble : bubble + avatar) + '</div>';
@@ -4638,12 +4641,16 @@ async function viewChat(){
       '<div class="row" onclick="A.go(\'' + (r.is_group ? '#/g/' : '#/chat/') + r.id + '\')" data-lp="row" data-kind="' + (r.is_group ? 'group' : 'chat') + '" data-id="' + r.id + '" data-name="' + esc(r.name || r.username || '') + '" style="cursor:pointer;padding:12px 0">' +
         (r.pinned ? '<span style="font-size:12px">📌</span>' : '') +
         (storyOf[r.username] ? '<span class="av-ring">' : '') +
-        avHtml(r.name || r.username, r.photo || r.avatar, 'avatar sm') +
+        (r.is_group
+          ? avHtml(r.name || r.username, r.photo || r.avatar, 'avatar sm')
+          : chatAvatar({ name: r.name || r.username, avatar: r.avatar, equipped_photo_frame: r.photo_frame })) +
         (storyOf[r.username] ? '</span>' : '') +
         '<div class="grow" style="margin-inline-start:10px;min-width:0">' +
-          '<div class="title" style="display:flex;gap:6px;align-items:center">' + esc(r.name || r.username) +
-          (r.verified ? vBadge({verified:true}) : '') +
-          (r.is_group ? '<span class="sub">· ' + (r.members || 0) + ' عضو</span>' : '') +
+          '<div class="title" style="display:flex;gap:6px;align-items:center">' +
+          (r.is_group
+            ? esc(r.name || r.username) + '<span class="sub">· ' + (r.members || 0) + ' عضو</span>'
+            : chatName({ name: r.name || r.username, verified: r.verified, equipped_name_frame: r.name_frame,
+                         equipped_title: r.title, username_color: r.user_color })) +
           (r.unread ? '<span class="anon-new" style="margin:0">' + r.unread + '</span>' : '') + '</div>' +
           '<div class="sub" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' +
             (r.last_body ? ((r.last_mine ? 'إنت: ' : '') + esc(r.last_body)) : (r.is_group ? 'جروب جديد' : 'لسه مفيش رسايل')) + '</div></div>' +
@@ -7528,6 +7535,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxzhw2zn';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mxzi1ds6';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
 </body>
 </html>
