@@ -524,7 +524,7 @@ html,body{touch-action:pan-y;-webkit-text-size-adjust:100%}
 .splash-dot i:nth-child(2){animation-delay:.15s}
 .splash-dot i:nth-child(3){animation-delay:.3s}
 @keyframes sdot{0%,100%{opacity:.25;transform:scale(.85)}50%{opacity:1;transform:scale(1.1)}}
-/* ---- v29: motion pass ---- */
+/* ---- v30: motion pass ---- */
 #scr-lobby.on .lobby-hero{animation:heroIn .6s cubic-bezier(.2,.8,.2,1) both}
 #scr-lobby.on .tile-row .tile:nth-child(1){animation:tileIn .5s .10s cubic-bezier(.2,.8,.2,1) both}
 #scr-lobby.on .tile-row .tile:nth-child(2){animation:tileIn .5s .17s cubic-bezier(.2,.8,.2,1) both}
@@ -730,6 +730,9 @@ html[data-theme="dark"] .seg{background:rgba(255,255,255,.05)}
 .dm-head{display:flex;align-items:center;gap:10px;padding:12px 20px;border-bottom:1px solid var(--line)}
 .dm-head img{width:38px;height:38px;border-radius:14px;object-fit:cover}
 .dm-list{flex:1;overflow:auto;padding:16px 20px;display:flex;flex-direction:column;gap:8px}
+.dm-acts{display:flex;gap:8px;margin-top:8px}
+.dm-acts .btn{padding:8px 18px;font-size:13px;border-radius:11px}
+.dm-done{font-size:12px;font-weight:800;color:var(--brand);opacity:.9}
 .dm-msg{max-width:72%;padding:9px 14px;border-radius:16px;font-size:14px;line-height:1.6;background:rgba(16,181,166,.13);color:var(--text);align-self:flex-end}
 .dm-msg.me{align-self:flex-start;background:linear-gradient(135deg,#10B5A6,#F5A524);color:#fff}
 [data-theme="dark"] .dm-msg{background:rgba(255,255,255,.09)}
@@ -1268,7 +1271,7 @@ html[data-theme="light"] .mi-wrap .mi-card b{color:#0E3B38}
       <div class="who"><b>خروج من الحساب</b><span style="direction:rtl">تقدر تدخل تاني بنفس اليوزرنيم</span></div>
       <button id="set-logout" type="button">خروج</button>
     </div>
-    <div id="ver-foot" style="text-align:center;color:var(--muted2);font-size:12px;margin-top:20px;line-height:1.9">v29</div>
+    <div id="ver-foot" style="text-align:center;color:var(--muted2);font-size:12px;margin-top:20px;line-height:1.9">v30</div>
   </div>
 </section>
 
@@ -1626,7 +1629,7 @@ var NAV_SCREENS = { 'scr-lobby':'home', 'scr-friends':'friends', 'scr-gallery':'
 function updateVerFoot(){
   var f = $('#ver-foot'); if (!f) return;
   var app = (typeof window.RASMA_APP === 'string' && window.RASMA_APP) ? window.RASMA_APP : '';
-  f.textContent = app ? ('الأبلكيشن ' + app + ' · الموقع v29') : 'v29';
+  f.textContent = app ? ('الأبلكيشن ' + app + ' · الموقع v30') : 'v30';
 }
 window.addEventListener('rasmaapp', updateVerFoot);
 updateVerFoot();
@@ -2828,19 +2831,22 @@ function openReports(){
     var rows = res.reports || [];
     if (!rows.length){ box.innerHTML = '<div style="color:var(--muted);padding:26px;text-align:center">مفيش بلاغات.</div>'; return; }
     box.innerHTML = rows.map(function(r){
-      var st = r.status === 'warned' ? 'اتعمل إنذار' : r.status === 'escalated' ? 'محتاج قرار'
+      var isSug = (r.kind === 'suggestion');
+      var st = isSug ? 'اقتراح' : r.status === 'warned' ? 'اتعمل إنذار' : r.status === 'escalated' ? 'محتاج قرار'
              : r.status === 'dismissed' ? 'اتجاهل' : 'جديد';
       var chat = (r.chat || []).slice().reverse().map(function(c){
         return '<div class="rep-chat"><b dir="ltr">@' + esc(c.who || '') + '</b> ' + esc(c.body || '') + '</div>';
       }).join('');
       return '<div class="rep-card">' +
-        '<div class="rep-top"><b dir="ltr">@' + esc(r.target || '') + '</b><span>' + st + '</span></div>' +
-        '<div class="rep-meta">من <span dir="ltr">@' + esc(r.reporter || '') + '</span> · ' + esc(r.reason || '') + '</div>' +
+        '<div class="rep-top"><b dir="ltr">' + (isSug ? '' : '@') + esc(isSug ? (r.reporter || '') : (r.target || '')) + '</b><span>' + st + '</span></div>' +
+        '<div class="rep-meta">' + (isSug ? '' : 'من <span dir="ltr">@' + esc(r.reporter || '') + '</span> · ') + esc(r.reason || '') + '</div>' +
         (chat ? '<div class="rep-chat-wrap">' + chat + '</div>' : '<div class="rep-meta">مفيش شات مسجّل في الغرفة</div>') +
         '<div class="rep-acts">' +
-          '<button data-rep="warn" data-id="' + r.id + '" type="button">إنذار</button>' +
-          '<button data-rep="escalate" data-id="' + r.id + '" type="button">محتاج قرار</button>' +
-          '<button data-rep="dismiss" data-id="' + r.id + '" type="button">تجاهل</button>' +
+          (isSug
+            ? '<button data-rep="dismiss" data-id="' + r.id + '" type="button">تم</button>'
+            : '<button data-rep="warn" data-id="' + r.id + '" type="button">إنذار</button>' +
+              '<button data-rep="escalate" data-id="' + r.id + '" type="button">محتاج قرار</button>' +
+              '<button data-rep="dismiss" data-id="' + r.id + '" type="button">تجاهل</button>') +
         '</div></div>';
     }).join('');
     Array.prototype.forEach.call(box.querySelectorAll('button[data-rep]'), function(b){
@@ -3255,7 +3261,7 @@ function initUI(){
   on('#sheet-suggest', 'click', function(){ closeSheet(); openSettings(); setTimeout(function(){ suggestForm(); }, 200); });
   on('#sheet-about', 'click', function(){
     closeSheet();
-    toast('رسمة', 'تطبيق رسم لايف لاتنين. v29.<br>ارسم مع حد عشوائي أو مع صاحبك بلينك، وكل رسمة بتتحفظ في «رسوماتي».');
+    toast('رسمة', 'تطبيق رسم لايف لاتنين. v30.<br>ارسم مع حد عشوائي أو مع صاحبك بلينك، وكل رسمة بتتحفظ في «رسوماتي».');
   });
   on('#tile-friends', 'click', openFriends);
   on('#tile-gallery', 'click', openGallery);
@@ -3604,9 +3610,35 @@ function dmAppend(m){
   if (e) e.remove();
   var d = document.createElement('div');
   d.className = 'dm-msg' + (m.mine ? ' me' : '');
-  d.textContent = m.body;
+  var auto = String(m.auto || '');
+  if (auto.indexOf('friend_req:') === 0){
+    var reqUser = auto.slice('friend_req:'.length);
+    d.innerHTML = '<div>' + esc(m.body || '') + '</div>';
+    if (!m.mine){
+      var row = document.createElement('div');
+      row.className = 'dm-acts';
+      var b1 = document.createElement('button');
+      b1.type = 'button'; b1.className = 'btn primary'; b1.textContent = 'قبول';
+      b1.onclick = function(){ answerFriend(reqUser, true, row); };
+      var b2 = document.createElement('button');
+      b2.type = 'button'; b2.className = 'btn ghost'; b2.textContent = 'رفض';
+      b2.onclick = function(){ answerFriend(reqUser, false, row); };
+      row.appendChild(b1); row.appendChild(b2);
+      d.appendChild(row);
+    }
+  } else {
+    d.textContent = m.body;
+  }
   list.appendChild(d);
   list.scrollTop = list.scrollHeight;
+}
+function answerFriend(username, accept, rowEl){
+  if (!username || !me) return;
+  rpc('friend_answer', { p_token: me.token, p_username: username, p_accept: !!accept }).then(function(r){
+    if (rowEl) rowEl.innerHTML = '<span class="dm-done">' + (accept ? 'اتقبلت' : 'اترفضت') + '</span>';
+    if (accept) toast('بقيتوا أصدقاء', 'هتلاقيه في «أصدقائي» → «الشات» وتقدروا ترسموا سوا.');
+    else toast('اترفض الطلب', 'مفيش حاجة تانية محتاجة تعملها.');
+  }).catch(function(){ toast('مش قادر', 'جرّب تاني.'); });
 }
 function sendDm(e){
   if (e) e.preventDefault();
