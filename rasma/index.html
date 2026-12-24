@@ -909,6 +909,76 @@ html[data-theme="light"] .mi-wrap .mi-card b{color:#0E3B38}
 .sp-item b{font-size:9.5px;color:#3A4266;font-weight:700;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sp-item.on{border-color:#10B5A6;box-shadow:0 0 0 3px rgba(16,181,166,.25)}
 .sp-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#C9D1F0;font-size:13px;font-weight:700}
+/* ================= v51: البوستات ================= */
+#scr-posts{grid-template-rows:auto 1fr;height:100%}
+.posts-wrap{overflow:auto;padding:12px 14px calc(var(--nav-h) + 26px);min-height:0}
+.posts-feed{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;align-content:start}
+.post-card{background:rgba(255,255,255,.055);border:1px solid var(--line);border-radius:22px;padding:14px;
+  box-shadow:0 10px 30px rgba(3,6,20,.28);
+  display:flex;flex-direction:column;gap:10px}
+html[data-theme="light"] .post-card{background:rgba(11,14,28,.035);border-color:rgba(11,14,28,.12)}
+.post-head{display:flex;align-items:center;gap:10px}
+.post-av{width:34px;height:34px;border-radius:50%;object-fit:cover;background:rgba(255,255,255,.12);flex:none}
+.post-who{display:flex;flex-direction:column;min-width:0}
+.post-who b{font-size:13.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.post-who span{font-size:11px;color:var(--muted)}
+.post-del{margin-inline-start:auto;width:30px;height:30px;border-radius:10px;border:1px solid var(--line);
+  background:transparent;color:var(--muted);display:grid;place-items:center;flex:none}
+.post-del svg{width:16px;height:16px}
+.post-del:hover{color:var(--bad);border-color:var(--bad)}
+.post-cap{margin:0;font-size:13.5px;line-height:1.8;color:var(--text);white-space:pre-wrap;word-break:break-word}
+.post-imgwrap{border-radius:16px;overflow:hidden;background:#fff;border:1px solid var(--line)}
+.post-img{display:block;width:100%;height:auto;max-height:38vh;object-fit:contain;background:#fff}
+.post-acts{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.post-act{display:flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;border:1px solid var(--line);
+  background:rgba(255,255,255,.04);color:var(--muted);font-size:12.5px;font-weight:800}
+.post-act svg{width:16px;height:16px}
+.post-act b{font-weight:900;color:var(--text)}
+.post-act.on{background:rgba(16,181,166,.18);border-color:rgba(16,181,166,.55);color:var(--brand)}
+.post-act.on b{color:var(--brand)}
+.post-act.on.bad{background:rgba(255,92,92,.16);border-color:rgba(255,92,92,.5);color:var(--bad)}
+.post-act.on.bad b{color:var(--bad)}
+.post-act.cmt{margin-inline-start:auto}
+.post-act.cmt span{font-weight:700;color:var(--muted)}
+.sheet{position:fixed;inset:0;z-index:70;display:none;align-items:flex-end;justify-content:center;
+  background:rgba(6,9,20,.72);padding:12px}
+.sheet.on{display:flex}
+.sheet-card{width:min(680px,100%);max-height:88vh;display:flex;flex-direction:column;gap:10px;
+  background:var(--ink2);border:1px solid var(--line);border-radius:22px;padding:14px;box-shadow:var(--shadow)}
+html[data-theme="light"] .sheet-card{background:#fff}
+.sheet-head{display:flex;align-items:center;gap:10px;font-size:14px}
+.sheet-head b{font-weight:900;font-size:15px}
+.sheet-head span{font-size:12px;color:var(--muted);font-weight:700}
+.sheet-x{margin-inline-start:auto;width:32px;height:32px;border-radius:10px;border:1px solid var(--line);
+  background:transparent;color:var(--muted);display:grid;place-items:center}
+.sheet-x svg{width:16px;height:16px}
+.sheet-body{overflow:auto;min-height:80px;max-height:52vh;display:flex;flex-direction:column;gap:10px;padding:2px}
+.sheet-foot{display:flex;gap:8px;align-items:center}
+.sheet-foot input{flex:1;height:42px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.05);
+  color:var(--text);padding:0 14px;font-size:13.5px;font-family:inherit}
+html[data-theme="light"] .sheet-foot input{background:rgba(11,14,28,.04)}
+.cmt{display:flex;gap:9px}
+.cmt.reply{margin-inline-start:26px;padding-inline-start:10px;border-inline-start:2px solid rgba(16,181,166,.45)}
+.cmt-av{width:28px;height:28px;border-radius:50%;object-fit:cover;background:rgba(255,255,255,.12);flex:none}
+.cmt-body{min-width:0;flex:1}
+.cmt-top{display:flex;gap:8px;align-items:baseline}
+.cmt-top b{font-size:12.5px;font-weight:800}
+.cmt-top span{font-size:10.5px;color:var(--muted)}
+.cmt-text{font-size:13px;line-height:1.75;color:var(--text);word-break:break-word;white-space:pre-wrap}
+.cmt-acts{display:flex;gap:6px;margin-top:4px;flex-wrap:wrap}
+.cmt-a{display:flex;align-items:center;gap:4px;font-size:11.5px;font-weight:800;color:var(--muted);
+  background:transparent;border:1px solid var(--line);border-radius:999px;padding:3px 9px}
+.cmt-a svg{width:13px;height:13px}
+.cmt-a.on{color:var(--brand);border-color:rgba(16,181,166,.5)}
+.cmt-a.danger{color:var(--bad);border-color:rgba(255,92,92,.35)}
+.ps-banned{display:none;font-size:12px;font-weight:800;color:var(--bad);background:rgba(255,92,92,.12);
+  border:1px solid rgba(255,92,92,.35);border-radius:12px;padding:8px 12px}
+.ps-reply{display:none;font-size:11.5px;color:var(--brand);font-weight:800}
+.cp-strip{display:flex;gap:10px;overflow-x:auto;padding:2px;min-height:96px}
+.cp-thumb{flex:none;width:96px;height:96px;border-radius:14px;overflow:hidden;border:2px solid var(--line);
+  background:#fff;padding:0}
+.cp-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.cp-thumb.on{border-color:var(--brand);box-shadow:0 0 0 3px rgba(16,181,166,.25)}
 #color-bar{display:none}
 #scr-room.color-mode #color-bar{display:flex}
 #scr-room.color-mode .toolbar{display:none}
@@ -1088,6 +1158,11 @@ html[data-theme="light"] .cw-foot .btn.primary{color:#04120F}
       <div class="lobby-actions">
         <button class="btn primary big" id="btn-color" type="button">لوّن مع حد دلوقتي</button>
         <button class="btn ghost" id="btn-color-link" type="button">لوّن مع صاحبك بلينك</button>
+      </div>
+      <div class="lobby-sep"><span>المجتمع</span></div>
+      <div class="lobby-actions">
+        <button class="btn primary big" id="btn-posts" type="button">البوستات</button>
+        <button class="btn ghost" id="btn-post-new" type="button">انشر رسمة</button>
       </div>
       <div class="tile-row">
         <button class="tile" id="tile-friends" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 5.2a3 3 0 0 1 0 5.6"/><path d="M17.5 20a6 6 0 0 0-2-4.5"/></svg><span>أصدقائي</span></button>
@@ -1494,6 +1569,55 @@ html[data-theme="light"] .cw-foot .btn.primary{color:#04120F}
   <div class="sp-foot">
     <span id="sp-sel">لسه مختارتش</span>
     <button class="btn primary" id="sp-ok" type="button" disabled>موافق</button>
+  </div>
+</div>
+
+<!-- ============ POSTS ============ -->
+<section class="screen" id="scr-posts">
+  <header class="bar">
+    <button class="chip" id="posts-back" type="button"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>رجوع</button>
+    <div class="logo small"><span class="mark"><svg viewBox="130 70 330 345" aria-hidden="true"><g transform="translate(150,310) rotate(-35)"><rect x="52" y="-34" width="282" height="68" rx="34" fill="#fff"/><path d="M54,-26 L20,-10 Q9,0 20,10 L54,26 Z" fill="#fff" opacity=".85"/></g><path d="M147.8 312.1L155.4 321.6L163.4 330.5L171.9 338.8L180.8 346.5L190.1 353.6L199.8 360.1L209.9 365.8L220.4 370.9L231.2 375.3L242.3 378.9L253.7 381.8L265.3 383.9L277.2 385.2L289.3 385.8L301.5 385.6L313.8 384.6L326.3 382.9L338.8 380.4L351.4 377.2L364.1 373.3L376.8 368.7L389.6 363.5L402.4 357.5L415.2 350.8L412.8 345.2L399.2 349.4L386.0 353.0L373.0 356.1L360.3 358.7L347.9 360.7L335.8 362.2L324.0 363.2L312.4 363.7L301.1 363.7L290.1 363.3L279.3 362.4L268.7 361.1L258.3 359.4L248.0 357.2L238.0 354.5L228.1 351.4L218.2 347.9L208.5 343.8L198.9 339.2L189.4 334.1L180.0 328.4L170.6 322.2L161.4 315.3L152.2 307.9Z" fill="#fff"/></svg></span> البوستات</div>
+    <div class="spacer"></div>
+    <button class="chip" id="posts-new" type="button"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>بوست جديد</button>
+  </header>
+  <div class="posts-wrap">
+    <div class="posts-feed" id="posts-feed"></div>
+  </div>
+</section>
+
+<!-- post comments sheet -->
+<div class="sheet" id="post-sheet">
+  <div class="sheet-card">
+    <div class="sheet-head">
+      <b>الكومنتات</b><span id="ps-count"></span>
+      <button class="sheet-x" id="ps-close" type="button" aria-label="قفل">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12"/><path d="M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="sheet-body" id="ps-list"></div>
+    <div class="ps-banned" id="ps-banned">صاحب البوست منعك من الكتابة على البوست ده.</div>
+    <div class="ps-reply" id="ps-reply-hint">بترد على <b id="ps-reply-name">—</b></div>
+    <div class="sheet-foot">
+      <input id="ps-input" type="text" maxlength="800" placeholder="اكتب كومنت…" autocomplete="off" />
+      <button class="btn primary" id="ps-send" type="button">بعت</button>
+    </div>
+  </div>
+</div>
+
+<!-- compose sheet -->
+<div class="sheet" id="compose-sheet">
+  <div class="sheet-card">
+    <div class="sheet-head">
+      <b>بوست جديد</b><span>اختار رسمة من رسوماتك</span>
+      <button class="sheet-x" id="cp-close" type="button" aria-label="قفل">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12"/><path d="M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="cp-strip" id="cp-strip"></div>
+    <div class="sheet-foot">
+      <input id="cp-caption" type="text" maxlength="300" placeholder="اكتب كلام عن الرسمة…" autocomplete="off" />
+      <button class="btn primary" id="cp-send" type="button" disabled>نشر</button>
+    </div>
   </div>
 </div>
 
@@ -5441,6 +5565,296 @@ function showColorResult(){
   closeModal();
   show('scr-cresult');
 }
+
+/* ================= v51: البوستات ================= */
+function postWhen(iso){
+  try { return new Date(iso).toLocaleString('ar-EG-u-nu-latn', { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' }); }
+  catch(e){ return ''; }
+}
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); }
+
+var postsCache = [], postImgCache = {};
+function openPosts(){
+  if (!me){ show('scr-auth'); return; }
+  show('scr-posts');
+  loadPosts();
+}
+function loadPosts(){
+  var feed = $('#posts-feed');
+  if (!feed) return;
+  if (!feed.children.length) feed.innerHTML = '<div class="empty">بنجيب البوستات…</div>';
+  rpc('posts_list', { p_token: me.token, p_limit: 40 }).then(function(rows){
+    if (!Array.isArray(rows)){ feed.innerHTML = '<div class="empty">مش قادر أجيب البوستات دلوقتي.<br>جرّب تاني.</div>'; return; }
+    postsCache = rows;
+    if (!rows.length){
+      feed.innerHTML = '<div class="empty">لسه مفيش بوستات.<br>دوس «بوست جديد» وانشر أول رسمة ليك.</div>';
+      return;
+    }
+    feed.innerHTML = rows.map(postCardHTML).join('');
+    wirePostCards();
+  }).catch(function(){
+    feed.innerHTML = '<div class="empty">مش قادر أجيب البوستات دلوقتي.</div>';
+  });
+}
+function postCardHTML(p){
+  var mine = !!p.mine;
+  return '<article class="post-card" data-id="' + p.id + '">' +
+    '<div class="post-head">' +
+      '<img class="post-av" src="' + esc(p.avatar || '') + '" alt="" onerror="this.style.visibility=\'hidden\'" />' +
+      '<div class="post-who"><b>' + esc(p.name || p.username) + '</b><span>' + esc(postWhen(p.created_at)) + '</span></div>' +
+      (mine ? '<button class="post-del" data-act="delpost" type="button" title="حذف البوست" aria-label="حذف البوست">' +
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg></button>' : '') +
+    '</div>' +
+    (p.caption ? '<p class="post-cap">' + esc(p.caption) + '</p>' : '') +
+    '<div class="post-imgwrap"><img class="post-img" src="' + esc(p.image) + '" alt="رسمة" loading="lazy" /></div>' +
+    '<div class="post-acts">' +
+      '<button class="post-act' + (p.my_vote === 1 ? ' on' : '') + '" data-act="like" type="button">' +
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10v10H4V10z"/><path d="M7 10l4-7a2.4 2.4 0 0 1 2.4 2.4V9h5.2a2 2 0 0 1 2 2.3l-1.2 7A2 2 0 0 1 17.4 20H7"/></svg>' +
+        '<b data-role="likes">' + (p.likes || 0) + '</b></button>' +
+      '<button class="post-act' + (p.my_vote === -1 ? ' on bad' : '') + '" data-act="dislike" type="button">' +
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 14V4h3v10z"/><path d="M17 14l-4 7a2.4 2.4 0 0 1-2.4-2.4V15H5.4a2 2 0 0 1-2-2.3l1.2-7A2 2 0 0 1 6.6 4H17"/></svg>' +
+        '<b data-role="dislikes">' + (p.dislikes || 0) + '</b></button>' +
+      '<button class="post-act cmt" data-act="comments" type="button">' +
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5 8.6 8.6 0 0 1-3.7-.8L3 21l1.8-5.6A8.5 8.5 0 1 1 21 11.5z"/></svg>' +
+        '<b data-role="comments">' + (p.comments || 0) + '</b><span>كومنتات</span></button>' +
+    '</div>' +
+  '</article>';
+}
+function wirePostCards(){
+  Array.prototype.forEach.call(document.querySelectorAll('.post-card'), function(card){
+    var id = parseInt(card.dataset.id, 10);
+    card.querySelectorAll('[data-act]').forEach(function(btn){
+      btn.onclick = function(ev){
+        ev.stopPropagation();
+        var act = btn.dataset.act;
+        if (act === 'like') postVote(id, 1, card);
+        else if (act === 'dislike') postVote(id, -1, card);
+        else if (act === 'comments') openPostComments(id);
+        else if (act === 'delpost') deletePost(id);
+      };
+    });
+  });
+}
+function postVote(id, v, card){
+  var cur = 0;
+  for (var i = 0; i < postsCache.length; i++) if (postsCache[i].id === id) cur = postsCache[i].my_vote || 0;
+  var next = (cur === v) ? 0 : v;
+  rpc('post_react', { p_token: me.token, p_post_id: id, p_value: next }).then(function(r){
+    if (!r || r.error) return;
+    var likeB = card.querySelector('[data-act="like"]'), disB = card.querySelector('[data-act="dislike"]');
+    card.querySelector('[data-role="likes"]').textContent = r.likes;
+    card.querySelector('[data-role="dislikes"]').textContent = r.dislikes;
+    likeB.classList.toggle('on', r.my_vote === 1);
+    disB.classList.toggle('on', r.my_vote === -1);
+    disB.classList.toggle('bad', r.my_vote === -1);
+    for (var j = 0; j < postsCache.length; j++) if (postsCache[j].id === id){
+      postsCache[j].likes = r.likes; postsCache[j].dislikes = r.dislikes; postsCache[j].my_vote = r.my_vote;
+    }
+    buzz(6);
+  });
+}
+function deletePost(id){
+  toast('تحذف البوست؟', 'البوست هيتشال من الفيد نهائي.', [
+    { label: 'احذف', primary: true, onClick: function(){
+      rpc('post_del', { p_token: me.token, p_post_id: id }).then(function(r){
+        if (r && r.ok){ toast('اتحذف', 'البوست اتشال.'); loadPosts(); }
+        else toast('مش قادر أحذف', 'جرّب تاني.');
+      });
+    } },
+    { label: 'لا', primary: false }
+  ]);
+}
+
+/* ---------- نافذة الكومنتات ---------- */
+var curPost = null, curComments = null, replyTo = null;
+function openPostComments(id){
+  curPost = id; replyTo = null;
+  var sheet = $('#post-sheet');
+  if (sheet) sheet.classList.add('on');
+  var list = $('#ps-list');
+  if (list) list.innerHTML = '<div class="empty">بنجيب الكومنتات…</div>';
+  loadComments();
+}
+function closePostSheet(){
+  var sheet = $('#post-sheet');
+  if (sheet) sheet.classList.remove('on');
+  curPost = null; replyTo = null;
+  loadPosts();
+}
+function loadComments(){
+  if (!curPost) return;
+  rpc('post_comments', { p_token: me.token, p_post_id: curPost }).then(function(r){
+    if (!r || r.error){ $('#ps-list').innerHTML = '<div class="empty">مش قادر أجيب الكومنتات.</div>'; return; }
+    curComments = r;
+    renderComments();
+  });
+}
+function renderComments(){
+  var r = curComments || { list: [] };
+  var list = $('#ps-list');
+  if (!list) return;
+  var rows = r.list || [];
+  var tops = rows.filter(function(c){ return !c.parent; });
+  var kids = {};
+  rows.forEach(function(c){ if (c.parent){ (kids[c.parent] = kids[c.parent] || []).push(c); } });
+  if (!rows.length){ list.innerHTML = '<div class="empty">لسه مفيش كومنتات — اكتب أول واحد.</div>'; }
+  else {
+    var html = '';
+    tops.forEach(function(c){
+      html += commentHTML(c, false);
+      (kids[c.id] || []).forEach(function(k){ html += commentHTML(k, true); });
+    });
+    list.innerHTML = html;
+  }
+  var cnt = $('#ps-count'); if (cnt) cnt.textContent = rows.length ? (rows.length + ' كومنت') : '';
+  var ban = $('#ps-banned');
+  if (ban) ban.style.display = r.banned ? 'block' : 'none';
+  var inp = $('#ps-input'), send = $('#ps-send');
+  if (inp) inp.disabled = !!r.banned;
+  if (send) send.disabled = !!r.banned;
+  var hint = $('#ps-reply-hint');
+  if (hint) hint.style.display = replyTo ? 'block' : 'none';
+  var rn = $('#ps-reply-name');
+  if (rn && replyTo){ rn.textContent = replyTo.name || replyTo.username; }
+  wireComments();
+}
+function commentHTML(c, isReply){
+  return '<div class="cmt' + (isReply ? ' reply' : '') + '" data-id="' + c.id + '" data-user="' + esc(c.username) + '">' +
+    '<img class="cmt-av" src="' + esc(c.avatar || '') + '" alt="" onerror="this.style.visibility=\'hidden\'" />' +
+    '<div class="cmt-body">' +
+      '<div class="cmt-top"><b>' + esc(c.name || c.username) + '</b><span>' + esc(postWhen(c.date)) + '</span></div>' +
+      '<div class="cmt-text">' + esc(c.body) + '</div>' +
+      '<div class="cmt-acts">' +
+        '<button class="cmt-a' + (c.liked ? ' on' : '') + '" data-cact="like" type="button">' +
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10v10H4V10z"/><path d="M7 10l4-7a2.4 2.4 0 0 1 2.4 2.4V9h5.2a2 2 0 0 1 2 2.3l-1.2 7A2 2 0 0 1 17.4 20H7"/></svg>' +
+          '<b>' + (c.likes || 0) + '</b></button>' +
+        '<button class="cmt-a" data-cact="reply" type="button">رد</button>' +
+        (c.can_del ? '<button class="cmt-a danger" data-cact="del" type="button">حذف</button>' : '') +
+        (c.can_ban ? '<button class="cmt-a danger" data-cact="ban" type="button">' + (c.banned_user ? 'فك الحظر' : 'حظر') + '</button>' : '') +
+      '</div>' +
+    '</div></div>';
+}
+function wireComments(){
+  Array.prototype.forEach.call(document.querySelectorAll('#ps-list .cmt'), function(el){
+    var id = parseInt(el.dataset.id, 10), user = el.dataset.user;
+    el.querySelectorAll('[data-cact]').forEach(function(b){
+      b.onclick = function(ev){
+        ev.stopPropagation();
+        var a = b.dataset.cact;
+        if (a === 'like') rpc('post_comment_like', { p_token: me.token, p_comment_id: id }).then(loadComments);
+        else if (a === 'del') toast('تحذف الكومنت؟', 'هيتشال هو وردوده.', [
+          { label: 'احذف', primary: true, onClick: function(){ rpc('post_comment_del', { p_token: me.token, p_comment_id: id }).then(loadComments); } },
+          { label: 'لا', primary: false }
+        ]);
+        else if (a === 'ban'){
+          var isBanned = b.textContent.trim() === 'فك الحظر';
+          rpc('post_ban', { p_token: me.token, p_post_id: curPost, p_username: user, p_ban: !isBanned }).then(function(r){
+            if (r && r.ok){ toast(isBanned ? 'اتفك الحظر' : 'اتحظر', isBanned ? 'بقى يقدر يكتب كومنت تاني.' : 'مش هيقدر يكتب كومنت على البوست ده.'); loadComments(); }
+            else toast('مش قادر', 'جرّب تاني.');
+          });
+        }
+        else if (a === 'reply'){ replyTo = { id: id, username: user, name: el.querySelector('.cmt-top b').textContent }; renderComments(); $('#ps-input').focus(); }
+      };
+    });
+  });
+}
+function sendComment(){
+  if (!curPost) return;
+  var inp = $('#ps-input');
+  var v = (inp.value || '').trim();
+  if (!v) return;
+  var parent = replyTo ? replyTo.id : null;
+  rpc('post_comment_add', { p_token: me.token, p_post_id: curPost, p_body: v, p_parent: parent }).then(function(r){
+    if (r && r.error === 'banned'){ toast('مش مسموح', 'صاحب البوست منعك من الكتابة على البوست ده.'); return; }
+    if (!r || r.error) return;
+    inp.value = ''; replyTo = null;
+    loadComments();
+  });
+}
+
+/* ---------- نشر بوست ---------- */
+var postPickImg = null;
+function openComposer(){
+  if (!me){ show('scr-auth'); return; }
+  postPickImg = null;
+  var sh = $('#compose-sheet');
+  if (sh) sh.classList.add('on');
+  var cap = $('#cp-caption'); if (cap) cap.value = '';
+  var strip = $('#cp-strip');
+  if (strip) strip.innerHTML = '<div class="empty">بنجيب رسوماتك…</div>';
+  var ok = $('#cp-send'); if (ok) ok.disabled = true;
+  rpc('list_drawings', { p_token: me.token }).then(function(rows){
+    if (!Array.isArray(rows) || !rows.length){
+      strip.innerHTML = '<div class="empty">لسه مفيش رسومات عندك.<br>ارسم أو لوّن الأول وبعدين انشر.</div>';
+      return;
+    }
+    strip.innerHTML = '';
+    rows.slice(0, 30).forEach(function(d){
+      var img = d.image || d.image_me;
+      if (!img) return;
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'cp-thumb';
+      b.innerHTML = '<img src="' + esc(img) + '" alt="رسمة" />';
+      b.onclick = function(){
+        Array.prototype.forEach.call(strip.children, function(x){ x.classList.remove('on'); });
+        b.classList.add('on');
+        postPickImg = img;
+        if (ok) ok.disabled = false;
+      };
+      strip.appendChild(b);
+    });
+    if (!strip.children.length) strip.innerHTML = '<div class="empty">مفيش رسومات تصلح للنشر.</div>';
+  });
+}
+function closeComposer(){ var sh = $('#compose-sheet'); if (sh) sh.classList.remove('on'); }
+function shrinkImage(src, cb){
+  var im = new Image();
+  im.onload = function(){
+    try {
+      var max = 900, w = im.width, h = im.height;
+      var k = Math.min(1, max / Math.max(w, h));
+      var c = document.createElement('canvas');
+      c.width = Math.round(w * k); c.height = Math.round(h * k);
+      var x = c.getContext('2d');
+      x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+      x.drawImage(im, 0, 0, c.width, c.height);
+      cb(c.toDataURL('image/jpeg', 0.72));
+    } catch(e){ cb(src); }
+  };
+  im.onerror = function(){ cb(src); };
+  im.src = src;
+}
+function publishPost(){
+  if (!postPickImg){ return; }
+  var cap = ($('#cp-caption').value || '').trim();
+  var btn = $('#cp-send'); if (btn){ btn.disabled = true; btn.textContent = 'بننشر…'; }
+  shrinkImage(postPickImg, function(img){
+    rpc('post_new', { p_token: me.token, p_caption: cap, p_image: img }).then(function(r){
+      if (btn){ btn.disabled = false; btn.textContent = 'نشر'; }
+      if (r && r.id){ closeComposer(); toast('اتنشر', 'البوست بقى في الفيد.'); openPosts(); }
+      else toast('مش قادر أنشر', r && r.error === 'too_big' ? 'الصورة كبيرة شوية — جرّب رسمة تانية.' : 'جرّب تاني.');
+    }).catch(function(){
+      if (btn){ btn.disabled = false; btn.textContent = 'نشر'; }
+      toast('مش قادر أنشر', 'جرّب تاني.');
+    });
+  });
+}
+
+function wirePosts(){
+  var on=function(id,fn){ var el=document.getElementById(id); if(el && !el.__pw){ el.__pw=1; el.addEventListener('click',fn); } };
+  on('btn-posts', function(e){ e.preventDefault(); openPosts(); });
+  on('btn-post-new', function(e){ e.preventDefault(); openComposer(); });
+  on('posts-back', function(){ show('scr-lobby'); });
+  on('posts-new', function(){ openComposer(); });
+  on('ps-close', function(){ closePostSheet(); });
+  on('ps-send', function(){ sendComment(); });
+  on('cp-close', function(){ closeComposer(); });
+  on('cp-send', function(){ publishPost(); });
+  var inp = document.getElementById('ps-input');
+  if (inp && !inp.__pk) { inp.__pk = 1; inp.addEventListener('keydown', function(e){ if (e.key === 'Enter'){ e.preventDefault(); sendComment(); } }); }
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wirePosts);
+else wirePosts();
 
 function wireColorScreens(){
   var on=function(id,fn){ var el=document.getElementById(id); if(el && !el.__w){ el.__w=1; el.addEventListener('click',fn); } };
