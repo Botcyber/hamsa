@@ -1165,6 +1165,7 @@ html[data-theme="light"] .mine-row{background:rgba(11,14,28,.03)}
 .av-frame img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block;background:#fff}
 .avatar-big.av-frame{background-image:var(--fr);overflow:visible;border-radius:50%;padding:4px;background-color:transparent}
 .avatar-big.av-frame img{border-radius:50%}
+.profile-head .avatar-big.av-frame{overflow:visible !important;border-radius:50%}
 .av-frame .femb{position:absolute;top:-10px;left:50%;transform:translateX(-50%);width:22px;height:22px;filter:drop-shadow(0 2px 4px rgba(0,0,0,.35))}
 .av-frame .femb svg{width:100%;height:100%;display:block}
 .f-gold{--fr:conic-gradient(from 0deg,#F7D774,#B8860B,#FFE9A8,#C9971C,#F7D774)}
@@ -1213,9 +1214,17 @@ html[data-theme="light"] .frame-tile{background:rgba(11,14,28,.03)}
 /* v60: إطار البوست على حدود الكارت */
 .post-card.framed{--cardbg:rgba(255,255,255,.055);border:2px solid transparent;
   background:linear-gradient(var(--cardbg),var(--cardbg)) padding-box,var(--pf) border-box !important}
-html[data-theme="light"] .post-card.framed{--cardbg:#fff}
+html[data-theme="light"] .post-card.framed{--cardbg:rgba(255,255,255,.14);color:#0b0e1c}
+.post-card.framed{border-width:4px;box-shadow:0 12px 34px rgba(3,6,20,.22)}
 /* v60: إطار على الأفاتار في أي مكان */
 .fr-img{box-sizing:border-box;padding:2.5px;background-image:var(--fr) !important;background-origin:border-box}
+/* v61: الإطار بزينته (تاج/نار/برق…) حوالين أي أفاتار */
+.avf{position:relative;display:inline-grid;place-items:center;border-radius:50%;padding:2.5px;
+  background-image:var(--fr);background-origin:border-box;flex:none;overflow:visible;vertical-align:middle}
+.avf>img{border-radius:50%}
+.avf>.femb{position:absolute;top:-9px;left:50%;transform:translateX(-50%);width:16px;height:16px;z-index:3;
+  filter:drop-shadow(0 2px 3px rgba(0,0,0,.4));pointer-events:none}
+.avf>.femb svg{width:100%;height:100%;display:block}
 .fr-img.round{border-radius:50%}
 img.fr-img{display:inline-block;vertical-align:middle}
 .sf-av.av-frame{overflow:visible;background-image:var(--fr);padding:4px}
@@ -2464,15 +2473,40 @@ var matchToken = 0;
 var seekTimer = null;
 var takenUntil = {};
 
+var FRKEY = {};
+function frGlyph(frame){
+  if (!frame) return '';
+  if (!FRKEY.length) FRAMES.forEach(function(f){ FRKEY[f.id] = f.em || ''; });
+  var k = FRKEY[frame];
+  return (k && EMB[k]) ? '<span class="femb">' + EMB[k] + '</span>' : '';
+}
 function applyFrameImg(img, frame){
   if (!img) return;
   if (!img.dataset.baseCls) img.dataset.baseCls = (img.className || '').replace(/\b(fr-img|round|f-[a-z]+)\b/g, '').replace(/\s+/g, ' ').trim();
   img.className = img.dataset.baseCls + (frame ? ' fr-img round f-' + frame : '');
+  var host = img.parentElement;
+  if (!frame){ if (host && host.classList.contains('avf')){ host.classList.remove('avf'); host.className = host.className.replace(/\bf-[a-z]+\b/g,'').trim(); var g=host.querySelector('.femb'); if(g) g.remove(); } return; }
+  if (host && !host.classList.contains('avf')){
+    var w = document.createElement('span');
+    w.className = 'avf f-' + frame;
+    host.insertBefore(w, img);
+    w.appendChild(img);
+    w.insertAdjacentHTML('beforeend', frGlyph(frame));
+  } else if (host && host.classList.contains('avf')){
+    host.classList.add('f-' + frame);
+    if (!host.querySelector('.femb')) host.insertAdjacentHTML('beforeend', frGlyph(frame));
+  }
+}
+function frameImgHTML(src, frame, cls, alt){
+  if (!frame) return '<img class="' + cls + '" src="' + src + '" alt="' + (alt||'') + '" onerror="this.style.visibility=\'hidden\'" />';
+  return '<span class="avf f-' + esc(frame) + '"><img class="' + cls + '" src="' + src + '" alt="' + (alt||'') + '" onerror="this.style.visibility=\'hidden\'" />' + frGlyph(frame) + '</span>';
 }
 function applyAvatarFrame(el, frame){
   if (!el) return;
   if (!el.dataset.baseCls) el.dataset.baseCls = (el.className || '').replace(/\b(av-frame|f-[a-z]+)\b/g, '').replace(/\s+/g, ' ').trim();
   el.className = el.dataset.baseCls + (frame ? ' av-frame f-' + frame : '');
+  var g = el.querySelector('.femb'); if (g) g.remove();
+  if (frame) el.insertAdjacentHTML('beforeend', frGlyph(frame));
 }
 function fillSearchMe(){
   var av = $('#search-av'), nm = $('#search-name');
@@ -3910,7 +3944,7 @@ function openUser(username){
       return;
     }
     $('#u-avatar').className = 'avatar-big' + (p.frame ? ' av-frame f-' + p.frame : '');
-    $('#u-avatar').innerHTML = '<img src="' + (p.avatar || initialsAvatar(p.name || p.username)) + '" alt="" />';
+    $('#u-avatar').innerHTML = '<img src="' + (p.avatar || initialsAvatar(p.name || p.username)) + '" alt="" />' + frGlyph(p.frame);
     $('#u-name').innerHTML = nameHTML(p.name || p.username, p.verified, p.username);
     $('#u-handle').textContent = '@' + p.username;
     $('#u-bio').textContent = p.bio || '';
@@ -4077,7 +4111,7 @@ function frAvatar(u){ return u.avatar || initialsAvatar(u.name || u.username); }
 function frRow(u, actions){
   var row = document.createElement('div');
   row.className = 'fr-row';
-  row.innerHTML = '<img class="fr-img round' + (u.frame ? ' f-' + esc(u.frame) : '') + '" src="' + frAvatar(u) + '" alt="" />' +
+  row.innerHTML = frameImgHTML(frAvatar(u), u.frame, '') +
     '<div class="who"><b>' + nameHTML(u.name || u.username, u.verified === true || VERIFIED[u.username], u.username) + '</b><span>@' + esc(u.username) + '</span></div>';
   var av = row.querySelector('img');
   if (av){
@@ -4838,6 +4872,8 @@ function openDm(u){
   $('#dm-name').textContent = u.name || u.username;
   $('#dm-handle').textContent = '@' + u.username;
   $('#dm-avatar').src = u.avatar || initialsAvatar(u.name || u.username);
+  applyFrameImg($('#dm-avatar'), (u && u.frame) || null);
+  if (!(u && u.frame)) rpc('profile', { p_token: me.token, p_username: u.username }).then(function(p){ if (p && !p.error && p.frame) applyFrameImg($('#dm-avatar'), p.frame); }).catch(function(){});
   $('#dm-list').innerHTML = '<div class="dm-empty">بنجيب الرسايل…</div>';
   show('scr-chat');
   var t = 'rasma:dm:' + [me.username, u.username].sort().join(':');
@@ -6499,7 +6535,7 @@ function postCardHTML(p){
   var mine = !!p.mine;
   return '<article class="post-card' + (p.pinned ? ' pinned' : '') + (p.post_frame ? ' framed pf-' + esc(p.post_frame) : '') + '" data-id="' + p.id + '" data-usr="' + esc(p.username) + '">' +
     '<div class="post-head">' +
-      '<img class="post-av fr-img round' + (p.frame ? ' f-' + esc(p.frame) : '') + '" src="' + esc(p.avatar || '') + '" alt="" onerror="this.style.visibility=\'hidden\'" />' +
+      frameImgHTML(esc(p.avatar || ''), p.frame, 'post-av') +
       '<div class="post-who"><b>' + esc(p.name || p.username) + vBadgeHTML(p.verified === true || VERIFIED[p.username]) + '</b><span>' + esc(postWhen(p.created_at)) + '</span></div>' +
       (p.pinned ? '<span class="post-pin">مثبّت</span>' : '') +
       (mine ? '<button class="post-del" data-act="delpost" type="button" title="حذف البوست" aria-label="حذف البوست">' +
@@ -6625,7 +6661,7 @@ function renderComments(){
 }
 function commentHTML(c, isReply){
   return '<div class="cmt' + (isReply ? ' reply' : '') + '" data-id="' + c.id + '" data-user="' + esc(c.username) + '">' +
-    '<img class="cmt-av fr-img round' + (c.frame ? ' f-' + esc(c.frame) : '') + '" src="' + esc(c.avatar || '') + '" alt="" onerror="this.style.visibility=\'hidden\'" />' +
+    frameImgHTML(esc(c.avatar || ''), c.frame, 'cmt-av') +
     '<div class="cmt-body">' +
       '<div class="cmt-top"><b>' + esc(c.name || c.username) + vBadgeHTML(c.verified === true || VERIFIED[c.username]) + '</b><span>' + esc(postWhen(c.date)) + '</span></div>' +
       '<div class="cmt-text">' + esc(c.body) + '</div>' +
