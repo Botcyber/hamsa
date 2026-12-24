@@ -3579,8 +3579,8 @@ function clampView(){
   zoom = clamp(zoom, 1, 6);
   var w = (canvas && canvas.clientWidth) || 1, h = (canvas && canvas.clientHeight) || 1;
   panY = clamp(panY, h - h * zoom, 0);
-  // v35: الخط الفاصل ثابت في نص الشاشة — الزوم حواليه والتحريك الأفقي مقفول
-  panX = (w - w * zoom) / 2;
+  // v78: الزوم حوالين مكان الصباع — التحريك الأفقي مسموح جوه حدود الكانفس
+  panX = clamp(panX, w - w * zoom, 0);
   if (zoom <= 1.001){ panX = 0; panY = 0; }
 }
 function resetView(){ zoom = 1; panX = 0; panY = 0; clampView(); applyView(); }
