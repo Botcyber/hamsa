@@ -1859,8 +1859,8 @@ function onMatched(res){
   stopPoll(); stopSeek();
   session.searching = false;
   if (res.self) session.uid = res.self;
-  setPartner(res.partner);
   joinRoomChannel(res.room, true);
+  setPartner(res.partner);
   matchIntro();
 }
 function stopSeek(){ if (seekTimer){ clearInterval(seekTimer); seekTimer = null; } }
