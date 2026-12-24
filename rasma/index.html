@@ -524,7 +524,7 @@ html,body{touch-action:pan-y;-webkit-text-size-adjust:100%}
 .splash-dot i:nth-child(2){animation-delay:.15s}
 .splash-dot i:nth-child(3){animation-delay:.3s}
 @keyframes sdot{0%,100%{opacity:.25;transform:scale(.85)}50%{opacity:1;transform:scale(1.1)}}
-/* ---- v28: motion pass ---- */
+/* ---- v29: motion pass ---- */
 #scr-lobby.on .lobby-hero{animation:heroIn .6s cubic-bezier(.2,.8,.2,1) both}
 #scr-lobby.on .tile-row .tile:nth-child(1){animation:tileIn .5s .10s cubic-bezier(.2,.8,.2,1) both}
 #scr-lobby.on .tile-row .tile:nth-child(2){animation:tileIn .5s .17s cubic-bezier(.2,.8,.2,1) both}
@@ -647,7 +647,10 @@ html[data-theme="dark"] .seg{background:rgba(255,255,255,.05)}
   border:1px solid rgba(255,255,255,.1);border-radius:999px;padding:4px 12px 4px 4px;color:#fff;font-size:13px;font-weight:700;max-width:210px;cursor:pointer}
 .who-pill.me{padding:4px 4px 4px 12px}
 .who-pill img{width:34px;height:34px;border-radius:50%;object-fit:cover;background:var(--ink3);flex:none}
-.who-pill span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.who-pill span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.who-pill{max-width:clamp(120px,24vw,230px)}
+.room-right{max-width:34%;flex:none}
+.who-pill.them{max-width:34%;min-width:0}
 .who-pill.them{border-color:rgba(245,165,36,.4)}
 .who-pill.them:hover{background:rgba(245,165,36,.22)}
 .room-mid{position:absolute;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none}
@@ -662,11 +665,23 @@ html[data-theme="dark"] .seg{background:rgba(255,255,255,.05)}
 .room-right{display:flex;align-items:center;gap:8px}
 .who-pill.them{margin-inline-start:auto}
 .ic.glass{background:rgba(12,16,32,.72);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.1)}
-.room-sheet{grid-template-columns:1fr 1fr;bottom:96px;z-index:30}
+.room-sheet{grid-template-columns:1fr 1fr;bottom:96px;z-index:30;max-height:calc(100% - 120px);overflow:auto}
 .room-sheet button{display:flex;align-items:center;gap:8px;padding:14px 12px;border-radius:14px;background:rgba(255,255,255,.06);
   border:1px solid var(--line);color:var(--text);font-size:13px;font-weight:700;cursor:pointer}
 .room-sheet button:hover{background:rgba(255,255,255,.12)}
 .room-sheet button.danger{color:#FF8FA3;border-color:rgba(255,77,109,.35)}
+.rep-card{background:var(--ink3);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin:0 0 10px}
+.rep-top{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13.5px}
+.rep-top span{font-size:11px;font-weight:800;color:var(--brand);background:rgba(16,181,166,.14);
+  padding:3px 9px;border-radius:999px;white-space:nowrap}
+.rep-meta{color:var(--muted);font-size:12px;margin-top:5px;line-height:1.7}
+.rep-chat-wrap{margin-top:8px;padding:8px 10px;border-radius:12px;background:var(--ink4);border:1px solid var(--line);max-height:110px;overflow:auto}
+.rep-chat{font-size:12px;line-height:1.75;color:var(--text)}
+.rep-chat b{color:var(--brand2);font-weight:800}
+.rep-acts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.rep-acts button{flex:1 1 0;min-width:88px;padding:9px 10px;border-radius:11px;background:rgba(255,255,255,.07);
+  border:1px solid var(--line);color:var(--text);font-size:12px;font-weight:800}
+.rep-acts button:hover{background:rgba(255,255,255,.14)}
 .chat-panel{top:0;z-index:20}
 .zoom-pill{position:absolute;inset-inline-start:12px;bottom:12px;background:rgba(12,16,32,.72);color:#fff;
   border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:5px 13px;font-size:12px;font-weight:800;
@@ -916,14 +931,13 @@ html[data-theme="light"] .mi-wrap .mi-card b{color:#0E3B38}
         <h3>إزاي بتشتغل</h3>
         <ol>
           <li>دوس «ارسم مع حد» أو اختار صاحب من أصدقائك.</li>
-          <li>المطلوب بتلاقيه في قائمة «المزيد» جوه الغرفة: ارسم حصان، ارسم شمس…</li>
           <li>ارسم بأي أداة، وكل خط بيظهر عنده فورًا.</li>
           <li>لما تخلص، الرسمة بتتحفظ عندكم في «رسوماتي».</li>
         </ol>
       </div>
       <div class="panel">
         <h3>أفكار سريعة</h3>
-        <div style="color:var(--muted);font-size:14px;line-height:2">جرّب أداة التلوين على أشكال مقفولة، وخلّي صاحبك يكمّل الرسمة. المطلوب بيتغيّر لوحده مع كل غرفة جديدة.</div>
+        <div style="color:var(--muted);font-size:14px;line-height:2">جرّب أداة التلوين على أشكال مقفولة، وخلّي صاحبك يكمّل الرسمة.</div>
       </div>
     </aside>
   </div>
@@ -1049,8 +1063,6 @@ html[data-theme="light"] .mi-wrap .mi-card b{color:#0E3B38}
     </div>
   </div>
   <div class="sheet room-sheet" id="room-sheet">
-    <div class="prompt-row"><span>المطلوب</span><b id="prompt-text">—</b></div>
-    <button id="btn-newprompt" type="button">مطلوب جديد</button>
     <button id="btn-replay" type="button">إعادة الرسمة</button>
     <button id="btn-download" type="button">تحميل الرسمة</button>
     <button id="btn-block" type="button">بلّغ أو احظر</button>
@@ -1244,12 +1256,28 @@ html[data-theme="light"] .mi-wrap .mi-card b{color:#0E3B38}
       <div class="who"><b>أصدقائي</b><span style="direction:rtl">قايمة الأصدقاء والطلبات</span></div>
       <button id="set-friends" type="button">افتح</button>
     </div>
+    <div class="fr-row" id="set-reports-row" hidden>
+      <div class="who"><b>الإبلاغات</b><span>بلاغات المستخدمين — راجع الشات وابعت إنذار</span></div>
+      <button id="set-reports" type="button">افتح</button>
+    </div>
+    <div class="fr-row" id="set-ban-row" hidden>
+      <div class="who"><b>حظر حساب نهائي</b><span>اكتب اليوزرنيم — الحساب مش هيدخل تاني</span></div>
+      <button id="set-ban" type="button">احظر</button>
+    </div>
     <div class="fr-row">
       <div class="who"><b>خروج من الحساب</b><span style="direction:rtl">تقدر تدخل تاني بنفس اليوزرنيم</span></div>
       <button id="set-logout" type="button">خروج</button>
     </div>
-    <div id="ver-foot" style="text-align:center;color:var(--muted2);font-size:12px;margin-top:20px;line-height:1.9">v28</div>
+    <div id="ver-foot" style="text-align:center;color:var(--muted2);font-size:12px;margin-top:20px;line-height:1.9">v29</div>
   </div>
+</section>
+
+<section class="screen" id="scr-reports">
+  <div class="page-head">
+    <button class="ic" id="rep-back" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+    <h2>الإبلاغات</h2>
+  </div>
+  <div class="page-body" id="rep-body"></div>
 </section>
 
 <section class="screen" id="scr-waiting">
@@ -1598,7 +1626,7 @@ var NAV_SCREENS = { 'scr-lobby':'home', 'scr-friends':'friends', 'scr-gallery':'
 function updateVerFoot(){
   var f = $('#ver-foot'); if (!f) return;
   var app = (typeof window.RASMA_APP === 'string' && window.RASMA_APP) ? window.RASMA_APP : '';
-  f.textContent = app ? ('الأبلكيشن ' + app + ' · الموقع v28') : 'v28';
+  f.textContent = app ? ('الأبلكيشن ' + app + ' · الموقع v29') : 'v29';
 }
 window.addEventListener('rasmaapp', updateVerFoot);
 updateVerFoot();
@@ -1682,6 +1710,7 @@ function authError(code){
   if (code === 'bad_pass') return 'كلمة السر غلط';
   if (code === 'bad_username') return 'اسم المستخدم: حروف إنجليزي وأرقام و_ من ٣ لـ ٢٠';
   if (code === 'bad_name') return 'اكتب اسمك';
+  if (code === 'banned') return 'الحساب ده موقوف — مش هينفع تدخل بيه';
   if (code === 'offline') return 'مفيش اتصال بالسيرفر — جرّب تاني';
   return 'حصلت مشكلة، جرّب تاني';
 }
@@ -1708,10 +1737,15 @@ async function doAuth(e){
   }
   btn.disabled = false;
   if (!res || res.error){ err.textContent = authError(res && res.error); return; }
-  enterApp({ username: res.user.username, name: res.user.name, avatar: res.user.avatar, token: res.token });
+  enterApp({ username: res.user.username, name: res.user.name, avatar: res.user.avatar, token: res.token, is_admin: !!res.user.is_admin, is_assistant: !!res.user.is_assistant });
 }
 function enterApp(user){
   me = user;
+  try {
+    var ar = $('#set-reports-row'), br = $('#set-ban-row');
+    if (ar) ar.hidden = !(user.is_admin || user.is_assistant);
+    if (br) br.hidden = !(user.is_admin || user.is_assistant);
+  } catch(e){}
   sessionSet(user.token || null);
   setLastUser(user.username);
   $('#me-name').textContent = user.name;
@@ -1743,9 +1777,7 @@ function promptForTopic(topic){
   return PROMPTS[h % PROMPTS.length];
 }
 function setPrompt(p){
-  if (session) session.prompt = p;
-  var el = $('#prompt-text');
-  if (el) el.textContent = p;
+  if (session) session.prompt = '';
 }
 
 /* ================= matching ================= */
@@ -1760,79 +1792,66 @@ function fillSearchMe(){
   if (av) av.src = me.avatar || initialsAvatar(me.name || me.username || '?');
   if (nm) nm.textContent = me.name || me.username || '';
 }
+var pollTimer = null;
 function startMatch(){
   fillSearchMe();
   if (!me) { show('scr-auth'); return; }
   session = {
     uid: rnd(10), at: Date.now(), topic: null, partner: null,
-    prompt: randomPrompt(), started: 0, saved: false, searching: true, host: null
+    prompt: '', started: 0, saved: false, searching: true, host: null
   };
   strokes = []; redoStack = []; myUndone = [];
-  setPrompt(session.prompt);
   var scr = $('#scr-search');
   if (scr) scr.classList.remove('found');
-  var lbl2 = $('#sf-label');
-  if (lbl2) lbl2.textContent = 'بندور لك على حد';
-  var sh2 = $('#sf-share');
-  if (sh2) sh2.hidden = true;
+  var lbl = $('#sf-label');
+  if (lbl) lbl.textContent = 'بندور لك على حد';
+  var sh = $('#sf-share');
+  if (sh) sh.hidden = true;
   if (session.introIv){ clearInterval(session.introIv); session.introIv = null; }
   show('scr-search');
-  $('#invite-box').classList.remove('on');
   $('#search-status').textContent = 'بندور على حد فاضي يرسم معاك…';
-  matchToken++;
   joinLobby();
 }
 function joinLobby(){
-  if (!session) return;
-  if (session.topic) rt.leave(session.topic);
-  session.topic = LOBBY;
+  if (!session || !me) return;
   session.searching = true;
   session.partner = null;
-  rt.join(LOBBY, onLobby);
-  if (seekTimer) clearInterval(seekTimer);
-  seekTimer = setInterval(seek, 1300);
-  setTimeout(seek, 80);
+  stopSeek(); stopPoll();
+  var my = ++matchToken;
+  rpc('queue_join', { p_token: me.token }).then(function(res){
+    if (my !== matchToken || !session || !session.searching) return;
+    if (res && res.status === 'matched'){ onMatched(res); return; }
+    startPoll(my);
+  }).catch(function(){ startPoll(my); });
+}
+function startPoll(my){
+  stopPoll();
+  pollTimer = setInterval(function(){
+    if (my !== matchToken || !session || !session.searching){ stopPoll(); return; }
+    rpc('queue_poll', { p_token: me.token }).then(function(res){
+      if (my !== matchToken || !session || !session.searching) return;
+      if (res && res.status === 'matched') onMatched(res);
+    }).catch(function(){});
+  }, 900);
+}
+function stopPoll(){ if (pollTimer){ clearInterval(pollTimer); pollTimer = null; } }
+function onMatched(res){
+  if (!session || session.partner || !res.partner) return;
+  stopPoll(); stopSeek();
+  session.searching = false;
+  setPartner(res.partner);
+  joinRoomChannel(res.room, true);
+  matchIntro();
 }
 function stopSeek(){ if (seekTimer){ clearInterval(seekTimer); seekTimer = null; } }
-function seek(){
-  if (!session || !session.searching) return;
-  rt.broadcast(LOBBY, 'seek', { id: session.uid, at: session.at, name: me.name, avatar: me.avatar });
-}
-function onLobby(evt, p){
-  if (!session || !p) return;
-  if (window.__ev){ window.__ev['lobby:'+evt] = (window.__ev['lobby:'+evt]||0)+1; }
-  if (evt === 'seek'){
-    if (p.id === session.uid || session.partner || !session.searching) return;
-    if (blocked[p.id] || takenUntil[p.id] > Date.now()) return;
-    var mineKey = String(session.at) + '|' + session.uid;
-    var theirKey = String(p.at) + '|' + p.id;
-    if (theirKey < mineKey){
-      if (Date.now() - (session.lastInvite || 0) < 1400) return;
-      session.lastInvite = Date.now();
-      rt.broadcast(LOBBY, 'invite', { to: p.id, from: session.uid, at: session.at });
-    }
-  } else if (evt === 'invite'){
-    if (p.to !== session.uid || session.partner || !session.searching) return;
-    if (blocked[p.from]) return;
-    takenUntil[p.from] = Date.now() + 15000;
-    rt.broadcast(LOBBY, 'taken', { id: session.uid, to: p.from });
-    var room = 'realtime:rasma:r:' + p.from;
-    setTimeout(function(){ joinRoomChannel(room); }, 170);
-  } else if (evt === 'taken'){
-    if (p.id) takenUntil[p.id] = Date.now() + 15000;
-    if (p.to === session.uid && session.searching && !session.partner){
-      joinRoomChannel('realtime:rasma:r:' + session.uid);
-    }
-  }
-}
+function seek(){}
+function onLobby(){}
 function joinRoomChannel(topic, keepWaiting){
   if (!session || session.partner) return;
   stopSeek();
   session.searching = false;
   if (session.topic) rt.leave(session.topic);
   session.topic = topic;
-  session.prompt = promptForTopic(topic);
-  setPrompt(session.prompt);
   rt.join(topic, onRoomChannel);
   var mine = topic;
   setTimeout(function(){
@@ -1860,7 +1879,7 @@ function joinPrivateRoom(code, quiet){
   var topic = 'realtime:rasma:p:' + code;
   session = {
     uid: rnd(10), at: Date.now(), topic: null, partner: null,
-    prompt: promptForTopic(topic), started: 0, saved: false, searching: true, host: null, private: true
+    prompt: '', started: 0, saved: false, searching: true, host: null, private: true
   };
   strokes = []; redoStack = []; myUndone = [];
   setPrompt(session.prompt);
@@ -2481,6 +2500,7 @@ function sendChat(e){
   inp.value = '';
   addChat('me', me.name, t);
   rt.broadcast(session.topic, 'chat', { to: session.partner.id, name: me.name, text: t });
+  if (me && me.token) rpc('chat_log', { p_token: me.token, p_room: session.topic, p_body: t }).catch(function(){});
 }
 
 /* ================= replay ================= */
@@ -2590,7 +2610,8 @@ function partnerLeft(){
 }
 function leaveRoom(silent){
   if (!session) return;
-  stopSeek();
+  stopSeek(); stopPoll();
+  if (me && me.token) rpc('queue_leave', { p_token: me.token }).catch(function(){});
   if (session.partner && !silent) rt.broadcast(session.topic, 'bye', { to: session.partner.id });
   if (session.topic) rt.leave(session.topic);
   if (session.timer) clearInterval(session.timer);
@@ -2789,7 +2810,60 @@ function openUser(username){
     $('#u-name').textContent = 'مش قادر أفتح الحساب';
   });
 }
+var REPORT_REASONS = ['رسمة غير مناسبة','كلام مسيء في الشات','سلوك مزعج أو تحرّش','حاجة تانية'];
+function sendReport(username, reason){
+  rpc('report_send', { p_token: me.token, p_against: username, p_reason: reason }).then(function(r){
+    if (r && r.ok) toast('تم إرسال البلاغ', 'هنراجعه وهنرد عليك في شات المساعد.');
+    else toast('مش قادر أبعت البلاغ', 'جرّب تاني بعد شوية.');
+  }).catch(function(){ toast('مش قادر أبعت البلاغ', 'جرّب تاني بعد شوية.'); });
+}
+function openReports(){
+  show('scr-reports');
+  var box = $('#rep-body');
+  if (!me || !me.token){ if (box) box.innerHTML = ''; return; }
+  if (box) box.innerHTML = '<div style="color:var(--muted);padding:14px">بنجيب البلاغات…</div>';
+  rpc('reports_list', { p_token: me.token }).then(function(res){
+    if (!box) return;
+    if (!res || !res.ok){ box.innerHTML = '<div style="color:var(--muted);padding:14px">مش قادر أجيب البلاغات.</div>'; return; }
+    var rows = res.reports || [];
+    if (!rows.length){ box.innerHTML = '<div style="color:var(--muted);padding:26px;text-align:center">مفيش بلاغات.</div>'; return; }
+    box.innerHTML = rows.map(function(r){
+      var st = r.status === 'warned' ? 'اتعمل إنذار' : r.status === 'escalated' ? 'محتاج قرار'
+             : r.status === 'dismissed' ? 'اتجاهل' : 'جديد';
+      var chat = (r.chat || []).slice().reverse().map(function(c){
+        return '<div class="rep-chat"><b dir="ltr">@' + esc(c.who || '') + '</b> ' + esc(c.body || '') + '</div>';
+      }).join('');
+      return '<div class="rep-card">' +
+        '<div class="rep-top"><b dir="ltr">@' + esc(r.target || '') + '</b><span>' + st + '</span></div>' +
+        '<div class="rep-meta">من <span dir="ltr">@' + esc(r.reporter || '') + '</span> · ' + esc(r.reason || '') + '</div>' +
+        (chat ? '<div class="rep-chat-wrap">' + chat + '</div>' : '<div class="rep-meta">مفيش شات مسجّل في الغرفة</div>') +
+        '<div class="rep-acts">' +
+          '<button data-rep="warn" data-id="' + r.id + '" type="button">إنذار</button>' +
+          '<button data-rep="escalate" data-id="' + r.id + '" type="button">محتاج قرار</button>' +
+          '<button data-rep="dismiss" data-id="' + r.id + '" type="button">تجاهل</button>' +
+        '</div></div>';
+    }).join('');
+    Array.prototype.forEach.call(box.querySelectorAll('button[data-rep]'), function(b){
+      b.addEventListener('click', function(){
+        var id = b.getAttribute('data-id'), act = b.getAttribute('data-rep');
+        rpc('report_action', { p_token: me.token, p_id: id, p_action: act }).then(function(r){
+          if (r && r.ok){
+            toast('تم', act === 'warn' ? 'اتبعت إنذار للطرف التاني.'
+                     : act === 'escalate' ? 'اترفع للمراجعة.' : 'اتجاهل.');
+            openReports();
+          } else toast('مش قادر', 'جرّب تاني.');
+        }).catch(function(){ toast('مش قادر', 'جرّب تاني.'); });
+      });
+    });
+  }).catch(function(){ if (box) box.innerHTML = '<div style="color:var(--muted);padding:14px">مش قادر أجيب البلاغات.</div>'; });
+}
 function reportUser(username, drawingId, kind){
+  if (username && !drawingId && !kind){
+    askChoice('بلّغ عن @' + username, 'اختار سبب البلاغ — البلاغ بيوصل للمساعد على طول.', REPORT_REASONS.map(function(r){
+      return { label: r, onClick: function(){ sendReport(username, r); } };
+    }).concat([{ label: 'إلغاء' }]));
+    return;
+  }
   askText({
     title: 'بلّغ عن ' + (username || 'المستخدم'),
     sub: 'اكتب اللي حصل (اختياري) — البلاغ بيوصل للإدارة.',
@@ -3181,7 +3255,7 @@ function initUI(){
   on('#sheet-suggest', 'click', function(){ closeSheet(); openSettings(); setTimeout(function(){ suggestForm(); }, 200); });
   on('#sheet-about', 'click', function(){
     closeSheet();
-    toast('رسمة', 'تطبيق رسم لايف لاتنين. v28.<br>ارسم مع حد عشوائي أو مع صاحبك بلينك، وكل رسمة بتتحفظ في «رسوماتي».');
+    toast('رسمة', 'تطبيق رسم لايف لاتنين. v29.<br>ارسم مع حد عشوائي أو مع صاحبك بلينك، وكل رسمة بتتحفظ في «رسوماتي».');
   });
   on('#tile-friends', 'click', openFriends);
   on('#tile-gallery', 'click', openGallery);
@@ -3232,7 +3306,6 @@ function initUI(){
     var sh = $('#room-sheet');
     sh.classList.toggle('on');
   });
-  on('#btn-newprompt', 'click', function(){ $('#room-sheet').classList.remove('on'); newPrompt(); });
   /* theme / paper / sound */
   $$('#seg-theme button').forEach(function(b){ b.addEventListener('click', function(){ applyTheme(b.dataset.themeOpt); }); });
   $$('#seg-paper button').forEach(function(b){ b.addEventListener('click', function(){ applyPaper(b.dataset.paper); buzz(8); }); });
@@ -3245,6 +3318,24 @@ function initUI(){
   on('#set-suggest', 'click', suggestForm);
   on('#set-profile', 'click', openProfile);
   on('#set-friends', 'click', openFriends);
+  on('#set-reports', 'click', openReports);
+  on('#rep-back', 'click', function(){ show('scr-settings'); });
+  on('#set-ban', 'click', function(){
+    askText({
+      title: 'حظر حساب نهائي',
+      sub: 'اكتب يوزرنيم الحساب — الحساب هيتمنع من الدخول على طول.',
+      placeholder: 'username',
+      send: 'احظر الحساب',
+      onSend: function(t){
+        var u = (t || '').trim().toLowerCase();
+        if (!u) return;
+        rpc('ban_user', { p_token: me.token, p_username: u, p_banned: true }).then(function(r){
+          toast('حظر الحساب', (r && r.ok) ? ('@' + r.username + ' اتمنع من الدخول.')
+              : (r && r.error === 'protected') ? 'الحساب ده محمي.' : 'مش قادر أحظر الحساب.');
+        }).catch(function(){ toast('مش قادر', 'جرّب تاني.'); });
+      }
+    });
+  });
   on('#set-logout', 'click', function(){
     toast('خروج من الحساب؟', 'تقدر تدخل تاني بنفس الاسم وكلمة السر.', [
       { label: 'اخرج', primary: true, onClick: logout },
@@ -3536,7 +3627,10 @@ function sendDm(e){
       rt.broadcast('rasma:dm:' + [me.username, dmPeer.username].sort().join(':'), 'msg', { body: body, at: res.at });
       rt.broadcast('rasma:dm:in:' + dmPeer.username, 'msg', { from: me.username, from_name: me.name, body: body, at: res.at });
     } else {
-      toast('مش اتبعت', (res && res.error === 'not_friends') ? 'لازم تكونوا أصدقاء الأول.' : 'جرّب تاني بعد شوية.');
+      toast('مش اتبعت', (res && res.error === 'not_friends') ? 'لازم تكونوا أصدقاء الأول.'
+        : (res && res.error === 'you_blocked') ? 'انت حاظره — شيل الحظر عشان تقدر تبعتله.'
+        : (res && res.error === 'blocked') ? 'مش قادر تبعتله — الحظر بينكم.'
+        : 'جرّب تاني بعد شوية.');
     }
   });
 }
@@ -3615,7 +3709,7 @@ function boot(){
       if (settled) return;
       settled = true; clearTimeout(fallback);
       if (res && res.username){
-        enterApp({ username: res.username, name: res.name, avatar: res.avatar, token: tok });
+        enterApp({ username: res.username, name: res.name, avatar: res.avatar, token: tok, is_admin: !!res.is_admin, is_assistant: !!res.is_assistant });
       } else {
         sessionSet(null);
         show('scr-auth');
