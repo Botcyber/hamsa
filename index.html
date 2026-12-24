@@ -2984,11 +2984,20 @@ class SupabaseAPI {
     return true;
   }
   async uploadImage(blob){
+    // بيرجّع مسار التخزين بس (مش رابط) — الصور في باكِت خاص وبتتفتح بروابط موقّعة
     const path = 'm/' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10) + '.jpg';
     const res = await fetch(this.url + '/storage/v1/object/msg/' + path, {
       method: 'POST', headers: { apikey: this.key, Authorization: 'Bearer ' + this.key, 'Content-Type': 'image/jpeg' }, body: blob });
     if (!res.ok) throw new Error('مش عارفين نرفع الصورة');
-    return this.url + '/storage/v1/object/public/msg/' + path;
+    return path;
+  }
+  async msgSignedUrl(path){
+    const clean = String(path || '').replace(/^.*\/msg\//, '');
+    if (!clean) throw new Error('مفيش صورة');
+    const d = await this._req('/storage/v1/object/sign/msg/' + clean, { method: 'POST', body: { expiresIn: 3600 } });
+    const rel = d && (d.signedURL || d.signedUrl);
+    if (!rel) throw new Error('مش مسموح');
+    return this.url + '/storage/v1' + (rel.charAt(0) === '/' ? rel : '/' + rel);
   }
   async myBag(){
     const d = await this._req('/rest/v1/rpc/my_bag', { method: 'POST', body: {} });
@@ -3819,6 +3828,29 @@ function device(){
 
 /* ---------- helpers ---------- */
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+/* صور الرسايل في باكِت خاص: بنخزّن المسار، والرابط الموقّع بيتجاب وقت العرض */
+const IMG_CACHE = {};
+function imgPathOf(v){
+  const s = String(v || '');
+  const i = s.indexOf('/msg/');
+  return i >= 0 ? s.slice(i + 5) : s;
+}
+function imgTag(v, attrs){
+  const p = imgPathOf(v);
+  if (!p) return '';
+  return '<img data-msgimg="' + esc(p) + '"' + (attrs || '') + ' alt="">';
+}
+async function hydrateImgs(root){
+  const nodes = (root || document).querySelectorAll('img[data-msgimg]');
+  for (let i = 0; i < nodes.length; i++){
+    const n = nodes[i], p = n.getAttribute('data-msgimg');
+    if (!p || n.getAttribute('src')) continue;
+    try {
+      const u = IMG_CACHE[p] || (IMG_CACHE[p] = await api.msgSignedUrl(p));
+      n.src = u;
+    } catch(e){ n.style.display = 'none'; }
+  }
+}
 const nowMs = () => Date.now();
 function arNum(n, one, two, few, many){
   if (n === 1) return one;
@@ -4346,6 +4378,7 @@ async function render(){
   const activeTheme = (r.name === 'public') ? (S.viewTheme || '') : (S.me ? themeClass(S.me) : '');
   applyTheme(activeTheme);
   app.innerHTML = html + (NAV_ROUTES.includes(r.name) && S.me ? nav(r.name) : '');
+  hydrateImgs(app);
   window.scrollTo(0, 0);
   chatPoll(r);
   if (r.name === 'chatThread') setTimeout(function(){ STREAK.load(r.id); }, 60);
@@ -4693,7 +4726,7 @@ function msgCard(m, compact){
   return '<div class="msg' + (m.read_at ? '' : ' new') + '"' + (compact ? '' : ' onclick="A.openMsg(\'' + m.id + '\')" style="cursor:pointer"') + '>' +
     '<div class="anon-row"><span class="anon-tag">' + IC.mask + 'رسالة من مجهول</span>' +
     (m.read_at ? '' : '<span class="anon-new">جديدة</span>') + '</div>' +
-    (m.image_url ? '<div class="msg-img"><img src="' + esc(m.image_url) + '" alt=""></div>' : '') +
+    ((m.image_path || m.image_url) ? '<div class="msg-img">' + imgTag(m.image_path || m.image_url) + '</div>' : '') +
     (m.body ? '<div class="body">' + esc(m.body) + '</div>' : '') +
     (compact ? '' : '<div class="status-cta"><button class="btn small" onclick="event.stopPropagation();A.statusFrom(\'' + m.id + '\')">تنزيل ستوري</button></div>') +
     '<div class="meta"><span>' + timeAgo(m.created_at) + '</span>' +
@@ -4867,7 +4900,7 @@ function msgRow(m, who, scope, canAll, noMenu, purgeOnly){
     (one ? '' : '<div class="csender">' + chatName(who) +
       '<span class="cuname" dir="ltr">@' + esc(who.username || '') + '</span>' + menuBtn + '</div>') +
     (del ? '<div class="ctext gone-txt">اتمسحت الرسالة</div>'
-      : ((m.image_url ? '<div class="msg-img g-img" onclick="event.stopPropagation();A.imgOpen(\'' + esc(m.image_url) + '\')"><img src="' + esc(m.image_url) + '" alt="" draggable="false" oncontextmenu="return false"></div>' : '') +
+      : ((m.image_path || m.image_url) ? '<div class="msg-img g-img" onclick="event.stopPropagation();A.imgOpen(this.querySelector(\'img\').src)">' + imgTag(m.image_path || m.image_url, ' draggable="false" oncontextmenu="return false"') + '</div>' : '') +
          (m.body ? '<div class="ctext">' + esc(m.body) + '</div>' : ''))) +
     '<div class="cfoot">' + (one ? menuBtn : '') + '<div class="ctime">' + chatTime(m.created_at) +
       (m.mine ? (m.read ? ' · اتقرت' : ' · اتبعتت') : '') + '</div>' +
@@ -5023,7 +5056,7 @@ async function viewChat(){
 /* ---------- groups ---------- */
 function groupAvatar(g, cls){
   const s = cls || 'avatar sm';
-  return g && g.photo ? '<span class="' + s + '"><img src="' + esc(g.photo) + '" alt=""></span>'
+  return g && g.photo ? '<span class="' + s + '">' + imgTag(g.photo) + '</span>'
     : avHtml(g ? (g.name || 'جروب') : 'جروب', null, s);
 }
 async function viewGroupNew(){
@@ -5033,7 +5066,7 @@ async function viewGroupNew(){
     '<h1 style="font-size:24px">جروب جديد</h1>' +
     '<div class="card">' +
       '<div class="row" style="border:0;padding:0;gap:12px;align-items:center">' +
-        '<label class="gphoto">' + (S.gPhoto ? '<img src="' + esc(S.gPhoto) + '" alt="">' : '📷') +
+        '<label class="gphoto">' + (S.gPhoto ? imgTag(S.gPhoto) : '📷') +
           '<input type="file" accept="image/*" onchange="A.gPhotoPick(event)" hidden></label>' +
         '<div class="grow"><input class="input" id="gName" placeholder="اسم الجروب" maxlength="60" value="' + esc(S.gName || '') + '"></div>' +
       '</div>' +
@@ -5248,13 +5281,14 @@ function msgOpen(id){
   const isSys = m.kind === 'system';
   const box = document.createElement('div');
   box.id = 'msgmodal'; box.className = 'achv-back';
+  setTimeout(function(){ hydrateImgs(box); }, 0);
   box.innerHTML = '<div class="achv-card" style="text-align:right;max-height:88vh;display:flex;flex-direction:column">' +
     '<div class="row" style="border:0;padding:0;align-items:center"><div class="grow"><h3 style="margin:0">' + (isSys ? 'رسالة من همسة' : 'رسالة من مجهول') + '</h3>' +
     '<div class="sub">' + timeAgo(m.created_at) + '</div></div>' +
     '<button class="icon-btn" onclick="A.msgClose()" aria-label="اقفل">✕</button></div>' +
     '<div style="overflow:auto;flex:1;min-height:0;margin-top:12px">' +
     (m.body ? '<div style="font-size:15px;line-height:1.9;white-space:pre-wrap;word-break:break-word">' + esc(m.body) + '</div>' : '') +
-    (m.image_url ? '<div class="msg-img" style="margin-top:10px"><img src="' + esc(m.image_url) + '" alt=""></div>' : '') +
+    ((m.image_path || m.image_url) ? '<div class="msg-img" style="margin-top:10px">' + imgTag(m.image_path || m.image_url) + '</div>' : '') +
     '</div>' +
     (isSys ? '' : '<div class="btn-row" style="margin-top:14px"><button class="btn small" onclick="A.msgStory(\'' + m.id + '\')">تنزيل ستوري</button>' +
       '<button class="btn small ghost" onclick="A.msgReport(\'' + m.id + '\')">بلّغ</button></div>' +
@@ -5302,7 +5336,7 @@ async function viewStatuses(){
     '<p class="muted">كل ستوري بتعيش 24 ساعة وبعدها تختفي لوحدها. أقصى حاجة 20 ستوري في نفس الوقت.</p>' +
     '<div class="card"><h3>ستوريهاتك · ' + mine.filter(s => !s.expired).length + ' من 20</h3>' +
     (mine.length ? mine.filter(s => !s.expired).map(s =>
-      '<div class="msg" onclick="A.statusOpen(\'' + s.id + '\')" style="cursor:pointer"><div class="body">' + (s.body ? esc(s.body) : (s.image_url ? '<img src="' + esc(s.image_url) + '" style="max-width:100%;border-radius:12px">' : '')) + '</div>' +
+      '<div class="msg" onclick="A.statusOpen(\'' + s.id + '\')" style="cursor:pointer"><div class="body">' + (s.body ? esc(s.body) : imgTag(s.image_path || s.image_url, ' style="max-width:100%;border-radius:12px"')) + '</div>' +
       '<div class="meta"><span>' + AUD[s.audience] + '</span><span class="muted">' + left(s) + '</span>' +
       '<button class="del" onclick="A.statusViewersOpen(\'' + s.id + '\')">شافوها ' + (s.viewers || 0) + '</button>' +
       '<button class="del" onclick="A.statusDel(\'' + s.id + '\')">امسح</button></div></div>').join('')
@@ -5310,7 +5344,7 @@ async function viewStatuses(){
     '<div class="card"><h3>ستوري الناس</h3>' +
     (others.length ? others.map(s =>
       '<div class="msg" onclick="A.statusOpen(\'' + s.id + '\')" style="cursor:pointer"><div class="anon-row"><span class="anon-tag">' + esc(s.owner_name || s.owner) + '</span><span class="anon-new">' + AUD[s.audience] + '</span></div>' +
-      '<div class="body">' + (s.body ? esc(s.body) : (s.image_url ? '<img src="' + esc(s.image_url) + '" style="max-width:100%;border-radius:12px">' : '')) + '</div>' +
+      '<div class="body">' + (s.body ? esc(s.body) : imgTag(s.image_path || s.image_url, ' style="max-width:100%;border-radius:12px"')) + '</div>' +
       '<div class="meta"><span>' + timeAgo(s.created_at) + '</span><span class="muted">' + left(s) + '</span></div></div>').join('')
       : '<p class="muted">مفيش ستوري من حد تاني دلوقتي.</p>') + '</div>' +
     '</div>';
@@ -5551,7 +5585,7 @@ function viewProfileOther(p, sent, soc, pwall, info){
   const wallCard = (pwall && pwall.length)
     ? '<div class="card"><h3>كلام وصله ونشره</h3>' +
       pwall.map(m => '<div class="msg" style="margin-top:10px">' +
-        (m.image_url ? '<img src="' + esc(m.image_url) + '" style="width:100%;border-radius:12px;margin-bottom:8px">' : '') +
+        imgTag(m.image_path || m.image_url, ' style="width:100%;border-radius:12px;margin-bottom:8px"') +
         '<div class="msg-body">' + esc(m.body) + '</div>' +
         '<div class="muted" style="font-size:11px;margin-top:6px">' + esc(timeAgo(m.created_at)) + '</div></div>').join('') +
       '</div>'
@@ -5653,7 +5687,7 @@ async function viewPublic(username){
     (pwall && pwall.length
       ? '<div class="card"><h3>كلام وصله ونشره</h3>' +
         pwall.map(m => '<div class="msg" style="margin-top:10px">' +
-          (m.image_url ? '<img src="' + esc(m.image_url) + '" style="width:100%;border-radius:12px;margin-bottom:8px">' : '') +
+          imgTag(m.image_path || m.image_url, ' style="width:100%;border-radius:12px;margin-bottom:8px"') +
           '<div class="msg-body">' + esc(m.body) + '</div>' +
           '<div class="muted" style="font-size:11px;margin-top:6px">' + esc(timeAgo(m.created_at)) + '</div></div>').join('') +
         '</div>'
@@ -6439,7 +6473,7 @@ const A = {
     const m = (S.msgs || []).filter(x => String(x.id) === String(id))[0];
     if (!m) { toast('مش لاقيين الرسالة'); return; }
     try {
-      const blob = await msgImage(m.body || '', m.image_url || '');
+      const blob = await msgImage(m.body || '', IMG_CACHE[imgPathOf(m.image_path || m.image_url)] || '');
       // 1) the native app's share bridge (Android share sheet with Instagram/TikTok/WhatsApp)
       if (window.HamsaShare && typeof window.HamsaShare.shareBase64 === 'function') {
         const b64 = await blobToBase64(blob);
@@ -6854,7 +6888,7 @@ const A = {
     if (btn) { btn.disabled = true; btn.textContent = 'بينزل…'; }
     let ok = 0, err = '';
     for (const m of chosen) {
-      try { await api.statusCreate(m.body || '', m.image_url || null, S.statusAudience || 'all', m.id); ok++; }
+      try { await api.statusCreate(m.body || '', (m.image_path || m.image_url) || null, S.statusAudience || 'all', m.id); ok++; }
       catch(e){ err = e.message || 'مش عارفين ننشر'; break; }
     }
     A.pickCancel();
@@ -6880,13 +6914,14 @@ const A = {
     const AUD = { all: 'الكل', followers: 'المتابعين', friends: 'الأصدقاء', private: 'خاص' };
     const box = document.createElement('div');
     box.id = 'sv'; box.className = 'sv-back';
+    setTimeout(function(){ hydrateImgs(box); }, 0);
     box.innerHTML = '<div class="sv-top"><div class="grow"><b>' + esc(s.owner_name || s.owner) + '</b>' +
         '<div style="opacity:.8" dir="ltr">@' + esc(s.owner) + '</div></div>' +
         '<span style="opacity:.8" dir="ltr">' + (v.i + 1) + ' / ' + v.list.length + '</span>' +
         (s.mine ? '<button class="sv-x" onclick="A.statusMenu(event)" aria-label="خيارات">⋯</button>' : '') +
         '<button class="sv-x" onclick="A.viewerClose()">✕</button></div>' +
       '<div class="sv-stage">' +
-        '<div class="sv-text">' + (s.body ? esc(s.body) : '') + (s.image_url ? '<img class="sv-img" src="' + esc(s.image_url) + '">' : '') + (s.caption ? '<div class="sv-cap">' + esc(s.caption) + '</div>' : '') + '</div>' +
+        '<div class="sv-text">' + (s.body ? esc(s.body) : '') + imgTag(s.image_path || s.image_url, ' class="sv-img"') + (s.caption ? '<div class="sv-cap">' + esc(s.caption) + '</div>' : '') + '</div>' +
         '<div class="sv-zone l" onclick="A.viewerPrev()"></div>' +
         '<div class="sv-zone r" onclick="A.viewerNext()"></div>' +
       '</div>' +
@@ -6918,7 +6953,7 @@ const A = {
   viewerClose(){ const b = document.getElementById('sv'); if (b) b.remove(); S.viewer = null; render(); },
   statusFrom(id){
     const m = (S.msgs || []).find(x => x.id === id) || {};
-    S.statusSrc = { id: id, body: m.body || '', image: m.image_url || null };
+    S.statusSrc = { id: id, body: m.body || '', image: (m.image_path || m.image_url) || null };
     S.statusAudience = 'all';
     A.statusSheet();
   },
@@ -8424,6 +8459,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='my1y5ebh';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='my1ymr7n';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
 </body>
 </html>
