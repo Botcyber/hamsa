@@ -2363,6 +2363,22 @@ function setNetBars(){
   if (meB) meB.setAttribute('data-lv', String(myLv));
   if (themB) themB.setAttribute('data-lv', String(thLv));
 }
+function connBadgeText(){
+  var pn = '';
+  try { pn = (session && session.partner && session.partner.name) ? String(session.partner.name) : ''; } catch(e){ pn = ''; }
+  var myBad = !(rt && rt.ready);
+  if (myBad) return 'النت ضعيف عندك… بنحاول نرجع';
+  if (pn) return 'النت ضعيف عند ' + pn + '… بنحاول نرجع';
+  return 'الاتصال ضعيف… بنحاول نرجع';
+}
+function showConnBadge(){
+  var b = $('#conn-badge');
+  if (!b) return;
+  var t = connBadgeText();
+  if (b.textContent !== t) b.textContent = t;
+  b.classList.add('on');
+}
+function hideConnBadge(){ var b = $('#conn-badge'); if (b) b.classList.remove('on'); }
 function startPing(){
   if (session.ping) clearInterval(session.ping);
   session.ping = setInterval(function(){
@@ -2373,8 +2389,8 @@ function startPing(){
       rpc('room_touch', { p_code: session.roomCode }).catch(function(){});
     }
     var gap = Date.now() - lastPartnerAt;
-    if (partnerHidden){ $('#conn-badge').classList.remove('on'); setNetBars(); return; }
-    if (gap > 12000) $('#conn-badge').classList.add('on');
+    if (partnerHidden){ hideConnBadge(); setNetBars(); return; }
+    if (gap > 12000) showConnBadge(); else hideConnBadge();
     setNetBars();
     if (gap > 60000 && !session.over && !session.leaving){
       session.over = true;
@@ -2742,7 +2758,7 @@ function onRoom(evt, p){
   if (!session) return;
   if (p && p.to && p.to !== session.uid) return;
   lastPartnerAt = Date.now();
-  $('#conn-badge').classList.remove('on');
+  hideConnBadge();
   if (evt === 's'){
     var s = { id: p.id, uid: p.uid, tool: p.tool, color: p.color, size: p.size, pts: [p.p] };
     strokes.push(s);
