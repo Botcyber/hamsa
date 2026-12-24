@@ -183,6 +183,10 @@ input,textarea{font-family:inherit}
 #scr-search .btn.sf-cancel:hover{background:rgba(0,0,0,.32)}
 .sf-count{display:none;font-size:clamp(34px,5vw,52px);font-weight:900;color:#fff;line-height:1;
   text-shadow:0 6px 22px rgba(0,0,0,.35)}
+#scr-search.invited .sf-searching{display:none}
+#scr-search.invited .sf-them{display:flex;animation:themIn .55s cubic-bezier(.16,.9,.24,1) both}
+.sf-wait-hint{display:none;font-size:12.5px;font-weight:700;color:rgba(255,255,255,.9);margin-top:2px}
+#scr-search.invited .sf-wait-hint{display:block}
 #scr-search.found .sf-searching{display:none}
 #scr-search.found .sf-them{display:flex;animation:themIn .55s cubic-bezier(.16,.9,.24,1) both}
 #scr-search.found .sf-cancel{display:none}
@@ -988,6 +992,7 @@ html[data-theme="light"] .mi-wrap .mi-card b{color:#0E3B38}
     <div class="sf-them" id="sf-them">
       <div class="sf-av them"><img id="sf-them-av" alt="" /></div>
       <b id="sf-them-name">—</b>
+      <span class="sf-wait-hint" id="sf-wait-hint">مستني يقبل…</span>
     </div>
   </div>
   <div class="sf-bottom">
@@ -1336,15 +1341,9 @@ html[data-theme="light"] .mi-wrap .mi-card b{color:#0E3B38}
           <b id="wait-partner-name">—</b>
         </div>
       </div>
-      <div class="invite-box on" style="width:min(520px,92vw);margin-top:6px">
-        <div class="invite-label">أو ابعتله اللينك ده يفتحه من أي متصفح</div>
-        <input id="wait-link" readonly />
-        <div class="invite-actions">
-          <button class="btn ghost" id="wait-copy" type="button">انسخ اللينك</button>
-          <button class="btn primary" id="wait-share" type="button">شارك</button>
+      <input id="invite-link" readonly hidden />
+      <input id="wait-link" readonly hidden />
         </div>
-      </div>
-    </div>
   </div>
 </section>
 
@@ -1849,7 +1848,7 @@ function startMatch(){
   };
   strokes = []; redoStack = []; myUndone = [];
   var scr = $('#scr-search');
-  if (scr) scr.classList.remove('found');
+  if (scr){ scr.classList.remove('found'); scr.classList.remove('invited'); }
   var lbl = $('#sf-label');
   if (lbl) lbl.textContent = 'بندور لك على حد';
   var sh = $('#sf-share');
@@ -1919,6 +1918,12 @@ function linkExpiredToast(){
     { label: 'تمام', primary: true }
   ]);
 }
+function linkFullToast(){
+  show('scr-lobby');
+  toast('الغرفة ممتلئة حاليًا', 'فيه حد بيلعب دلوقتي، والكود استخدم مرة واحدة.', [
+    { label: 'تمام', primary: true }
+  ]);
+}
 function claimRoomAndJoin(code){
   if (!me || !me.token){ joinPrivateRoom(code, false, true); return; }
   rpc('room_claim', { p_token: me.token, p_code: code }).then(function(r){
@@ -1929,7 +1934,10 @@ function claimRoomAndJoin(code){
     } else {
       clearPendingRoomCode();
       try { history.replaceState(null, '', location.pathname); } catch(e){}
-      linkExpiredToast();
+      var err = (r && r.error) || 'expired';
+      if (err === 'used') linkFullToast();
+      else if (err === 'self') joinPrivateRoom(code, false, true);
+      else linkExpiredToast();
     }
   }).catch(function(){ joinPrivateRoom(code, false, true); });
 }
@@ -1964,7 +1972,7 @@ function joinPrivateRoom(code, quiet, asGuest){
     var lbl = $('#sf-label');
     if (lbl) lbl.textContent = asGuest ? 'انت جوه الغرفة' : 'مستني صاحبك يدخل';
     var scrS = $('#scr-search');
-    if (scrS) scrS.classList.remove('found');
+    if (scrS){ scrS.classList.remove('found'); scrS.classList.remove('invited'); }
     var sh = $('#sf-share');
     if (sh) sh.hidden = false;
   }
@@ -3306,16 +3314,26 @@ function startFriendDraw(u){
   });
 }
 function showWaiting(u, code){
-  show('scr-waiting');
-  var mav = $('#wait-me-avatar'), mnm = $('#wait-me-name');
-  if (mav && me) mav.src = me.avatar || initialsAvatar(me.name || me.username || '?');
-  if (mnm && me) mnm.textContent = me.name || me.username || '';
-  var pnm = $('#wait-partner-name');
-  if (pnm) pnm.textContent = (u && (u.name || u.username)) || '';
-  $('#wait-avatar').src = frAvatar(u);
-  $('#wait-title').textContent = 'مستني ' + (u.name || u.username) + ' يقبل';
-  $('#wait-sub').textContent = 'بعتنا لـ' + (u.name || u.username) + ' دعوة رسم. أول ما يدوس «قبول» هتدخلوا الغرفة على طول.';
-  $('#wait-link').value = inviteUrl(code);
+  var nm = (u && (u.name || u.username)) || 'صاحبك';
+  fillSearchMe();
+  var scr = $('#scr-search');
+  if (scr){ scr.classList.remove('found'); scr.classList.add('invited'); }
+  var lbl = $('#sf-label');
+  if (lbl) lbl.textContent = 'مستني ' + nm + ' يقبل';
+  var st = $('#search-status');
+  if (st) st.textContent = 'بعتنا لـ' + nm + ' دعوة رسم. أول ما يدوس «قبول» هتدخلوا الغرفة على طول.';
+  var tav = $('#sf-them-av');
+  if (tav) tav.src = frAvatar(u);
+  var tnm = $('#sf-them-name');
+  if (tnm) tnm.textContent = nm;
+  var sh = $('#sf-share');
+  if (sh) sh.hidden = false;
+  if (session && session.introIv){ clearInterval(session.introIv); session.introIv = null; }
+  show('scr-search');
+  var il = $('#invite-link');
+  if (il) il.value = inviteUrl(code);
+  var wl = $('#wait-link');
+  if (wl) wl.value = inviteUrl(code);
 }
 function ringFriend(username, code){
   var topic = 'realtime:rasma:u:' + username;
