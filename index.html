@@ -3898,7 +3898,7 @@ async function hydrateVoices(root){
     const n = nodes[i], p = n.getAttribute('data-voice');
     if (!p || n.getAttribute('data-ready')) continue;
     try { n._url = VOICE_CACHE[p] || (VOICE_CACHE[p] = await api.voiceUrl(p)); n.setAttribute('data-ready', '1'); }
-    catch(e){ n.classList.add('vfail'); const t = n.querySelector('.vtime'); if (t) t.textContent = 'مش متاح'; }
+    catch(e){ n.classList.add('vfail'); const t = n.querySelector('.vtime'); if (t) t.textContent = 'التسجيل مش موجود'; console.log('voice sign failed for ' + p + ': ' + (e && e.message)); }
   }
 }
 async function hydrateImgs(root){
@@ -7918,15 +7918,35 @@ const A = {
   },
   async voiceStart(scope){
     if (S.rec && S.rec.state === 'rec') return;
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder){
-      toast('التسجيل مش مدعوم على الجهاز ده'); return;
+    if (!window.isSecureContext || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+      toast('الميكروفون مش متاح هنا — لازم تفتح الموقع على https');
+      return;
+    }
+    if (!window.MediaRecorder){
+      toast('المتصفح ده مش بيدعم تسجيل الصوت، جرّب كروم');
+      return;
     }
     let stream;
-    const cons = { audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 }, video: false };
-    try { stream = await navigator.mediaDevices.getUserMedia(cons); }
-    catch(e){
-      const denied = e && (e.name === 'NotAllowedError' || e.name === 'SecurityError');
-      toast(denied ? 'لازم تسمح للميكروفون من إعدادات المتصفح' : 'مش قادرين نوصل للميكروفون');
+    const tries = [
+      { audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 }, video: false },
+      { audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }, video: false },
+      { audio: true, video: false }
+    ];
+    let lastErr = null;
+    for (let i = 0; i < tries.length; i++){
+      try { stream = await navigator.mediaDevices.getUserMedia(tries[i]); lastErr = null; break; }
+      catch(e){
+        lastErr = e;
+        console.log('voice getUserMedia try ' + i + ' failed: ' + (e && e.name) + ' ' + (e && e.message));
+        if (e && (e.name === 'NotAllowedError' || e.name === 'SecurityError')) break;
+      }
+    }
+    if (!stream){
+      const n = lastErr && lastErr.name;
+      if (n === 'NotAllowedError' || n === 'SecurityError') toast('لازم تسمح للميكروفون: دوس على 🔒 جنب عنوان الموقع ← الأذونات ← الميكروفون ← سماح، وبعدين جرّب تاني');
+      else if (n === 'NotFoundError' || n === 'DevicesNotFoundError') toast('مفيش ميكروفون في الجهاز ده');
+      else if (n === 'NotReadableError' || n === 'TrackStartError' || n === 'AbortError') toast('الميكروفون مشغول — اقفل أي تطبيق تاني بيستخدمه (مكالمة أو تسجيل) وجرّب تاني');
+      else toast('مش قادرين نوصل للميكروفون، جرّب تقفل الصفحة وتفتحها تاني');
       return;
     }
     const track = stream.getAudioTracks ? stream.getAudioTracks()[0] : null;
@@ -8732,6 +8752,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='my21bgpe';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='my21prk5';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
 </body>
 </html>
