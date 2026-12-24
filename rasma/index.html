@@ -2606,6 +2606,8 @@ function enterApp(user){
   if (code){ setTimeout(function(){ if (!session) claimRoomAndJoin(code); }, 400); }
 }
 function logout(){
+  var tkOut = (me && me.token) ? me.token : null;
+  if (tkOut){ try { rpc('logout', { p_token: tkOut }); } catch(e){} }
   sessionSet(null);
   me = null;
   setAuthMode('login');
