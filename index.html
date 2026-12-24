@@ -3892,7 +3892,10 @@ function voiceBubble(m){
     '<div class="vbar"><span class="vfill"></span></div>' +
     '<span class="vtime" dir="ltr">' + fmtMs(ms) + '</span></div>';
 }
-async function hydrateVoices(root){
+async function isAppShell(){
+  try { return /\bwv\b/.test(navigator.userAgent) || /HamsaApp/i.test(navigator.userAgent) || (window.HamsaApp != null); } catch(e){ return false; }
+}
+function hydrateVoices(root){
   const nodes = (root || document).querySelectorAll('.vnote[data-voice]');
   for (let i = 0; i < nodes.length; i++){
     const n = nodes[i], p = n.getAttribute('data-voice');
@@ -7943,7 +7946,9 @@ const A = {
     }
     if (!stream){
       const n = lastErr && lastErr.name;
-      if (n === 'NotAllowedError' || n === 'SecurityError') toast('لازم تسمح للميكروفون: دوس على 🔒 جنب عنوان الموقع ← الأذونات ← الميكروفون ← سماح، وبعدين جرّب تاني');
+      if (n === 'NotAllowedError' || n === 'SecurityError') toast(isAppShell()
+        ? 'لازم تسمح للميكروفون: إعدادات الموبايل ← التطبيقات ← همسة ← الأذونات ← الميكروفون ← سماح، وبعدين افتح التطبيق تاني'
+        : 'لازم تسمح للميكروفون: دوس على 🔒 جنب عنوان الموقع ← الأذونات ← الميكروفون ← سماح، وبعدين جرّب تاني');
       else if (n === 'NotFoundError' || n === 'DevicesNotFoundError') toast('مفيش ميكروفون في الجهاز ده');
       else if (n === 'NotReadableError' || n === 'TrackStartError' || n === 'AbortError') toast('الميكروفون مشغول — اقفل أي تطبيق تاني بيستخدمه (مكالمة أو تسجيل) وجرّب تاني');
       else toast('مش قادرين نوصل للميكروفون، جرّب تقفل الصفحة وتفتحها تاني');
@@ -8752,6 +8757,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='my21prk5';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='my21r6o4';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
 </body>
 </html>
