@@ -3892,7 +3892,21 @@ function voiceBubble(m){
     '<div class="vbar"><span class="vfill"></span></div>' +
     '<span class="vtime" dir="ltr">' + fmtMs(ms) + '</span></div>';
 }
-async function isAppShell(){
+async function voiceDiag(text){
+  try {
+    console.log('VOICE-DIAG ' + text);
+    let el = document.getElementById('voiceDiag');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'voiceDiag';
+      el.style.cssText = 'position:fixed;bottom:4px;left:8px;right:8px;z-index:99999;font:11px/1.5 monospace;direction:ltr;text-align:left;background:#111;color:#9ef;border-radius:8px;padding:6px 8px;opacity:.92';
+      document.body.appendChild(el);
+    }
+    el.textContent = text;
+    setTimeout(() => { try { el.remove(); } catch(e){} }, 12000);
+  } catch(e){}
+}
+function isAppShell(){
   try { return /\bwv\b/.test(navigator.userAgent) || /HamsaApp/i.test(navigator.userAgent) || (window.HamsaApp != null); } catch(e){ return false; }
 }
 function hydrateVoices(root){
@@ -7922,6 +7936,8 @@ const A = {
   async voiceStart(scope){
     if (S.rec && S.rec.state === 'rec') return;
     if (!window.isSecureContext || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+      voiceDiag('no-mediaDevices | secure=' + window.isSecureContext + ' | md=' + (typeof navigator.mediaDevices) +
+        ' | proto=' + location.protocol + ' | app=' + isAppShell());
       toast('الميكروفون مش متاح هنا — لازم تفتح الموقع على https');
       return;
     }
@@ -7946,6 +7962,8 @@ const A = {
     }
     if (!stream){
       const n = lastErr && lastErr.name;
+      voiceDiag('getUserMedia: ' + (n || 'unknown') + ' | secure=' + window.isSecureContext +
+        ' | md=' + (typeof navigator.mediaDevices) + ' | proto=' + location.protocol + ' | app=' + isAppShell());
       if (n === 'NotAllowedError' || n === 'SecurityError') toast(isAppShell()
         ? 'لازم تسمح للميكروفون: إعدادات الموبايل ← التطبيقات ← همسة ← الأذونات ← الميكروفون ← سماح، وبعدين افتح التطبيق تاني'
         : 'لازم تسمح للميكروفون: دوس على 🔒 جنب عنوان الموقع ← الأذونات ← الميكروفون ← سماح، وبعدين جرّب تاني');
@@ -8757,6 +8775,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='my21r6o4';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='my21sl4u';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
 </body>
 </html>
