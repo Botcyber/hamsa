@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <title>رسمة — ارسم مع حد في نفس اللحظة</title>
 <meta name="description" content="رسمة: لوحة واحدة بيضا، اتنين بس، وكل خط بيظهر للتاني في نفس اللحظة." />
 <meta name="theme-color" content="#0E1124" />
@@ -131,6 +131,14 @@ input,textarea{font-family:inherit}
   grid-template-columns:repeat(3,1fr);gap:8px}
 .sheet.on{display:grid;animation:pop .18s ease both}
 /* searching */
+.prompt-row{display:flex;align-items:center;gap:10px;padding:10px 14px;margin:0 0 8px;border-radius:14px;
+  background:linear-gradient(135deg,rgba(124,92,255,.12),rgba(236,72,153,.12));border:1px solid rgba(124,92,255,.25)}
+.prompt-row span{font-size:12px;font-weight:800;color:var(--muted)}
+.prompt-row b{font-size:15px;font-weight:800;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#scr-user.asst .stat-row, #scr-user.asst h4, #scr-user.asst #u-featured{display:none!important}
+#scr-user.asst .bio{font-size:14.5px;line-height:1.9;color:var(--text)}
+#scr-user.asst .asst-tag{display:block;width:max-content;margin-top:10px;padding:5px 12px;border-radius:999px;font-size:12px;font-weight:800;
+  background:linear-gradient(135deg,#7C3AED,#EC4899);color:#fff}
 #scr-search{justify-content:center;align-items:center;text-align:center;gap:8px}
 .spinner{width:84px;height:84px;border-radius:50%;border:4px solid rgba(124,92,255,.18);border-top-color:var(--brand);
   animation:spin 1s linear infinite;margin-bottom:18px}
@@ -176,6 +184,7 @@ input,textarea{font-family:inherit}
 .canvas-wrap{position:relative;background:#fff;margin:10px;border-radius:20px;overflow:hidden;
   box-shadow:0 16px 44px rgba(0,0,0,.4);min-height:0}
 #board{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair;display:block}
+html,body{touch-action:pan-y;-webkit-text-size-adjust:100%}
 .replay-badge,.conn-badge{position:absolute;padding:6px 14px;border-radius:999px;font-size:13px;font-weight:700;
   opacity:0;transition:opacity .2s;pointer-events:none}
 .replay-badge{top:12px;left:50%;transform:translateX(-50%);background:rgba(11,14,28,.9);color:#fff}
@@ -802,14 +811,14 @@ html[data-theme="light"] .mi-wrap .mi-card b{color:#3A2A5C}
         <h3>إزاي بتشتغل</h3>
         <ol>
           <li>دوس «ارسم مع حد» أو اختار صاحب من أصدقائك.</li>
-          <li>فوق هتلاقي المطلوب: ارسم حصان، ارسم شمس…</li>
+          <li>المطلوب بتلاقيه في قائمة «المزيد» جوه الغرفة: ارسم حصان، ارسم شمس…</li>
           <li>ارسم بأي أداة، وكل خط بيظهر عنده فورًا.</li>
           <li>لما تخلص، الرسمة بتتحفظ عندكم في «رسوماتي».</li>
         </ol>
       </div>
       <div class="panel">
         <h3>أفكار سريعة</h3>
-        <div style="color:var(--muted);font-size:14px;line-height:2">جرّب أداة التلوين على أشكال مقفولة، وخلّي صاحبك يكمّل الرسمة. أو استخدم «رسمة جديدة» لما تخلصوا عشان تغيّروا المطلوب.</div>
+        <div style="color:var(--muted);font-size:14px;line-height:2">جرّب أداة التلوين على أشكال مقفولة، وخلّي صاحبك يكمّل الرسمة. المطلوب بيتغيّر لوحده مع كل غرفة جديدة.</div>
       </div>
     </aside>
   </div>
@@ -916,6 +925,8 @@ html[data-theme="light"] .mi-wrap .mi-card b{color:#3A2A5C}
     </div>
   </div>
   <div class="sheet room-sheet" id="room-sheet">
+    <div class="prompt-row"><span>المطلوب</span><b id="prompt-text">—</b></div>
+    <button id="btn-newprompt" type="button">مطلوب جديد</button>
     <button id="btn-replay" type="button">إعادة الرسمة</button>
     <button id="btn-download" type="button">تحميل الرسمة</button>
     <button id="btn-block" type="button">بلّغ أو احظر</button>
@@ -1226,6 +1237,27 @@ function initialsAvatar(name){
 }
 
 /* ================= backend (Supabase project: rasma) ================= */
+/* منع الزوم بصباعين في كل التطبيق — مسموح جوه لوحة الرسم بس */
+(function(){
+  var VP = document.querySelector('meta[name="viewport"]');
+  if (VP) VP.setAttribute('content','width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover');
+  ['gesturestart','gesturechange','gestureend'].forEach(function(t){
+    document.addEventListener(t, function(e){ e.preventDefault(); }, { passive: false });
+  });
+  function inBoard(el){
+    while (el && el !== document){
+      if (el.id === 'board') return true;
+      el = el.parentNode;
+    }
+    return false;
+  }
+  document.addEventListener('touchmove', function(e){
+    if (e.touches && e.touches.length > 1 && !inBoard(e.target)) e.preventDefault();
+  }, { passive: false });
+  document.addEventListener('dblclick', function(e){
+    if (!inBoard(e.target)) e.preventDefault();
+  }, { passive: false });
+})();
 var SB_BASE = 'https://nhwxyyqwpvpimobqpmaa.supabase.co';
 var SB_PUB = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5od3h5eXF3cHZwaW1vYnFwbWFhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc4NDc5ODEsImV4cCI6MjExMzQyMzk4MX0.7obvjLdZFkYWq8rVYxVwHcmKUBK0SV6-_paiDKZwwpM';
 
@@ -2553,8 +2585,17 @@ function openUser(username){
       var img = document.createElement('img'); img.src = d.image; img.alt = 'رسمة'; box.appendChild(img);
     });
     var acts = $('#u-actions'); acts.innerHTML = '';
+    var scrU = $('#scr-user');
+    if (scrU) scrU.classList.toggle('asst', !!p.is_assistant);
     function addBtn(label, cls, fn){
       var b = document.createElement('button'); b.className = 'btn ' + (cls||'ghost'); b.type='button'; b.textContent = label; b.onclick = fn; acts.appendChild(b);
+    }
+    if (p.is_assistant){
+      var tag = document.createElement('span');
+      tag.className = 'asst-tag'; tag.textContent = 'مساعد رسمة';
+      $('#u-bio').appendChild(tag);
+      addBtn('كلّم المساعد', 'primary', function(){ openDm({ username: p.username, name: p.name, avatar: p.avatar }); });
+      return;
     }
     if (p.is_me){ addBtn('افتح حسابي', 'primary', openProfile); }
     else if (p.relation === 'accepted'){
@@ -2758,6 +2799,13 @@ function removeFriend(u){
 }
 function startFriendDraw(u){
   if (!me) return;
+  if (u && u.username === 'assistant'){
+    toast('المساعد الذكي مش بيرسم', 'الحساب ده للأسئلة والمساعدة بس. ابعته سؤالك في الشات وهيرد عليك على طول.', [
+      { label: 'افتح الشات', primary: true, onClick: function(){ openDm({ username: u.username, name: u.name, avatar: u.avatar }); } },
+      { label: 'تمام' }
+    ]);
+    return;
+  }
   var code = rnd(8).toLowerCase();
   waitCode = code; waitPartner = u;
   joinPrivateRoom(code, true);
@@ -3002,6 +3050,7 @@ function initUI(){
     var sh = $('#room-sheet');
     sh.classList.toggle('on');
   });
+  on('#btn-newprompt', 'click', function(){ $('#room-sheet').classList.remove('on'); newPrompt(); });
   /* theme / paper / sound */
   $$('#seg-theme button').forEach(function(b){ b.addEventListener('click', function(){ applyTheme(b.dataset.themeOpt); }); });
   $$('#seg-paper button').forEach(function(b){ b.addEventListener('click', function(){ applyPaper(b.dataset.paper); buzz(8); }); });
@@ -3290,6 +3339,13 @@ function sendDm(e){
   rpc('dm_send', { p_token: me.token, p_to: dmPeer.username, p_body: body }).then(function(res){
     if (res && res.ok){
       dmAppend({ body: body, mine: true, at: res.at });
+      if (res.auto){
+        var peerNow = dmPeer.username;
+        setTimeout(function(){
+          if (dmPeer && dmPeer.username === peerNow) dmAppend({ body: res.auto, mine: false });
+          chime();
+        }, 450);
+      }
       rt.broadcast('rasma:dm:' + [me.username, dmPeer.username].sort().join(':'), 'msg', { body: body, at: res.at });
       rt.broadcast('rasma:dm:in:' + dmPeer.username, 'msg', { from: me.username, from_name: me.name, body: body, at: res.at });
     } else {
