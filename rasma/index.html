@@ -629,6 +629,14 @@ html[data-theme="dark"] .seg{background:rgba(255,255,255,.05)}
 .mi-sub{color:var(--muted);font-size:13px}
 .mi-sub span{display:inline-grid;place-items:center;min-width:26px;height:26px;border-radius:9px;
   background:rgba(124,92,255,.25);color:#fff;font-weight:800;margin:0 4px}
+
+/* --- patch: hide prompt pill (user asked to remove it entirely) --- */
+.prompt-pill{display:none!important}
+/* --- patch: palette drawer never overflows the viewport --- */
+.palette-drawer{max-height:calc(100dvh - 120px);overflow-y:auto;overscroll-behavior:contain}
+/* --- patch: match screen gets the app gradient instead of plain background --- */
+#scr-match{background:radial-gradient(120% 120% at 15% 0%,#3a1b63 0%,#241141 45%,#120b26 100%)}
+html[data-theme="light"] #scr-match{background:radial-gradient(120% 120% at 15% 0%,#efe6ff 0%,#ffe9f1 45%,#f7f2ff 100%)}
 </style>
 </head>
 <body>
@@ -3151,14 +3159,16 @@ function loadThreads(){
     }
     rows.forEach(function(t){
       var row = frRow({ username: t.username, name: t.name, avatar: t.avatar }, [
-        { label: 'افتح', kind: 'primary', onClick: function(){ openDm(t); } }
       ]);
+      row.style.cursor = 'pointer';
+      row.onclick = function(ev){ if (ev.target.closest('.who') || ev.target.tagName === 'IMG') return; openDm(t); };
       if (t.last){
         var prev = document.createElement('span');
         prev.className = 'tiny';
         prev.style.cssText = 'margin:0 6px;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap';
         prev.textContent = (t.mine ? 'انت: ' : '') + t.last;
-        row.insertBefore(prev, row.querySelector('button'));
+        var _btn = row.querySelector('button');
+        if (_btn) row.insertBefore(prev, _btn); else row.appendChild(prev);
       }
       if (t.unread){
         var dot = document.createElement('span');
