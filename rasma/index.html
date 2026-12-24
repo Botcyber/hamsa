@@ -2281,6 +2281,15 @@ function rpc(fn, body){
   }).catch(function(){ return { error: 'offline' }; });
 }
 
+/* إغلاق الغرفة: بنبعت التوكن؛ لو السيرفر لسه النسخة القديمة اللي مش بتقبله، بنرجع للنداء القديم */
+function closeRoomCode(code){
+  if (!code) return;
+  var body = { p_code: code };
+  if (me && me.token) body.p_token = me.token;
+  rpc('room_close', body).then(function(r){
+    if (r && (r.error === 'http_404' || r.error === 'http_400')) rpc('room_close', { p_code: code }).catch(function(){});
+  }).catch(function(){});
+}
 var LS_LAST = 'rasma:last', SS_TOKEN = 'rasma:token';
 var IS_APP = /RasmaApp/.test(navigator.userAgent || '');
 function sessionGet(){
@@ -2644,7 +2653,7 @@ function setAuthMode(mode){
 }
 function renderAvatarPreview(){
   var box = $('#avatar-preview');
-  if (pendingAvatar) box.innerHTML = '<img src="'+pendingAvatar+'" alt="" />';
+  if (pendingAvatar) box.innerHTML = '<img src="'+esc(pendingAvatar)+'" alt="" />';
   else box.textContent = 'صورة';
 }
 function readAvatarFile(file){
@@ -2865,9 +2874,15 @@ function applyFrameImg(img, frame){
     if (!host.querySelector('.femb')) host.insertAdjacentHTML('beforeend', frGlyph(frame));
   }
 }
+function imgSrc(src, fallbackName){
+  var s = String(src == null ? '' : src).trim();
+  if (/^data:image\/[a-z0-9.+-]+[;,]/.test(s) || /^https?:\/\//i.test(s)) return esc(s);
+  return esc(initialsAvatar(fallbackName || '?'));
+}
 function frameImgHTML(src, frame, cls, alt){
-  if (!frame) return '<img class="' + cls + '" src="' + src + '" alt="' + (alt||'') + '" onerror="this.style.visibility=\'hidden\'" />';
-  return '<span class="avf f-' + esc(frame) + '"><img class="' + cls + '" src="' + src + '" alt="' + (alt||'') + '" onerror="this.style.visibility=\'hidden\'" />' + frGlyph(frame) + '</span>';
+  var __s = esc(src == null ? '' : src), __c = esc(cls == null ? '' : cls), __a = esc(alt == null ? '' : alt);
+  if (!frame) return '<img class="' + __c + '" src="' + __s + '" alt="' + __a + '" onerror="this.style.visibility=\'hidden\'" />';
+  return '<span class="avf f-' + esc(frame) + '"><img class="' + __c + '" src="' + __s + '" alt="' + __a + '" onerror="this.style.visibility=\'hidden\'" />' + frGlyph(frame) + '</span>';
 }
 function applyAvatarFrame(el, frame){
   if (!el) return;
@@ -3013,7 +3028,7 @@ function claimRoomAndJoin(code){
       if (err === 'full'){
         probeRoomEmpty(code, function(empty){
           if (!empty){ linkFullToast(); return; }
-          rpc('room_close', { p_code: code }).catch(function(){});
+          closeRoomCode(code);
           linkEndedToast();
         });
       }
@@ -4205,7 +4220,7 @@ function partnerLeft(reason){
 }
 function leaveRoom(silent){
   if (!session) return;
-  if (session.roomCode) rpc('room_close', { p_code: session.roomCode }).catch(function(){});
+  if (session.roomCode) closeRoomCode(session.roomCode);
   stopSeek(); stopPoll();
   if (me && me.token) rpc('queue_leave', { p_token: me.token }).catch(function(){});
   if (session.partner && !silent) rt.broadcast(session.topic, 'bye', { to: session.partner.id });
@@ -4302,7 +4317,7 @@ function openGallery(){
       try { when = new Date(d.date).toLocaleString('ar-EG', { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' }); } catch(e){}
       card.innerHTML =
         __badge + (d.featured ? '<span class="feat-badge">★ مميزة</span>' : '') +
-        '<img src="' + d.image + '" alt="رسمة" />' +
+        '<img src="' + esc(d.image) + '" alt="رسمة" />' +
         '<div class="meta"><b>' + (d.training ? ('تدريب · ' + (((d.mode||'draw').indexOf('color') === 0) ? 'تلوين' : 'رسم')) : ('مع ' + esc(d.partner || '—'))) + '</b>' +
         esc(when) + '</div>' +
         '<div class="acts"><button data-act="open" class="primary">افتح</button>' +
@@ -4366,7 +4381,7 @@ function openProfile(){
   if (!me) return;
   show('scr-profile');
   syncPhotoLabel();
-  $('#prof-avatar').innerHTML = '<img src="' + (me.avatar || initialsAvatar(me.name)) + '" alt="" />';
+  $('#prof-avatar').innerHTML = '<img src="' + imgSrc(me.avatar, me.name) + '" alt="" />';
   $('#prof-title').innerHTML = nameHTML(me.name, me.verified, me.username);
   loadPrime().then(function(){
     var t = $('#prof-title'); if (t) t.innerHTML = nameHTML(me.name, me.verified, me.username);
@@ -4433,7 +4448,7 @@ function openUser(username){
       return;
     }
     $('#u-avatar').className = 'avatar-big' + (p.frame ? ' av-frame f-' + p.frame : '');
-    $('#u-avatar').innerHTML = '<img src="' + (p.avatar || initialsAvatar(p.name || p.username)) + '" alt="" />' + frGlyph(p.frame);
+    $('#u-avatar').innerHTML = '<img src="' + imgSrc(p.avatar, p.name || p.username) + '" alt="" />' + frGlyph(p.frame);
     $('#u-name').innerHTML = nameHTML(p.name || p.username, p.verified, p.username);
     $('#u-handle').textContent = '@' + p.username;
     $('#u-bio').textContent = p.bio || '';
@@ -5031,11 +5046,11 @@ function initUI(){
       if (!data){ toast('مش قادر أقرا الصورة', 'جرّب صورة تانية.'); return; }
       var scrP = $('#scr-profile');
       if (scrP) scrP.scrollLeft = 0;
-      $('#prof-avatar').innerHTML = '<img src="' + data + '" alt="" />';
+      $('#prof-avatar').innerHTML = '<img src="' + esc(data) + '" alt="" />';
       rpc('update_profile', { p_token: me.token, p_name: me.name, p_avatar: data, p_bio: me.bio || '' }).then(function(res){
         if (res && res.ok){
           me.avatar = data;
-          $('#prof-avatar').innerHTML = '<img src="' + data + '" alt="" />';
+          $('#prof-avatar').innerHTML = '<img src="' + esc(data) + '" alt="" />';
           $('#me-avatar').src = data;
           syncPhotoLabel();
           toast('اتحفظت الصورة', 'صورتك هتظهر لكل الناس من دلوقتي.');
@@ -5229,8 +5244,7 @@ function setPerm(v){
 function partnerCard(){
   if (!session || !session.partner) return;
   var p = session.partner;
-  var av = p.avatar || initialsAvatar(p.name || p.username || '');
-  var html = '<div class="pcard"><img src="' + av + '" alt="" /><div class="pc-meta"><b>' +
+  var html = '<div class="pcard"><img src="' + imgSrc(p.avatar, p.name || p.username || '') + '" alt="" /><div class="pc-meta"><b>' +
     esc(p.name || '—') + '</b><span>@' + esc(p.username || '') + '</span></div></div>';
   var acts = [];
   if (p.username){
@@ -6780,8 +6794,8 @@ function showColorResultData(a, b){
       ? '<div class="cr-img cr-empty" style="background:rgba(255,255,255,.07)!important;border:1px dashed rgba(255,255,255,.32)!important;color:#eef2ff!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;box-sizing:border-box">'
         + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="width:26px;height:26px;opacity:.85"><path d="M4 20l4-1 10-10a2.8 2.8 0 0 0-4-4L4 15l0 5Z"/><path d="M13 6l4 4"/></svg>'
         + '<span style="font-size:11px;font-weight:800;color:#eef2ff">ما رسمش حاجة</span></div>'
-      : '<img class="cr-img" src="' + sc.img + '" alt="">';
-    var h = '<div class="cr-half ' + cls + '"><div class="cr-name">' + name + '</div>' +
+      : '<img class="cr-img" src="' + esc(sc.img) + '" alt="">';
+    var h = '<div class="cr-half ' + cls + '"><div class="cr-name">' + esc(name) + '</div>' +
             pic +
             '<div class="cr-side"><div class="cr-total">' + sc.total + '%</div><div class="cr-rows">';
     for (var i = 0; i < rows.length; i++){
@@ -6794,7 +6808,7 @@ function showColorResultData(a, b){
   body.innerHTML =
     '<div class="cr-head">النتيجة</div>' +
     '<div class="cr-split">' + half(a, 'أنت', 'me') + '<div class="cr-line"></div>' + half(b, themName, 'them') + '</div>' +
-    '<div class="cr-win">' + (tie ? 'تعادل — نفس الدرجات' : ('الفائز هو ' + (win ? 'أنت' : themName))) + '</div>' +
+    '<div class="cr-win">' + (tie ? 'تعادل — نفس الدرجات' : ('الفائز هو ' + (win ? 'أنت' : esc(themName)))) + '</div>' +
     '<div class="cr-foot"><button class="btn primary" id="cr-done">تم</button></div>';
   var d = document.getElementById('cr-done');
   if (d) d.addEventListener('click', function(){
@@ -7207,7 +7221,7 @@ function postCardHTML(p){
   var mine = !!p.mine;
   return '<article class="post-card' + (p.pinned ? ' pinned' : '') + (p.post_frame ? ' framed pf-' + esc(p.post_frame) : '') + '" data-id="' + p.id + '" data-usr="' + esc(p.username) + '">' +
     '<div class="post-head">' +
-      frameImgHTML(esc(p.avatar || ''), p.frame, 'post-av') +
+      frameImgHTML(p.avatar || '', p.frame, 'post-av') +
       '<div class="post-who"><b>' + esc(p.name || p.username) + vBadgeHTML(p.verified === true || VERIFIED[p.username]) + '</b><span>' + esc(postWhen(p.created_at)) + '</span></div>' +
       (p.pinned ? '<span class="post-pin">مثبّت</span>' : '') +
       (mine ? '<button class="post-del" data-act="delpost" type="button" title="حذف البوست" aria-label="حذف البوست">' +
@@ -7333,7 +7347,7 @@ function renderComments(){
 }
 function commentHTML(c, isReply){
   return '<div class="cmt' + (isReply ? ' reply' : '') + '" data-id="' + c.id + '" data-user="' + esc(c.username) + '">' +
-    frameImgHTML(esc(c.avatar || ''), c.frame, 'cmt-av') +
+    frameImgHTML(c.avatar || '', c.frame, 'cmt-av') +
     '<div class="cmt-body">' +
       '<div class="cmt-top"><b>' + esc(c.name || c.username) + vBadgeHTML(c.verified === true || VERIFIED[c.username]) + '</b><span>' + esc(postWhen(c.date)) + '</span></div>' +
       '<div class="cmt-text">' + esc(c.body) + '</div>' +
