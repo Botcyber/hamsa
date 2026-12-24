@@ -614,7 +614,37 @@ html[data-theme="dark"] .seg{background:rgba(255,255,255,.05)}
 .dm-empty{color:var(--muted);text-align:center;padding:26px 10px;font-size:13px}
 .unread-dot{background:#FF4D6D;color:#fff;border-radius:999px;font-size:10px;padding:2px 7px;font-weight:800}
 
-.mi-wrap{flex:1;display:flex;align-items:center;justify-content:center;gap:clamp(18px,4vw,60px);padding:20px}
+.invite-note{display:none;margin:14px auto 0;max-width:640px;text-align:center;font-size:13.5px;font-weight:700;
+  background:rgba(124,92,255,.16);border:1px solid rgba(124,92,255,.45);color:var(--text);border-radius:14px;padding:10px 16px}
+.invite-note.on{display:block;animation:miIn .4s both}
+html[data-theme="light"] .invite-note{background:#F1ECFF;border-color:#D9CCFF;color:#4B2E83}
+.search-me{display:flex;align-items:center;gap:10px;margin:6px 0 2px;background:rgba(255,255,255,.08);
+  border:1px solid var(--line);border-radius:999px;padding:5px 16px 5px 6px}
+.search-me img{width:38px;height:38px;border-radius:50%;object-fit:cover;background:var(--ink3)}
+.search-me span{font-size:14px;font-weight:800;color:var(--text)}
+html[data-theme="light"] .search-me{background:#fff;border-color:var(--line);box-shadow:0 6px 18px rgba(24,30,60,.08)}
+.dots3{display:flex;gap:7px;margin:2px 0 6px}
+.dots3 i{width:9px;height:9px;border-radius:50%;background:var(--brand);animation:dotMove 1.4s infinite ease-in-out}
+.dots3 i:nth-child(2){background:var(--brand2);animation-delay:.18s}
+.dots3 i:nth-child(3){background:var(--brand3);animation-delay:.36s}
+@keyframes dotMove{0%,100%{transform:translateX(-10px);opacity:.45}50%{transform:translateX(10px);opacity:1}}
+.mi-wrap{flex:1;display:flex;align-items:center;justify-content:center;gap:clamp(18px,4vw,60px);padding:20px;
+  background:radial-gradient(120% 90% at 15% 10%, rgba(124,92,255,.55), transparent 60%),
+             radial-gradient(110% 90% at 85% 90%, rgba(255,107,138,.5), transparent 62%),
+             linear-gradient(135deg,#2A1B5E 0%,#3B2160 45%,#5A2352 100%)}
+html[data-theme="light"] .mi-wrap{
+  background:radial-gradient(120% 90% at 15% 10%, rgba(124,92,255,.42), transparent 60%),
+             radial-gradient(110% 90% at 85% 90%, rgba(255,107,138,.38), transparent 62%),
+             linear-gradient(135deg,#EFE9FF 0%,#F6E9FF 45%,#FFE9F0 100%)}
+.mi-wrap .mi-title{color:#fff;-webkit-text-fill-color:#fff;background:none}
+html[data-theme="light"] .mi-wrap .mi-title{color:#4B2E83;-webkit-text-fill-color:#4B2E83}
+.mi-wrap .mi-sub{color:rgba(255,255,255,.86)}
+html[data-theme="light"] .mi-wrap .mi-sub{color:#5A4A78}
+.mi-wrap .mi-sub span{background:rgba(255,255,255,.25);color:#fff}
+html[data-theme="light"] .mi-wrap .mi-sub span{background:rgba(124,92,255,.2);color:#4B2E83}
+.mi-wrap .mi-card b{color:#fff}
+html[data-theme="light"] .mi-wrap .mi-card b{color:#3A2A5C}
+#scr-match{background:transparent}
 .mi-card{display:flex;flex-direction:column;align-items:center;gap:12px;animation:miIn .6s cubic-bezier(.2,.9,.3,1.2) both}
 .mi-card img{width:clamp(90px,15vw,150px);height:clamp(90px,15vw,150px);border-radius:38px;object-fit:cover;
   border:3px solid rgba(124,92,255,.6);box-shadow:0 18px 50px rgba(124,92,255,.35);background:var(--ink3)}
@@ -622,6 +652,10 @@ html[data-theme="dark"] .seg{background:rgba(255,255,255,.05)}
 .mi-card.them img{border-color:rgba(255,107,138,.65);box-shadow:0 18px 50px rgba(255,107,138,.3);animation:miPulse 2s ease-in-out infinite}
 .mi-card.them{animation-delay:.12s}
 @keyframes miIn{from{opacity:0;transform:translateY(26px) scale(.9)}to{opacity:1;transform:none}}
+@keyframes miInRight{from{opacity:0;transform:translateX(90px) scale(.86)}to{opacity:1;transform:none}}
+@keyframes miInLeft{from{opacity:0;transform:translateX(-90px) scale(.86)}to{opacity:1;transform:none}}
+.mi-card.them{animation:miInRight .65s cubic-bezier(.2,.9,.3,1.2) both}
+.mi-card.me{animation:miInLeft .65s cubic-bezier(.2,.9,.3,1.2) both}
 @keyframes miPulse{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
 .mi-mid{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;animation:miIn .5s .2s both}
 .mi-title{font-size:clamp(17px,2.4vw,25px);font-weight:800;background:linear-gradient(135deg,#9B86FF,#FF8FA3);
@@ -630,13 +664,66 @@ html[data-theme="dark"] .seg{background:rgba(255,255,255,.05)}
 .mi-sub span{display:inline-grid;place-items:center;min-width:26px;height:26px;border-radius:9px;
   background:rgba(124,92,255,.25);color:#fff;font-weight:800;margin:0 4px}
 
-/* --- patch: hide prompt pill (user asked to remove it entirely) --- */
-.prompt-pill{display:none!important}
-/* --- patch: palette drawer never overflows the viewport --- */
-.palette-drawer{max-height:calc(100dvh - 120px);overflow-y:auto;overscroll-behavior:contain}
-/* --- patch: match screen gets the app gradient instead of plain background --- */
-#scr-match{background:radial-gradient(120% 120% at 15% 0%,#3a1b63 0%,#241141 45%,#120b26 100%)}
-html[data-theme="light"] #scr-match{background:radial-gradient(120% 120% at 15% 0%,#efe6ff 0%,#ffe9f1 45%,#f7f2ff 100%)}
+/* responsive + color drawer fit */
+.palette-drawer{max-height:calc(100% - 150px);overflow:auto;overscroll-behavior:contain}
+@supports (height:100dvh){.palette-drawer{max-height:calc(100dvh - 150px)}}
+@media (max-width:1000px){
+  .palette-drawer{grid-template-columns:1fr 190px}
+  .sw-grid{grid-template-columns:repeat(8,1fr)}
+  .who-pill{max-width:150px;font-size:12px}
+  .who-pill img{width:30px;height:30px}
+  .toolbar{gap:8px}
+  .sizes input[type=range]{width:72px}
+}
+@media (max-width:820px){
+  .palette-drawer{grid-template-columns:1fr;max-height:calc(100% - 140px)}
+  .sw-grid{grid-template-columns:repeat(8,1fr);gap:6px}
+  .sv{height:78px}
+  .room-float{gap:6px;inset:8px 8px auto 8px}
+  .who-pill{padding:3px 8px 3px 3px;max-width:110px;font-size:11px}
+  .who-pill.me{padding:3px 3px 3px 8px}
+  .who-pill img{width:26px;height:26px}
+  .timer-pill{padding:4px 12px;font-size:13px}
+  .ic{width:34px;height:34px}
+  .tool span{display:none}
+  .tool{padding:7px;width:38px;height:38px}
+  .toolbar{padding:6px 8px 8px;gap:6px}
+  .color{width:22px;height:22px}
+  .drw-split{grid-template-columns:1fr;gap:10px;padding:0 12px}
+  .drw-stats{padding:10px 12px 16px}
+  .drw-stat{min-width:88px;padding:8px 12px}
+  .dm-msg{max-width:86%}
+  .chat-panel{width:min(300px,88vw)}
+  .mi-wrap{gap:14px;padding:12px}
+  .mi-card img{width:78px;height:78px;border-radius:24px}
+  .mi-title{font-size:15px}
+  .mi-sub{font-size:11.5px}
+}
+@media (max-width:560px){
+  .sw-grid{grid-template-columns:repeat(6,1fr)}
+  .who-pill span{display:none}
+  .who-pill{padding:3px}
+  .who-pill.me{padding:3px}
+  .timer-pill{font-size:12px;padding:4px 10px}
+  .zoom-pill{font-size:11px;padding:4px 10px}
+  .mi-card b{font-size:13px}
+  .search-me{padding:4px 12px 4px 4px}
+  .search-me img{width:30px;height:30px}
+  .search-me span{font-size:12px}
+}
+@media (max-height:520px){
+  .palette-drawer{bottom:70px;max-height:calc(100% - 110px)}
+  .sv{height:64px}
+  .toolbar{padding:4px 8px 6px}
+  .tool{width:34px;height:34px}
+  .tool span{display:none}
+  .mi-card img{width:70px;height:70px;border-radius:20px}
+  .room-sheet{bottom:74px}
+}
+@media (max-height:420px){
+  .palette-drawer{max-height:calc(100% - 96px)}
+  .sw-grid{grid-template-columns:repeat(8,1fr);gap:4px}
+}
 </style>
 </head>
 <body>
@@ -658,6 +745,7 @@ html[data-theme="light"] #scr-match{background:radial-gradient(120% 120% at 15% 
   </div>
 </section>
 <section class="screen" id="scr-auth">
+  <div class="invite-note" id="invite-note">🎨 حد بعتلك دعوة رسم — أنشئ حساب (أو ادخل) وهتدخل الغرفة على طول.</div>
   <div class="auth-wrap">
     <div class="brand-side">
       <div class="logo"><span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L20 8l-4-4L4 16v4z"/><path d="M14 6l4 4"/></svg></span> رسمة</div>
@@ -731,6 +819,8 @@ html[data-theme="light"] #scr-match{background:radial-gradient(120% 120% at 15% 
 <section class="screen" id="scr-search">
   <div class="spinner"></div>
   <h2>بندور على حد يرسم معاك…</h2>
+  <div class="search-me"><img id="search-av" alt="" /><span id="search-name">—</span></div>
+  <div class="dots3"><i></i><i></i><i></i></div>
   <p id="search-status">ثواني بس</p>
   <div class="invite-box" id="invite-box">
     <div class="invite-label">لينك الغرفة الخاص</div>
@@ -767,7 +857,6 @@ html[data-theme="light"] #scr-match{background:radial-gradient(120% 120% at 15% 
       </div>
       <div class="room-mid">
         <div class="timer-pill" id="room-timer">10:00</div>
-        <div class="prompt-pill"><span id="prompt-text">—</span></div>
       </div>
       <button class="who-pill them" id="partner-chip" type="button"><img id="partner-avatar" alt="" /><span id="partner-name">—</span></button>
     </div>
@@ -925,9 +1014,11 @@ html[data-theme="light"] #scr-match{background:radial-gradient(120% 120% at 15% 
           <h3 id="prof-title">—</h3>
           <div class="handle" id="prof-handle">@—</div>
         </div>
+        <button class="btn ghost" id="prof-photo" type="button">غيّر الصورة</button>
         <button class="btn ghost" id="prof-edit" type="button">تعديل</button>
       </div>
       <div id="prof-form" style="display:none">
+        <input type="file" id="prof-avatar-file" accept="image/*" style="display:none" />
         <div class="field"><label>الاسم</label><input id="prof-name" maxlength="24" /></div>
         <div class="field"><label>نبذة قصيرة</label><input id="prof-bio" maxlength="80" placeholder="مثال: بحب أرسم كرتون" /></div>
         <div class="field"><label>اسم المستخدم</label><input id="prof-user" dir="ltr" disabled /></div>
@@ -1488,7 +1579,8 @@ function promptForTopic(topic){
 }
 function setPrompt(p){
   if (session) session.prompt = p;
-  $('#prompt-text').textContent = p;
+  var el = $('#prompt-text');
+  if (el) el.textContent = p;
 }
 
 /* ================= matching ================= */
@@ -1497,7 +1589,14 @@ var matchToken = 0;
 var seekTimer = null;
 var takenUntil = {};
 
+function fillSearchMe(){
+  var av = $('#search-av'), nm = $('#search-name');
+  if (!me) return;
+  if (av) av.src = me.avatar || initialsAvatar(me.name || me.username || '?');
+  if (nm) nm.textContent = me.name || me.username || '';
+}
 function startMatch(){
+  fillSearchMe();
   if (!me) { show('scr-auth'); return; }
   session = {
     uid: rnd(10), at: Date.now(), topic: null, partner: null,
@@ -1594,6 +1693,7 @@ function joinPrivateRoom(code, quiet){
   strokes = []; redoStack = []; myUndone = [];
   setPrompt(session.prompt);
   if (!quiet){
+    fillSearchMe();
     show('scr-search');
     $('#search-status').textContent = 'مستني صاحبك يفتح اللينك…';
     $('#invite-box').classList.add('on');
@@ -1922,27 +2022,43 @@ function moveGesture(){
   clampView();
   applyView();
 }
+function cancelLive(){
+  if (!live) return;
+  var s2 = live; live = null;
+  pendingPts = [];
+  for (var ci = strokes.length - 1; ci >= 0; ci--){
+    if (strokes[ci].id === s2.id){ strokes.splice(ci, 1); break; }
+  }
+  if (session && session.partner) rt.broadcast(session.topic, 'undo', { to: session.partner.id, id: s2.id });
+  renderAll();
+}
+function abortLiveForGesture(){
+  if (!live) return;
+  var sg = live;
+  if (sg.pts && sg.pts.length > 2){ endLive(); return; }
+  live = null; pendingPts = [];
+  var gi = strokes.indexOf(sg);
+  if (gi >= 0) strokes.splice(gi, 1);
+  if (session && session.partner) rt.broadcast(session.topic, 'undo', { to: session.partner.id, ids: [sg.id] });
+  renderAll();
+}
 function endLive(){
   if (!live) return;
   var s2 = live; live = null;
+  if (!s2.pts || s2.pts.length < 2){
+    pendingPts = [];
+    for (var di=strokes.length-1; di>=0; di--){ if (strokes[di].id === s2.id){ strokes.splice(di,1); break; } }
+    renderAll();
+    if (session && session.partner) rt.broadcast(session.topic, 'undo', { to: session.partner.id, id: s2.id });
+    return;
+  }
   if (pendingPts.length && session && session.partner){
     rt.broadcast(session.topic, 'pt', { to: session.partner.id, id: s2.id, pts: pendingPts });
     pendingPts = [];
   }
   if (session && session.partner) rt.broadcast(session.topic, 'e', { to: session.partner.id, id: s2.id });
   myUndone.push(s2);
-}
-function abortLiveForGesture(){
-  if (!live) return;
-  var s = live;
-  if (s.pts && s.pts.length > 2){ endLive(); return; }
-  live = null; pendingPts = [];
-  var i = strokes.indexOf(s);
-  if (i >= 0) strokes.splice(i,1);
-  if (session && session.partner){
-    rt.broadcast(session.topic, 'undo', { to: session.partner.id, ids: [s.id] });
-  }
-  renderAll();
+  if (s2.pts && s2.pts.length > 1) redoStack = [];
 }
 function onDown(e){
   if (session && session.over) return;
@@ -2035,15 +2151,19 @@ function onRoom(evt, p){
       removeStroke(p.id);
     }
   } else if (evt === 'redo'){
-    if (p.stroke && !findStroke(p.stroke.id)){ strokes.push(p.stroke); renderAll(); }
+    if (p.stroke && !findStroke(p.stroke.id)){ strokes.push(p.stroke); drawWholeStroke(p.stroke); }
   } else if (evt === 'snap'){
     if (p.img){ setBase(p.img); strokes = []; redoStack = []; myUndone = []; }
   } else if (evt === 'clear'){
     strokes = []; redoStack = []; myUndone = []; renderAll();
   } else if (evt === 'sync'){
     if (p.strokes && p.strokes.length){
-      strokes = p.strokes.slice(0, MAX_STROKES);
-      renderAll();
+      var have = {}, added = 0;
+      for (var si = 0; si < strokes.length; si++) have[strokes[si].id] = 1;
+      for (var sj = 0; sj < p.strokes.length; sj++){
+        if (!have[p.strokes[sj].id]){ strokes.push(p.strokes[sj]); added++; }
+      }
+      if (added) renderAll();
     }
     if (p.prompt){ setPrompt(p.prompt); }
     if (p.base){ setBase(p.base); }
@@ -2055,6 +2175,8 @@ function onRoom(evt, p){
     setPrompt(p.prompt);
   } else if (evt === 'chat'){
     addChat('them', p.name, p.text);
+  } else if (evt === 'asksync'){
+    sendSync(p.from || (session.partner ? session.partner.id : ''));
   } else if (evt === 'ping'){
     rt.broadcast(session.topic, 'pong', { to: p.from || session.partner.id, at: Date.now() });
   } else if (evt === 'pong'){
@@ -2081,35 +2203,34 @@ function myStrokes(){
 }
 function doUndo(){
   if (replaying || !session) return;
-  var mine = null;
+  var mine = null, idx = -1;
   for (var i=strokes.length-1;i>=0;i--){
-    if (strokes[i].uid === session.uid){ mine = strokes[i]; break; }
+    if (strokes[i].uid === session.uid && strokes[i] !== live){ mine = strokes[i]; idx = i; break; }
   }
   if (!mine){
     toast('مفيش حاجة ترجعها', 'التراجع بيشيل خطوطك انت بس — رسم الطرف التاني مش بيتمس.');
     return;
   }
-  removeStroke(mine.id);
-  redoStack.push(mine);
-  var keepUndone = [];
-  for (var k=0;k<myUndone.length;k++) if (myUndone[k].id !== mine.id) keepUndone.push(myUndone[k]);
-  myUndone = keepUndone;
+  strokes.splice(idx, 1);
+  redoStack.push({ s: mine, idx: idx });
   renderAll();
   rt.broadcast(session.topic, 'undo', { to: session.partner.id, id: mine.id });
 }
 function doRedo(){
   if (replaying || !session) return;
   if (!redoStack.length){
-    toast('مفيش حاجة ترجّعها', 'مفيش خط اتشال عشان يترجّع.');
+    toast('مفيش حاجة ترجّعها', 'التراجع شال آخر خط بتاعك — التقدّم بيرجّعه تاني.');
     return;
   }
-  var s = redoStack.pop();
-  if (!s) return;
-  if (findStroke(s.id)){ renderAll(); return; }
-  strokes.push(s);
-  myUndone.push(s);
+  var it = redoStack.pop();
+  var st = it && it.s ? it.s : it;
+  if (!st) return;
+  if (findStroke(st.id)){ renderAll(); return; }
+  var at = (it && typeof it.idx === 'number') ? it.idx : strokes.length;
+  if (at > strokes.length) at = strokes.length;
+  strokes.splice(at, 0, st);
   renderAll();
-  rt.broadcast(session.topic, 'redo', { to: session.partner.id, stroke: s });
+  rt.broadcast(session.topic, 'redo', { to: session.partner.id, stroke: st });
 }
 function doClear(){
   if (!session) return;
@@ -2318,7 +2439,7 @@ function openGallery(){
         (d.featured ? '<span class="feat-badge">★ مميزة</span>' : '') +
         '<img src="' + d.image + '" alt="رسمة" />' +
         '<div class="meta"><b>مع ' + esc(d.partner || '—') + '</b>' +
-        esc(d.prompt || '') + '<br>' + esc(when) + '</div>' +
+        esc(when) + '</div>' +
         '<div class="acts"><button data-act="open" class="primary">افتح</button>' +
         '<button data-act="dl">تحميل</button>' +
         '<button data-act="star" class="star">' + (d.featured ? '★ مميز' : '⭐ تمييز') + '</button>' +
@@ -2386,7 +2507,7 @@ function saveProfile(){
   var nm = ($('#prof-name').value || '').trim();
   var bio = ($('#prof-bio').value || '').trim();
   if (!nm){ toast('الاسم مطلوب', 'اكتب اسمك الأول.'); return; }
-  rpc('update_profile', { p_token: me.token, p_name: nm, p_avatar: null, p_bio: bio }).then(function(res){
+  rpc('update_profile', { p_token: me.token, p_name: nm, p_avatar: me.avatar || null, p_bio: bio }).then(function(res){
     if (res && res.ok){
       me.name = nm; me.bio = bio;
       $('#me-name').textContent = nm;
@@ -2805,7 +2926,7 @@ function initUI(){
     $('#chat-panel').classList.remove('on');
     $('#btn-chat').classList.remove('on');
     renderAll();
-    if (session && session.partner) sendSync(session.partner.id);
+    if (session && session.partner) rt.broadcast(session.topic, 'asksync', { to: session.partner.id });
   });
   on('#chat-form', 'submit', sendChat);
 
@@ -2847,6 +2968,23 @@ function initUI(){
   });
   /* profile */
   on('#prof-edit', 'click', function(){ $('#prof-form').style.display = ''; });
+  on('#prof-photo', 'click', function(){ $('#prof-avatar-file').click(); });
+  on('#prof-avatar-file', 'change', function(e){
+    var f = e.target.files && e.target.files[0];
+    if (!f || !me) return;
+    readAvatarFile(f).then(function(data){
+      rpc('update_profile', { p_token: me.token, p_name: me.name, p_avatar: data, p_bio: me.bio || '' }).then(function(res){
+        if (res && res.ok){
+          me.avatar = data;
+          $('#prof-avatar').innerHTML = '<img src="' + data + '" alt="" />';
+          $('#me-avatar').src = data;
+          toast('اتحفظت الصورة', 'صورتك هتظهر لكل الناس من دلوقتي.');
+        } else {
+          toast('مش قادر أرفع الصورة', 'جرّب صورة أصغر أو جرّب تاني.');
+        }
+      }).catch(function(){ toast('مش قادر أرفع الصورة', 'اتأكد من النت وجرّب تاني.'); });
+    }).catch(function(){ toast('مش قادر أقرا الصورة', 'جرّب صورة تانية.'); });
+  });
   on('#prof-cancel', 'click', function(){ $('#prof-form').style.display = 'none'; });
   on('#prof-gallery', 'click', openGallery);
   on('#prof-settings', 'click', openSettings);
@@ -3081,7 +3219,7 @@ function drawMetrics(){
 function openDrawing(d){
   if (!me || !d) return;
   show('scr-drawing');
-  $('#drw-title').textContent = d.prompt || 'رسمة';
+  $('#drw-title').textContent = 'الرسمة';
   var when = '';
   try { when = new Date(d.date).toLocaleString('ar-EG', { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' }); } catch(e){}
   $('#drw-date').textContent = when;
@@ -3179,17 +3317,15 @@ function loadThreads(){
       return;
     }
     rows.forEach(function(t){
-      var row = frRow({ username: t.username, name: t.name, avatar: t.avatar }, [
-      ]);
+      var row = frRow({ username: t.username, name: t.name, avatar: t.avatar }, []);
       row.style.cursor = 'pointer';
-      row.onclick = function(ev){ if (ev.target.closest('.who') || ev.target.tagName === 'IMG') return; openDm(t); };
+      row.addEventListener('click', function(){ openDm(t); });
       if (t.last){
         var prev = document.createElement('span');
         prev.className = 'tiny';
         prev.style.cssText = 'margin:0 6px;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap';
         prev.textContent = (t.mine ? 'انت: ' : '') + t.last;
-        var _btn = row.querySelector('button');
-        if (_btn) row.insertBefore(prev, _btn); else row.appendChild(prev);
+        row.insertBefore(prev, row.querySelector('button'));
       }
       if (t.unread){
         var dot = document.createElement('span');
@@ -3217,6 +3353,10 @@ function boot(){
   var last = lastUser();
   if (last){ $('#f-user').value = last; setAuthMode('login'); }
   var tok = sessionGet();
+  if (!tok && pendingRoomCode()){
+    var note = $('#invite-note');
+    if (note) note.classList.add('on');
+  }
   if (tok){
     /* keep the splash until we know the session is good */
     show('scr-splash');
