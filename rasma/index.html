@@ -270,8 +270,10 @@ input,textarea{font-family:inherit}
 html,body{touch-action:pan-y;-webkit-text-size-adjust:100%}
 .replay-badge,.conn-badge{position:absolute;padding:6px 14px;border-radius:999px;font-size:13px;font-weight:700;
   opacity:0;transition:opacity .2s;pointer-events:none}
-.replay-badge{top:12px;left:50%;transform:translateX(-50%);background:rgba(11,14,28,.9);color:#fff}
-.conn-badge{top:12px;right:12px;background:rgba(255,176,32,.95);color:#3a2600}
+.replay-badge{bottom:14px;left:50%;transform:translateX(-50%);background:rgba(11,14,28,.92);color:#fff;
+  box-shadow:0 8px 22px rgba(0,0,0,.28)}
+.conn-badge{bottom:14px;left:50%;transform:translateX(-50%);background:rgba(255,176,32,.96);color:#3a2600;
+  box-shadow:0 8px 22px rgba(0,0,0,.28)}
 .replay-badge.on,.conn-badge.on{opacity:1}
 .toolbar{display:flex;align-items:center;gap:14px;padding:8px 14px 12px;flex-wrap:nowrap;overflow-x:auto}
 .tools{display:flex;align-items:center;gap:6px}
