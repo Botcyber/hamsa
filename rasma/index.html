@@ -98,7 +98,7 @@ input,textarea{font-family:inherit}
 .chip img{width:32px;height:32px;border-radius:50%;object-fit:cover;background:var(--ink3)}
 .home-body{flex:1;display:grid;grid-template-columns:1.25fr .75fr;gap:20px;padding:6px 20px calc(var(--nav-h) + 26px);overflow:auto}
 .lobby-hero{position:relative;overflow:hidden;background:linear-gradient(160deg,rgba(16,181,166,.28),rgba(245,165,36,.14) 60%,rgba(18,23,43,.9));
-  border:1px solid var(--line);border-radius:30px;padding:34px;display:flex;flex-direction:column;justify-content:center;gap:14px;box-shadow:var(--shadow)}
+  border:1px solid var(--line);border-radius:30px;padding:30px 34px;display:flex;flex-direction:column;justify-content:center;gap:14px;box-shadow:var(--shadow);align-self:start}
 .lobby-hero::after{content:'';position:absolute;width:280px;height:280px;border-radius:50%;right:-90px;top:-110px;pointer-events:none;
   background:radial-gradient(circle,rgba(255,255,255,.16),transparent 65%)}
 .lobby-hero>*{position:relative;z-index:1}
@@ -974,6 +974,21 @@ html[data-theme="light"] .sheet-foot input{background:rgba(11,14,28,.04)}
 .ps-banned{display:none;font-size:12px;font-weight:800;color:var(--bad);background:rgba(255,92,92,.12);
   border:1px solid rgba(255,92,92,.35);border-radius:12px;padding:8px 12px}
 .ps-reply{display:none;font-size:11.5px;color:var(--brand);font-weight:800}
+.posts-fab{position:absolute;left:18px;bottom:calc(var(--nav-h) + 24px);width:56px;height:56px;border-radius:50%;
+  display:grid;place-items:center;background:linear-gradient(135deg,#10B5A6,#0E8F84);color:#fff;border:0;z-index:20;
+  box-shadow:0 12px 28px rgba(16,181,166,.42)}
+.posts-fab svg{width:26px;height:26px}
+.posts-fab:active{transform:scale(.93)}
+html[data-theme="light"] .posts-fab{box-shadow:0 12px 26px rgba(16,181,166,.38)}
+#pk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(122px,1fr));gap:10px;align-content:start}
+.pk-item{position:relative;border-radius:16px;overflow:hidden;border:2px solid var(--line);background:#fff;padding:0;
+  aspect-ratio:4 / 3;transition:.15s}
+.pk-item img{width:100%;height:100%;object-fit:cover;display:block}
+.pk-item:hover{border-color:var(--brand)}
+.pk-item:active{transform:scale(.96)}
+.cp-prevwrap{border-radius:16px;overflow:hidden;background:#fff;border:1px solid var(--line);
+  display:flex;align-items:center;justify-content:center;min-height:120px}
+#cp-prev{display:block;width:100%;height:auto;max-height:46vh;object-fit:contain;background:#fff}
 .cp-strip{display:flex;gap:10px;overflow-x:auto;padding:2px;min-height:96px}
 .cp-thumb{flex:none;width:96px;height:96px;border-radius:14px;overflow:hidden;border:2px solid var(--line);
   background:#fff;padding:0}
@@ -1087,6 +1102,51 @@ html[data-theme="light"] .cmode small,html[data-theme="light"] .lvl small{color:
 html[data-theme="light"] .cmode.on,html[data-theme="light"] .lvl.on{background:rgba(16,181,166,.12);border-color:#0E9E90}
 html[data-theme="light"] .cw-foot .btn{color:#141726}
 html[data-theme="light"] .cw-foot .btn.primary{color:#04120F}
+/* v53: بوستاتي + التوهّج */
+.posts-mine{position:absolute;left:18px;bottom:calc(var(--nav-h) + 90px);height:38px;padding:0 14px;border-radius:999px;
+  display:flex;align-items:center;gap:7px;background:rgba(255,255,255,.92);border:1px solid var(--line);color:var(--text);
+  font-size:12.5px;font-weight:800;z-index:21;box-shadow:0 8px 22px rgba(3,6,20,.16)}
+html[data-theme="dark"] .posts-mine{background:rgba(20,26,46,.94)}
+.posts-mine svg{width:16px;height:16px;color:var(--brand)}
+.posts-mine:active{transform:scale(.95)}
+.mine-row{display:flex;align-items:center;gap:10px;padding:8px;border-radius:14px;border:1px solid var(--line);
+  background:rgba(255,255,255,.04);transition:.15s}
+html[data-theme="light"] .mine-row{background:rgba(11,14,28,.03)}
+.mine-chk{display:none;width:22px;height:22px;border-radius:7px;border:1.5px solid var(--line2);flex:none;
+  place-items:center;color:#fff;font-size:13px;font-weight:900}
+#mine-sheet.sel .mine-chk{display:grid}
+#mine-sheet.sel .mine-go{display:none}
+.mine-row.on{border-color:rgba(16,181,166,.6);background:rgba(16,181,166,.12)}
+.mine-row.on .mine-chk{background:var(--brand);border-color:var(--brand)}
+.mine-thumb{width:54px;height:54px;border-radius:11px;object-fit:cover;background:#fff;border:1px solid var(--line);flex:none}
+.mine-meta{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.mine-meta b{font-size:12.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mine-meta span{font-size:10.5px;color:var(--muted);font-weight:700}
+.mine-go{flex:none;padding:6px 12px;border-radius:999px;border:1px solid rgba(16,181,166,.5);
+  background:rgba(16,181,166,.14);color:var(--brand);font-size:11.5px;font-weight:900}
+.mine-tool{margin-inline-start:auto;padding:5px 12px;border-radius:999px;border:1px solid rgba(255,92,92,.4);
+  background:rgba(255,92,92,.1);color:var(--bad);font-size:11.5px;font-weight:900}
+.mine-tool.off{border-color:var(--line);background:transparent;color:var(--muted)}
+.mine-foot{display:none;align-items:center;gap:10px;justify-content:space-between;font-size:12px;font-weight:800;color:var(--muted)}
+#mine-sheet.sel .mine-foot{display:flex}
+.mine-foot .btn{padding:8px 16px;font-size:12.5px}
+.post-card.glow{animation:postGlow 3s ease-out both}
+@keyframes postGlow{
+  0%{box-shadow:0 0 0 0 rgba(16,181,166,0)}
+  12%{box-shadow:0 0 0 4px rgba(16,181,166,.62),0 0 36px rgba(16,181,166,.6)}
+  72%{box-shadow:0 0 0 4px rgba(16,181,166,.5),0 0 32px rgba(16,181,166,.5)}
+  100%{box-shadow:0 10px 30px rgba(3,6,20,.28)}
+}
+/* v53: الرئيسية تبان كاملة على الشاشات القصيرة */
+@media (max-height:560px){
+  .home-body{padding:0 14px calc(var(--nav-h) + 14px)}
+  .lobby-hero{padding:13px 18px;gap:8px;align-self:start;justify-content:flex-start}
+  .lobby-hero h2{font-size:18px;line-height:1.25}
+  .lobby-hero p{font-size:11.5px;line-height:1.45;max-height:none;overflow:visible}
+  .lobby-actions{gap:8px;margin-top:0}
+  .lobby-actions .btn{min-height:34px;font-size:12.5px;padding:7px 12px}
+  .lobby-sep{margin:6px 0 4px;font-size:11px}
+}
 </style>
 </head>
 <body>
@@ -1158,16 +1218,6 @@ html[data-theme="light"] .cw-foot .btn.primary{color:#04120F}
       <div class="lobby-actions">
         <button class="btn primary big" id="btn-color" type="button">لوّن مع حد دلوقتي</button>
         <button class="btn ghost" id="btn-color-link" type="button">لوّن مع صاحبك بلينك</button>
-      </div>
-      <div class="lobby-sep"><span>المجتمع</span></div>
-      <div class="lobby-actions">
-        <button class="btn primary big" id="btn-posts" type="button">البوستات</button>
-        <button class="btn ghost" id="btn-post-new" type="button">انشر رسمة</button>
-      </div>
-      <div class="tile-row">
-        <button class="tile" id="tile-friends" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 5.2a3 3 0 0 1 0 5.6"/><path d="M17.5 20a6 6 0 0 0-2-4.5"/></svg><span>أصدقائي</span></button>
-        <button class="tile" id="tile-gallery" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9.5" r="1.6"/><path d="M21 16l-5-5-9 9"/></svg><span>رسوماتي</span></button>
-        <button class="tile" id="tile-profile" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg><span>حسابي</span></button>
       </div>
     </div>
     <aside class="lobby-side">
@@ -1578,11 +1628,17 @@ html[data-theme="light"] .cw-foot .btn.primary{color:#04120F}
     <button class="chip" id="posts-back" type="button"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>رجوع</button>
     <div class="logo small"><span class="mark"><svg viewBox="130 70 330 345" aria-hidden="true"><g transform="translate(150,310) rotate(-35)"><rect x="52" y="-34" width="282" height="68" rx="34" fill="#fff"/><path d="M54,-26 L20,-10 Q9,0 20,10 L54,26 Z" fill="#fff" opacity=".85"/></g><path d="M147.8 312.1L155.4 321.6L163.4 330.5L171.9 338.8L180.8 346.5L190.1 353.6L199.8 360.1L209.9 365.8L220.4 370.9L231.2 375.3L242.3 378.9L253.7 381.8L265.3 383.9L277.2 385.2L289.3 385.8L301.5 385.6L313.8 384.6L326.3 382.9L338.8 380.4L351.4 377.2L364.1 373.3L376.8 368.7L389.6 363.5L402.4 357.5L415.2 350.8L412.8 345.2L399.2 349.4L386.0 353.0L373.0 356.1L360.3 358.7L347.9 360.7L335.8 362.2L324.0 363.2L312.4 363.7L301.1 363.7L290.1 363.3L279.3 362.4L268.7 361.1L258.3 359.4L248.0 357.2L238.0 354.5L228.1 351.4L218.2 347.9L208.5 343.8L198.9 339.2L189.4 334.1L180.0 328.4L170.6 322.2L161.4 315.3L152.2 307.9Z" fill="#fff"/></svg></span> البوستات</div>
     <div class="spacer"></div>
-    <button class="chip" id="posts-new" type="button"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>بوست جديد</button>
   </header>
   <div class="posts-wrap">
     <div class="posts-feed" id="posts-feed"></div>
   </div>
+  <button class="posts-mine" id="posts-mine" type="button" aria-label="بوستاتي">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.2" y="4" width="17.6" height="16" rx="3"/><path d="M7.4 9.2h9.2"/><path d="M7.4 12.6h9.2"/><path d="M7.4 16h5.4"/></svg>
+    <span>بوستاتي</span>
+  </button>
+  <button class="posts-fab" id="posts-fab" type="button" aria-label="انشر رسمة">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+  </button>
 </section>
 
 <!-- post comments sheet -->
@@ -1604,16 +1660,46 @@ html[data-theme="light"] .cw-foot .btn.primary{color:#04120F}
   </div>
 </div>
 
-<!-- compose sheet -->
+<!-- mine sheet: بوستاتي -->
+<div class="sheet" id="mine-sheet">
+  <div class="sheet-card">
+    <div class="sheet-head">
+      <b>بوستاتي</b><span id="mine-count"></span>
+      <button class="mine-tool" id="mine-select" type="button">حذف</button>
+      <button class="sheet-x" id="mine-close" type="button" aria-label="قفل">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12"/><path d="M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="sheet-body" id="mine-list"></div>
+    <div class="mine-foot"><span id="mine-selcount">مختارش حاجة</span>
+      <button class="btn primary" id="mine-del" type="button" disabled>احذف المحدد</button>
+    </div>
+  </div>
+</div>
+
+<!-- pick sheet: اختيار الرسمة -->
+<div class="sheet" id="pick-sheet">
+  <div class="sheet-card">
+    <div class="sheet-head">
+      <b>اختار رسمة</b><span id="pk-count"></span>
+      <button class="sheet-x" id="pk-close" type="button" aria-label="قفل">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12"/><path d="M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="sheet-body" id="pk-grid"></div>
+  </div>
+</div>
+
+<!-- compose sheet: المرحلة التانية -->
 <div class="sheet" id="compose-sheet">
   <div class="sheet-card">
     <div class="sheet-head">
-      <b>بوست جديد</b><span>اختار رسمة من رسوماتك</span>
+      <b>بوست جديد</b><span>الرسمة اللي هتنشر</span>
       <button class="sheet-x" id="cp-close" type="button" aria-label="قفل">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12"/><path d="M18 6L6 18"/></svg>
       </button>
     </div>
-    <div class="cp-strip" id="cp-strip"></div>
+    <div class="cp-prevwrap"><img id="cp-prev" alt="الرسمة المختارة" /></div>
     <div class="sheet-foot">
       <input id="cp-caption" type="text" maxlength="300" placeholder="اكتب كلام عن الرسمة…" autocomplete="off" />
       <button class="btn primary" id="cp-send" type="button" disabled>نشر</button>
@@ -1626,6 +1712,7 @@ html[data-theme="light"] .cw-foot .btn.primary{color:#04120F}
   <button class="nav-item on" data-nav="home" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg><span>الرئيسية</span></button>
   <button class="nav-item" data-nav="friends" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 5.2a3 3 0 0 1 0 5.6"/><path d="M17.5 20a6 6 0 0 0-2-4.5"/></svg><span>أصدقائي</span></button>
   <button class="nav-item" data-nav="gallery" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9.5" r="1.6"/><path d="M21 16l-5-5-9 9"/></svg><span>رسوماتي</span></button>
+  <button class="nav-item" data-nav="posts" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.2" y="4" width="17.6" height="16" rx="3"/><path d="M7.4 9.2h9.2"/><path d="M7.4 12.6h9.2"/><path d="M7.4 16h5.4"/></svg><span>البوستات</span></button>
   <button class="nav-item" data-nav="profile" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg><span>حسابي</span></button>
 </nav>
 
@@ -1949,7 +2036,7 @@ function goneNow(){
 window.RASMA_GONE = goneNow;
 var waitCode = null, waitPartner = null, askHandler = null;
 
-var NAV_SCREENS = { 'scr-lobby':'home', 'scr-friends':'friends', 'scr-gallery':'gallery', 'scr-profile':'profile', 'scr-settings':'home' };
+var NAV_SCREENS = { 'scr-lobby':'home', 'scr-friends':'friends', 'scr-gallery':'gallery', 'scr-posts':'posts', 'scr-profile':'profile', 'scr-settings':'home' };
 function closeSheet(){ var sh=$('#nav-sheet'), nm=$('#nav-more'); if(sh) sh.classList.remove('on'); if(nm) nm.classList.remove('up'); }
 function updateNav(id){
   var nav = $('#main-nav'), more = $('#nav-more');
@@ -3914,6 +4001,7 @@ function initUI(){
       if (n === 'home'){ show('scr-lobby'); refreshGalleryCount(); }
       else if (n === 'friends') openFriends();
       else if (n === 'gallery') openGallery();
+      else if (n === 'posts') openPosts();
       else if (n === 'profile') openProfile();
     });
   });
@@ -5587,7 +5675,7 @@ function loadPosts(){
     if (!Array.isArray(rows)){ feed.innerHTML = '<div class="empty">مش قادر أجيب البوستات دلوقتي.<br>جرّب تاني.</div>'; return; }
     postsCache = rows;
     if (!rows.length){
-      feed.innerHTML = '<div class="empty">لسه مفيش بوستات.<br>دوس «بوست جديد» وانشر أول رسمة ليك.</div>';
+      feed.innerHTML = '<div class="empty">لسه مفيش بوستات.<br>دوس + وانشر أول رسمة ليك.</div>';
       return;
     }
     feed.innerHTML = rows.map(postCardHTML).join('');
@@ -5772,39 +5860,155 @@ function sendComment(){
   });
 }
 
-/* ---------- نشر بوست ---------- */
-var postPickImg = null;
-function openComposer(){
+/* ---------- بوستاتي ---------- */
+var mineSel = {}, mineMode = false;
+function openMine(){
   if (!me){ show('scr-auth'); return; }
-  postPickImg = null;
-  var sh = $('#compose-sheet');
-  if (sh) sh.classList.add('on');
-  var cap = $('#cp-caption'); if (cap) cap.value = '';
-  var strip = $('#cp-strip');
-  if (strip) strip.innerHTML = '<div class="empty">بنجيب رسوماتك…</div>';
-  var ok = $('#cp-send'); if (ok) ok.disabled = true;
-  rpc('list_drawings', { p_token: me.token }).then(function(rows){
-    if (!Array.isArray(rows) || !rows.length){
-      strip.innerHTML = '<div class="empty">لسه مفيش رسومات عندك.<br>ارسم أو لوّن الأول وبعدين انشر.</div>';
+  mineMode = false; mineSel = {};
+  var sh = $('#mine-sheet'); if (!sh) return;
+  sh.classList.remove('sel');
+  var tool = $('#mine-select'); if (tool){ tool.textContent = 'حذف'; tool.classList.remove('off'); }
+  sh.classList.add('on');
+  loadMine();
+}
+function closeMine(){ var sh = $('#mine-sheet'); if (sh) sh.classList.remove('on'); }
+function loadMine(){
+  var list = $('#mine-list'), cnt = $('#mine-count');
+  if (list) list.innerHTML = '<div class="empty">بنجيب بوستاتك…</div>';
+  rpc('posts_list', { p_token: me.token, p_limit: 100 }).then(function(rows){
+    if (!list) return;
+    var mine = (Array.isArray(rows) ? rows : []).filter(function(p){ return p.mine; });
+    if (cnt) cnt.textContent = mine.length ? mine.length + ' بوست' : '';
+    if (!mine.length){
+      list.innerHTML = '<div class="empty">لسه منزلتش بوستات.<br>دوس + وانشر أول رسمة ليك.</div>';
+      var t = $('#mine-select'); if (t) t.classList.add('off');
       return;
     }
-    strip.innerHTML = '';
-    rows.slice(0, 30).forEach(function(d){
-      var img = d.image || d.image_me;
-      if (!img) return;
-      var b = document.createElement('button');
-      b.type = 'button'; b.className = 'cp-thumb';
-      b.innerHTML = '<img src="' + esc(img) + '" alt="رسمة" />';
-      b.onclick = function(){
-        Array.prototype.forEach.call(strip.children, function(x){ x.classList.remove('on'); });
-        b.classList.add('on');
-        postPickImg = img;
-        if (ok) ok.disabled = false;
-      };
-      strip.appendChild(b);
-    });
-    if (!strip.children.length) strip.innerHTML = '<div class="empty">مفيش رسومات تصلح للنشر.</div>';
+    list.innerHTML = mine.map(function(p){
+      var line = String(p.caption || '').split('\n')[0];
+      if (!line) line = 'بوست من غير كلام';
+      return '<div class="mine-row" data-id="' + p.id + '">' +
+        '<span class="mine-chk">✓</span>' +
+        '<img class="mine-thumb" src="' + esc(p.image) + '" alt="" loading="lazy" />' +
+        '<div class="mine-meta"><b>' + esc(line) + '</b><span>' + esc(postWhen(p.created_at)) + '</span></div>' +
+        '<button class="mine-go" data-go="' + p.id + '" type="button">الذهاب</button>' +
+      '</div>';
+    }).join('');
+    wireMineRows();
+    if (mineMode) applySel();
+  }).catch(function(){
+    if (list) list.innerHTML = '<div class="empty">مش قادر أجيب بوستاتك دلوقتي.</div>';
   });
+}
+function wireMineRows(){
+  $$('#mine-list .mine-row').forEach(function(row){
+    row.addEventListener('click', function(e){
+      var id = row.dataset.id;
+      if (mineMode){
+        if (mineSel[id]) delete mineSel[id]; else mineSel[id] = 1;
+        applySel();
+        return;
+      }
+      goToPost(id);
+    });
+  });
+}
+function applySel(){
+  $$('#mine-list .mine-row').forEach(function(row){
+    row.classList.toggle('on', !!mineSel[row.dataset.id]);
+  });
+  var n = Object.keys(mineSel).length;
+  var c = $('#mine-selcount'); if (c) c.textContent = n ? ('مختار ' + n) : 'مختارش حاجة';
+  var d = $('#mine-del'); if (d) d.disabled = !n;
+}
+function toggleMineMode(){
+  mineMode = !mineMode; mineSel = {};
+  var sh = $('#mine-sheet'), tool = $('#mine-select');
+  if (sh) sh.classList.toggle('sel', mineMode);
+  if (tool){ tool.textContent = mineMode ? 'إلغاء' : 'حذف'; tool.classList.toggle('off', mineMode); }
+  applySel();
+}
+function goToPost(id){
+  closeMine();
+  show('scr-posts');
+  var card = document.querySelector('.post-card[data-id="' + id + '"]');
+  if (!card){ loadPosts(); setTimeout(function(){ goToPost(id); }, 900); return; }
+  try { card.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+  catch(e){ card.scrollIntoView(); }
+  setTimeout(function(){
+    card.classList.remove('glow');
+    void card.offsetWidth;
+    card.classList.add('glow');
+    setTimeout(function(){ card.classList.remove('glow'); }, 3100);
+  }, 380);
+}
+function deleteMineSel(){
+  var ids = Object.keys(mineSel);
+  if (!ids.length) return;
+  var btn = $('#mine-del'); if (btn){ btn.disabled = true; btn.textContent = 'بنحذف…'; }
+  var done = 0;
+  var step = function(i){
+    if (i >= ids.length){
+      if (btn){ btn.disabled = false; btn.textContent = 'احذف المحدد'; }
+      mineSel = {}; applySel();
+      toast('اتحذف', 'البوستات اتشالت — الرسومات لسه في «رسوماتي».');
+      loadMine(); loadPosts();
+      return;
+    }
+    rpc('post_del', { p_token: me.token, p_post_id: parseInt(ids[i], 10) }).then(function(){ done++; step(i + 1); })
+      .catch(function(){ step(i + 1); });
+  };
+  step(0);
+}
+
+/* ---------- نشر بوست: نافذة اختيار الرسمة ---------- */
+var postPickImg = null, postPickRow = null;
+function openPicker(){
+  if (!me){ show('scr-auth'); return; }
+  var pk = $('#pick-sheet');
+  if (pk) pk.classList.add('on');
+  var grid = $('#pk-grid'), cnt = $('#pk-count');
+  if (cnt) cnt.textContent = '';
+  if (grid) grid.innerHTML = '<div class="empty" style="grid-column:1/-1">بنجيب رسوماتك…</div>';
+  rpc('list_drawings', { p_token: me.token }).then(function(rows){
+    if (!grid) return;
+    var imgs = (Array.isArray(rows) ? rows : []).map(function(d){ return d.image || d.image_me; }).filter(Boolean);
+    if (!imgs.length){
+      grid.innerHTML = '<div class="empty" style="grid-column:1/-1">لسه مفيش رسومات عندك.<br>ارسم أو لوّن الأول وبعدين انشر.</div>';
+      return;
+    }
+    if (cnt) cnt.textContent = imgs.length + ' رسمة';
+    grid.innerHTML = '';
+    (Array.isArray(rows) ? rows : []).filter(function(d){ return d.image || d.image_me; }).slice(0, 60).forEach(function(d){
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'pk-item';
+      b.innerHTML = '<img src="' + esc(d.image || d.image_me) + '" alt="رسمة" loading="lazy" />';
+      b.onclick = function(){ pickDrawing(d); };
+      grid.appendChild(b);
+    });
+  }).catch(function(){
+    if (grid) grid.innerHTML = '<div class="empty" style="grid-column:1/-1">مش قادر أجيب رسوماتك دلوقتي.<br>جرّب تاني.</div>';
+  });
+}
+function closePicker(){ var pk = $('#pick-sheet'); if (pk) pk.classList.remove('on'); }
+function pickDrawing(row){
+  if (!row) return;
+  postPickRow = row;
+  postPickImg = row.image || row.image_me;
+  closePicker();
+  openCompose(postPickImg);
+}
+
+/* ---------- نشر بوست: نافذة الصورة والكابشن ---------- */
+function openCompose(src){
+  var sh = $('#compose-sheet'); if (!sh) return;
+  if (src) postPickImg = src;
+  var prev = $('#cp-prev'); if (prev) prev.src = postPickImg || '';
+  var cap = $('#cp-caption'); if (cap) cap.value = '';
+  var ok = $('#cp-send');
+  if (ok){ ok.disabled = !postPickImg; ok.textContent = 'نشر'; }
+  sh.classList.add('on');
+  if (cap) setTimeout(function(){ try { cap.focus(); } catch(e){} }, 140);
 }
 function closeComposer(){ var sh = $('#compose-sheet'); if (sh) sh.classList.remove('on'); }
 function shrinkImage(src, cb){
@@ -5824,15 +6028,40 @@ function shrinkImage(src, cb){
   im.onerror = function(){ cb(src); };
   im.src = src;
 }
+function cropSide(src, side, cb){
+  var im = new Image();
+  im.onload = function(){
+    try {
+      var W = im.width, H = im.height, half = Math.round(W / 2);
+      var c = document.createElement('canvas');
+      c.width = half; c.height = H;
+      var g = c.getContext('2d');
+      g.fillStyle = '#fff'; g.fillRect(0, 0, half, H);
+      var sx = (side === 'l') ? 0 : half;
+      g.drawImage(im, sx, 0, half, H, 0, 0, half, H);
+      cb(c.toDataURL('image/jpeg', 0.85));
+    } catch(e){ cb(src); }
+  };
+  im.onerror = function(){ cb(src); };
+  im.src = src;
+}
 function publishPost(){
-  if (!postPickImg){ return; }
+  var row = postPickRow, full = postPickImg;
+  if (!full){ return; }
+  var side = 'r'; // v35: نصي أنا هو النص اليمين دايمًا
+  toast('تنشر إزاي؟', 'عايز الصورة كاملة، ولا عايز رسمتك انت بس؟', [
+    { label: 'الصورة كاملة', primary: true, onClick: function(){ sendPost(full); } },
+    { label: 'رسمتي أنا', onClick: function(){ cropSide(full, side, function(out){ sendPost(out); }); } }
+  ]);
+}
+function sendPost(img){
   var cap = ($('#cp-caption').value || '').trim();
   var btn = $('#cp-send'); if (btn){ btn.disabled = true; btn.textContent = 'بننشر…'; }
-  shrinkImage(postPickImg, function(img){
-    rpc('post_new', { p_token: me.token, p_caption: cap, p_image: img }).then(function(r){
+  shrinkImage(img, function(shrunk){
+    rpc('post_new', { p_token: me.token, p_caption: cap, p_image: shrunk }).then(function(r){
       if (btn){ btn.disabled = false; btn.textContent = 'نشر'; }
       if (r && r.id){ closeComposer(); toast('اتنشر', 'البوست بقى في الفيد.'); openPosts(); }
-      else toast('مش قادر أنشر', r && r.error === 'too_big' ? 'الصورة كبيرة شوية — جرّب رسمة تانية.' : 'جرّب تاني.');
+      else toast('مش قادر أنشر', r && r.error === 'too_big' ? 'الصورة كبيرة شوية — جرّب رسمة تانية.' : 'شوف لو النت فصل — جرّب تاني.');
     }).catch(function(){
       if (btn){ btn.disabled = false; btn.textContent = 'نشر'; }
       toast('مش قادر أنشر', 'جرّب تاني.');
@@ -5842,10 +6071,13 @@ function publishPost(){
 
 function wirePosts(){
   var on=function(id,fn){ var el=document.getElementById(id); if(el && !el.__pw){ el.__pw=1; el.addEventListener('click',fn); } };
-  on('btn-posts', function(e){ e.preventDefault(); openPosts(); });
-  on('btn-post-new', function(e){ e.preventDefault(); openComposer(); });
+  on('posts-fab', function(e){ e.preventDefault(); openPicker(); });
+  on('posts-mine', function(e){ e.preventDefault(); openMine(); });
+  on('mine-close', function(){ closeMine(); });
+  on('mine-select', function(){ toggleMineMode(); });
+  on('mine-del', function(){ deleteMineSel(); });
   on('posts-back', function(){ show('scr-lobby'); });
-  on('posts-new', function(){ openComposer(); });
+  on('pk-close', function(){ closePicker(); });
   on('ps-close', function(){ closePostSheet(); });
   on('ps-send', function(){ sendComment(); });
   on('cp-close', function(){ closeComposer(); });
