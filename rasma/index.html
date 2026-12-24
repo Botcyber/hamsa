@@ -48,10 +48,10 @@ input,textarea{font-family:inherit}
 .logo{display:flex;align-items:center;gap:10px;font-weight:900;font-size:24px;letter-spacing:-.5px}
 .logo .mark{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;
   background:linear-gradient(135deg,var(--brand),var(--brand2));box-shadow:var(--glow)}
-.logo .mark svg{width:20px;height:20px}
+.logo .mark svg{width:20px;height:20px;color:#fff}
 .logo.small{font-size:19px}
 .logo.small .mark{width:30px;height:30px;border-radius:10px}
-.logo.small .mark svg{width:17px;height:17px}
+.logo.small .mark svg{width:17px;height:17px;color:#fff}
 .rotate{position:fixed;inset:0;z-index:999;display:none;place-items:center;background:var(--ink);text-align:center;padding:24px}
 .rotate.on{display:grid}
 .rotate .phone{width:76px;height:130px;border:3px solid var(--brand);border-radius:14px;margin:0 auto 18px;animation:tilt 2.2s ease-in-out infinite}
@@ -518,13 +518,13 @@ html,body{touch-action:pan-y;-webkit-text-size-adjust:100%}
 @keyframes splashDots{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 .splash-logo{font-size:30px}
 .splash-logo .mark{width:54px;height:54px;border-radius:18px}
-.splash-logo .mark svg{width:28px;height:28px}
+.splash-logo .mark svg{width:28px;height:28px;color:#fff}
 .splash-dot{display:flex;gap:7px}
 .splash-dot i{width:8px;height:8px;border-radius:50%;background:var(--brand);opacity:.35;animation:sdot 1.1s ease-in-out infinite}
 .splash-dot i:nth-child(2){animation-delay:.15s}
 .splash-dot i:nth-child(3){animation-delay:.3s}
 @keyframes sdot{0%,100%{opacity:.25;transform:scale(.85)}50%{opacity:1;transform:scale(1.1)}}
-/* ---- v27: motion pass ---- */
+/* ---- v28: motion pass ---- */
 #scr-lobby.on .lobby-hero{animation:heroIn .6s cubic-bezier(.2,.8,.2,1) both}
 #scr-lobby.on .tile-row .tile:nth-child(1){animation:tileIn .5s .10s cubic-bezier(.2,.8,.2,1) both}
 #scr-lobby.on .tile-row .tile:nth-child(2){animation:tileIn .5s .17s cubic-bezier(.2,.8,.2,1) both}
@@ -854,7 +854,7 @@ html[data-theme="light"] .mi-wrap .mi-card b{color:#0E3B38}
 <!-- ============ AUTH ============ -->
 <section class="screen on" id="scr-splash">
   <div class="splash-wrap">
-    <div class="logo splash-logo"><span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L20 8l-4-4L4 16v4z"/><path d="M14 6l4 4"/></svg></span> رسمة</div>
+    <div class="logo splash-logo"><span class="mark"><svg viewBox="130 70 330 345" aria-hidden="true"><g transform="translate(150,310) rotate(-35)"><rect x="52" y="-34" width="282" height="68" rx="34" fill="#fff"/><path d="M54,-26 L20,-10 Q9,0 20,10 L54,26 Z" fill="#fff" opacity=".85"/></g><path d="M147.8 312.1L155.4 321.6L163.4 330.5L171.9 338.8L180.8 346.5L190.1 353.6L199.8 360.1L209.9 365.8L220.4 370.9L231.2 375.3L242.3 378.9L253.7 381.8L265.3 383.9L277.2 385.2L289.3 385.8L301.5 385.6L313.8 384.6L326.3 382.9L338.8 380.4L351.4 377.2L364.1 373.3L376.8 368.7L389.6 363.5L402.4 357.5L415.2 350.8L412.8 345.2L399.2 349.4L386.0 353.0L373.0 356.1L360.3 358.7L347.9 360.7L335.8 362.2L324.0 363.2L312.4 363.7L301.1 363.7L290.1 363.3L279.3 362.4L268.7 361.1L258.3 359.4L248.0 357.2L238.0 354.5L228.1 351.4L218.2 347.9L208.5 343.8L198.9 339.2L189.4 334.1L180.0 328.4L170.6 322.2L161.4 315.3L152.2 307.9Z" fill="#fff"/></svg></span> رسمة</div>
     <div class="splash-dot"><i></i><i></i><i></i></div>
   </div>
 </section>
@@ -862,7 +862,7 @@ html[data-theme="light"] .mi-wrap .mi-card b{color:#0E3B38}
   <div class="invite-note" id="invite-note">حد بعتلك دعوة رسم — أنشئ حساب (أو ادخل) وهتدخل الغرفة على طول.</div>
   <div class="auth-wrap">
     <div class="brand-side">
-      <div class="logo"><span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L20 8l-4-4L4 16v4z"/><path d="M14 6l4 4"/></svg></span> رسمة</div>
+      <div class="logo"><span class="mark"><svg viewBox="130 70 330 345" aria-hidden="true"><g transform="translate(150,310) rotate(-35)"><rect x="52" y="-34" width="282" height="68" rx="34" fill="#fff"/><path d="M54,-26 L20,-10 Q9,0 20,10 L54,26 Z" fill="#fff" opacity=".85"/></g><path d="M147.8 312.1L155.4 321.6L163.4 330.5L171.9 338.8L180.8 346.5L190.1 353.6L199.8 360.1L209.9 365.8L220.4 370.9L231.2 375.3L242.3 378.9L253.7 381.8L265.3 383.9L277.2 385.2L289.3 385.8L301.5 385.6L313.8 384.6L326.3 382.9L338.8 380.4L351.4 377.2L364.1 373.3L376.8 368.7L389.6 363.5L402.4 357.5L415.2 350.8L412.8 345.2L399.2 349.4L386.0 353.0L373.0 356.1L360.3 358.7L347.9 360.7L335.8 362.2L324.0 363.2L312.4 363.7L301.1 363.7L290.1 363.3L279.3 362.4L268.7 361.1L258.3 359.4L248.0 357.2L238.0 354.5L228.1 351.4L218.2 347.9L208.5 343.8L198.9 339.2L189.4 334.1L180.0 328.4L170.6 322.2L161.4 315.3L152.2 307.9Z" fill="#fff"/></svg></span> رسمة</div>
       <h1>ارسم مع حد<br>في نفس اللحظة</h1>
       <p>لوحة واحدة بيضا، واتنين بس. كل خط ترسمه بيظهر عنده في نفس الثانية، وهو كمان بيرسم معاك.</p>
       <div class="doodles"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18h1.5a2 2 0 0 0 0-4H13a2 2 0 0 1 0-4h4a4 4 0 0 0 4-4 9 9 0 0 0-9-6z"/><circle cx="8" cy="9" r="1.1"/><circle cx="12" cy="7" r="1.1"/><circle cx="16" cy="9" r="1.1"/></svg></span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 12.5l8-8a2.5 2.5 0 0 1 3.5 3.5l-8 8"/><path d="M7 14.5c-1.7 0-3 1.4-3 3 0 1.3-2.5 1.5-2 2 1 1.1 2.5 2 4 2 2.2 0 4-1.8 4-4a3 3 0 0 0-3-3z"/></svg></span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z"/></svg></span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M21 16l-5-5-9 9"/></svg></span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5 8.6 8.6 0 0 1-3.7-.8L3 21l1.8-5.6A8.5 8.5 0 1 1 21 11.5z"/></svg></span></div>
@@ -893,7 +893,7 @@ html[data-theme="light"] .mi-wrap .mi-card b{color:#0E3B38}
 <section class="screen" id="scr-lobby">
   <header class="bar">
     <button class="chip" id="btn-settings-top" type="button"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 15H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10 3V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1A1.7 1.7 0 0 0 21 11h.1a2 2 0 1 1 0 4H21z"/></svg>الإعدادات</button>
-    <div class="logo small"><span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L20 8l-4-4L4 16v4z"/><path d="M14 6l4 4"/></svg></span> رسمة</div>
+    <div class="logo small"><span class="mark"><svg viewBox="130 70 330 345" aria-hidden="true"><g transform="translate(150,310) rotate(-35)"><rect x="52" y="-34" width="282" height="68" rx="34" fill="#fff"/><path d="M54,-26 L20,-10 Q9,0 20,10 L54,26 Z" fill="#fff" opacity=".85"/></g><path d="M147.8 312.1L155.4 321.6L163.4 330.5L171.9 338.8L180.8 346.5L190.1 353.6L199.8 360.1L209.9 365.8L220.4 370.9L231.2 375.3L242.3 378.9L253.7 381.8L265.3 383.9L277.2 385.2L289.3 385.8L301.5 385.6L313.8 384.6L326.3 382.9L338.8 380.4L351.4 377.2L364.1 373.3L376.8 368.7L389.6 363.5L402.4 357.5L415.2 350.8L412.8 345.2L399.2 349.4L386.0 353.0L373.0 356.1L360.3 358.7L347.9 360.7L335.8 362.2L324.0 363.2L312.4 363.7L301.1 363.7L290.1 363.3L279.3 362.4L268.7 361.1L258.3 359.4L248.0 357.2L238.0 354.5L228.1 351.4L218.2 347.9L208.5 343.8L198.9 339.2L189.4 334.1L180.0 328.4L170.6 322.2L161.4 315.3L152.2 307.9Z" fill="#fff"/></svg></span> رسمة</div>
     <div class="spacer"></div>
     <button class="chip" id="user-chip" type="button"><img id="me-avatar" alt="" /><span id="me-name">—</span></button>
   </header>
@@ -1248,13 +1248,13 @@ html[data-theme="light"] .mi-wrap .mi-card b{color:#0E3B38}
       <div class="who"><b>خروج من الحساب</b><span style="direction:rtl">تقدر تدخل تاني بنفس اليوزرنيم</span></div>
       <button id="set-logout" type="button">خروج</button>
     </div>
-    <div id="ver-foot" style="text-align:center;color:var(--muted2);font-size:12px;margin-top:20px;line-height:1.9">v27</div>
+    <div id="ver-foot" style="text-align:center;color:var(--muted2);font-size:12px;margin-top:20px;line-height:1.9">v28</div>
   </div>
 </section>
 
 <section class="screen" id="scr-waiting">
   <header class="bar">
-    <div class="logo small"><span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L20 8l-4-4L4 16v4z"/><path d="M14 6l4 4"/></svg></span> رسمة</div>
+    <div class="logo small"><span class="mark"><svg viewBox="130 70 330 345" aria-hidden="true"><g transform="translate(150,310) rotate(-35)"><rect x="52" y="-34" width="282" height="68" rx="34" fill="#fff"/><path d="M54,-26 L20,-10 Q9,0 20,10 L54,26 Z" fill="#fff" opacity=".85"/></g><path d="M147.8 312.1L155.4 321.6L163.4 330.5L171.9 338.8L180.8 346.5L190.1 353.6L199.8 360.1L209.9 365.8L220.4 370.9L231.2 375.3L242.3 378.9L253.7 381.8L265.3 383.9L277.2 385.2L289.3 385.8L301.5 385.6L313.8 384.6L326.3 382.9L338.8 380.4L351.4 377.2L364.1 373.3L376.8 368.7L389.6 363.5L402.4 357.5L415.2 350.8L412.8 345.2L399.2 349.4L386.0 353.0L373.0 356.1L360.3 358.7L347.9 360.7L335.8 362.2L324.0 363.2L312.4 363.7L301.1 363.7L290.1 363.3L279.3 362.4L268.7 361.1L258.3 359.4L248.0 357.2L238.0 354.5L228.1 351.4L218.2 347.9L208.5 343.8L198.9 339.2L189.4 334.1L180.0 328.4L170.6 322.2L161.4 315.3L152.2 307.9Z" fill="#fff"/></svg></span> رسمة</div>
     <div class="spacer"></div>
     <button class="btn ghost" id="wait-cancel" type="button">إلغاء</button>
   </header>
@@ -1598,7 +1598,7 @@ var NAV_SCREENS = { 'scr-lobby':'home', 'scr-friends':'friends', 'scr-gallery':'
 function updateVerFoot(){
   var f = $('#ver-foot'); if (!f) return;
   var app = (typeof window.RASMA_APP === 'string' && window.RASMA_APP) ? window.RASMA_APP : '';
-  f.textContent = app ? ('الأبلكيشن ' + app + ' · الموقع v27') : 'v27';
+  f.textContent = app ? ('الأبلكيشن ' + app + ' · الموقع v28') : 'v28';
 }
 window.addEventListener('rasmaapp', updateVerFoot);
 updateVerFoot();
@@ -3181,7 +3181,7 @@ function initUI(){
   on('#sheet-suggest', 'click', function(){ closeSheet(); openSettings(); setTimeout(function(){ suggestForm(); }, 200); });
   on('#sheet-about', 'click', function(){
     closeSheet();
-    toast('رسمة', 'تطبيق رسم لايف لاتنين. v27.<br>ارسم مع حد عشوائي أو مع صاحبك بلينك، وكل رسمة بتتحفظ في «رسوماتي».');
+    toast('رسمة', 'تطبيق رسم لايف لاتنين. v28.<br>ارسم مع حد عشوائي أو مع صاحبك بلينك، وكل رسمة بتتحفظ في «رسوماتي».');
   });
   on('#tile-friends', 'click', openFriends);
   on('#tile-gallery', 'click', openGallery);
