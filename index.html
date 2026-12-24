@@ -1128,6 +1128,10 @@ html[data-mode="dark"] .ss-sec{border-color:rgba(255,255,255,.1)}
 .vdot{width:10px;height:10px;border-radius:50%;background:#E5484D;animation:vpulse 1s infinite}
 @keyframes vpulse{0%,100%{opacity:1}50%{opacity:.25}}
 .vlabel{font-size:13px;font-weight:700;color:var(--ink)}
+
+/* مستوى صوت التسجيل */
+.vlevel{flex:1;min-width:52px;max-width:120px;height:6px;border-radius:99px;background:rgba(124,58,237,.14);overflow:hidden;direction:ltr}
+.vlevel i{display:block;height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,#8b5cf6,#ec4899);transition:width .12s linear}
 </style>
 </head>
 <body>
@@ -7915,14 +7919,18 @@ const A = {
       toast('التسجيل مش مدعوم على الجهاز ده'); return;
     }
     let stream;
-    try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
+    const cons = { audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 }, video: false };
+    try { stream = await navigator.mediaDevices.getUserMedia(cons); }
     catch(e){
       const denied = e && (e.name === 'NotAllowedError' || e.name === 'SecurityError');
       toast(denied ? 'لازم تسمح للميكروفون من إعدادات المتصفح' : 'مش قادرين نوصل للميكروفون');
       return;
     }
     const track = stream.getAudioTracks ? stream.getAudioTracks()[0] : null;
+    if (track && track.muted) { try { await new Promise(r => { track.onunmute = r; setTimeout(r, 800); }); } catch(e){} }
+    if (track && track.readyState !== 'live') { try { await new Promise(r => setTimeout(r, 300)); } catch(e){} }
     const ts = (track && track.getSettings) ? track.getSettings() : {};
+    console.log('voice mic track', JSON.stringify({ state: track && track.readyState, muted: track && track.muted, settings: ts }));
     if (track && track.readyState !== 'live') {
       toast('الميكروفون مش متاح، جرّب تاني');
       stream.getTracks().forEach(t => t.stop()); return;
@@ -7942,6 +7950,8 @@ const A = {
       try { stream.getTracks().forEach(t => t.stop()); } catch(e){}
       rec.ms = Math.min(60000, Date.now() - rec.t0);
       rec.blob = new Blob(rec.chunks, { type: (mr.mimeType || 'audio/webm').split(';')[0] });
+      console.log('voice blob size=' + rec.blob.size + ' mime=' + (rec.blob.type || '') + ' maxLevel=' + (rec.maxLevel || 0));
+      rec.silent = (rec.maxLevel || 0) < 3;
       if (!rec.blob.size || rec.blob.size < 800) {
         toast('التسجيل طلع فاضي، جرّب تسجل تاني');
         S.rec = null; const p0 = document.getElementById('vpanel'); if (p0) p0.remove();
@@ -7950,12 +7960,34 @@ const A = {
       rec.state = 'ready';
       A.voicePanel();
     };
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) {
+        rec.ac = new AC();
+        rec.an = rec.ac.createAnalyser(); rec.an.fftSize = 1024;
+        rec.ac.createMediaStreamSource(stream).connect(rec.an);
+        rec.buf = new Uint8Array(rec.an.fftSize);
+      }
+    } catch(e){ console.log('voice analyser failed', e && e.message); }
+    rec.maxLevel = 0; rec.warned = false;
     mr.start();
     A.voicePanel();
     rec.timer = setInterval(() => {
       const el = document.getElementById('vrecTime');
       const secs = Math.floor((Date.now() - rec.t0) / 1000);
       if (el) el.textContent = fmtMs(secs * 1000);
+      if (rec.an && rec.buf) {
+        rec.an.getByteTimeDomainData(rec.buf);
+        let peak = 0;
+        for (let i = 0; i < rec.buf.length; i++) { const d = Math.abs(rec.buf[i] - 128); if (d > peak) peak = d; }
+        if (peak > rec.maxLevel) rec.maxLevel = peak;
+        const lf = document.getElementById('vlevelFill');
+        if (lf) lf.style.width = Math.min(100, peak * 2.2) + '%';
+        if (peak < 2 && !rec.warned && Date.now() - rec.t0 > 2000) {
+          rec.warned = true;
+          toast('الميكروفون مش بيسجل — اتأكد إن الإذن ممنوح ومفيش تطبيق تاني شغال عليه');
+        }
+      }
       if (secs >= 60) A.voiceStop();
     }, 250);
   },
@@ -7981,6 +8013,7 @@ const A = {
     if (!p) { p = document.createElement('div'); p.id = 'vpanel'; p.className = 'vpanel'; document.body.appendChild(p); }
     if (rec.state === 'rec') {
       p.innerHTML = '<span class="vdot"></span><span class="vlabel">بنسجّل…</span>' +
+        '<span class="vlevel"><i id="vlevelFill"></i></span>' +
         '<span id="vrecTime" class="vtime" dir="ltr">0:00</span>' +
         '<button type="button" class="btn small danger" onclick="A.voiceStop()">وقف</button>' +
         '<button type="button" class="btn small ghost" onclick="A.voiceCancel()">إلغاء</button>';
@@ -8002,6 +8035,7 @@ const A = {
   async voiceSend(){
     const rec = S.rec;
     if (!rec || !rec.blob || !rec.blob.size) { A.voiceCancel(); return; }
+    if (rec.silent) { toast('التسجيل ده صامت — اتأكد من إذن الميكروفون وجرّب تاني'); A.voiceCancel(); return; }
     const scope = rec.scope;
     const ms = rec.ms || 0;
     const btn = document.querySelector('#vpanel .btn.small');
@@ -8695,6 +8729,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='my217e2h';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='my217qnw';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
 </body>
 </html>
