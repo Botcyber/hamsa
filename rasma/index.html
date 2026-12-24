@@ -1198,7 +1198,7 @@ html[data-theme="light"] .mi-wrap .mi-card b{color:#0E3B38}
       <div class="who"><b>خروج من الحساب</b><span style="direction:rtl">تقدر تدخل تاني بنفس اليوزرنيم</span></div>
       <button id="set-logout" type="button">خروج</button>
     </div>
-    <div style="text-align:center;color:var(--muted2);font-size:12px;margin-top:20px">v23</div>
+    <div id="ver-foot" style="text-align:center;color:var(--muted2);font-size:12px;margin-top:20px;line-height:1.9">v24</div>
   </div>
 </section>
 
@@ -1545,6 +1545,13 @@ var lastPartnerAt = 0;
 var waitCode = null, waitPartner = null, askHandler = null;
 
 var NAV_SCREENS = { 'scr-lobby':'home', 'scr-friends':'friends', 'scr-gallery':'gallery', 'scr-profile':'profile', 'scr-settings':'home' };
+function updateVerFoot(){
+  var f = $('#ver-foot'); if (!f) return;
+  var app = (typeof window.RASMA_APP === 'string' && window.RASMA_APP) ? window.RASMA_APP : '';
+  f.textContent = app ? ('الأبلكيشن ' + app + ' · الموقع v24') : 'v24';
+}
+window.addEventListener('rasmaapp', updateVerFoot);
+updateVerFoot();
 function closeSheet(){ var sh=$('#nav-sheet'), nm=$('#nav-more'); if(sh) sh.classList.remove('on'); if(nm) nm.classList.remove('up'); }
 function updateNav(id){
   var nav = $('#main-nav'), more = $('#nav-more');
@@ -3101,7 +3108,7 @@ function initUI(){
   on('#sheet-suggest', 'click', function(){ closeSheet(); openSettings(); setTimeout(function(){ suggestForm(); }, 200); });
   on('#sheet-about', 'click', function(){
     closeSheet();
-    toast('رسمة', 'تطبيق رسم لايف لاتنين. v23.<br>ارسم مع حد عشوائي أو مع صاحبك بلينك، وكل رسمة بتتحفظ في «رسوماتي».');
+    toast('رسمة', 'تطبيق رسم لايف لاتنين. v24.<br>ارسم مع حد عشوائي أو مع صاحبك بلينك، وكل رسمة بتتحفظ في «رسوماتي».');
   });
   on('#tile-friends', 'click', openFriends);
   on('#tile-gallery', 'click', openGallery);
