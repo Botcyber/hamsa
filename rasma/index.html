@@ -175,6 +175,9 @@ input,textarea{font-family:inherit}
 #scr-search.found .sf-searching{display:none}
 #scr-search.found .sf-them{display:flex;animation:themIn .55s cubic-bezier(.16,.9,.24,1) both}
 #scr-search.found .sf-cancel{display:none}
+.sf-count-wrap{display:none;flex-direction:column;align-items:center;gap:6px}
+.sf-count-label{font-size:13px;font-weight:700;color:rgba(255,255,255,.85)}
+#scr-search.found .sf-count-wrap{display:flex}
 #scr-search.found .sf-count{display:block}
 @keyframes themIn{from{transform:translateX(170px);opacity:0}to{transform:translateX(0);opacity:1}}
 #scr-search.on{display:block;animation:screenIn .3s cubic-bezier(.2,.8,.2,1) both}
@@ -881,7 +884,10 @@ html[data-theme="light"] .mi-wrap .mi-card b{color:#0E3B38}
   </div>
   <div class="sf-bottom">
     <button class="btn ghost sf-cancel" id="btn-cancel" type="button">إلغاء</button>
-    <div class="sf-count" id="sf-count">٥</div>
+    <div class="sf-count-wrap">
+      <div class="sf-count" id="sf-count">٥</div>
+      <span class="sf-count-label">ثواني وندخل الغرفة</span>
+    </div>
   </div>
   <p id="search-status" hidden>ثواني بس</p>
   <div class="invite-box" id="invite-box">
@@ -1285,7 +1291,7 @@ function initialsAvatar(name){
   var ch = (name||'?').trim().charAt(0) || '?';
   var bg = avatarColor(name||'x');
   var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120"><rect width="120" height="120" fill="'+bg+'"/>'+
-    '<text x="60" y="78" font-size="58" font-family="Cairo,sans-serif" font-weight="700" fill="#fff" text-anchor="middle">'+esc(ch)+'</text></svg>';
+    '<text x="60" y="78" font-size="58" font-family="Cairo, Noto Naskh Arabic, Noto Sans Arabic, Droid Arabic Naskh, Tahoma, sans-serif" font-weight="700" fill="#fff" text-anchor="middle" direction="rtl">'+esc(ch)+'</text></svg>';
   return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
 }
 
