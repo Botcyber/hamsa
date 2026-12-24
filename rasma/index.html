@@ -132,8 +132,10 @@ input,textarea{font-family:inherit}
 .sheet.on{display:grid;animation:pop .18s ease both}
 /* searching */
 .photo-label{display:inline-flex;align-items:center;justify-content:center;cursor:pointer;user-select:none}
+.nav-more .ver-mini{font-size:11px;font-weight:800;color:var(--muted);letter-spacing:.4px}
+.nav-more:has(.ver-mini){background:transparent;border:0;box-shadow:none;width:auto;height:auto;padding:2px 10px}
 .ver-tag{margin-inline-start:auto;font-size:11px;font-weight:800;color:var(--muted);opacity:.75;letter-spacing:.5px}
-.file-hidden{position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0;border:0;padding:0;margin:0;pointer-events:none}
+.file-hidden{position:absolute;left:0;top:0;width:1px;height:1px;opacity:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);border:0;padding:0;margin:-1px;pointer-events:none}
 .prompt-row{display:flex;align-items:center;gap:10px;padding:10px 14px;margin:0 0 8px;border-radius:14px;
   background:linear-gradient(135deg,rgba(16,181,166,.12),rgba(245,165,36,.12));border:1px solid rgba(16,181,166,.25)}
 .prompt-row span{font-size:12px;font-weight:800;color:var(--muted)}
@@ -182,6 +184,13 @@ input,textarea{font-family:inherit}
 #scr-search.found .sf-count-wrap{display:flex}
 #scr-search.found .sf-count{display:block}
 @keyframes themIn{from{transform:translateX(170px);opacity:0}to{transform:translateX(0);opacity:1}}
+#scr-search .invite-box{display:none!important}
+.sf-bottom{display:flex;flex-direction:column;align-items:center;gap:clamp(13px,2.4vh,22px)}
+.sf-share{display:flex;align-items:center;gap:16px}
+.sf-link{background:none;border:0;padding:2px 6px;color:#fff;font-weight:800;font-size:clamp(13px,1.5vw,16px);
+  text-decoration:underline;text-underline-offset:5px;opacity:.95}
+.sf-link:active{opacity:.6}
+.sf-dot{color:rgba(255,255,255,.45);font-weight:800}
 #scr-search.on{display:block;animation:screenIn .3s cubic-bezier(.2,.8,.2,1) both}
 .spinner{width:84px;height:84px;border-radius:50%;border:4px solid rgba(16,181,166,.18);border-top-color:var(--brand);
   animation:spin 1s linear infinite;margin-bottom:18px}
@@ -886,20 +895,19 @@ html[data-theme="light"] .mi-wrap .mi-card b{color:#0E3B38}
   </div>
   <div class="sf-bottom">
     <button class="btn ghost sf-cancel" id="btn-cancel" type="button">إلغاء</button>
+    <div class="sf-share" id="sf-share" hidden>
+      <button class="sf-link" id="btn-copy-link" type="button">نسخ</button>
+      <span class="sf-dot">·</span>
+      <button class="sf-link" id="btn-share-link" type="button">مشاركة</button>
+    </div>
     <div class="sf-count-wrap">
       <div class="sf-count" id="sf-count">٥</div>
       <span class="sf-count-label">ثواني وندخل الغرفة</span>
     </div>
   </div>
   <p id="search-status" hidden>ثواني بس</p>
-  <div class="invite-box" id="invite-box">
-    <div class="invite-label">لينك الغرفة الخاص</div>
-    <input id="invite-link" readonly dir="ltr" />
-    <div class="invite-actions">
-      <button class="btn primary" id="btn-copy-link" type="button">انسخ اللينك</button>
-      <button class="btn ghost" id="btn-share-link" type="button">شارك</button>
-    </div>
-  </div>
+  <div class="invite-box" id="invite-box"></div>
+  <input id="invite-link" readonly hidden />
 </section>
 
 <!-- MATCH INTRO -->
@@ -1076,7 +1084,7 @@ html[data-theme="light"] .mi-wrap .mi-card b{color:#0E3B38}
   <div class="page-head">
     <button class="ic" id="prof-back" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
     <h2>حسابي</h2>
-    <span class="ver-tag" id="ver-tag">v20</span>
+    <span class="ver-tag" id="ver-tag">v22</span>
   </div>
   <div class="profile-body">
     <div class="profile-card">
@@ -1185,7 +1193,7 @@ html[data-theme="light"] .mi-wrap .mi-card b{color:#0E3B38}
       <div class="who"><b>خروج من الحساب</b><span style="direction:rtl">تقدر تدخل تاني بنفس اليوزرنيم</span></div>
       <button id="set-logout" type="button">خروج</button>
     </div>
-    <div style="text-align:center;color:var(--muted2);font-size:12px;margin-top:20px">رسمة · نسخة ٣ · اتصممت لشيكو</div>
+    <div style="text-align:center;color:var(--muted2);font-size:12px;margin-top:20px">v22</div>
   </div>
 </section>
 
@@ -1213,7 +1221,7 @@ html[data-theme="light"] .mi-wrap .mi-card b{color:#0E3B38}
 </section>
 
 <!-- ============ NAV ============ -->
-<button class="nav-more" id="nav-more" type="button" aria-label="صفحات تانية"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+<button class="nav-more" id="nav-more" type="button" aria-label="v22"><span class="ver-mini">v22</span></button>
 <div class="sheet" id="nav-sheet">
   <button class="tile" id="sheet-settings" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>الإعدادات</span></button>
   <button class="tile" id="sheet-suggest" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg><span>اقتراح/شكوى</span></button>
@@ -1700,6 +1708,10 @@ function startMatch(){
   setPrompt(session.prompt);
   var scr = $('#scr-search');
   if (scr) scr.classList.remove('found');
+  var lbl2 = $('#sf-label');
+  if (lbl2) lbl2.textContent = 'بندور لك على حد';
+  var sh2 = $('#sf-share');
+  if (sh2) sh2.hidden = true;
   if (session.introIv){ clearInterval(session.introIv); session.introIv = null; }
   show('scr-search');
   $('#invite-box').classList.remove('on');
@@ -1793,7 +1805,12 @@ function joinPrivateRoom(code, quiet){
     fillSearchMe();
     show('scr-search');
     $('#search-status').textContent = 'مستني صاحبك يفتح اللينك…';
-    $('#invite-box').classList.add('on');
+    var lbl = $('#sf-label');
+    if (lbl) lbl.textContent = 'مستني صاحبك يدخل';
+    var scrS = $('#scr-search');
+    if (scrS) scrS.classList.remove('found');
+    var sh = $('#sf-share');
+    if (sh) sh.hidden = false;
   }
   $('#invite-link').value = inviteUrl(code);
   matchToken++;
@@ -1810,8 +1827,17 @@ function copyInvite(){
 }
 function shareInvite(){
   var v = $('#invite-link').value || '';
+  if (!v) return;
+  var text = 'تعالى نرسم سوا على «رسمة» — افتح اللينك ده وهندخل نفس الغرفة:';
   if (navigator.share){
-    navigator.share({ title: 'رسمة', text: 'تعالى نرسم سوا على رسمة', url: v }).catch(function(){});
+    navigator.share({ title: 'رسمة', text: text, url: v }).catch(function(){});
+    return;
+  }
+  var full = text + '\n' + v;
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(full).then(function(){
+      toast('الكلام واللينك اتنسخوا', 'الصقهم في واتساب أو تيك توك أو أي أب.');
+    }).catch(function(){ copyInvite(); });
   } else { copyInvite(); }
 }
 function pendingRoomCode(){
@@ -3076,7 +3102,7 @@ function initUI(){
   on('#sheet-suggest', 'click', function(){ closeSheet(); openSettings(); setTimeout(function(){ suggestForm(); }, 200); });
   on('#sheet-about', 'click', function(){
     closeSheet();
-    toast('رسمة', 'تطبيق رسم لايف لاتنين. نسخة ٣.<br>ارسم مع حد عشوائي أو مع صاحبك بلينك، وكل رسمة بتتحفظ في «رسوماتي».');
+    toast('رسمة', 'تطبيق رسم لايف لاتنين. v22.<br>ارسم مع حد عشوائي أو مع صاحبك بلينك، وكل رسمة بتتحفظ في «رسوماتي».');
   });
   on('#tile-friends', 'click', openFriends);
   on('#tile-gallery', 'click', openGallery);
@@ -3101,6 +3127,8 @@ function initUI(){
     if (!f || !me) return;
     readAvatarFile(f).then(function(data){
       if (!data){ toast('مش قادر أقرا الصورة', 'جرّب صورة تانية.'); return; }
+      var scrP = $('#scr-profile');
+      if (scrP) scrP.scrollLeft = 0;
       $('#prof-avatar').innerHTML = '<img src="' + data + '" alt="" />';
       rpc('update_profile', { p_token: me.token, p_name: me.name, p_avatar: data, p_bio: me.bio || '' }).then(function(res){
         if (res && res.ok){
