@@ -1088,6 +1088,15 @@ html[data-theme="light"] #color-swatches button{box-shadow:inset 0 0 0 1px rgba(
   .tile svg{width:15px;height:15px}
   .lobby-hero{padding:10px 14px 8px}
   .lobby-hero .doodles{display:none}
+  #scr-lobby .lobby-sep.train-sep{margin:4px 0 3px}
+  #scr-lobby .train-cta-wrap{margin-top:2px}
+  #scr-lobby .train-cta{min-width:150px;min-height:32px;height:32px;line-height:32px;padding:0 18px;font-size:13.5px;border-radius:11px;box-shadow:0 6px 14px rgba(124,92,255,.26)}
+  #scr-lobby .lobby-hero{gap:5px;overflow:auto;padding:7px 12px 5px}
+  #scr-lobby .lobby-hero h2{font-size:16px;margin:0}
+  #scr-lobby .lobby-hero p{font-size:11px;line-height:1.35;margin:0;max-height:16px;overflow:hidden}
+  #scr-lobby .lobby-actions{margin-top:2px;gap:6px}
+  #scr-lobby .lobby-actions .btn{min-height:32px;padding:6px 12px;font-size:12.5px}
+  #scr-lobby .lobby-sep{margin:4px 0 3px;font-size:11px}
 }
 /* v45: ألوان الشاشات الجديدة — مقروءة في الثيمين */
 #scr-cmode,#scr-clevel{color:var(--text)}
@@ -1229,6 +1238,28 @@ html[data-theme="light"] .post-card.framed{--cardbg:rgba(255,255,255,.14);color:
 img.fr-img{display:inline-block;vertical-align:middle}
 .sf-av.av-frame{overflow:visible;background-image:var(--fr);padding:4px}
 .sf-av.av-frame img{border-radius:50%}
+/* v62: وضع التدريب */
+.train-cta-wrap{display:flex;justify-content:center;margin-top:12px}
+.train-cta{min-width:190px;font-size:17px;font-weight:900;padding:13px 34px;border:0;border-radius:16px;
+  background:linear-gradient(135deg,#7C5CFF,#10B5A6);color:#fff;box-shadow:0 12px 28px rgba(124,92,255,.35);
+  cursor:pointer;font-family:inherit}
+.train-cta:active{transform:scale(.98)}
+.train-bar{display:none;position:absolute;top:12px;left:12px;z-index:60;gap:8px;flex-direction:column;align-items:flex-start}
+#scr-room.training .train-bar{display:flex}
+#scr-room.training .room-right,#scr-room.training #partner-chip,#scr-room.training #room-timer,
+#scr-room.training #perm-btn,#scr-room.training #split-line,#scr-room.training .room-mid,
+#scr-room.training #cb-done,#scr-room.training #color-wait,
+#scr-room.training #btn-chat,#scr-room.training #btn-menu,#scr-room.training #zoom-pill{display:none !important}
+.train-bar .btn{min-height:38px;font-size:13.5px;padding:9px 16px;box-shadow:0 8px 20px rgba(3,6,20,.25);font-weight:800}
+.train-bar .btn.primary{background:linear-gradient(135deg,#7C5CFF,#10B5A6);border:0;color:#fff}
+.gal-sec.train{color:#7C5CFF}
+.gal-tabs{display:flex;gap:8px;padding:0 20px 12px;flex-wrap:nowrap}
+.gal-tab{flex:1 1 0;min-width:0;min-height:38px;border-radius:14px;border:1px solid var(--line);
+  background:transparent;color:var(--muted);font-family:inherit;font-weight:800;font-size:13.5px;cursor:pointer}
+.gal-tab.on{background:linear-gradient(135deg,#10B5A6,#F5A524);color:#fff;border-color:transparent;
+  box-shadow:0 10px 24px rgba(16,181,166,.28)}
+html[data-theme="light"] .gal-tab{border-color:rgba(11,14,28,.12)}
+@media (max-height:430px){ .gal-tabs{padding:0 14px 8px} .gal-tab{min-height:32px;font-size:12.5px} }
 .pf-gold{--pf:linear-gradient(135deg,#F7D774,#B8860B,#FFE9A8)}
 .pf-neon{--pf:linear-gradient(135deg,#00FFC8,#00A3FF,#B300FF)}
 .pf-wings{--pf:linear-gradient(135deg,#DDE7FF,#8FA9D8,#FFFFFF)}
@@ -1376,6 +1407,8 @@ html[data-theme="light"] .fr-row button.neutral{background:rgba(11,14,28,.04);bo
         <button class="btn primary big" id="btn-color" type="button">لوّن مع حد دلوقتي</button>
         <button class="btn ghost" id="btn-color-link" type="button">لوّن مع صاحبك بلينك</button>
       </div>
+      <div class="lobby-sep train-sep"></div>
+      <div class="train-cta-wrap"><button class="train-cta" id="btn-train" type="button">تدريب</button></div>
     </div>
     <aside class="lobby-side">
       <div class="panel">
@@ -1464,6 +1497,10 @@ html[data-theme="light"] .fr-row button.neutral{background:rgba(11,14,28,.04);bo
       </div>
       <button class="who-pill them" id="partner-chip" type="button"><img id="partner-avatar" alt="" /><span id="partner-name">—</span><span class="netbars" id="net-them"><i></i><i></i><i></i></span></button>
     </div>
+    <div class="train-bar" id="train-bar">
+      <button class="btn primary" id="tr-done" type="button">انتهيت من التدريب</button>
+      <button class="btn ghost" id="tr-save" type="button">حفظ الرسمة</button>
+    </div>
     <button class="zoom-pill" id="zoom-pill" type="button" title="إعادة الزوم">100%</button>
     <div class="replay-badge" id="replay-badge">إعادة الرسمة…</div>
     <div class="conn-badge" id="conn-badge">الاتصال ضعيف… بنحاول نرجع</div>
@@ -1540,6 +1577,11 @@ html[data-theme="light"] .fr-row button.neutral{background:rgba(11,14,28,.04);bo
     <h2>رسوماتي</h2>
     <div class="spacer"></div>
     <span class="tiny" id="gal-sub" style="margin:0"></span>
+  </div>
+  <div class="gal-tabs" id="gal-tabs">
+    <button type="button" class="gal-tab" data-gt="train">التدريب</button>
+    <button type="button" class="gal-tab" data-gt="color">تلوين</button>
+    <button type="button" class="gal-tab" data-gt="draw">رسم</button>
   </div>
   <div class="page-body"><div class="gallery-grid" id="gallery-grid"></div></div>
 </section>
@@ -2349,6 +2391,76 @@ function toast(title, text, actions){
   $('#modal').classList.add('on');
 }
 
+/* ================= v62: وضع التدريب ================= */
+function startTraining(){
+  if (!me){ show('scr-auth'); return; }
+  toast('تدريب', 'تدرّب لوحدك من غير ما حد يشوفك.', [
+    { label: 'رسم', primary: true, onClick: function(){ trainStart('draw'); } },
+    { label: 'تلوين', primary: false, onClick: function(){ trainStart('color'); } }
+  ]);
+}
+function trainStart(mode){
+  if (!me){ show('scr-auth'); return; }
+  strokes = []; redoStack = []; myUndone = []; ptrs = {}; live = null;
+  colorSel = 0; try { clReset(); } catch(e){}
+  colorReadyMe = false; colorReadyThem = true;
+  session = { uid: rnd(10), at: Date.now(), topic: null, partner: null, prompt: '',
+              started: 0, saved: false, searching: false, host: null, side: 'r',
+              mode: (mode === 'color' ? 'color' : 'draw'), training: true };
+  enterRoom();
+}
+function trainHasWork(){
+  return strokes.length > 0 || !!boardBase || !!(session && session.shapeMe);
+}
+function trainFinish(){
+  if (!session){ show('scr-lobby'); return; }
+  var had = trainHasWork();
+  if (!had){ trainExit(); return; }
+  toast('تخرج من التدريب؟', 'لو عايز تحتفظ بالرسمة، احفظها الأول.', [
+    { label: 'حفظ الرسمة', primary: true, onClick: trainSaveMenu },
+    { label: 'اخرج', primary: false, onClick: trainExit }
+  ]);
+}
+function trainExit(){
+  if (session && session.timer) clearInterval(session.timer);
+  if (session && session.ping) clearInterval(session.ping);
+  strokes = []; redoStack = []; myUndone = []; ptrs = {}; live = null;
+  session = null;
+  var room = document.getElementById('scr-room'); if (room) room.classList.remove('training','color-mode','color-waiting');
+  var pk = document.getElementById('shape-picker'); if (pk) pk.classList.remove('on');
+  $('#chat-panel').classList.remove('on');
+  $('#palette-drawer').classList.remove('on');
+  show('scr-lobby');
+  refreshGalleryCount();
+}
+function trainSaveMenu(){
+  toast('حفظ الرسمة', 'تنزّلها على جهازك ولا تحفظها في رسوماتي؟', [
+    { label: 'تنزيل الصورة على الجهاز', primary: true, onClick: trainDownload },
+    { label: 'حفظ الصورة في رسوماتي', primary: false, onClick: trainSaveToMine }
+  ]);
+}
+function trainDownload(){
+  if (!session) return;
+  startDownload(canvasDataURL(), 'rasma-training-' + Date.now() + '.png');
+}
+function trainSaveToMine(){
+  if (!session || !me) return;
+  if (!trainHasWork()){ toast('الرسمة فاضية', 'ارسم حاجة الأول وبعدين احفظ.'); return; }
+  var met = drawMetrics();
+  var img = canvasDataURL();
+  rpc('save_drawing', {
+    p_token: me.token, p_partner: 'التدريب', p_prompt: session.prompt || '',
+    p_image: img, p_image_me: img, p_image_them: null, p_partner_id: null,
+    p_strokes: met.strokes, p_colors: met.colors, p_coverage: met.coverage, p_quality: met.quality,
+    p_mode: (session.mode === 'color' ? 'color' : 'draw'), p_training: true
+  }).then(function(r){
+    if (r && r.ok){
+      session.saved = true; refreshGalleryCount();
+      toast('اتحفظت', 'الرسمة بقت في «رسوماتي» ← «التدريب».', [{ label: 'تمام', primary: true }]);
+    } else toast('مش قادر أحفظ', 'جرّب تاني بعد شوية.');
+  }).catch(function(){ toast('مش قادر أحفظ', 'جرّب تاني بعد شوية.'); });
+}
+
 /* ================= auth screen ================= */
 var authMode = 'signup';
 var pendingAvatar = '';
@@ -2813,14 +2925,16 @@ function sendSync(to){
 var canvas, ctx, cw = 0, ch = 0, dpr = 1;
 
 function enterRoom(){
-  if (!session || !session.partner) return;
+  if (!session || (!session.partner && !session.training)) return;
   $('#invite-box').classList.remove('on');
   try { if (pendingRoomCode()) { history.replaceState(null, '', location.pathname); clearPendingRoomCode(); } } catch(e){}
   session.searching = false;
   session.started = Date.now();
-  $('#partner-name').innerHTML = nameHTML(session.partner.name, session.partner.verified, session.partner.username);
-  $('#partner-avatar').src = session.partner.avatar || initialsAvatar(session.partner.name || session.partner.username || '?');
-  applyFrameImg($('#partner-avatar'), session.partner.frame || null);
+  if (session.partner){
+    $('#partner-name').innerHTML = nameHTML(session.partner.name, session.partner.verified, session.partner.username);
+    $('#partner-avatar').src = session.partner.avatar || initialsAvatar(session.partner.name || session.partner.username || '?');
+    applyFrameImg($('#partner-avatar'), session.partner.frame || null);
+  }
   setPrompt(session.prompt || randomPrompt());
   var hostId = String(session.topic || '').split(':').pop();
   // v35: نصي أنا هو النص اللي تحت اسمي على الشاشة = اليمين دايمًا (مفيش تبديل)
@@ -2839,16 +2953,17 @@ function enterRoom(){
   $('#room-timer').textContent = fmtTime(ROOM_MS);
   $('#room-timer').classList.remove('over','warn');
   $('#chat-list').innerHTML = '';
-  addChat('system', 'system', 'دخلتوا الغرفة — ارسموا سوا');
+  if (!session.training) addChat('system', 'system', 'دخلتوا الغرفة — ارسموا سوا');
   show('scr-room');
+  var roomT = document.getElementById('scr-room');
+  if (roomT) roomT.classList.toggle('training', !!session.training);
   if (session.mode === 'color'){
     if (typeof colorEnterRoom === 'function'){ colorEnterRoom(); requestOrientationLock(); return; }
   }
   var roomEl = document.getElementById('scr-room');
   if (roomEl) roomEl.classList.remove('color-mode');
   setTimeout(function(){ resizeCanvas(); resetView(); }, 30);
-  startTimer();
-  startPing();
+  if (!session.training){ startTimer(); startPing(); }
   requestOrientationLock();
 }
 var ROOM_MS = 10 * 60 * 1000;
@@ -3213,7 +3328,7 @@ function onDown(e){
     return;
   }
   if (session && session.over) return;
-  if (replaying || !session || !session.partner) return;
+  if (replaying || !session || (!session.partner && !session.training)) return;
   if (e.button != null && e.button > 0) return;
   e.preventDefault();
   ptrs[e.pointerId] = { x: e.clientX, y: e.clientY };
@@ -3240,7 +3355,7 @@ function onDown(e){
   };
   strokes.push(live);
   if (strokes.length > MAX_STROKES) strokes.shift();
-  rt.broadcast(session.topic, 's', { to: session.partner.id, id: live.id, uid: live.uid,
+  if (session.partner) rt.broadcast(session.topic, 's', { to: session.partner.id, id: live.id, uid: live.uid,
     tool: live.tool, color: live.color, size: live.size, p: p });
   drawWholeStroke(live);
 }
@@ -3268,9 +3383,9 @@ function onMove(e){
   if (!flushTimer){
     flushTimer = setTimeout(function(){
       flushTimer = null;
-      if (!session || !session.partner || !live) return;
+      if (!session || (!session.partner && !session.training) || !live) return;
       var pts = pendingPts; pendingPts = [];
-      if (pts.length) rt.broadcast(session.topic, 'pt', { to: session.partner.id, id: live.id, pts: pts });
+      if (pts.length && session.partner) rt.broadcast(session.topic, 'pt', { to: session.partner.id, id: live.id, pts: pts });
     }, 55);
   }
 }
@@ -3711,7 +3826,8 @@ function saveCurrent(force){
     p_colors: met.colors,
     p_coverage: met.coverage,
     p_quality: met.quality,
-    p_mode: (session.mode === 'color' ? (session.colorResult || 'color') : 'draw')
+    p_mode: (session.mode === 'color' ? (session.colorResult || 'color') : 'draw'),
+    p_training: !!session.training
   }).then(function(res){
     session.saving = false;
     if (res && res.ok){ session.saved = true; refreshGalleryCount(); celebrate(); return true; }
@@ -3773,6 +3889,32 @@ function leaveFlow(){
 }
 
 /* ================= gallery ================= */
+var galRows = [], galTab = 'draw', galRender = null;
+var GAL_LABEL = { train:'التدريب', color:'تلوين', draw:'رسم' };
+function galKind(d){
+  if (!d) return 'draw';
+  if (d.training) return 'train';
+  return (((d.mode || 'draw').indexOf('color') === 0) ? 'color' : 'draw');
+}
+function pluralDrawings(n){
+  if (!n) return '';
+  if (n === 1) return 'رسمة واحدة';
+  if (n === 2) return 'رسمتين';
+  if (n <= 10) return n + ' رسومات';
+  return n + ' رسمة';
+}
+function renderGalTabs(){
+  $$('#gal-tabs .gal-tab').forEach(function(b){
+    b.classList.toggle('on', b.dataset.gt === galTab);
+    var c = galRows.filter(function(d){ return galKind(d) === b.dataset.gt; }).length;
+    b.textContent = GAL_LABEL[b.dataset.gt] + (c ? ' · ' + c : '');
+  });
+}
+function setGalTab(k){
+  galTab = k;
+  renderGalTabs();
+  if (galRender) galRender();
+}
 function openGallery(){
   show('scr-gallery');
   var grid = $('#gallery-grid');
@@ -3783,27 +3925,21 @@ function openGallery(){
       grid.innerHTML = '<div class="empty">مش قادر أجيب الرسومات دلوقتي.<br>جرّب تاني بعد شوية.</div>';
       return;
     }
-    $('#gal-sub').textContent = rows.length ? rows.length + ' رسمة' : '';
+    $('#gal-sub').textContent = pluralDrawings(rows.length);
+    galRows = rows;
+    var avail = ['train','color','draw'].filter(function(k){ return rows.some(function(d){ return galKind(d) === k; }); });
+    if (avail.indexOf(galTab) < 0) galTab = avail[0] || 'draw';
+    renderGalTabs();
     if (!rows.length){
       grid.innerHTML = '<div class="empty">لسه مفيش رسومات.<br>ارسم مع حد وكل رسمة هتتحفظ هنا لوحدها.</div>';
       return;
     }
+    galRender = function(){
     grid.innerHTML = '';
-    rows.sort(function(a,b){
-      var ga = ((a.mode||'draw').indexOf('color') === 0) ? 0 : 1;
-      var gb = ((b.mode||'draw').indexOf('color') === 0) ? 0 : 1;
-      return ga - gb;
-    });
-    var __lastG = null;
-    rows.forEach(function(d){
-      var __g = ((d.mode||'draw').indexOf('color') === 0) ? 'color' : 'draw';
-      if (__g !== __lastG){
-        var __sec = document.createElement('div');
-        __sec.className = 'gal-sec';
-        __sec.textContent = (__g === 'color' ? 'تلوين' : 'رسم');
-        grid.appendChild(__sec);
-        __lastG = __g;
-      }
+    var shown = rows.filter(function(d){ return galKind(d) === galTab; });
+    if (!shown.length){ grid.innerHTML = '<div class="empty">مفيش رسومات في «' + GAL_LABEL[galTab] + '» لسه.</div>'; return; }
+    shown.forEach(function(d){
+      var __g = galKind(d);
       var __badge = '';
       if (__g === 'color'){
         var __m = String(d.mode || '');
@@ -3818,16 +3954,17 @@ function openGallery(){
       card.innerHTML =
         __badge + (d.featured ? '<span class="feat-badge">★ مميزة</span>' : '') +
         '<img src="' + d.image + '" alt="رسمة" />' +
-        '<div class="meta"><b>مع ' + esc(d.partner || '—') + '</b>' +
+        '<div class="meta"><b>' + (d.training ? ('تدريب · ' + (((d.mode||'draw').indexOf('color') === 0) ? 'تلوين' : 'رسم')) : ('مع ' + esc(d.partner || '—'))) + '</b>' +
         esc(when) + '</div>' +
         '<div class="acts"><button data-act="open" class="primary">افتح</button>' +
         '<button data-act="dl">تحميل</button>' +
-        '<button data-act="share">مشاركة</button>' +
+        (d.training ? '' : '<button data-act="share">مشاركة</button>') +
         '<button data-act="star" class="star">' + (d.featured ? '★ مميز' : '★ تمييز') + '</button>' +
         '<button data-act="del" class="del">حذف</button>' +
-        '<button data-act="rep">بلّغ</button></div>';
+        (d.training ? '' : '<button data-act="rep">بلّغ</button>') + '</div>';
       card.querySelector('[data-act="dl"]').onclick = function(){ askDownload(d.image, 'rasma-' + d.id + '.jpg'); };
-      card.querySelector('[data-act="share"]').onclick = function(){ shareCard(d.image, 'rasma-' + d.id + '.jpg'); };
+      var __sh = card.querySelector('[data-act="share"]');
+      if (__sh) __sh.onclick = function(){ shareCard(d.image, 'rasma-' + d.id + '.jpg'); };
       card.querySelector('[data-act="star"]').onclick = function(){
         var want = !d.featured;
         rpc('set_featured', { p_token: me.token, p_drawing: d.id, p_featured: want }).then(function(r){
@@ -3843,9 +3980,12 @@ function openGallery(){
         ]);
       };
       card.querySelector('[data-act="open"]').onclick = function(){ openDrawing(d); };
-      card.querySelector('[data-act="rep"]').onclick = function(){ reportUser(null, d.id, 'drawing'); };
+      var __rp = card.querySelector('[data-act="rep"]');
+      if (__rp) __rp.onclick = function(){ reportUser(null, d.id, 'drawing'); };
       grid.appendChild(card);
     });
+    };
+    galRender();
   });
 }
 function deleteDrawing(id){
@@ -4387,6 +4527,9 @@ function initUI(){
   on('#btn-invite', 'click', startInvite);
   on('#btn-color', 'click', function(){ startColorFlow(); });
   on('#sp-ok', 'click', confirmShape);
+  on('#btn-train', 'click', startTraining);
+  on('#tr-done', 'click', trainFinish);
+  on('#tr-save', 'click', trainSaveMenu);
   on('#btn-friends', 'click', openFriends);
   on('#fr-back', 'click', function(){ show('scr-lobby'); refreshGalleryCount(); });
   $$('.fr-tab').forEach(function(t){
@@ -4402,6 +4545,7 @@ function initUI(){
   on('#btn-copy-link', 'click', copyInvite);
   on('#btn-share-link', 'click', shareInvite);
   on('#gal-back', 'click', function(){ show('scr-lobby'); });
+  $$('#gal-tabs .gal-tab').forEach(function(b){ b.addEventListener('click', function(){ setGalTab(b.dataset.gt); }); });
   on('#prof-back', 'click', function(){ show('scr-lobby'); });
   on('#prof-save', 'click', saveProfile);
   on('#prof-logout', 'click', function(){
@@ -5364,7 +5508,7 @@ var gradStart = null, lastPointerX = 0, lastPointerY = 0;
 
 function isColor(){ return !!(session && session.mode === 'color'); }
 function shapeById(id){ var s = shapeAt((id|0) - 1); return s || null; }
-function myHalfRect(){ return { x: cw/2, y: 0, w: cw/2, h: ch }; }
+function myHalfRect(){ if (session && session.training) return { x: 0, y: 0, w: cw, h: ch }; return { x: cw/2, y: 0, w: cw/2, h: ch }; }
 function themHalfRect(){ return { x: 0, y: 0, w: cw/2, h: ch }; }
 function shapeGeom(sh, rect){
   var pad = 0.07;
@@ -5787,13 +5931,14 @@ function colorEnterRoom(){
   var pb = document.getElementById('perm-btn');
   if (pb) pb.style.display = 'none';
   colorReadyMe = false; colorReadyThem = false;
+  if (session.training) colorReadyThem = true;
   if (session.shapeMe){ colorReadyMe = true; colorSel = session.shapeMe.id; }
   if (session.shapeThem) colorReadyThem = true;
   buildColorBar();
   setTimeout(function(){ resizeCanvas(); resetView(); colorRenderAll(); }, 40);
   if (!colorReadyMe) openShapePicker();
   colorCheckBoth();
-  startPing();
+  if (!session.training) startPing();
 }
 function buildColorBar(){
   var bar = document.getElementById('color-bar');
