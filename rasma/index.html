@@ -666,6 +666,13 @@ html[data-theme="dark"] .seg{background:rgba(255,255,255,.05)}
 .who-pill.them{border-color:rgba(245,165,36,.4)}
 .who-pill.them:hover{background:rgba(245,165,36,.22)}
 .room-mid{position:absolute;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none}
+.perm-btn{pointer-events:auto;display:inline-flex;align-items:center;gap:6px;padding:4px 12px 4px 10px;border-radius:999px;
+  background:rgba(12,16,32,.78);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.14);
+  color:#fff;font-size:11.5px;font-weight:800;line-height:1}
+.perm-btn svg{width:14px;height:14px}
+.perm-btn.on{border-color:rgba(46,212,122,.65);color:#8CF0BC;background:rgba(12,40,26,.82)}
+.split-line.open{background:linear-gradient(180deg,rgba(46,212,122,0),rgba(46,212,122,.8) 12%,rgba(46,212,122,.8) 88%,rgba(46,212,122,0))}
+.split-line.open::after{background:#2ED47A;box-shadow:0 0 0 4px rgba(46,212,122,.18)}
 .timer-pill{background:rgba(12,16,32,.78);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.1);
   border-radius:999px;padding:6px 16px;font-size:15px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:.5px;color:#fff}
 .timer-pill.warn{border-color:rgba(255,159,28,.6);color:#FFB44D;animation:pulseWarn 1.2s infinite}
@@ -1020,6 +1027,10 @@ html[data-theme="light"] .mi-wrap .mi-card b{color:#0E3B38}
       </div>
       <div class="room-mid">
         <div class="timer-pill" id="room-timer">10:00</div>
+        <button class="perm-btn" id="perm-btn" type="button" aria-label="سماح الرسم">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+          <span id="perm-label">سماح</span>
+        </button>
       </div>
       <button class="who-pill them" id="partner-chip" type="button"><img id="partner-avatar" alt="" /><span id="partner-name">—</span><span class="netbars" id="net-them"><i></i><i></i><i></i></span></button>
     </div>
@@ -2013,6 +2024,9 @@ function enterRoom(){
   session.side = (session.uid && String(session.uid) === hostId) ? 'l' : 'r';
   var sl = $('#split-line');
   if (sl){ sl.hidden = !session.partner; }
+  session.allowThem = false;
+  session.theyAllow = false;
+  paintPerm();
   $('#room-me-name').textContent = me.name;
   $('#room-me-avatar').src = me.avatar || initialsAvatar(me.name);
   $('#partner-name').style.cursor = 'pointer';
@@ -2220,12 +2234,14 @@ function setBase(url){
 }
 function doFill(nx, ny){
   if (!session || !session.partner || replaying) return;
-  if (session.side === 'l') nx = Math.min(nx, 0.5); else if (session.side === 'r') nx = Math.max(nx, 0.5);
+  if (!session.theyAllow){
+    if (session.side === 'l') nx = Math.min(nx, 0.5); else if (session.side === 'r') nx = Math.max(nx, 0.5);
+  }
   var preCanvas = flatten(900);
   var pre = preCanvas.toDataURL('image/jpeg', 0.82);
   var off = flatten(900);
   floodFill(off.getContext('2d'), Math.round(nx * off.width), Math.round(ny * off.height), hexToRgb(color));
-  if (session.side && off.width){
+  if (session.side && !session.theyAllow && off.width){
     var octx = off.getContext('2d'), half = Math.floor(off.width / 2);
     octx.save();
     if (session.side === 'l'){ octx.beginPath(); octx.rect(half, 0, off.width - half, off.height); }
@@ -2251,7 +2267,7 @@ function posOf(e){
   var r = canvas.getBoundingClientRect();
   var x = clamp((e.clientX - r.left) / r.width, 0, 1);
   var y = clamp((e.clientY - r.top) / r.height, 0, 1);
-  if (session && session.partner && session.side){
+  if (session && session.partner && session.side && !session.theyAllow){
     if (session.side === 'l') x = Math.min(x, 0.5);
     else x = Math.max(x, 0.5);
   }
@@ -2452,6 +2468,11 @@ function onRoom(evt, p){
     addChat('them', p.name, p.text);
   } else if (evt === 'asksync'){
     sendSync(p.from || (session.partner ? session.partner.id : ''));
+  } else if (evt === 'perm'){
+    session.theyAllow = !!p.allow;
+    paintPerm();
+    toast(p.allow ? 'سمح لك بالرسم' : 'قفل نصه',
+      p.allow ? 'تقدر تدخل على نصه وترسم فيه.' : 'مش هتقدر ترسم في نصه تاني.');
   } else if (evt === 'ping'){
     rt.broadcast(session.topic, 'pong', { to: session.partner.id, at: p.at || Date.now() });
   } else if (evt === 'pong'){
@@ -3368,6 +3389,7 @@ function initUI(){
   on('#prof-settings', 'click', openSettings);
   on('#u-back', 'click', function(){ if (fromRoom && session){ fromRoom = false; show('scr-room'); } else show('scr-lobby'); });
   on('#partner-chip', 'click', partnerCard);
+  on('#perm-btn', 'click', openPerm);
   on('#btn-menu', 'click', function(){
     var sh = $('#room-sheet');
     sh.classList.toggle('on');
@@ -3485,6 +3507,35 @@ function matchIntro(){
 
 /* ================= v4: partner card ================= */
 var fromRoom = false;
+function paintPerm(){
+  var b = $('#perm-btn'), l = $('#perm-label'), sl = $('#split-line');
+  if (!b || !session) return;
+  var on = !!session.allowThem;
+  b.classList.toggle('on', on);
+  if (l) l.textContent = on ? 'مسموح' : 'سماح';
+  b.setAttribute('aria-label', on ? 'السماح مفتوح — اضغط للقفل' : 'سماح للطرف التاني');
+  if (sl) sl.classList.toggle('open', !!session.theyAllow);
+}
+function openPerm(){
+  if (!session || !session.partner) return;
+  var on = !!session.allowThem;
+  toast('السماح بالرسم',
+    'هل تسمح للشخص التاني يدخل على رسمتك ويرسم ويعدل عليها؟<br><span style="color:var(--muted);font-size:12.5px">'
+    + (on ? 'دلوقتي انت سمحت له — نصك مفتوح.' : 'دلوقتي نصك مقفول — هو بيرسم في نصه بس.') + '</span>', [
+    { label: 'سماح', primary: true, onClick: function(){ setPerm(true); } },
+    { label: 'قفل', primary: false, onClick: function(){ setPerm(false); } },
+    { label: 'إلغاء', primary: false }
+  ]);
+}
+function setPerm(v){
+  if (!session || !session.partner) return;
+  session.allowThem = !!v;
+  paintPerm();
+  rt.broadcast(session.topic, 'perm', { to: session.partner.id, allow: !!v });
+  toast(v ? 'سمحت له' : 'قفلت نصك', v
+    ? 'دلوقتي يقدر يدخل على نصك ويرسم فيه.'
+    : 'مش هيقدر يرسم في نصك تاني.');
+}
 function partnerCard(){
   if (!session || !session.partner) return;
   var p = session.partner;
