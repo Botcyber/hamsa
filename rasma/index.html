@@ -1,0 +1,1615 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>رسمة — ارسم مع حد في نفس اللحظة</title>
+<meta name="description" content="رسمة: لوحة واحدة بيضا، اتنين بس، وكل خط بيظهر للتاني في نفس اللحظة." />
+<meta name="theme-color" content="#0E1124" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet" />
+<style>
+*,*::before,*::after{box-sizing:border-box}
+:root{
+  --ink:#0E1124; --ink2:#161B36; --ink3:#1F2647;
+  --line:#2B3358; --text:#EEF1FF; --muted:#9BA3C7;
+  --brand:#7C5CFF; --brand2:#FF6B8A; --ok:#2ED47A; --warn:#FFB020; --bad:#FF5C5C;
+  --paper:#FFFFFF; --r:18px;
+  --shadow:0 18px 44px rgba(5,8,25,.45);
+}
+html,body{margin:0;padding:0;height:100%;overflow:hidden}
+body{
+  font-family:'Cairo',system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif;
+  background:var(--ink); color:var(--text); -webkit-font-smoothing:antialiased;
+  overscroll-behavior:none;
+}
+button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit}
+input{font-family:inherit}
+.screen{position:fixed;inset:0;display:none;flex-direction:column;overflow:hidden}
+.screen.on{display:flex}
+.btn{
+  border-radius:14px;padding:12px 20px;font-size:16px;font-weight:700;
+  background:var(--ink3);color:var(--text);border:1px solid var(--line);
+  transition:transform .12s ease,filter .12s ease;
+}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:linear-gradient(135deg,var(--brand),var(--brand2));border:0;color:#fff;box-shadow:0 10px 26px rgba(124,92,255,.35)}
+.btn.big{padding:18px 34px;font-size:20px;border-radius:20px}
+.btn.ghost{background:rgba(255,255,255,.04)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.logo{display:flex;align-items:center;gap:10px;font-weight:900;font-size:24px;letter-spacing:-.5px}
+.logo .mark svg{width:20px;height:20px}
+.logo .mark{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-size:20px;
+  background:linear-gradient(135deg,var(--brand),var(--brand2));box-shadow:0 8px 22px rgba(124,92,255,.4)}
+.logo.small{font-size:19px}
+.logo.small .mark{width:30px;height:30px;border-radius:10px;font-size:16px}
+.logo.small .mark svg{width:17px;height:17px}
+
+/* ---------- rotate overlay ---------- */
+.rotate{position:fixed;inset:0;z-index:999;display:none;place-items:center;background:var(--ink);text-align:center;padding:24px}
+.rotate.on{display:grid}
+.rotate .phone{width:76px;height:130px;border:3px solid var(--brand);border-radius:14px;margin:0 auto 18px;
+  animation:tilt 2.2s ease-in-out infinite}
+@keyframes tilt{0%,45%{transform:rotate(0)}60%,100%{transform:rotate(90deg)}}
+.rotate h2{margin:0 0 6px;font-size:20px}
+.rotate p{margin:0;color:var(--muted);font-size:14px}
+
+/* ---------- auth ---------- */
+#scr-auth{justify-content:center;align-items:center;
+  background:radial-gradient(70% 90% at 85% 0%,rgba(124,92,255,.28),transparent 60%),
+             radial-gradient(60% 80% at 10% 100%,rgba(255,107,138,.20),transparent 60%),var(--ink)}
+.auth-wrap{width:min(980px,94vw);display:grid;grid-template-columns:1.05fr .95fr;gap:34px;align-items:center}
+.brand-side h1{font-size:clamp(26px,3.4vw,42px);line-height:1.25;margin:18px 0 10px;font-weight:900}
+.brand-side p{color:var(--muted);font-size:15px;line-height:1.7;margin:0;max-width:40ch}
+.brand-side .doodles{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap}
+.brand-side .doodles span svg{width:22px;height:22px}
+.brand-side .doodles span{font-size:22px;background:rgba(255,255,255,.06);border:1px solid var(--line);
+  width:46px;height:46px;border-radius:14px;display:grid;place-items:center}
+.form-side{background:rgba(22,27,54,.9);border:1px solid var(--line);border-radius:26px;padding:22px;box-shadow:var(--shadow)}
+.tabs{display:flex;gap:8px;background:rgba(0,0,0,.25);padding:5px;border-radius:14px;margin-bottom:16px}
+.tab{flex:1;padding:10px;border-radius:11px;font-weight:700;font-size:15px;color:var(--muted)}
+.tab.on{background:var(--ink3);color:var(--text);box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.avatar-pick{display:flex;align-items:center;gap:14px;margin-bottom:14px;cursor:pointer}
+.avatar-pick input{display:none}
+#avatar-preview{width:66px;height:66px;border-radius:20px;background:var(--ink3);border:2px dashed var(--line);
+  display:grid;place-items:center;font-size:12px;color:var(--muted);overflow:hidden;flex:none}
+#avatar-preview img{width:100%;height:100%;object-fit:cover}
+.avatar-pick .hint{font-size:13px;color:var(--muted);line-height:1.5}
+.avatar-pick .hint b{display:block;color:var(--text);font-size:14px}
+.field{margin-bottom:11px}
+.field label{display:block;font-size:13px;color:var(--muted);margin-bottom:5px}
+.field input{width:100%;padding:12px 14px;border-radius:13px;background:rgba(0,0,0,.28);
+  border:1px solid var(--line);color:var(--text);font-size:15px;outline:none}
+.field input:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(124,92,255,.18)}
+.err{min-height:20px;color:var(--bad);font-size:13px;margin:4px 0 8px}
+#auth-submit{width:100%;padding:14px;font-size:17px}
+.tiny{font-size:12px;color:var(--muted);text-align:center;margin-top:10px;line-height:1.6}
+
+/* ---------- lobby ---------- */
+.bar{display:flex;align-items:center;gap:14px;padding:14px 20px;border-bottom:1px solid rgba(43,51,88,.6)}
+.spacer{flex:1}
+.chip{display:flex;align-items:center;gap:9px;padding:7px 12px 7px 8px;border-radius:999px;
+  background:rgba(255,255,255,.05);border:1px solid var(--line);font-size:14px;font-weight:700}
+.chip img{width:30px;height:30px;border-radius:50%;object-fit:cover;background:var(--ink3)}
+.lobby-body{flex:1;display:grid;grid-template-columns:1.25fr .75fr;gap:22px;padding:24px;overflow:auto}
+.lobby-hero{background:radial-gradient(80% 120% at 90% 0%,rgba(124,92,255,.25),transparent 60%),
+  rgba(22,27,54,.85);border:1px solid var(--line);border-radius:28px;padding:34px;display:flex;
+  flex-direction:column;justify-content:center;gap:14px}
+.lobby-hero h2{margin:0;font-size:clamp(22px,2.6vw,34px);font-weight:900}
+.lobby-hero p{margin:0;color:var(--muted);font-size:15px;line-height:1.7;max-width:52ch}
+.lobby-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:6px}
+.lobby-side{display:flex;flex-direction:column;gap:16px}
+.panel{background:rgba(22,27,54,.85);border:1px solid var(--line);border-radius:22px;padding:20px}
+.panel h3{margin:0 0 10px;font-size:16px}
+.panel ol{margin:0;padding-inline-start:20px;color:var(--muted);font-size:14px;line-height:2}
+.prompt-teaser{font-size:15px;line-height:1.7}
+.prompt-teaser b{color:var(--brand2)}
+
+/* ---------- searching ---------- */
+#scr-search{justify-content:center;align-items:center;text-align:center;gap:8px}
+.spinner{width:84px;height:84px;border-radius:50%;border:4px solid rgba(124,92,255,.2);
+  border-top-color:var(--brand);animation:spin 1s linear infinite;margin-bottom:18px}
+@keyframes spin{to{transform:rotate(360deg)}}
+#scr-search h2{margin:0;font-size:24px}
+#search-status{color:var(--muted);margin:4px 0 20px;font-size:14px}
+
+/* ---------- room ---------- */
+#scr-room{display:none;grid-template-rows:auto 1fr auto;height:100%}
+#scr-room.on{display:grid}
+.room-top{display:flex;align-items:center;gap:12px;padding:10px 14px;background:var(--ink2);
+  border-bottom:1px solid rgba(43,51,88,.7);flex-wrap:nowrap}
+.prompt-box{display:flex;align-items:center;gap:10px;background:linear-gradient(135deg,rgba(124,92,255,.22),rgba(255,107,138,.16));
+  border:1px solid rgba(124,92,255,.4);border-radius:14px;padding:7px 12px;min-width:0}
+.pb-label{font-size:11px;color:var(--muted);background:rgba(0,0,0,.3);padding:2px 8px;border-radius:8px;flex:none}
+#prompt-text{font-weight:800;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini{font-size:12px;padding:5px 10px;border-radius:9px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.12);flex:none}
+.room-meta{display:flex;align-items:center;gap:10px;margin-inline-start:auto}
+.partner{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700}
+.partner img{width:30px;height:30px;border-radius:50%;object-fit:cover;background:var(--ink3)}
+.timer{font-variant-numeric:tabular-nums;font-size:14px;color:var(--muted);background:rgba(0,0,0,.25);
+  padding:5px 10px;border-radius:9px}
+.room-actions{display:flex;gap:6px}
+.ic svg{width:19px;height:19px}
+.ic{width:38px;height:38px;border-radius:11px;background:rgba(255,255,255,.06);border:1px solid var(--line);
+  display:grid;place-items:center;font-size:16px}
+.ic.on{background:var(--brand);border-color:var(--brand)}
+.ic.danger{background:rgba(255,92,92,.14);border-color:rgba(255,92,92,.4)}
+.canvas-wrap{position:relative;background:#fff;margin:10px;border-radius:18px;overflow:hidden;
+  box-shadow:0 14px 40px rgba(0,0,0,.35);min-height:0}
+#board{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair;display:block}
+.replay-badge,.conn-badge{position:absolute;padding:6px 14px;border-radius:999px;font-size:13px;
+  font-weight:700;opacity:0;transition:opacity .2s;pointer-events:none}
+.replay-badge{top:12px;left:50%;transform:translateX(-50%);background:rgba(14,17,36,.85);color:#fff}
+.conn-badge{top:12px;right:12px;background:rgba(255,176,32,.95);color:#3a2600}
+.replay-badge.on,.conn-badge.on{opacity:1}
+.toolbar{display:flex;align-items:center;gap:14px;padding:8px 14px 12px;flex-wrap:nowrap;overflow-x:auto}
+.tools{display:flex;align-items:center;gap:6px}
+.tool{display:flex;flex-direction:column;align-items:center;gap:2px;width:56px;padding:6px 2px;
+  border-radius:12px;background:rgba(255,255,255,.05);border:1px solid var(--line);font-size:17px;color:var(--text)}
+.tool svg{width:20px;height:20px}
+.tool span{font-size:10px;color:var(--muted);font-weight:700}
+.tool.on{background:linear-gradient(135deg,var(--brand),var(--brand2));border-color:transparent}
+.tool.on span{color:#fff}
+.sep{width:1px;height:34px;background:var(--line);margin:0 4px;flex:none}
+.colors{display:flex;align-items:center;gap:7px;margin-inline-start:auto;padding-inline-start:8px}
+.color{width:30px;height:30px;border-radius:50%;background:var(--c);border:2px solid transparent;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
+.color.on{border-color:#fff;transform:scale(1.08)}
+.color-more svg{width:18px;height:18px}
+.color-more{width:34px;height:34px;display:grid;place-items:center;border-radius:12px;background:rgba(255,255,255,.07);border:1px solid var(--line);font-size:15px}
+.palette-drawer{position:absolute;bottom:78px;left:14px;right:14px;background:rgba(22,27,54,.97);
+  border:1px solid var(--line);border-radius:18px;padding:14px;display:none;grid-template-columns:repeat(auto-fill,minmax(38px,1fr));
+  gap:9px;z-index:20;box-shadow:var(--shadow)}
+.palette-drawer.on{display:grid}
+.sw{width:100%;aspect-ratio:1;border-radius:11px;border:2px solid transparent}
+.sw.on{border-color:#fff}
+
+/* chat */
+.chat-panel{position:absolute;top:64px;bottom:0;left:0;width:min(320px,80vw);background:rgba(14,17,36,.97);
+  border-inline-end:1px solid var(--line);transform:translateX(-102%);transition:transform .22s ease;
+  display:flex;flex-direction:column;z-index:30}
+.chat-panel.on{transform:none}
+.chat-head{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid var(--line);font-weight:800}
+.chat-list{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
+.msg{max-width:85%;padding:8px 12px;border-radius:14px;font-size:14px;line-height:1.6;background:var(--ink3);align-self:flex-start}
+.msg.me{background:linear-gradient(135deg,var(--brand),#6b4bf0);align-self:flex-end}
+.msg .who{display:block;font-size:10px;opacity:.7;margin-bottom:2px}
+.chat-form{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line)}
+.chat-form input{flex:1;padding:10px 12px;border-radius:11px;background:rgba(0,0,0,.3);border:1px solid var(--line);color:var(--text);font-size:14px;outline:none}
+
+/* gallery + profile */
+#scr-gallery,#scr-profile{background:var(--ink)}
+.page-head{display:flex;align-items:center;gap:14px;padding:14px 20px;border-bottom:1px solid rgba(43,51,88,.6)}
+.page-head h2{margin:0;font-size:19px}
+.gallery-grid{flex:1;overflow:auto;padding:20px;display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:16px;align-content:start}
+.draw-card{background:rgba(22,27,54,.9);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
+.draw-card img{width:100%;aspect-ratio:4/3;object-fit:cover;background:#fff;display:block}
+.draw-card .meta{padding:10px 12px;font-size:12px;color:var(--muted);line-height:1.7}
+.draw-card .meta b{display:block;color:var(--text);font-size:14px}
+.draw-card .acts{display:flex;gap:8px;padding:0 12px 12px}
+.draw-card .acts button{font-size:12px;padding:7px 10px;border-radius:9px;background:rgba(255,255,255,.07);border:1px solid var(--line)}
+.empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:50px 20px;font-size:15px;line-height:2}
+.profile-body{flex:1;display:grid;place-items:center;padding:24px;overflow:auto}
+.profile-card{background:rgba(22,27,54,.9);border:1px solid var(--line);border-radius:26px;padding:28px;width:min(520px,92vw)}
+.profile-card .avatar-big{width:92px;height:92px;border-radius:26px;overflow:hidden;background:var(--ink3);margin-bottom:16px}
+.profile-card .avatar-big img{width:100%;height:100%;object-fit:cover}
+.stat-row{display:flex;gap:12px;margin:16px 0}
+.stat{flex:1;background:rgba(0,0,0,.25);border-radius:14px;padding:12px;text-align:center}
+.stat b{display:block;font-size:20px}
+.stat span{font-size:12px;color:var(--muted)}
+
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(5,7,20,.7);display:none;place-items:center;z-index:200;padding:20px}
+.modal.on{display:grid}
+.modal-card{background:var(--ink2);border:1px solid var(--line);border-radius:24px;padding:26px;
+  width:min(440px,92vw);text-align:center;box-shadow:var(--shadow)}
+.modal-card h3{margin:0 0 8px;font-size:20px}
+.modal-card p{color:var(--muted);font-size:14px;line-height:1.7;margin:0 0 18px}
+.modal-card .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+
+@media (max-width:900px){
+  .auth-wrap{grid-template-columns:1fr;gap:18px}
+  .brand-side{text-align:center}
+  .brand-side p{margin:0 auto}
+  .brand-side .doodles{justify-content:center}
+  .lobby-body{grid-template-columns:1fr}
+  .toolbar{gap:8px}
+  .tool{width:50px}
+  .color{width:26px;height:26px}
+}
+@media (max-height:520px){
+  .brand-side h1{font-size:22px;margin:8px 0 6px}
+  .brand-side p{font-size:13px;line-height:1.6}
+  .brand-side .doodles{display:none}
+  .form-side{padding:16px;border-radius:20px}
+  .avatar-pick{margin-bottom:8px}
+  #avatar-preview{width:52px;height:52px;border-radius:16px}
+  .field{margin-bottom:7px}
+  .field input{padding:9px 12px}
+  .toolbar{padding:6px 12px 8px}
+  .tool{padding:4px 2px;font-size:15px}
+}
+
+@media (max-width:860px){
+  .room-top{gap:8px;padding:8px 10px}
+  .ic{width:34px;height:34px;border-radius:10px}
+  .ic svg{width:17px;height:17px}
+  .prompt-box{padding:5px 8px;gap:7px}
+  #prompt-text{font-size:14px}
+  .pb-label{font-size:10px;padding:2px 6px}
+  .mini{font-size:11px;padding:4px 8px}
+  .partner{font-size:12px}
+  .partner img{width:26px;height:26px}
+  .timer{font-size:12px;padding:4px 8px}
+  .tool{width:36px;font-size:13px;padding:4px 1px}
+  .tool svg{width:17px;height:17px}
+  .tool span{font-size:9px}
+  .color{width:20px;height:20px}
+  .color-more{width:24px;height:24px}
+  .colors{gap:5px}
+  .sep{margin:0 2px}
+  .toolbar{gap:4px;padding:6px 8px 8px}
+  .canvas-wrap{margin:6px}
+}
+/* invite */
+.invite-box{display:none;background:rgba(22,27,54,.92);border:1px solid var(--line);border-radius:18px;
+  padding:14px;width:min(560px,92vw);margin:4px 0 14px}
+.invite-box.on{display:block}
+.invite-label{font-size:12px;color:var(--muted);margin-bottom:7px}
+#invite-link{width:100%;padding:11px 12px;border-radius:11px;background:rgba(0,0,0,.35);
+  border:1px solid var(--line);color:var(--text);font-size:13px;outline:none}
+.invite-actions{display:flex;gap:8px;margin-top:10px;justify-content:center;flex-wrap:wrap}
+</style>
+</head>
+<body>
+
+<div class="rotate" id="rotate">
+  <div>
+    <div class="phone"></div>
+    <h2>لف الموبايل بالعرض</h2>
+    <p>رسمة بتشتغل أفقي — عشان اللوحة تبقى كبيرة.</p>
+  </div>
+</div>
+
+<!-- ============ AUTH ============ -->
+<section class="screen on" id="scr-auth">
+  <div class="auth-wrap">
+    <div class="brand-side">
+      <div class="logo"><span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L20 8l-4-4L4 16v4z"/><path d="M14 6l4 4"/></svg></span> رسمة</div>
+      <h1>ارسم مع حد<br>في نفس اللحظة</h1>
+      <p>لوحة واحدة بيضا، واتنين بس. كل خط ترسمه بيظهر عنده في نفس الثانية، وهو كمان بيرسم معاك.</p>
+      <div class="doodles"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18h1.5a2 2 0 0 0 0-4H13a2 2 0 0 1 0-4h4a4 4 0 0 0 4-4 9 9 0 0 0-9-6z"/><circle cx="8" cy="9" r="1.1"/><circle cx="12" cy="7" r="1.1"/><circle cx="16" cy="9" r="1.1"/></svg></span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 12.5l8-8a2.5 2.5 0 0 1 3.5 3.5l-8 8"/><path d="M7 14.5c-1.7 0-3 1.4-3 3 0 1.3-2.5 1.5-2 2 1 1.1 2.5 2 4 2 2.2 0 4-1.8 4-4a3 3 0 0 0-3-3z"/></svg></span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z"/></svg></span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M21 16l-5-5-9 9"/></svg></span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5 8.6 8.6 0 0 1-3.7-.8L3 21l1.8-5.6A8.5 8.5 0 1 1 21 11.5z"/></svg></span></div>
+    </div>
+    <div class="form-side">
+      <div class="tabs">
+        <button class="tab on" data-mode="signup" type="button">حساب جديد</button>
+        <button class="tab" data-mode="login" type="button">دخول</button>
+      </div>
+      <form id="auth-form" autocomplete="off">
+        <label class="avatar-pick" id="avatar-pick">
+          <input type="file" accept="image/*" id="avatar-file" />
+          <span id="avatar-preview">صورة</span>
+          <span class="hint"><b>صورة حسابك</b>دوس هنا واختار صورة (اختياري)</span>
+        </label>
+        <div class="field" id="name-field"><label>الاسم</label><input id="f-name" maxlength="24" placeholder="اسمك اللي هيظهر للطرف التاني" /></div>
+        <div class="field"><label>اسم المستخدم</label><input id="f-user" maxlength="20" placeholder="حروف إنجليزي وأرقام" dir="ltr" /></div>
+        <div class="field"><label>كلمة السر</label><input id="f-pass" type="password" maxlength="40" placeholder="٤ حروف على الأقل" /></div>
+        <div class="err" id="auth-err"></div>
+        <button class="btn primary" id="auth-submit" type="submit">اعمل حساب وابدأ</button>
+        <div class="tiny">الحساب محفوظ على جهازك. تقدر تدخل من أي تاب بنفس البيانات.</div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- ============ LOBBY ============ -->
+<section class="screen" id="scr-lobby">
+  <header class="bar">
+    <div class="logo small"><span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L20 8l-4-4L4 16v4z"/><path d="M14 6l4 4"/></svg></span> رسمة</div>
+    <div class="spacer"></div>
+    <button class="chip" id="user-chip" type="button"><img id="me-avatar" alt="" /><span id="me-name">—</span></button>
+  </header>
+  <div class="lobby-body">
+    <div class="lobby-hero">
+      <h2>جاهز ترسم مع حد؟</h2>
+      <p>بندورلك على حد عشوائي دلوقتي. الغرفة لاتنين بس — مفيش تالت، ومفيش حد يرسم لوحده.</p>
+      <div class="lobby-actions">
+        <button class="btn primary big" id="btn-match" type="button">ارسم مع حد دلوقتي</button>
+        <button class="btn ghost" id="btn-gallery" type="button">رسوماتي (<span id="gal-count">0</span>)</button>
+        <button class="btn ghost" id="btn-invite" type="button">ارسم مع صاحبك بلينك</button>
+        <button class="btn ghost" id="btn-profile" type="button">بروفايلي</button>
+      </div>
+    </div>
+    <aside class="lobby-side">
+      <div class="panel">
+        <h3>إزاي بتشتغل</h3>
+        <ol>
+          <li>دوس «ارسم مع حد» ونطابقك مع حد عشوائي.</li>
+          <li>فوق هتلاقي المطلوب: ارسم حصان، ارسم شمس…</li>
+          <li>ارسم بأي أداة، وكل خط بيظهر عنده فورًا.</li>
+          <li>لما تخلص، الرسمة بتتحفظ عندكم في «رسوماتي».</li>
+        </ol>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<!-- ============ SEARCHING ============ -->
+<section class="screen" id="scr-search">
+  <div class="spinner"></div>
+  <h2>بندور على حد يرسم معاك…</h2>
+  <p id="search-status">ثواني بس</p>
+  <div class="invite-box" id="invite-box">
+    <div class="invite-label">لينك الغرفة الخاص</div>
+    <input id="invite-link" readonly dir="ltr" />
+    <div class="invite-actions">
+      <button class="btn primary" id="btn-copy-link" type="button">انسخ اللينك</button>
+      <button class="btn ghost" id="btn-share-link" type="button">شارك</button>
+    </div>
+  </div>
+  <button class="btn ghost" id="btn-cancel" type="button">إلغاء</button>
+</section>
+
+<!-- ============ ROOM ============ -->
+<section class="screen" id="scr-room">
+  <div class="room-top">
+    <div class="prompt-box">
+      <span class="pb-label">المطلوب</span>
+      <span id="prompt-text">—</span>
+      <button class="mini" id="btn-new-prompt" type="button">رسمة جديدة</button>
+    </div>
+    <div class="room-meta">
+      <div class="partner"><img id="partner-avatar" alt="" /><span id="partner-name">—</span></div>
+      <div class="timer" id="room-timer">0:00</div>
+    </div>
+    <div class="room-actions">
+      <button class="ic" id="btn-chat" type="button" title="شات" aria-label="شات"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5 8.6 8.6 0 0 1-3.7-.8L3 21l1.8-5.6A8.5 8.5 0 1 1 21 11.5z"/></svg></button>
+      <button class="ic" id="btn-replay" type="button" title="إعادة الرسمة" aria-label="إعادة الرسمة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4l13 8-13 8V4z"/></svg></button>
+      <button class="ic" id="btn-download" type="button" title="تحميل الرسمة" aria-label="تحميل الرسمة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M4 21h16"/></svg></button>
+      <button class="ic" id="btn-block" type="button" title="بلّغ أو احظر" aria-label="بلّغ أو احظر"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4h12l-2 4.5L17 13H5"/></svg></button>
+      <button class="ic danger" id="btn-leave" type="button" title="خروج" aria-label="خروج"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12"/><path d="M18 6L6 18"/></svg></button>
+    </div>
+  </div>
+  <div class="canvas-wrap">
+    <canvas id="board"></canvas>
+    <div class="replay-badge" id="replay-badge">إعادة الرسمة…</div>
+    <div class="conn-badge" id="conn-badge">الاتصال ضعيف… بنحاول نرجع</div>
+  </div>
+  <div class="toolbar">
+    <div class="tools">
+      <button class="tool on" data-tool="pen" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg><span>قلم</span></button>
+      <button class="tool" data-tool="brush" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 12.5l8-8a2.5 2.5 0 0 1 3.5 3.5l-8 8"/><path d="M7 14.5c-1.7 0-3 1.4-3 3 0 1.3-2.5 1.5-2 2 1 1.1 2.5 2 4 2 2.2 0 4-1.8 4-4a3 3 0 0 0-3-3z"/></svg><span>فرشاة</span></button>
+      <button class="tool" data-tool="eraser" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 20H8L3.5 15.5a2 2 0 0 1 0-2.8l8.7-8.7a2 2 0 0 1 2.8 0l4.5 4.5a2 2 0 0 1 0 2.8L11 20"/><path d="M9 9l7 7"/></svg><span>ممحاة</span></button>
+      <button class="tool" data-tool="fill" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13l7-7 7 7-7 7z"/><path d="M11 6V3"/><path d="M18 15c1.5 2 2 3 2 4a2 2 0 1 1-4 0c0-1 .5-2 2-4z"/></svg><span>تلوين</span></button>
+      <div class="sep"></div>
+      <button class="tool" id="btn-undo" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg><span>تراجع</span></button>
+      <button class="tool" id="btn-redo" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg><span>تقدّم</span></button>
+      <div class="sep"></div>
+      <button class="tool" data-tool="line" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20L20 4"/></svg><span>خط</span></button>
+      <button class="tool" data-tool="rect" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="6" width="16" height="12" rx="1.5"/></svg><span>مربع</span></button>
+      <button class="tool" data-tool="ellipse" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/></svg><span>دايرة</span></button>
+      <div class="sep"></div>
+      <button class="tool" id="btn-clear" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg><span>مسح</span></button>
+    </div>
+    <div class="colors">
+      <button class="color on" data-color="#141726" style="--c:#141726" type="button"></button>
+      <button class="color" data-color="#FF4D6D" style="--c:#FF4D6D" type="button"></button>
+      <button class="color" data-color="#FF9F1C" style="--c:#FF9F1C" type="button"></button>
+      <button class="color" data-color="#FFD60A" style="--c:#FFD60A" type="button"></button>
+      <button class="color" data-color="#2EC4B6" style="--c:#2EC4B6" type="button"></button>
+      <button class="color" data-color="#3A86FF" style="--c:#3A86FF" type="button"></button>
+      <button class="color" data-color="#7C5CFF" style="--c:#7C5CFF" type="button"></button>
+      <button class="color" data-color="#C77DFF" style="--c:#C77DFF" type="button"></button>
+      <button class="color-more" id="btn-palette" type="button" title="درج الألوان" aria-label="درج الألوان"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18h1.5a2 2 0 0 0 0-4H13a2 2 0 0 1 0-4h4a4 4 0 0 0 4-4 9 9 0 0 0-9-6z"/><circle cx="8" cy="9" r="1.1"/><circle cx="12" cy="7" r="1.1"/><circle cx="16" cy="9" r="1.1"/></svg></button>
+    </div>
+  </div>
+  <div class="palette-drawer" id="palette-drawer"></div>
+  <aside class="chat-panel" id="chat-panel">
+    <div class="chat-head"><span>شات الغرفة</span><button class="mini" id="chat-close" type="button">✕</button></div>
+    <div class="chat-list" id="chat-list"></div>
+    <form class="chat-form" id="chat-form"><input id="chat-input" maxlength="200" placeholder="اكتب رسالة…" /><button class="btn primary" style="padding:9px 14px" type="submit">بعت</button></form>
+  </aside>
+</section>
+
+<!-- ============ GALLERY ============ -->
+<section class="screen" id="scr-gallery">
+  <div class="page-head">
+    <button class="ic" id="gal-back" type="button">→</button>
+    <h2>رسوماتي</h2>
+    <div class="spacer"></div>
+    <span class="tiny" id="gal-sub" style="margin:0"></span>
+  </div>
+  <div class="gallery-grid" id="gallery-grid"></div>
+</section>
+
+<!-- ============ PROFILE ============ -->
+<section class="screen" id="scr-profile">
+  <div class="page-head">
+    <button class="ic" id="prof-back" type="button">→</button>
+    <h2>بروفايلي</h2>
+  </div>
+  <div class="profile-body">
+    <div class="profile-card">
+      <div class="avatar-big" id="prof-avatar"></div>
+      <div class="field"><label>الاسم</label><input id="prof-name" maxlength="24" /></div>
+      <div class="field"><label>اسم المستخدم</label><input id="prof-user" dir="ltr" disabled /></div>
+      <div class="stat-row">
+        <div class="stat"><b id="prof-draws">0</b><span>رسمة محفوظة</span></div>
+        <div class="stat"><b id="prof-partners">0</b><span>حد رسمت معاه</span></div>
+      </div>
+      <div class="row" style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn primary" id="prof-save" type="button">حفظ التغييرات</button>
+        <button class="btn ghost" id="prof-logout" type="button">خروج من الحساب</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ MODAL ============ -->
+<div class="modal" id="modal">
+  <div class="modal-card">
+    <h3 id="modal-title">—</h3>
+    <p id="modal-text">—</p>
+    <div class="row" id="modal-actions"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+'use strict';
+
+/* ================= config ================= */
+var SB_URL = 'wss://nhwxyyqwpvpimobqpmaa.supabase.co/realtime/v1/websocket';
+var SB_KEY = 'sb_publishable_B0_HFSZiJOO9bxDJj5LBeg_qfJTHk7j';
+var SLOTS = 40;
+var MAX_STROKES = 600;
+
+var PROMPTS = ['ارسم حصان','ارسم قطة','ارسم بيت','ارسم شمس','ارسم سفينة','ارسم شجرة','ارسم فيل',
+ 'ارسم عربية','ارسم طيارة','ارسم سمكة','ارسم وردة','ارسم جبل','ارسم قمر','ارسم بحر','ارسم عصفور',
+ 'ارسم كوباية شاي','ارسم تفاحة','ارسم ساعة','ارسم باب','ارسم كوبري','ارسم مدينة','ارسم راجل بيضحك',
+ 'ارسم قلب','ارسم نجم','ارسم بطة','ارسم قلم','ارسم شباك','ارسم عين','ارسم يد','ارسم شمسية',
+ 'ارسم مفتاح','ارسم جزيرة','ارسم برج','ارسم عربية آيس كريم','ارسم غيمة','ارسم صحراء','ارسم كتكوت',
+ 'ارسم موزة','ارسم قوس قزح','ارسم كرسي'];
+
+var PALETTE = ['#000000','#141726','#3D3D3D','#6B7280','#9CA3AF','#E5E7EB','#FFFFFF',
+ '#FF4D6D','#E11D48','#B91C1C','#FF9F1C','#F97316','#C2410C','#FFD60A','#FACC15','#A16207',
+ '#2EC4B6','#10B981','#047857','#3A86FF','#2563EB','#1E3A8A','#7C5CFF','#6D28D9','#4C1D95',
+ '#C77DFF','#EC4899','#BE185D','#8B5A2B','#B08968','#FFC9DE','#B8F2E6','#FFF3B0','#D0BFFF'];
+
+/* ================= helpers ================= */
+function $(s, r){ return (r||document).querySelector(s); }
+function $$(s, r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); }
+function rnd(n){ return Math.random().toString(36).slice(2, 2+n); }
+function clamp(v,a,b){ return Math.max(a, Math.min(b, v)); }
+function pad2(n){ return (n<10?'0':'')+n; }
+function fmtTime(ms){ var s = Math.max(0, Math.floor(ms/1000)); return Math.floor(s/60)+':'+pad2(s%60); }
+function esc(t){ return String(t==null?'':t).replace(/[&<>"']/g, function(c){
+  return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function sha256(str){
+  var b = new TextEncoder().encode(str);
+  return crypto.subtle.digest('SHA-256', b).then(function(h){
+    return Array.prototype.map.call(new Uint8Array(h), function(x){ return ('0'+x.toString(16)).slice(-2); }).join('');
+  });
+}
+function avatarColor(name){
+  var h = 0; for (var i=0;i<name.length;i++) h = (h*31 + name.charCodeAt(i)) % 360;
+  return 'hsl('+h+',65%,55%)';
+}
+function initialsAvatar(name){
+  var ch = (name||'?').trim().charAt(0) || '?';
+  var bg = avatarColor(name||'x');
+  var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120"><rect width="120" height="120" fill="'+bg+'"/>'+
+    '<text x="60" y="78" font-size="58" font-family="Cairo,sans-serif" font-weight="700" fill="#fff" text-anchor="middle">'+esc(ch)+'</text></svg>';
+  return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+}
+
+/* ================= local accounts ================= */
+var LS_USERS = 'rasma:users', LS_LAST = 'rasma:last', SS_SESSION = 'rasma:session';
+function usersAll(){ try { return JSON.parse(localStorage.getItem(LS_USERS) || '{}'); } catch(e){ return {}; } }
+function usersSave(u){ try { localStorage.setItem(LS_USERS, JSON.stringify(u)); } catch(e){} }
+function sessionGet(){ try { return sessionStorage.getItem(SS_SESSION); } catch(e){ return null; } }
+function sessionSet(v){ try { if (v) sessionStorage.setItem(SS_SESSION, v); else sessionStorage.removeItem(SS_SESSION); } catch(e){} }
+function lastUser(){ try { return localStorage.getItem(LS_LAST); } catch(e){ return null; } }
+function setLastUser(v){ try { localStorage.setItem(LS_LAST, v); } catch(e){} }
+function currentUser(){
+  var s = sessionGet(); if (!s) return null;
+  var u = usersAll()[s]; return u || null;
+}
+function saveUser(user){
+  var all = usersAll(); all[user.username] = user; usersSave(all);
+}
+
+/* ================= drawings store ================= */
+var dbPromise = null;
+function idbOpen(){
+  if (dbPromise) return dbPromise;
+  dbPromise = new Promise(function(res, rej){
+    var r = indexedDB.open('rasma-db', 1);
+    r.onupgradeneeded = function(){
+      var db = r.result;
+      if (!db.objectStoreNames.contains('drawings')) db.createObjectStore('drawings', { keyPath: 'id' });
+    };
+    r.onsuccess = function(){ res(r.result); };
+    r.onerror = function(){ rej(r.error); };
+  });
+  return dbPromise;
+}
+function dbPut(rec){
+  return idbOpen().then(function(db){
+    return new Promise(function(res, rej){
+      var tx = db.transaction('drawings', 'readwrite');
+      tx.objectStore('drawings').put(rec);
+      tx.oncomplete = function(){ res(true); };
+      tx.onerror = function(){ rej(tx.error); };
+    });
+  });
+}
+function dbAll(){
+  return idbOpen().then(function(db){
+    return new Promise(function(res, rej){
+      var tx = db.transaction('drawings', 'readonly');
+      var rq = tx.objectStore('drawings').getAll();
+      rq.onsuccess = function(){ res(rq.result || []); };
+      rq.onerror = function(){ rej(rq.error); };
+    });
+  });
+}
+function dbDel(id){
+  return idbOpen().then(function(db){
+    return new Promise(function(res, rej){
+      var tx = db.transaction('drawings', 'readwrite');
+      tx.objectStore('drawings').delete(id);
+      tx.oncomplete = function(){ res(true); };
+      tx.onerror = function(){ rej(tx.error); };
+    });
+  });
+}
+
+/* ================= realtime (supabase phoenix channels) ================= */
+function RT(){
+  this.ws = null; this.ready = false; this.ref = 0; this.retry = 0;
+  this.topics = {}; this.handlers = {}; this.onReconnect = null; this.closed = false;
+}
+RT.prototype.connect = function(){
+  if (this.closed) return;
+  if (this.ws && (this.ws.readyState === 0 || this.ws.readyState === 1)) return;
+  var self = this;
+  var ws = new WebSocket(SB_URL + '?apikey=' + encodeURIComponent(SB_KEY) + '&vsn=1.0.0');
+  this.ws = ws;
+  ws.onopen = function(){
+    self.ready = true; self.retry = 0;
+    Object.keys(self.topics).forEach(function(t){ self._join(t); });
+    if (self.onReconnect) self.onReconnect();
+  };
+  ws.onmessage = function(e){
+    var m; try { m = JSON.parse(e.data); } catch(err){ return; }
+    if (window.__ev){ var k = m.event + (m.event==='phx_reply' ? ':'+(m.payload&&m.payload.status) : '') + (m.event==='broadcast' ? ':'+(m.payload&&m.payload.event) : ''); window.__ev[k] = (window.__ev[k]||0)+1; }
+    if (m.event === 'broadcast' && m.payload && m.payload.event){
+      var h = self.handlers[m.topic];
+      if (h) h(m.payload.event, m.payload.payload || {});
+    } else if (m.event === 'phx_error' || m.event === 'phx_close'){
+      if (self.topics[m.topic] && self.ready) self._join(m.topic);
+    }
+  };
+  ws.onclose = function(){
+    self.ready = false; self.ws = null;
+    if (self.closed) return;
+    var d = Math.min(6000, 500 * Math.pow(2, self.retry++));
+    setTimeout(function(){ self.connect(); }, d);
+  };
+  ws.onerror = function(){};
+};
+RT.prototype._send = function(obj){ if (this.ws && this.ws.readyState === 1){ this.ws.send(JSON.stringify(obj)); return true; } return false; };
+RT.prototype._join = function(topic){
+  var jr = String(++this.ref);
+  this._send({ topic: topic, event: 'phx_join',
+    payload: { config: { broadcast: { ack: false, self: false }, presence: { key: '' }, private: false } },
+    ref: jr, join_ref: jr });
+  return jr;
+};
+RT.prototype.join = function(topic, handler){
+  this.topics[topic] = true; this.handlers[topic] = handler;
+  if (this.ready) this._join(topic);
+  this.connect();
+};
+RT.prototype.leave = function(topic){
+  delete this.topics[topic]; delete this.handlers[topic];
+  if (this.ready) this._send({ topic: topic, event: 'phx_leave', payload: {}, ref: String(++this.ref) });
+};
+RT.prototype.broadcast = function(topic, event, payload){
+  return this._send({ topic: topic, event: 'broadcast',
+    payload: { type: 'broadcast', event: event, payload: payload }, ref: String(++this.ref) });
+};
+RT.prototype.heartbeat = function(){
+  var self = this;
+  setInterval(function(){
+    if (self.ready) self._send({ topic: 'phoenix', event: 'heartbeat', payload: {}, ref: String(++self.ref) });
+  }, 25000);
+};
+
+/* ================= app state ================= */
+var me = null;                 // {username,name,avatar,hash}
+var rt = new RT();
+var session = null;            // room session
+var strokes = [];              // [{id,uid,tool,color,size,pts:[[x,y]]}]
+var redoStack = [];            // my undone strokes
+var myUndone = [];             // stack of my strokes for undo
+var tool = 'pen', color = '#141726';
+var sizes = { pen: 4, brush: 14, eraser: 30, line: 4, rect: 4, ellipse: 4 };
+var blocked = {};              // {id:true}
+var replaying = false;
+var lastPartnerAt = 0;
+
+function show(id){
+  $$('.screen').forEach(function(s){ s.classList.remove('on'); });
+  var el = $('#'+id); if (el) el.classList.add('on');
+}
+function toast(title, text, actions){
+  $('#modal-title').textContent = title;
+  $('#modal-text').innerHTML = text || '';
+  var box = $('#modal-actions'); box.innerHTML = '';
+  (actions||[{label:'تمام',primary:true}]).forEach(function(a){
+    var b = document.createElement('button');
+    b.className = 'btn ' + (a.primary ? 'primary' : 'ghost');
+    b.textContent = a.label;
+    b.onclick = function(){ $('#modal').classList.remove('on'); if (a.onClick) a.onClick(); };
+    box.appendChild(b);
+  });
+  $('#modal').classList.add('on');
+}
+
+/* ================= auth screen ================= */
+var authMode = 'signup';
+var pendingAvatar = '';
+
+function setAuthMode(mode){
+  authMode = mode;
+  $$('.tab').forEach(function(t){ t.classList.toggle('on', t.dataset.mode === mode); });
+  $('#name-field').style.display = (mode === 'signup') ? '' : 'none';
+  $('#avatar-pick').style.display = (mode === 'signup') ? '' : 'none';
+  $('#auth-submit').textContent = (mode === 'signup') ? 'اعمل حساب وابدأ' : 'دخول';
+  $('#auth-err').textContent = '';
+}
+function renderAvatarPreview(){
+  var box = $('#avatar-preview');
+  if (pendingAvatar) box.innerHTML = '<img src="'+pendingAvatar+'" alt="" />';
+  else box.textContent = 'صورة';
+}
+function readAvatarFile(file){
+  return new Promise(function(res){
+    var fr = new FileReader();
+    fr.onload = function(){
+      var img = new Image();
+      img.onload = function(){
+        var s = 160, c = document.createElement('canvas');
+        c.width = s; c.height = s;
+        var ctx = c.getContext('2d');
+        var m = Math.min(img.width, img.height);
+        ctx.drawImage(img, (img.width-m)/2, (img.height-m)/2, m, m, 0, 0, s, s);
+        res(c.toDataURL('image/jpeg', 0.72));
+      };
+      img.onerror = function(){ res(''); };
+      img.src = fr.result;
+    };
+    fr.readAsDataURL(file);
+  });
+}
+async function doAuth(e){
+  if (e) e.preventDefault();
+  var err = $('#auth-err');
+  err.textContent = '';
+  var uname = ($('#f-user').value || '').trim().toLowerCase();
+  var name = ($('#f-name').value || '').trim();
+  var pass = $('#f-pass').value || '';
+  if (!/^[a-z0-9_]{3,20}$/.test(uname)) { err.textContent = 'اسم المستخدم: حروف إنجليزي وأرقام و_ من ٣ لـ ٢٠'; return; }
+  if (pass.length < 4) { err.textContent = 'كلمة السر ٤ حروف على الأقل'; return; }
+  var all = usersAll();
+  var hash = await sha256('rasma::' + uname + '::' + pass);
+  if (authMode === 'signup'){
+    if (all[uname]) { err.textContent = 'اسم المستخدم ده محجوز، جرّب غيره'; return; }
+    if (!name) { err.textContent = 'اكتب اسمك'; return; }
+    var user = {
+      username: uname, name: name, hash: hash,
+      avatar: pendingAvatar || initialsAvatar(name),
+      created: Date.now()
+    };
+    saveUser(user);
+    enterApp(user);
+  } else {
+    var u = all[uname];
+    if (!u) { err.textContent = 'مفيش حساب بالاسم ده على الجهاز'; return; }
+    if (u.hash !== hash) { err.textContent = 'كلمة السر غلط'; return; }
+    enterApp(u);
+  }
+}
+function enterApp(user){
+  me = user;
+  sessionSet(user.username);
+  setLastUser(user.username);
+  $('#me-name').textContent = user.name;
+  $('#me-avatar').src = user.avatar;
+  refreshGalleryCount();
+  show('scr-lobby');
+  rt.connect();
+  var code = pendingRoomCode();
+  if (code){ setTimeout(function(){ if (!session) joinPrivateRoom(code); }, 400); }
+}
+function logout(){
+  sessionSet(null);
+  me = null;
+  setAuthMode('login');
+  $('#f-user').value = lastUser() || '';
+  $('#f-pass').value = '';
+  show('scr-auth');
+}
+
+/* ================= prompt ================= */
+function randomPrompt(){
+  return PROMPTS[Math.floor(Math.random() * PROMPTS.length)];
+}
+function promptForTopic(topic){
+  var h = 5381;
+  for (var i=0;i<topic.length;i++) h = ((h * 33) ^ topic.charCodeAt(i)) >>> 0;
+  return PROMPTS[h % PROMPTS.length];
+}
+function setPrompt(p){
+  if (session) session.prompt = p;
+  $('#prompt-text').textContent = p;
+}
+
+/* ================= matching ================= */
+var LOBBY = 'realtime:rasma:lobby';
+var matchToken = 0;
+var seekTimer = null;
+var takenUntil = {};
+
+function startMatch(){
+  if (!me) { show('scr-auth'); return; }
+  session = {
+    uid: rnd(10), at: Date.now(), topic: null, partner: null,
+    prompt: randomPrompt(), started: 0, saved: false, searching: true, host: null
+  };
+  strokes = []; redoStack = []; myUndone = [];
+  setPrompt(session.prompt);
+  show('scr-search');
+  $('#invite-box').classList.remove('on');
+  $('#search-status').textContent = 'بندور على حد فاضي يرسم معاك…';
+  matchToken++;
+  joinLobby();
+}
+function joinLobby(){
+  if (!session) return;
+  if (session.topic) rt.leave(session.topic);
+  session.topic = LOBBY;
+  session.searching = true;
+  session.partner = null;
+  rt.join(LOBBY, onLobby);
+  if (seekTimer) clearInterval(seekTimer);
+  seekTimer = setInterval(seek, 1300);
+  setTimeout(seek, 80);
+}
+function stopSeek(){ if (seekTimer){ clearInterval(seekTimer); seekTimer = null; } }
+function seek(){
+  if (!session || !session.searching) return;
+  rt.broadcast(LOBBY, 'seek', { id: session.uid, at: session.at, name: me.name, avatar: me.avatar });
+}
+function onLobby(evt, p){
+  if (!session || !p) return;
+  if (window.__ev){ window.__ev['lobby:'+evt] = (window.__ev['lobby:'+evt]||0)+1; }
+  if (evt === 'seek'){
+    if (p.id === session.uid || session.partner || !session.searching) return;
+    if (blocked[p.id] || takenUntil[p.id] > Date.now()) return;
+    var mineKey = String(session.at) + '|' + session.uid;
+    var theirKey = String(p.at) + '|' + p.id;
+    if (theirKey < mineKey){
+      if (Date.now() - (session.lastInvite || 0) < 1400) return;
+      session.lastInvite = Date.now();
+      rt.broadcast(LOBBY, 'invite', { to: p.id, from: session.uid, at: session.at });
+    }
+  } else if (evt === 'invite'){
+    if (p.to !== session.uid || session.partner || !session.searching) return;
+    if (blocked[p.from]) return;
+    takenUntil[p.from] = Date.now() + 15000;
+    rt.broadcast(LOBBY, 'taken', { id: session.uid, to: p.from });
+    var room = 'realtime:rasma:r:' + p.from;
+    setTimeout(function(){ joinRoomChannel(room); }, 170);
+  } else if (evt === 'taken'){
+    if (p.id) takenUntil[p.id] = Date.now() + 15000;
+    if (p.to === session.uid && session.searching && !session.partner){
+      joinRoomChannel('realtime:rasma:r:' + session.uid);
+    }
+  }
+}
+function joinRoomChannel(topic, keepWaiting){
+  if (!session || session.partner) return;
+  stopSeek();
+  session.searching = false;
+  if (session.topic) rt.leave(session.topic);
+  session.topic = topic;
+  session.prompt = promptForTopic(topic);
+  setPrompt(session.prompt);
+  rt.join(topic, onRoomChannel);
+  var mine = topic;
+  setTimeout(function(){
+    if (session && session.topic === mine && !session.partner){
+      rt.broadcast(topic, 'hello', { id: session.uid, name: me.name, avatar: me.avatar });
+    }
+  }, 160);
+  if (!keepWaiting){
+    setTimeout(function(){
+      if (session && session.topic === mine && !session.partner){ backToLobby(); }
+    }, 5000);
+  }
+}
+function inviteUrl(code){
+  return location.origin + location.pathname + '#r=' + code;
+}
+function startInvite(){
+  if (!me) { show('scr-auth'); return; }
+  var code = rnd(8).toLowerCase();
+  joinPrivateRoom(code);
+}
+function joinPrivateRoom(code){
+  if (!me) { show('scr-auth'); return; }
+  if (session) leaveRoom(true);
+  var topic = 'realtime:rasma:p:' + code;
+  session = {
+    uid: rnd(10), at: Date.now(), topic: null, partner: null,
+    prompt: promptForTopic(topic), started: 0, saved: false, searching: true, host: null, private: true
+  };
+  strokes = []; redoStack = []; myUndone = [];
+  setPrompt(session.prompt);
+  show('scr-search');
+  $('#search-status').textContent = 'مستني صاحبك يفتح اللينك…';
+  $('#invite-box').classList.add('on');
+  $('#invite-link').value = inviteUrl(code);
+  matchToken++;
+  joinRoomChannel(topic, true);
+}
+function copyInvite(){
+  var v = $('#invite-link').value || '';
+  var done = function(){ toast('اتنسخ', 'ابعت اللينك لصاحبك على واتساب أو أي حاجة.'); };
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(v).then(done).catch(function(){ var i=$('#invite-link'); i.select(); });
+    } else { var i=$('#invite-link'); i.select(); }
+  } catch(e){}
+}
+function shareInvite(){
+  var v = $('#invite-link').value || '';
+  if (navigator.share){
+    navigator.share({ title: 'رسمة', text: 'تعالى نرسم سوا على رسمة', url: v }).catch(function(){});
+  } else { copyInvite(); }
+}
+function pendingRoomCode(){
+  var m = String(location.hash || '').match(/^#r=([a-z0-9]{4,20})$/i);
+  return m ? m[1].toLowerCase() : null;
+}
+function backToLobby(){
+  if (!session) return;
+  session.partner = null;
+  $('#search-status').textContent = 'لسه بندور… سيبه مفتوح على جهاز تاني كمان';
+  show('scr-search');
+  joinLobby();
+}
+function onRoomChannel(evt, p){
+  if (!session || !p) return;
+  if (evt === 'hello'){
+    if (p.id === session.uid) return;
+    if (session.partner){
+      if (session.partner.id === p.id){ rt.broadcast(session.topic, 'here', { to: p.id, me: publicMe() }); sendSync(p.id); }
+      else rt.broadcast(session.topic, 'full', { to: p.id });
+      return;
+    }
+    setPartner(p);
+    rt.broadcast(session.topic, 'here', { to: p.id, me: publicMe() });
+    sendSync(p.id);
+    enterRoom();
+  } else if (evt === 'here'){
+    if (p.to !== session.uid || !p.me || session.partner) return;
+    setPartner(p.me);
+    sendSync(p.me.id);
+    enterRoom();
+  } else if (evt === 'full'){
+    if (session && session.private){
+      toast('الغرفة مليانة', 'الغرفة دي فيها اتنين بالفعل.');
+      leaveRoom(true);
+      return;
+    }
+    backToLobby();
+  } else {
+    onRoom(evt, p);
+  }
+}
+function publicMe(){ return { id: session.uid, name: me.name, avatar: me.avatar }; }
+function setPartner(p){
+  session.partner = { id: p.id, name: p.name || 'حد', avatar: p.avatar || initialsAvatar(p.name || 'ح') };
+  lastPartnerAt = Date.now();
+}
+function sendSync(to){
+  if (!session) return;
+  rt.broadcast(session.topic, 'sync', { to: to, strokes: strokes, prompt: session.prompt, base: boardBase ? boardBase.src : null });
+}
+
+/* ================= room ================= */
+var canvas, ctx, cw = 0, ch = 0, dpr = 1;
+
+function enterRoom(){
+  if (!session || !session.partner) return;
+  $('#invite-box').classList.remove('on');
+  try { if (pendingRoomCode()) history.replaceState(null, '', location.pathname); } catch(e){}
+  session.searching = false;
+  session.started = Date.now();
+  $('#partner-name').textContent = session.partner.name;
+  $('#partner-avatar').src = session.partner.avatar;
+  $('#room-timer').textContent = '0:00';
+  $('#chat-list').innerHTML = '';
+  addChat('system', 'system', 'دخلتوا الغرفة — ارسموا سوا');
+  show('scr-room');
+  setTimeout(resizeCanvas, 30);
+  startTimer();
+  startPing();
+  requestOrientationLock();
+}
+function startTimer(){
+  if (session.timer) clearInterval(session.timer);
+  session.timer = setInterval(function(){
+    if (!session || !session.started) return;
+    $('#room-timer').textContent = fmtTime(Date.now() - session.started);
+  }, 1000);
+}
+function startPing(){
+  if (session.ping) clearInterval(session.ping);
+  session.ping = setInterval(function(){
+    if (!session || !session.partner) return;
+    rt.broadcast(session.topic, 'ping', { to: session.partner.id, at: Date.now() });
+    if (Date.now() - lastPartnerAt > 14000){
+      $('#conn-badge').classList.add('on');
+    }
+  }, 4000);
+}
+
+/* ================= canvas ================= */
+function resizeCanvas(){
+  canvas = canvas || $('#board');
+  ctx = canvas.getContext('2d');
+  var wrap = canvas.parentElement;
+  var w = wrap.clientWidth, h = wrap.clientHeight;
+  if (w < 10 || h < 10) return;
+  dpr = Math.min(2, window.devicePixelRatio || 1);
+  canvas.width = Math.floor(w * dpr);
+  canvas.height = Math.floor(h * dpr);
+  cw = w; ch = h;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  renderAll();
+}
+function baseWidth(s, W, H){ var m = Math.min(W || cw, H || ch); return s.size * (m / 800); }
+function strokeColor(s){ return s.tool === 'eraser' ? '#FFFFFF' : s.color; }
+function paintStroke(c, s, W, H){
+  if (!s.pts || !s.pts.length) return;
+  c.save();
+  c.strokeStyle = strokeColor(s); c.fillStyle = strokeColor(s);
+  c.lineWidth = baseWidth(s, W, H);
+  c.lineCap = 'round'; c.lineJoin = 'round';
+  c.globalAlpha = (s.tool === 'brush') ? 0.9 : 1;
+  var p0 = s.pts[0];
+  if (s.tool === 'rect' || s.tool === 'ellipse'){
+    if (s.pts.length < 2) { c.restore(); return; }
+    var p1 = s.pts[s.pts.length - 1];
+    var x = p0[0]*W, y = p0[1]*H, w = (p1[0]-p0[0])*W, h = (p1[1]-p0[1])*H;
+    c.beginPath();
+    if (s.tool === 'rect') c.rect(x, y, w, h);
+    else c.ellipse(x + w/2, y + h/2, Math.abs(w)/2, Math.abs(h)/2, 0, 0, Math.PI*2);
+    c.stroke();
+  } else if (s.tool === 'line'){
+    if (s.pts.length < 2) { c.restore(); return; }
+    var q1 = s.pts[s.pts.length - 1];
+    c.beginPath(); c.moveTo(p0[0]*W, p0[1]*H); c.lineTo(q1[0]*W, q1[1]*H); c.stroke();
+  } else {
+    if (s.pts.length === 1){
+      c.beginPath(); c.arc(p0[0]*W, p0[1]*H, Math.max(0.6, baseWidth(s, W, H)/2), 0, Math.PI*2); c.fill();
+    } else {
+      c.beginPath(); c.moveTo(p0[0]*W, p0[1]*H);
+      for (var i=1;i<s.pts.length;i++) c.lineTo(s.pts[i][0]*W, s.pts[i][1]*H);
+      c.stroke();
+    }
+  }
+  c.restore();
+}
+function drawWholeStroke(s){ paintStroke(ctx, s, cw, ch); }
+function renderAll(){
+  if (!ctx) return;
+  ctx.save();
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fillRect(0, 0, cw, ch);
+  if (boardBase) { try { ctx.drawImage(boardBase, 0, 0, cw, ch); } catch(e){} }
+  ctx.restore();
+  for (var i=0;i<strokes.length;i++) paintStroke(ctx, strokes[i], cw, ch);
+}
+function drawSegment(s, from, to){
+  ctx.save();
+  ctx.strokeStyle = strokeColor(s);
+  ctx.lineWidth = baseWidth(s, cw, ch);
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  ctx.globalAlpha = (s.tool === 'brush') ? 0.9 : 1;
+  ctx.beginPath();
+  ctx.moveTo(from[0]*cw, from[1]*ch);
+  ctx.lineTo(to[0]*cw, to[1]*ch);
+  ctx.stroke();
+  ctx.restore();
+}
+
+/* ================= bucket fill ================= */
+var boardBase = null;
+var fillUndo = [];
+function hexToRgb(h){
+  h = String(h).replace('#','');
+  if (h.length === 3) h = h[0]+h[0]+h[1]+h[1]+h[2]+h[2];
+  return [parseInt(h.slice(0,2),16), parseInt(h.slice(2,4),16), parseInt(h.slice(4,6),16)];
+}
+function flatten(W){
+  W = W || 900;
+  var H = Math.max(1, Math.round(W * (ch / Math.max(1, cw))));
+  var off = document.createElement('canvas');
+  off.width = W; off.height = H;
+  var c = off.getContext('2d');
+  c.fillStyle = '#FFFFFF'; c.fillRect(0, 0, W, H);
+  if (boardBase){ try { c.drawImage(boardBase, 0, 0, W, H); } catch(e){} }
+  for (var i=0;i<strokes.length;i++) paintStroke(c, strokes[i], W, H);
+  return off;
+}
+function floodFill(c, x, y, rgb){
+  var W = c.canvas.width, H = c.canvas.height;
+  if (x < 0 || y < 0 || x >= W || y >= H) return;
+  var img = c.getImageData(0, 0, W, H), d = img.data;
+  var o0 = (y*W + x) * 4;
+  var tr = d[o0], tg = d[o0+1], tb = d[o0+2];
+  if (Math.abs(tr-rgb[0]) < 8 && Math.abs(tg-rgb[1]) < 8 && Math.abs(tb-rgb[2]) < 8) return;
+  var tol = 40, seen = new Uint8Array(W*H), stack = [y*W + x];
+  while (stack.length){
+    var i = stack.pop();
+    if (seen[i]) continue;
+    seen[i] = 1;
+    var o = i*4;
+    if (Math.abs(d[o]-tr) > tol || Math.abs(d[o+1]-tg) > tol || Math.abs(d[o+2]-tb) > tol) continue;
+    d[o] = rgb[0]; d[o+1] = rgb[1]; d[o+2] = rgb[2]; d[o+3] = 255;
+    var px = i % W, py = (i - px) / W;
+    if (px > 0) stack.push(i-1);
+    if (px < W-1) stack.push(i+1);
+    if (py > 0) stack.push(i-W);
+    if (py < H-1) stack.push(i+W);
+  }
+  c.putImageData(img, 0, 0);
+}
+function setBase(url){
+  if (!url){ boardBase = null; renderAll(); return; }
+  var im = new Image();
+  im.onload = function(){ boardBase = im; renderAll(); };
+  im.onerror = function(){ boardBase = null; renderAll(); };
+  im.src = url;
+}
+function doFill(nx, ny){
+  if (!session || !session.partner || replaying) return;
+  var pre = flatten(900).toDataURL('image/jpeg', 0.82);
+  var off = flatten(900);
+  floodFill(off.getContext('2d'), Math.round(nx * off.width), Math.round(ny * off.height), hexToRgb(color));
+  var url = off.toDataURL('image/jpeg', 0.82);
+  fillUndo.push(pre);
+  if (fillUndo.length > 6) fillUndo.shift();
+  setBase(url);
+  strokes = []; redoStack = []; myUndone = [];
+  rt.broadcast(session.topic, 'snap', { to: session.partner.id, img: url });
+}
+
+/* ================= pointer drawing ================= */
+var live = null;       // current local stroke
+var pendingPts = [];   // points to flush to partner
+var flushTimer = null;
+
+function posOf(e){
+  var r = canvas.getBoundingClientRect();
+  return [ clamp((e.clientX - r.left) / r.width, 0, 1), clamp((e.clientY - r.top) / r.height, 0, 1) ];
+}
+function onDown(e){
+  if (replaying || !session || !session.partner) return;
+  if (e.button != null && e.button > 0) return;
+  e.preventDefault();
+  canvas.setPointerCapture && canvas.setPointerCapture(e.pointerId);
+  var p = posOf(e);
+  if (tool === 'fill'){ doFill(p[0], p[1]); return; }
+  live = {
+    id: rnd(8), uid: session.uid, tool: tool,
+    color: color, size: sizes[tool] || 4, pts: [p]
+  };
+  strokes.push(live);
+  if (strokes.length > MAX_STROKES) strokes.shift();
+  rt.broadcast(session.topic, 's', { to: session.partner.id, id: live.id, uid: live.uid,
+    tool: live.tool, color: live.color, size: live.size, p: p });
+  drawWholeStroke(live);
+}
+function onMove(e){
+  if (!live) return;
+  e.preventDefault();
+  var p = posOf(e);
+  var last = live.pts[live.pts.length - 1];
+  if (Math.abs(p[0]-last[0]) < 0.0012 && Math.abs(p[1]-last[1]) < 0.0012) return;
+  live.pts.push(p);
+  pendingPts.push(p);
+  if (live.tool === 'rect' || live.tool === 'ellipse' || live.tool === 'line'){
+    renderAll(); drawWholeStroke(live);
+  } else {
+    drawSegment(live, last, p);
+  }
+  if (!flushTimer){
+    flushTimer = setTimeout(function(){
+      flushTimer = null;
+      if (!session || !session.partner || !live) return;
+      var pts = pendingPts; pendingPts = [];
+      if (pts.length) rt.broadcast(session.topic, 'pt', { to: session.partner.id, id: live.id, pts: pts });
+    }, 55);
+  }
+}
+function onUp(e){
+  if (!live) return;
+  var s = live; live = null;
+  if (pendingPts.length && session && session.partner){
+    rt.broadcast(session.topic, 'pt', { to: session.partner.id, id: s.id, pts: pendingPts });
+    pendingPts = [];
+  }
+  if (session && session.partner) rt.broadcast(session.topic, 'e', { to: session.partner.id, id: s.id });
+  myUndone.push(s);
+  redoStack = [];
+}
+
+/* ================= remote events ================= */
+function onRoom(evt, p){
+  if (!session) return;
+  if (p && p.to && p.to !== session.uid) return;
+  lastPartnerAt = Date.now();
+  $('#conn-badge').classList.remove('on');
+  if (evt === 's'){
+    var s = { id: p.id, uid: p.uid, tool: p.tool, color: p.color, size: p.size, pts: [p.p] };
+    strokes.push(s);
+    drawWholeStroke(s);
+  } else if (evt === 'pt'){
+    var st = findStroke(p.id);
+    if (st && p.pts){
+      for (var i=0;i<p.pts.length;i++){
+        var last = st.pts[st.pts.length-1];
+        st.pts.push(p.pts[i]);
+        if (st.tool === 'rect' || st.tool === 'ellipse' || st.tool === 'line'){ renderAll(); drawWholeStroke(st); }
+        else drawSegment(st, last, p.pts[i]);
+      }
+    }
+  } else if (evt === 'e'){
+  } else if (evt === 'undo'){
+    removeStroke(p.id);
+  } else if (evt === 'redo'){
+    if (p.stroke && !findStroke(p.stroke.id)){ strokes.push(p.stroke); drawWholeStroke(p.stroke); }
+  } else if (evt === 'snap'){
+    if (p.img){ setBase(p.img); strokes = []; redoStack = []; myUndone = []; }
+  } else if (evt === 'clear'){
+    strokes = []; redoStack = []; myUndone = []; renderAll();
+  } else if (evt === 'sync'){
+    if (p.strokes && p.strokes.length){
+      strokes = p.strokes.slice(0, MAX_STROKES);
+      renderAll();
+    }
+    if (p.prompt){ setPrompt(p.prompt); }
+    if (p.base){ setBase(p.base); }
+  } else if (evt === 'prompt'){
+    setPrompt(p.prompt);
+  } else if (evt === 'chat'){
+    addChat('them', p.name, p.text);
+  } else if (evt === 'ping'){
+    rt.broadcast(session.topic, 'pong', { to: p.from || session.partner.id, at: Date.now() });
+  } else if (evt === 'pong'){
+  } else if (evt === 'bye'){
+    partnerLeft();
+  }
+}
+function findStroke(id){
+  for (var i=0;i<strokes.length;i++) if (strokes[i].id === id) return strokes[i];
+  return null;
+}
+function removeStroke(id){
+  for (var i=0;i<strokes.length;i++){
+    if (strokes[i].id === id){ strokes.splice(i, 1); renderAll(); return; }
+  }
+}
+
+/* ================= room actions ================= */
+function doUndo(){
+  if (replaying || !session) return;
+  var mine = null;
+  for (var i=strokes.length-1;i>=0;i--){
+    if (strokes[i].uid === session.uid){ mine = strokes[i]; break; }
+  }
+  if (!mine){
+    if (fillUndo.length){
+      var prev = fillUndo.pop();
+      setBase(prev); strokes = []; redoStack = []; myUndone = [];
+      rt.broadcast(session.topic, 'snap', { to: session.partner.id, img: prev });
+    }
+    return;
+  }
+  removeStroke(mine.id);
+  redoStack.push(mine);
+  rt.broadcast(session.topic, 'undo', { to: session.partner.id, id: mine.id });
+}
+function doRedo(){
+  if (replaying || !session) return;
+  var s = redoStack.pop();
+  if (!s) return;
+  strokes.push(s);
+  drawWholeStroke(s);
+  rt.broadcast(session.topic, 'redo', { to: session.partner.id, stroke: s });
+}
+function doClear(){
+  if (!session) return;
+  if (!strokes.length) return;
+  toast('مسح اللوحة؟', 'هتمسح الرسمة للطرفين.', [
+    { label: 'امسح', primary: true, onClick: function(){
+        strokes = []; redoStack = []; myUndone = []; boardBase = null; fillUndo = []; renderAll();
+        rt.broadcast(session.topic, 'clear', { to: session.partner.id });
+      } },
+    { label: 'لا', primary: false }
+  ]);
+}
+function newPrompt(){
+  var p = randomPrompt();
+  setPrompt(p);
+  rt.broadcast(session.topic, 'prompt', { to: session.partner.id, prompt: p });
+}
+function addChat(kind, who, text){
+  var list = $('#chat-list');
+  var d = document.createElement('div');
+  if (kind === 'system'){
+    d.className = 'msg';
+    d.style.cssText = 'align-self:center;background:transparent;color:#9BA3C7;font-size:12px;text-align:center';
+    d.textContent = text;
+  } else {
+    d.className = 'msg' + (kind === 'me' ? ' me' : '');
+    d.innerHTML = '<span class="who">' + esc(who) + '</span>' + esc(text);
+  }
+  list.appendChild(d);
+  list.scrollTop = list.scrollHeight;
+}
+function sendChat(e){
+  if (e) e.preventDefault();
+  var inp = $('#chat-input');
+  var t = (inp.value || '').trim();
+  if (!t || !session) return;
+  inp.value = '';
+  addChat('me', me.name, t);
+  rt.broadcast(session.topic, 'chat', { to: session.partner.id, name: me.name, text: t });
+}
+
+/* ================= replay ================= */
+function replay(){
+  if (replaying || !strokes.length) return;
+  replaying = true;
+  $('#replay-badge').classList.add('on');
+  ctx.save(); ctx.setTransform(dpr,0,0,dpr,0,0); ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0,0,cw,ch); ctx.restore();
+  var total = 0;
+  strokes.forEach(function(s){ total += Math.max(1, s.pts.length); });
+  var dur = clamp(total * 9, 1500, 14000);
+  var t0 = performance.now();
+  var si = 0, pi = 0, drawn = 0;
+  function step(){
+    var target = Math.floor(total * Math.min(1, (performance.now() - t0) / dur));
+    while (drawn < target && si < strokes.length){
+      var s = strokes[si];
+      if (pi === 0){
+        if (s.tool === 'rect' || s.tool === 'ellipse' || s.tool === 'line'){
+          pi = s.pts.length; drawn += s.pts.length;
+          drawWholeStroke(s);
+          si++; pi = 0;
+          continue;
+        }
+      }
+      if (pi === 0){
+        drawWholeStroke({ tool: s.tool, color: s.color, size: s.size, pts: [s.pts[0]] });
+      } else if (pi < s.pts.length){
+        drawSegment(s, s.pts[pi-1], s.pts[pi]);
+      }
+      pi++; drawn++;
+      if (pi >= s.pts.length){ si++; pi = 0; }
+    }
+    if (drawn < total){ requestAnimationFrame(step); }
+    else {
+      renderAll();
+      replaying = false;
+      $('#replay-badge').classList.remove('on');
+    }
+  }
+  requestAnimationFrame(step);
+}
+
+/* ================= save + download ================= */
+function canvasDataURL(){
+  return canvas.toDataURL('image/png');
+}
+function downloadImage(){
+  try {
+    var url = canvasDataURL();
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'rasma-' + Date.now() + '.png';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  } catch(err){ toast('مش قادر أحمل', 'جرّب من المتصفح تاني.'); }
+}
+function saveCurrent(force){
+  if (!session || !me) return Promise.resolve(false);
+  if (!strokes.length) return Promise.resolve(false);
+  if (session.saved && !force) return Promise.resolve(false);
+  session.saved = true;
+  var rec = {
+    id: 'd-' + Date.now() + '-' + rnd(4),
+    owner: me.username,
+    png: canvasDataURL(),
+    prompt: session.prompt,
+    partnerName: session.partner ? session.partner.name : '—',
+    partnerId: session.partner ? session.partner.id : '',
+    date: Date.now(),
+    strokeCount: strokes.length
+  };
+  return dbPut(rec).then(function(){
+    refreshGalleryCount();
+    return true;
+  }).catch(function(){ return false; });
+}
+function partnerLeft(){
+  if (!session || session.leaving) return;
+  session.leaving = true;
+  saveCurrent(true).then(function(saved){
+    toast('الطرف التاني خرج', saved ? 'الرسمة اتحفظت في «رسوماتي».' : 'الرسمة كانت فاضية فمفيش حاجة اتحفظت.', [
+      { label: 'رسوماتي', primary: true, onClick: function(){ leaveRoom(true); openGallery(); } },
+      { label: 'الرئيسية', primary: false, onClick: function(){ leaveRoom(true); } }
+    ]);
+  });
+}
+function leaveRoom(silent){
+  if (!session) return;
+  stopSeek();
+  if (session.partner && !silent) rt.broadcast(session.topic, 'bye', { to: session.partner.id });
+  if (session.topic) rt.leave(session.topic);
+  if (session.timer) clearInterval(session.timer);
+  if (session.ping) clearInterval(session.ping);
+  matchToken++;
+  session = null;
+  strokes = []; redoStack = []; myUndone = [];
+  $('#chat-panel').classList.remove('on');
+  $('#palette-drawer').classList.remove('on');
+  show('scr-lobby');
+  refreshGalleryCount();
+}
+function leaveFlow(){
+  if (!session) { show('scr-lobby'); return; }
+  if (!strokes.length){ leaveRoom(false); return; }
+  toast('تخرج من الغرفة؟', 'الرسمة هتتحفظ في «رسوماتي» قبل الخروج.', [
+    { label: 'احفظ واخرج', primary: true, onClick: function(){
+        saveCurrent(true).then(function(){ leaveRoom(false); });
+      } },
+    { label: 'اخرج من غير حفظ', primary: false, onClick: function(){ leaveRoom(false); } },
+    { label: 'راجع', primary: false }
+  ]);
+}
+
+/* ================= gallery ================= */
+function openGallery(){
+  show('scr-gallery');
+  var grid = $('#gallery-grid');
+  grid.innerHTML = '<div class="empty">بنجيب رسوماتك…</div>';
+  dbAll().then(function(all){
+    var mine = all.filter(function(d){ return d.owner === (me && me.username); })
+                  .sort(function(a,b){ return b.date - a.date; });
+    $('#gal-sub').textContent = mine.length ? mine.length + ' رسمة' : '';
+    if (!mine.length){
+      grid.innerHTML = '<div class="empty">لسه مفيش رسومات.<br>ارسم مع حد وكل رسمة هتتحفظ هنا لوحدها.</div>';
+      return;
+    }
+    grid.innerHTML = '';
+    mine.forEach(function(d){
+      var card = document.createElement('div');
+      card.className = 'draw-card';
+      card.innerHTML =
+        '<img src="' + d.png + '" alt="رسمة" />' +
+        '<div class="meta"><b>مع ' + esc(d.partnerName) + '</b>' +
+        esc(d.prompt || '') + '<br>' + new Date(d.date).toLocaleString('ar-EG', { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' }) + '</div>' +
+        '<div class="acts"><button data-act="dl">تحميل</button><button data-act="del">حذف</button></div>';
+      card.querySelector('[data-act="dl"]').onclick = function(){
+        var a = document.createElement('a'); a.href = d.png; a.download = 'rasma-' + d.id + '.png';
+        document.body.appendChild(a); a.click(); a.remove();
+      };
+      card.querySelector('[data-act="del"]').onclick = function(){
+        toast('تحذف الرسمة؟', 'مش هترجع تاني.', [
+          { label: 'احذف', primary: true, onClick: function(){ dbDel(d.id).then(openGallery); } },
+          { label: 'لا', primary: false }
+        ]);
+      };
+      grid.appendChild(card);
+    });
+  }).catch(function(){
+    grid.innerHTML = '<div class="empty">مش قادر أقرأ الرسومات على المتصفح ده.</div>';
+  });
+}
+function refreshGalleryCount(){
+  if (!me) return;
+  dbAll().then(function(all){
+    var n = all.filter(function(d){ return d.owner === me.username; }).length;
+    var el = $('#gal-count'); if (el) el.textContent = n;
+  }).catch(function(){});
+}
+
+/* ================= profile ================= */
+function openProfile(){
+  if (!me) return;
+  show('scr-profile');
+  $('#prof-avatar').innerHTML = '<img src="' + me.avatar + '" alt="" />';
+  $('#prof-name').value = me.name;
+  $('#prof-user').value = me.username;
+  dbAll().then(function(all){
+    var mine = all.filter(function(d){ return d.owner === me.username; });
+    var partners = {};
+    mine.forEach(function(d){ if (d.partnerName) partners[d.partnerName] = 1; });
+    $('#prof-draws').textContent = mine.length;
+    $('#prof-partners').textContent = Object.keys(partners).length;
+  }).catch(function(){});
+}
+function saveProfile(){
+  if (!me) return;
+  var nm = ($('#prof-name').value || '').trim();
+  if (!nm) return;
+  me.name = nm;
+  saveUser(me);
+  $('#me-name').textContent = nm;
+  toast('اتحفظ', 'اسمك اتغير.');
+}
+
+/* ================= orientation ================= */
+function checkOrientation(){
+  var portrait = window.innerHeight > window.innerWidth * 1.02;
+  $('#rotate').classList.toggle('on', portrait);
+}
+function requestOrientationLock(){
+  try {
+    if (screen.orientation && screen.orientation.lock){
+      screen.orientation.lock('landscape').catch(function(){});
+    }
+  } catch(e){}
+}
+
+/* ================= wiring ================= */
+function initUI(){
+  $$('.tab').forEach(function(t){
+    t.addEventListener('click', function(){ setAuthMode(t.dataset.mode); });
+  });
+  $('#avatar-file').addEventListener('change', function(e){
+    var f = e.target.files && e.target.files[0];
+    if (!f) return;
+    readAvatarFile(f).then(function(data){ pendingAvatar = data; renderAvatarPreview(); });
+  });
+  $('#auth-form').addEventListener('submit', doAuth);
+  $('#user-chip').addEventListener('click', openProfile);
+  $('#btn-match').addEventListener('click', startMatch);
+  $('#btn-gallery').addEventListener('click', openGallery);
+  $('#btn-profile').addEventListener('click', openProfile);
+  $('#btn-cancel').addEventListener('click', function(){ $('#invite-box').classList.remove('on'); leaveRoom(true); });
+  $('#btn-invite').addEventListener('click', startInvite);
+  $('#btn-copy-link').addEventListener('click', copyInvite);
+  $('#btn-share-link').addEventListener('click', shareInvite);
+  $('#gal-back').addEventListener('click', function(){ show('scr-lobby'); });
+  $('#prof-back').addEventListener('click', function(){ show('scr-lobby'); });
+  $('#prof-save').addEventListener('click', saveProfile);
+  $('#prof-logout').addEventListener('click', function(){
+    toast('خروج من الحساب؟', 'تقدر تدخل تاني بنفس الاسم وكلمة السر.', [
+      { label: 'اخرج', primary: true, onClick: logout },
+      { label: 'لا', primary: false }
+    ]);
+  });
+
+  $$('.tool[data-tool]').forEach(function(b){
+    b.addEventListener('click', function(){
+      tool = b.dataset.tool;
+      $$('.tool[data-tool]').forEach(function(x){ x.classList.toggle('on', x === b); });
+    });
+  });
+  $$('.color').forEach(function(c){
+    c.addEventListener('click', function(){
+      color = c.dataset.color;
+      $$('.color').forEach(function(x){ x.classList.toggle('on', x === c); });
+    });
+  });
+  var drawer = $('#palette-drawer');
+  PALETTE.forEach(function(hex){
+    var b = document.createElement('button');
+    b.className = 'sw'; b.type = 'button'; b.style.background = hex;
+    b.onclick = function(){
+      color = hex;
+      $$('.color').forEach(function(x){ x.classList.remove('on'); });
+      drawer.classList.remove('on');
+    };
+    drawer.appendChild(b);
+  });
+  $('#btn-palette').addEventListener('click', function(){ drawer.classList.toggle('on'); });
+  $('#btn-undo').addEventListener('click', doUndo);
+  $('#btn-redo').addEventListener('click', doRedo);
+  $('#btn-clear').addEventListener('click', doClear);
+  $('#btn-new-prompt').addEventListener('click', newPrompt);
+  $('#btn-replay').addEventListener('click', replay);
+  $('#btn-download').addEventListener('click', downloadImage);
+  $('#btn-leave').addEventListener('click', leaveFlow);
+  $('#btn-block').addEventListener('click', function(){
+    if (!session || !session.partner) return;
+    toast('بلّغ عن الطرف التاني؟', 'هيخرج من الغرفة وهيتحظر عندك على الجهاز.', [
+      { label: 'بلّغ واحظر', primary: true, onClick: function(){
+          blocked[session.partner.id] = true;
+          try { localStorage.setItem('rasma:blocked', JSON.stringify(blocked)); } catch(e){}
+          leaveRoom(false);
+          toast('تم', 'الطرف ده اتحظر عندك.');
+        } },
+      { label: 'لا', primary: false }
+    ]);
+  });
+  $('#btn-chat').addEventListener('click', function(){
+    var p = $('#chat-panel');
+    p.classList.toggle('on');
+    $('#btn-chat').classList.toggle('on', p.classList.contains('on'));
+  });
+  $('#chat-close').addEventListener('click', function(){
+    $('#chat-panel').classList.remove('on');
+    $('#btn-chat').classList.remove('on');
+  });
+  $('#chat-form').addEventListener('submit', sendChat);
+
+  canvas = $('#board');
+  canvas.addEventListener('pointerdown', onDown);
+  canvas.addEventListener('pointermove', onMove);
+  canvas.addEventListener('pointerup', onUp);
+  canvas.addEventListener('pointercancel', onUp);
+  canvas.addEventListener('pointerleave', function(e){ if (live) onUp(e); });
+
+  window.addEventListener('resize', function(){ resizeCanvas(); checkOrientation(); });
+  window.addEventListener('orientationchange', function(){ setTimeout(function(){ resizeCanvas(); checkOrientation(); }, 250); });
+  window.addEventListener('pagehide', function(){ if (session && strokes.length) saveCurrent(true); });
+
+  rt.onReconnect = function(){
+    if (session && session.topic && !session.searching){
+      sendSync(session.partner ? session.partner.id : '');
+    }
+  };
+  rt.heartbeat();
+}
+
+/* ================= boot ================= */
+function boot(){
+  try { blocked = JSON.parse(localStorage.getItem('rasma:blocked') || '{}') || {}; } catch(e){ blocked = {}; }
+  initUI();
+  setAuthMode('signup');
+  var last = lastUser();
+  if (last){ $('#f-user').value = last; setAuthMode('login'); }
+  var cu = currentUser();
+  if (cu){ enterApp(cu); }
+  else { show('scr-auth'); }
+  resizeCanvas();
+  checkOrientation();
+  setInterval(checkOrientation, 800);
+  window.__ev = {};
+  window.__rasma = function(){
+    var on = $$('.screen.on')[0];
+    return { ready: rt.ready, topic: session ? session.topic : null,
+      partner: session && session.partner ? session.partner.name : null,
+      searching: session ? !!session.searching : false,
+      strokes: strokes.length, screen: on ? on.id : null, me: me ? me.username : null };
+  };
+}
+document.addEventListener('DOMContentLoaded', boot);
+})();
+</script>
+</body>
+</html>
