@@ -669,6 +669,19 @@ html[data-theme="dark"] .seg{background:rgba(255,255,255,.05)}
 .who-pill.me{padding:4px 4px 4px 12px}
 .who-pill img{width:34px;height:34px;border-radius:50%;object-fit:cover;background:var(--ink3);flex:none}
 .who-pill span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.who-pill .vbadge,.sf-me .vbadge,.sf-them .vbadge{overflow:visible;text-overflow:clip;flex:none;width:15px;height:15px}
+.who-pill .vbadge svg,.sf-me .vbadge svg,.sf-them .vbadge svg{width:15px;height:15px}
+.who-pill .nm{min-width:0;flex:1 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#room-me-name,#partner-name,#me-name,#search-name,#sf-them-name,#prof-title,#u-name,#wait-me-name,#wait-partner-name{
+  display:inline-flex;align-items:center;gap:4px;min-width:0;max-width:100%;text-overflow:clip}
+#room-me-name .nm,#partner-name .nm,#me-name .nm,#search-name .nm,#sf-them-name .nm,#prof-title .nm,#u-name .nm{
+  min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#room-me-name .vbadge,#partner-name .vbadge,#me-name .vbadge{flex:none}
+.who-pill{overflow:hidden}
+.who-pill.me{max-width:clamp(150px,34vw,300px)}
+.sf-me b{display:inline-flex;align-items:center;gap:2px;max-width:100%}
+.sf-them b{display:inline-flex;align-items:center;gap:2px;max-width:100%}
+.sf-me b .nm,.sf-them b .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .netbars{display:inline-flex;align-items:flex-end;gap:2px;height:12px;flex:none}
 .netbars i{display:block;width:3px;border-radius:2px;background:rgba(255,255,255,.22);transition:.25s}
 .netbars i:nth-child(1){height:5px}
@@ -2266,7 +2279,12 @@ function fillSearchMe(){
   var av = $('#search-av'), nm = $('#search-name');
   if (!me) return;
   if (av) av.src = me.avatar || initialsAvatar(me.name || me.username || '?');
-  if (nm) nm.textContent = me.name || me.username || '';
+  if (nm) nm.innerHTML = nameHTML(me.name || me.username, me.verified, me.username);
+  var w1 = $('#wait-me-name'), w2 = $('#wait-partner-name');
+  if (w1) w1.innerHTML = nameHTML(me.name || me.username, me.verified, me.username);
+  if (w2 && session && session.partner) w2.innerHTML = nameHTML(session.partner.name, session.partner.verified, session.partner.username);
+  var wa = $('#wait-me-avatar'); if (wa && me) wa.src = me.avatar || initialsAvatar(me.name || me.username || '?');
+  var wb = $('#wait-avatar'); if (wb && session && session.partner) wb.src = session.partner.avatar || initialsAvatar(session.partner.name || '?');
 }
 var pollTimer = null;
 function startMatch(){
@@ -4000,7 +4018,7 @@ function showWaiting(u, code){
   var tav = $('#sf-them-av');
   if (tav) tav.src = frAvatar(u);
   var tnm = $('#sf-them-name');
-  if (tnm) tnm.textContent = nm;
+  if (tnm) tnm.innerHTML = nameHTML(nm, u && u.verified, u && u.username);
   var sh = $('#sf-share');
   if (sh) sh.hidden = false;
   if (session && session.introIv){ clearInterval(session.introIv); session.introIv = null; }
