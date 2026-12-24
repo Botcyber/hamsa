@@ -98,8 +98,10 @@ input,textarea{font-family:inherit}
 .home-body{flex:1;display:grid;grid-template-columns:1.25fr .75fr;gap:20px;padding:6px 20px calc(var(--nav-h) + 26px);overflow:auto}
 .lobby-hero{position:relative;overflow:hidden;background:linear-gradient(160deg,rgba(16,181,166,.28),rgba(245,165,36,.14) 60%,rgba(18,23,43,.9));
   border:1px solid var(--line);border-radius:30px;padding:34px;display:flex;flex-direction:column;justify-content:center;gap:14px;box-shadow:var(--shadow)}
-.lobby-hero::after{content:'';position:absolute;width:280px;height:280px;border-radius:50%;right:-90px;top:-110px;
+.lobby-hero::after{content:'';position:absolute;width:280px;height:280px;border-radius:50%;right:-90px;top:-110px;pointer-events:none;
   background:radial-gradient(circle,rgba(255,255,255,.16),transparent 65%)}
+.lobby-hero>*{position:relative;z-index:1}
+.lobby-actions .btn{min-height:44px;touch-action:manipulation}
 .lobby-hero h2{margin:0;font-size:clamp(22px,2.6vw,34px);font-weight:900}
 .lobby-hero p{margin:0;color:var(--muted);font-size:15px;line-height:1.75;max-width:52ch}
 .lobby-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px}
@@ -313,6 +315,8 @@ html,body{touch-action:pan-y;-webkit-text-size-adjust:100%}
   border:1px solid var(--line);transition:.15s}
 .draw-card .acts button:hover{background:rgba(255,255,255,.14)}
 .draw-card .acts button.star{color:var(--warn)}
+.draw-card .acts button.del{color:#FF6B6B}
+.draw-card .acts button.del:hover{background:rgba(255,92,92,.16);border-color:rgba(255,92,92,.45)}
 .empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:50px 20px;font-size:15px;line-height:2}
 /* profile */
 .profile-body{flex:1;display:grid;place-items:center;padding:6px 20px calc(var(--nav-h) + 26px);overflow:auto}
@@ -1646,6 +1650,15 @@ var sizes = { pen: 8, brush: 16, marker: 22, eraser: 30, line: 6, rect: 6, ellip
 var blocked = {};              // {id:true}
 var replaying = false;
 var lastPartnerAt = 0;
+var partnerHidden = false;   // v34: الطرف التاني شاشته مقفولة / بيفتح تطبيق تاني — مش خروج
+function goneNow(){
+  if (!session) return;
+  session.leaving = true;
+  if (session.topic && session.partner){
+    try { rt.broadcast(session.topic, 'bye', { to: session.partner.id }); } catch(e){}
+  }
+}
+window.RASMA_GONE = goneNow;
 var waitCode = null, waitPartner = null, askHandler = null;
 
 var NAV_SCREENS = { 'scr-lobby':'home', 'scr-friends':'friends', 'scr-gallery':'gallery', 'scr-profile':'profile', 'scr-settings':'home' };
@@ -2000,6 +2013,7 @@ function onRoomChannel(evt, p){
 }
 function publicMe(){ return { id: session.uid, name: me.name, avatar: me.avatar, username: me.username }; }
 function setPartner(p){
+  partnerHidden = false;
   session.partner = { id: p.id, name: p.name || 'حد', avatar: p.avatar || initialsAvatar(p.name || 'ح'), username: p.username || null };
   lastPartnerAt = Date.now();
 }
@@ -2068,14 +2082,14 @@ function endRoomByTime(){
   live = null;
   $('#chat-panel').classList.remove('on');
   var had = strokes.length > 0 || !!boardBase;
-  saveCurrent(true).then(function(saved){
-    toast('انتهت مدة الغرفة', (saved || had)
-      ? 'الـ١٠ دقايق خلصت. رسمتكم اتحفظت في «رسوماتي».'
-      : 'الـ١٠ دقايق خلصت. اللوحة كانت فاضية فمفيش حاجة اتحفظت.', [
-      { label: 'رسوماتي', primary: true, onClick: function(){ leaveRoom(true); openGallery(); } },
-      { label: 'الرئيسية', primary: false, onClick: function(){ leaveRoom(true); } }
+  toast('انتهت مدة الغرفة', had
+    ? 'الـ١٠ دقايق خلصت. تحب تحفظ الرسمة ولا تخرج من غير حفظ؟'
+    : 'الـ١٠ دقايق خلصت واللوحة كانت فاضية.', had ? [
+      { label: 'احفظ الرسمة', primary: true, onClick: function(){ saveCurrent(true).then(function(){ leaveRoom(true); }); } },
+      { label: 'اخرج من غير حفظ', primary: false, onClick: function(){ leaveRoom(true); } }
+    ] : [
+      { label: 'تمام', primary: true, onClick: function(){ leaveRoom(true); } }
     ]);
-  });
 }
 var lastRtt = null;
 function setNetBars(){
@@ -2083,7 +2097,7 @@ function setNetBars(){
   var myLv = 1;
   if (rt.ready) myLv = (lastRtt == null) ? 2 : (lastRtt < 400 ? 3 : lastRtt < 1100 ? 2 : 1);
   var gap = Date.now() - lastPartnerAt;
-  var thLv = gap < 7000 ? 3 : gap < 20000 ? 2 : 1;
+  var thLv = partnerHidden ? 2 : (gap < 7000 ? 3 : gap < 20000 ? 2 : 1);
   if (meB) meB.setAttribute('data-lv', String(myLv));
   if (themB) themB.setAttribute('data-lv', String(thLv));
 }
@@ -2093,20 +2107,13 @@ function startPing(){
     if (!session || !session.partner) return;
     rt.broadcast(session.topic, 'ping', { to: session.partner.id, at: Date.now() });
     var gap = Date.now() - lastPartnerAt;
+    if (partnerHidden){ $('#conn-badge').classList.remove('on'); setNetBars(); return; }
     if (gap > 12000) $('#conn-badge').classList.add('on');
     setNetBars();
     if (gap > 60000 && !session.over && !session.leaving){
       session.over = true;
       stopPoll();
-      var had = strokes.length > 0 || !!boardBase;
-      saveCurrent(true).then(function(saved){
-        toast('الإنترنت قطع عن اللي معاك', (saved || had)
-          ? 'الرسمة اتحفظت في «رسوماتي». الغرفة اتقفلت.'
-          : 'الغرفة اتقفلت.', [
-          { label: 'رسوماتي', primary: true, onClick: function(){ leaveRoom(true); openGallery(); } },
-          { label: 'الرئيسية', primary: false, onClick: function(){ leaveRoom(true); } }
-        ]);
-      });
+      partnerLeft('net');
     }
   }, 4000);
   setNetBars();
@@ -2478,6 +2485,9 @@ function onRoom(evt, p){
   } else if (evt === 'pong'){
     if (p.at) lastRtt = Date.now() - p.at;
     setNetBars();
+  } else if (evt === 'vis'){
+    partnerHidden = !!p.h;
+    setNetBars();
   } else if (evt === 'bye'){
     partnerLeft();
   }
@@ -2675,13 +2685,14 @@ function saveCurrent(force){
     return dbPut(rec).then(function(){ session.saved = true; celebrate(); return true; }).catch(function(){ return false; });
   });
 }
-function partnerLeft(){
+function partnerLeft(reason){
   if (!session || session.leaving) return;
   session.leaving = true;
   if (session.ping){ clearInterval(session.ping); session.ping = null; }
   if (session.timer){ clearInterval(session.timer); session.timer = null; }
   var had = strokes.length > 0 || !!boardBase;
-  toast('اللي معاك خرج', had
+  var title = reason === 'net' ? 'الإنترنت قطع عن اللي معاك' : 'اللي معاك خرج';
+  toast(title, had
     ? 'تحب تحفظ الرسمة ولا تخرج من غير حفظ؟'
     : 'الرسمة فاضية. الغرفة هتتقفل.', had ? [
       { label: 'احفظ الرسمة', primary: true, onClick: function(){
@@ -2703,6 +2714,7 @@ function leaveRoom(silent){
   if (session.introIv) clearInterval(session.introIv);
   if (introTimer){ clearTimeout(introTimer); introTimer = null; }
   ptrs = {}; gesture = null;
+  partnerHidden = false;
   matchToken++;
   session = null;
   strokes = []; redoStack = []; myUndone = [];
@@ -2753,6 +2765,7 @@ function openGallery(){
         '<div class="acts"><button data-act="open" class="primary">افتح</button>' +
         '<button data-act="dl">تحميل</button>' +
         '<button data-act="star" class="star">' + (d.featured ? '★ مميز' : '★ تمييز') + '</button>' +
+        '<button data-act="del" class="del">حذف</button>' +
         '<button data-act="rep">بلّغ</button></div>';
       card.querySelector('[data-act="dl"]').onclick = function(){
         var a = document.createElement('a'); a.href = d.image; a.download = 'rasma-' + d.id + '.png';
@@ -2766,11 +2779,28 @@ function openGallery(){
           else toast('مش قادر', 'جرّب تاني.');
         });
       };
+      card.querySelector('[data-act="del"]').onclick = function(){
+        toast('تحذف الرسمة دي؟', 'هتتشال من «رسوماتي» نهائي ومش هترجع تاني.', [
+          { label: 'احذف', primary: true, onClick: function(){ deleteDrawing(d.id); } },
+          { label: 'راجع', primary: false }
+        ]);
+      };
       card.querySelector('[data-act="open"]').onclick = function(){ openDrawing(d); };
       card.querySelector('[data-act="rep"]').onclick = function(){ reportUser(null, d.id, 'drawing'); };
       grid.appendChild(card);
     });
   });
+}
+function deleteDrawing(id){
+  if (!me || !id) return;
+  rpc('delete_drawing', { p_token: me.token, p_id: id }).then(function(r){
+    if (r && r.ok){
+      toast('اتحذفت', 'الرسمة اتشالت من «رسوماتي».', [{ label: 'تمام', primary: true }]);
+      openGallery(); refreshGalleryCount();
+    } else {
+      toast('مش قادر أحذف', 'جرّب تاني بعد شوية.');
+    }
+  }).catch(function(){ toast('مش قادر أحذف', 'جرّب تاني بعد شوية.'); });
 }
 function refreshGalleryCount(){
   if (!me) return;
@@ -3454,14 +3484,18 @@ function initUI(){
 
   window.addEventListener('resize', function(){ resizeCanvas(); checkOrientation(); });
   window.addEventListener('orientationchange', function(){ setTimeout(function(){ resizeCanvas(); checkOrientation(); }, 250); });
-  window.addEventListener('pagehide', function(){
-    if (session && session.partner){ try { rt.broadcast(session.topic, 'bye', { to: session.partner.id }); } catch(e){} }
-    if (session && strokes.length) saveCurrent(true);
+  window.addEventListener('pagehide', function(e){
+    if (!session || !session.partner) return;
+    // v34: قفل الشاشة / تبديل تطبيق مش خروج. الخروج الحقيقي بس (قفل التاب وهو ظاهر)
+    if (document.visibilityState === 'visible' && e && e.persisted === false) goneNow();
   });
   document.addEventListener('visibilitychange', function(){
-    if (document.visibilityState === 'hidden' && session && session.partner){
-      try { rt.broadcast(session.topic, 'bye', { to: session.partner.id }); } catch(e){}
-      if (strokes.length) saveCurrent(true);
+    if (!session || !session.partner) return;
+    var hidden = document.visibilityState === 'hidden';
+    try { rt.broadcast(session.topic, 'vis', { to: session.partner.id, h: hidden ? 1 : 0 }); } catch(e){}
+    if (!hidden){
+      try { rt.broadcast(session.topic, 'ping', { to: session.partner.id, at: Date.now() }); } catch(e){}
+      setNetBars();
     }
   });
 
