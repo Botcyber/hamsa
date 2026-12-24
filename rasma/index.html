@@ -438,9 +438,92 @@ input,textarea{font-family:inherit}
 .splash-dot i:nth-child(2){animation-delay:.15s}
 .splash-dot i:nth-child(3){animation-delay:.3s}
 @keyframes sdot{0%,100%{opacity:.25;transform:scale(.85)}50%{opacity:1;transform:scale(1.1)}}
+
+html[data-theme="light"]{
+  --ink:#F4F6FC; --ink2:#FFFFFF; --ink3:#EDF0F9; --ink4:#E1E6F4;
+  --line:#DCE1F0; --line2:#C3CBE2;
+  --text:#141A2E; --muted:#5A6382; --muted2:#8B93AE;
+  --shadow:0 16px 40px rgba(24,30,60,.10);
+  --glow:0 8px 22px rgba(124,92,255,.26);
+}
+html[data-theme="light"] body{
+  background:radial-gradient(70% 60% at 85% -10%, rgba(124,92,255,.14), transparent 60%),
+             radial-gradient(60% 50% at 5% 110%, rgba(255,107,138,.10), transparent 60%), var(--ink);
+}
+html[data-theme="light"] .form-side,
+html[data-theme="light"] .panel,
+html[data-theme="light"] .draw-card,
+html[data-theme="light"] .profile-card,
+html[data-theme="light"] .fr-row,
+html[data-theme="light"] .modal-card,
+html[data-theme="light"] .chat-panel,
+html[data-theme="light"] .sheet{background:#fff;box-shadow:0 10px 30px rgba(24,30,60,.07)}
+html[data-theme="light"] .bottom-nav{background:rgba(255,255,255,.95)}
+html[data-theme="light"] .room-top{background:rgba(255,255,255,.94);border-bottom-color:var(--line)}
+html[data-theme="light"] .lobby-hero{background:linear-gradient(160deg,rgba(124,92,255,.14),rgba(255,107,138,.09) 60%,#fff)}
+html[data-theme="light"] .tabs,
+html[data-theme="light"] .fr-tabs{background:rgba(20,26,46,.06)}
+html[data-theme="light"] .field input,
+html[data-theme="light"] .field textarea,
+html[data-theme="light"] .fr-search input,
+html[data-theme="light"] .chat-form input,
+html[data-theme="light"] #invite-link,
+html[data-theme="light"] #wait-link{background:#F4F6FD;border-color:var(--line);color:var(--text)}
+html[data-theme="light"] .stat{background:#F5F7FD;border-color:var(--line)}
+html[data-theme="light"] .tool,
+html[data-theme="light"] .ic,
+html[data-theme="light"] .chip,
+html[data-theme="light"] .btn,
+html[data-theme="light"] .fr-row button,
+html[data-theme="light"] .draw-card .acts button,
+html[data-theme="light"] .color-more{background:#F2F4FB;border-color:var(--line)}
+html[data-theme="light"] .btn:hover,
+html[data-theme="light"] .tool:hover,
+html[data-theme="light"] .ic:hover{background:#E9EDF8}
+html[data-theme="light"] .btn.primary,
+html[data-theme="light"] .tool.on,
+html[data-theme="light"] .tab.on,
+html[data-theme="light"] .fr-tab.on{background:linear-gradient(135deg,var(--brand),var(--brand2));border-color:transparent;color:#fff;box-shadow:var(--glow)}
+html[data-theme="light"] .nav-item.on{background:linear-gradient(135deg,rgba(124,92,255,.22),rgba(255,107,138,.18));color:var(--brand)}
+html[data-theme="light"] .nav-item.on svg{color:var(--brand)}
+html[data-theme="light"] .ic.on{background:linear-gradient(135deg,var(--brand),var(--brand2));border-color:transparent;color:#fff}
+html[data-theme="light"] .seg button.on,
+html[data-theme="light"] .fr-row button.primary,
+html[data-theme="light"] .fr-row button.ok,
+html[data-theme="light"] #set-sound.primary{background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;border-color:transparent}
+html[data-theme="light"] .seg button.on{box-shadow:var(--glow)}
+html[data-theme="light"] .mini{background:rgba(20,26,46,.06);border-color:rgba(20,26,46,.08)}
+html[data-theme="light"] .msg{background:#EEF1FA}
+html[data-theme="light"] .msg.me{background:linear-gradient(135deg,var(--brand),#6b4bf0);color:#fff}
+html[data-theme="light"] .replay-badge{background:rgba(20,26,46,.88);color:#fff}
+html[data-theme="light"] .rotate{background:var(--ink);color:var(--text)}
+html[data-theme="light"] .nav-more{background:#fff}
+html[data-theme="light"] .pb-label{background:rgba(20,26,46,.07);color:var(--muted)}
+html[data-theme="light"] .timer{background:rgba(20,26,46,.06)}
+html[data-theme="light"] .who-them{color:var(--muted)}
+/* paper */
+.canvas-wrap.paper-lined::after,.canvas-wrap.paper-grid::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:2}
+.canvas-wrap.paper-lined::after{background-image:repeating-linear-gradient(to bottom, rgba(90,120,200,.22) 0 1px, transparent 1px 26px)}
+.canvas-wrap.paper-grid::after{background-image:repeating-linear-gradient(to bottom, rgba(90,120,200,.16) 0 1px, transparent 1px 22px),repeating-linear-gradient(to right, rgba(90,120,200,.16) 0 1px, transparent 1px 22px)}
+/* save celebration */
+#saved-pop{position:fixed;inset:0;display:none;place-items:center;z-index:300;pointer-events:none}
+#saved-pop.on{display:grid;animation:pop .18s ease both}
+#saved-pop .card{background:rgba(46,212,122,.96);color:#06301a;padding:18px 30px;border-radius:22px;font-weight:900;font-size:18px;
+  box-shadow:0 18px 44px rgba(0,0,0,.35);display:flex;align-items:center;gap:10px}
+#saved-pop svg{width:24px;height:24px}
+/* featured badge on cards */
+.draw-card{position:relative}
+.feat-badge{position:absolute;top:8px;inset-inline-start:8px;background:rgba(255,176,32,.96);color:#3a2600;font-size:11px;font-weight:800;
+  padding:3px 9px;border-radius:999px;display:flex;align-items:center;gap:4px;box-shadow:0 4px 12px rgba(0,0,0,.18)}
+/* theme + extras rows */
+.seg{display:flex;gap:6px;background:rgba(20,26,46,.06);padding:4px;border-radius:12px}
+html[data-theme="dark"] .seg{background:rgba(255,255,255,.05)}
+.seg button{padding:7px 12px;border-radius:9px;font-size:12px;font-weight:700;color:var(--muted)}
+.seg button.on{background:linear-gradient(135deg,var(--brand),#6b4bf0);color:#fff}
 </style>
 </head>
 <body>
+<script>(function(){try{var t=localStorage.getItem('rasma:theme')||'auto';var d=(t==='auto')?(window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'):t;document.documentElement.setAttribute('data-theme',d);}catch(e){}})();</script>
 
 <div class="rotate" id="rotate">
   <div>
@@ -718,6 +801,26 @@ input,textarea{font-family:inherit}
       <button class="primary" id="set-suggest" type="button">اكتب</button>
     </div>
     <div class="fr-row">
+      <div class="who"><b>الشكل</b><span style="direction:rtl">فاتح أو غامق — الافتراضي حسب جهازك</span></div>
+      <div class="seg" id="seg-theme">
+        <button type="button" data-theme-opt="light">فاتح</button>
+        <button type="button" data-theme-opt="dark">غامق</button>
+        <button type="button" data-theme-opt="auto">تلقائي</button>
+      </div>
+    </div>
+    <div class="fr-row">
+      <div class="who"><b>ورق اللوحة</b><span style="direction:rtl">شكل الخلفية اللي بترسم عليها</span></div>
+      <div class="seg" id="seg-paper">
+        <button type="button" data-paper="none">سادة</button>
+        <button type="button" data-paper="lined">مسطر</button>
+        <button type="button" data-paper="grid">مربعات</button>
+      </div>
+    </div>
+    <div class="fr-row">
+      <div class="who"><b>الأصوات</b><span style="direction:rtl">نغمات خفيفة مع القلم والمسح والحفظ</span></div>
+      <button id="set-sound" type="button">مفتوح</button>
+    </div>
+    <div class="fr-row">
       <div class="who"><b>حسابي</b><span style="direction:rtl">تعديل الاسم والنبذة والرسومات المميزة</span></div>
       <button id="set-profile" type="button">افتح</button>
     </div>
@@ -782,6 +885,7 @@ input,textarea{font-family:inherit}
   </div>
 </div>
 
+<div id="saved-pop"><div class="card"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg><span>اتحفظت في رسوماتي</span></div></div>
 <!-- ============ MODAL ============ -->
 <div class="modal" id="modal">
   <div class="modal-card">
@@ -987,6 +1091,63 @@ RT.prototype.heartbeat = function(){
     if (self.ready) self._send({ topic: 'phoenix', event: 'heartbeat', payload: {}, ref: String(++self.ref) });
   }, 25000);
 };
+
+
+/* ================= theme / paper / sound ================= */
+var themeMode = 'auto', paperKind = 'none', soundOn = true;
+function applyTheme(mode){
+  themeMode = mode || 'auto';
+  try { localStorage.setItem('rasma:theme', themeMode); } catch(e){}
+  var resolved = themeMode === 'auto'
+    ? ((window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) ? 'light' : 'dark')
+    : themeMode;
+  document.documentElement.setAttribute('data-theme', resolved);
+  $$('#seg-theme button').forEach(function(b){ b.classList.toggle('on', b.dataset.themeOpt === themeMode); });
+}
+function applyPaper(kind){
+  paperKind = kind || 'none';
+  try { localStorage.setItem('rasma:paper', paperKind); } catch(e){}
+  var wrap = $('.canvas-wrap');
+  if (wrap){
+    wrap.classList.remove('paper-lined','paper-grid');
+    if (paperKind === 'lined') wrap.classList.add('paper-lined');
+    if (paperKind === 'grid') wrap.classList.add('paper-grid');
+  }
+  $$('#seg-paper button').forEach(function(b){ b.classList.toggle('on', b.dataset.paper === paperKind); });
+}
+function setSound(on){
+  soundOn = !!on;
+  try { localStorage.setItem('rasma:sound', soundOn ? '1' : '0'); } catch(e){}
+  var b = $('#set-sound');
+  if (b){ b.textContent = soundOn ? 'مفتوح' : 'مكتوم'; b.classList.toggle('primary', soundOn); }
+}
+var AC = null;
+function beep(freq, dur, type, vol){
+  if (!soundOn) return;
+  try {
+    if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)();
+    if (AC.state === 'suspended') AC.resume();
+    var o = AC.createOscillator(), g = AC.createGain();
+    o.type = type || 'sine'; o.frequency.value = freq;
+    g.gain.value = vol == null ? 0.025 : vol;
+    o.connect(g); g.connect(AC.destination);
+    o.start();
+    g.gain.exponentialRampToValueAtTime(0.0001, AC.currentTime + (dur || 0.06));
+    o.stop(AC.currentTime + (dur || 0.06));
+  } catch(e){}
+}
+function chime(){
+  if (!soundOn) return;
+  beep(660, 0.12, 'sine', 0.03);
+  setTimeout(function(){ beep(880, 0.14, 'sine', 0.028); }, 110);
+  setTimeout(function(){ beep(1180, 0.2, 'sine', 0.024); }, 230);
+}
+function buzz(ms){ try { if (navigator.vibrate) navigator.vibrate(ms || 8); } catch(e){} }
+function celebrate(){
+  var el = $('#saved-pop'); if (!el) return;
+  el.classList.add('on'); chime(); buzz(14);
+  setTimeout(function(){ el.classList.remove('on'); }, 1400);
+}
 
 /* ================= app state ================= */
 var rt = new RT();
@@ -1505,7 +1666,8 @@ function onDown(e){
   e.preventDefault();
   canvas.setPointerCapture && canvas.setPointerCapture(e.pointerId);
   var p = posOf(e);
-  if (tool === 'fill'){ doFill(p[0], p[1]); return; }
+  if (tool === 'fill'){ doFill(p[0], p[1]); beep(300, 0.09, 'sine', 0.02); return; }
+  beep(tool === 'eraser' ? 170 : 520, tool === 'eraser' ? 0.07 : 0.045, tool === 'eraser' ? 'sawtooth' : 'triangle', 0.018);
   live = {
     id: rnd(8), uid: session.uid, tool: tool,
     color: color, size: sizes[tool] || 4, pts: [p]
@@ -1751,10 +1913,10 @@ function saveCurrent(force){
     p_prompt: rec.prompt || '',
     p_image: rec.png
   }).then(function(res){
-    if (res && res.ok){ refreshGalleryCount(); return true; }
-    return dbPut(rec).then(function(){ refreshGalleryCount(); return true; }).catch(function(){ return false; });
+    if (res && res.ok){ refreshGalleryCount(); celebrate(); return true; }
+    return dbPut(rec).then(function(){ refreshGalleryCount(); celebrate(); return true; }).catch(function(){ return false; });
   }).catch(function(){
-    return dbPut(rec).then(function(){ return true; }).catch(function(){ return false; });
+    return dbPut(rec).then(function(){ celebrate(); return true; }).catch(function(){ return false; });
   });
 }
 function partnerLeft(){
@@ -1817,6 +1979,7 @@ function openGallery(){
       var when = '';
       try { when = new Date(d.date).toLocaleString('ar-EG', { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' }); } catch(e){}
       card.innerHTML =
+        (d.featured ? '<span class="feat-badge">★ مميزة</span>' : '') +
         '<img src="' + d.image + '" alt="رسمة" />' +
         '<div class="meta"><b>مع ' + esc(d.partner || '—') + '</b>' +
         esc(d.prompt || '') + '<br>' + esc(when) + '</div>' +
@@ -2254,6 +2417,7 @@ function initUI(){
   $$('.tool[data-tool]').forEach(function(b){
     b.addEventListener('click', function(){
       tool = b.dataset.tool;
+      buzz(8); beep(420, 0.04, 'square', 0.012);
       $$('.tool[data-tool]').forEach(function(x){ x.classList.toggle('on', x === b); });
     });
   });
@@ -2349,6 +2513,13 @@ function initUI(){
   on('#u-back', 'click', function(){ show('scr-lobby'); });
   on('#partner-name', 'click', function(){ if (session && session.partner && session.partner.username) openUser(session.partner.username); });
   on('#partner-avatar', 'click', function(){ if (session && session.partner && session.partner.username) openUser(session.partner.username); });
+  /* theme / paper / sound */
+  $$('#seg-theme button').forEach(function(b){ b.addEventListener('click', function(){ applyTheme(b.dataset.themeOpt); }); });
+  $$('#seg-paper button').forEach(function(b){ b.addEventListener('click', function(){ applyPaper(b.dataset.paper); buzz(8); }); });
+  on('#set-sound', 'click', function(){ setSound(!soundOn); if (soundOn) beep(760, 0.1, 'sine', 0.03); });
+  if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').addEventListener){
+    window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', function(){ if (themeMode === 'auto') applyTheme('auto'); });
+  }
   /* settings */
   on('#set-back', 'click', function(){ show('scr-lobby'); });
   on('#set-suggest', 'click', suggestForm);
@@ -2387,6 +2558,10 @@ function initUI(){
 function boot(){
   try { blocked = JSON.parse(localStorage.getItem('rasma:blocked') || '{}') || {}; } catch(e){ blocked = {}; }
   initUI();
+  try { themeMode = localStorage.getItem('rasma:theme') || 'auto'; } catch(e){}
+  try { paperKind = localStorage.getItem('rasma:paper') || 'none'; } catch(e){}
+  try { soundOn = localStorage.getItem('rasma:sound') !== '0'; } catch(e){}
+  applyTheme(themeMode); applyPaper(paperKind); setSound(soundOn);
   setAuthMode('signup');
   var last = lastUser();
   if (last){ $('#f-user').value = last; setAuthMode('login'); }
