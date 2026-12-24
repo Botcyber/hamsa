@@ -530,7 +530,7 @@ body.theme-midnight .bagitem{background:#1E2140;border-color:#33365A;color:var(-
 .msg.sys-msg{background:#F6F3FF;border:1px solid #E4DDFB}
 .msg.sys-msg .anon-tag{color:var(--brand)}
 
-.sv-menu{position:fixed;top:58px;inset-inline-start:14px;z-index:120;background:var(--card);border-radius:14px;
+.sv-menu{position:absolute;top:58px;inset-inline-start:14px;z-index:120;background:var(--card);border-radius:14px;
   box-shadow:0 12px 30px rgba(0,0,0,.28);overflow:hidden;min-width:130px}
 .sv-menu button{display:block;width:100%;padding:14px 26px;border:0;background:var(--card);color:#B42318;
   font-weight:800;font-size:15px;cursor:pointer;text-align:start;font-family:inherit}
@@ -4216,6 +4216,7 @@ const IC = {
 };
 
 /* ---------- router ---------- */
+window.addEventListener('hashchange', () => { try { if (!S.viewer) { const m = document.getElementById('svmenu'); if (m) m.remove(); const b = document.getElementById('sv'); if (b) b.remove(); } } catch(e){} });
 function route(){
   const h = (location.hash || '#/').replace(/^#/, '');
   const parts = h.split('/').filter(Boolean);
@@ -4315,7 +4316,16 @@ function showAchievements(keys){
   document.body.appendChild(box);
 }
 
+function sweepStoryOverlays(){
+  try {
+    if (S.viewer) return;
+    const m = document.getElementById('svmenu'); if (m) m.remove();
+    const b = document.getElementById('sv'); if (b) b.remove();
+    document.body.style.overflow = '';
+  } catch(e){}
+}
 async function render(){
+  sweepStoryOverlays();
   const r = route();
   const app = el('app');
   if (r.name === 'reset' && S._route !== 'reset') S.reset = null;
@@ -6910,6 +6920,7 @@ const A = {
     const s = v.list[v.i];
     if (!s) { A.viewerClose(); return; }
     const old = document.getElementById('sv'); if (old) old.remove();
+    const oldM = document.getElementById('svmenu'); if (oldM) oldM.remove();
     if (!s.mine) { api.statusView(s.id); }
     const AUD = { all: 'الكل', followers: 'المتابعين', friends: 'الأصدقاء', private: 'خاص' };
     const box = document.createElement('div');
@@ -6934,7 +6945,8 @@ const A = {
     const m = document.createElement('div');
     m.id = 'svmenu'; m.className = 'sv-menu';
     m.innerHTML = '<button onclick="A.statusDeleteNow()">حذف</button>';
-    document.body.appendChild(m);
+    const host = document.getElementById('sv');
+    (host || document.body).appendChild(m);
   },
   statusDeleteNow(){
     const v = S.viewer; const s = v && v.list[v.i];
@@ -6950,7 +6962,7 @@ const A = {
   },
   viewerNext(){ const v = S.viewer; if (!v) return; if (v.i + 1 >= v.list.length) { A.viewerClose(); return; } v.i++; A.viewerRender(); },
   viewerPrev(){ const v = S.viewer; if (!v) return; if (v.i > 0) v.i--; A.viewerRender(); },
-  viewerClose(){ const b = document.getElementById('sv'); if (b) b.remove(); S.viewer = null; render(); },
+  viewerClose(){ const b = document.getElementById('sv'); if (b) b.remove(); const m = document.getElementById('svmenu'); if (m) m.remove(); S.viewer = null; render(); },
   statusFrom(id){
     const m = (S.msgs || []).find(x => x.id === id) || {};
     S.statusSrc = { id: id, body: m.body || '', image: (m.image_path || m.image_url) || null };
@@ -8459,6 +8471,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='my1zm4c2';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='my223ya9';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
 </body>
 </html>
