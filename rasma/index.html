@@ -3333,8 +3333,7 @@ function loadThreads(){
         dot.textContent = t.unread;
         row.appendChild(dot);
       }
-      row.querySelector('img').onclick = function(){ openUser(t.username); };
-      row.querySelector('.who').onclick = function(){ openUser(t.username); };
+      row.querySelector('img').onclick = function(ev){ ev.stopPropagation(); openUser(t.username); };
       box.appendChild(row);
     });
   });
