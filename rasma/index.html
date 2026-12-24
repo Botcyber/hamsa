@@ -205,7 +205,22 @@ input,textarea{font-family:inherit}
 @keyframes themIn{from{transform:translateX(170px);opacity:0}to{transform:translateX(0);opacity:1}}
 #scr-search .invite-box{display:none!important}
 .sf-bottom{display:flex;flex-direction:column;align-items:center;gap:clamp(13px,2.4vh,22px)}
+/* v67: الترتيب من فوق لتحت: العدّاد ← نسخ·مشاركة ← إلغاء */
+.sf-bottom .sf-count-wrap{order:1}
+.sf-bottom .sf-share{order:2}
+.sf-bottom .sf-cancel{order:3}
 .sf-share{display:flex;flex-direction:column;align-items:center;gap:7px}
+.sf-codebar{position:absolute;top:8px;left:50%;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;gap:10px;width:max-content;max-width:calc(100% - 24px);
+  background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);border-radius:16px;padding:6px 12px;z-index:12;
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.sf-codebar>span{font-size:11.5px;font-weight:800;opacity:.85}
+.sf-codebar>b{font-size:22px;font-weight:900;letter-spacing:5px;line-height:1}
+.sf-codebar.full>b{font-size:13px!important;letter-spacing:0!important;font-weight:800}
+.sf-codebar.full>span{display:none}
+.sf-codebar .sf-copy-btn{border:0;background:rgba(255,255,255,.92);color:#123;font:inherit;font-size:12px;font-weight:800;
+  padding:6px 10px;border-radius:10px;cursor:pointer}
+html[data-theme="light"] .sf-codebar{background:rgba(255,255,255,.85);border-color:rgba(24,30,60,.12);color:#16213c}
+html[data-theme="light"] .sf-codebar .sf-copy-btn{background:#16213c;color:#fff}
 .sf-code{display:flex;align-items:center;justify-content:center;gap:10px;margin:0 0 10px}
 .sf-code span{font-size:12.5px;color:var(--muted);font-weight:700}
 .sf-code b{font-size:26px;font-weight:900;letter-spacing:5px;color:var(--text);
@@ -1441,6 +1456,7 @@ html[data-theme="light"] .fr-row button.neutral{background:rgba(11,14,28,.04);bo
 
 <!-- ============ SEARCHING ============ -->
 <section class="screen" id="scr-search">
+  <div class="sf-codebar" id="sf-code" hidden><span>كود الغرفة</span><b id="sf-code-txt">—</b><button class="sf-copy-btn" id="sf-copy-code" type="button">نسخ</button></div>
   <div class="sf-me">
     <div class="sf-av"><img id="search-av" alt="" /></div>
     <b id="search-name">—</b>
@@ -1460,7 +1476,6 @@ html[data-theme="light"] .fr-row button.neutral{background:rgba(11,14,28,.04);bo
   <div class="sf-bottom">
     <button class="btn ghost sf-cancel" id="btn-cancel" type="button">إلغاء</button>
     <div class="sf-share" id="sf-share" hidden>
-      <div class="sf-code" id="sf-code" hidden><span>كود الغرفة</span><b id="sf-code-txt">—</b></div>
       <div class="sf-share-row">
         <button class="sf-link" id="btn-copy-link" type="button">نسخ</button>
         <span class="sf-dot">·</span>
@@ -2844,7 +2859,9 @@ function showRoomCode(code){
   t.textContent = String(code).toUpperCase();
 }
 /* v66: انضمام لغرفة بكود */
-function openJoinSheet(){
+var jcRow = 'draw';
+function openJoinSheet(rowType){
+  jcRow = (rowType === 'color') ? 'color' : 'draw';
   var sh = $('#join-sheet'); if (!sh) return;
   var e = $('#jc-err'); if (e){ e.hidden = true; e.textContent = ''; }
   var i = $('#jc-code'); if (i) i.value = '';
@@ -2852,6 +2869,20 @@ function openJoinSheet(){
   setTimeout(function(){ if (i) { try { i.focus(); } catch(_e){} } }, 140);
 }
 function closeJoinSheet(){ var sh = $('#join-sheet'); if (sh) sh.classList.remove('on'); }
+(function wireCopyCode(){
+  function w(){
+    var b = $('#sf-copy-code'); if (!b) return;
+    b.addEventListener('click', function(){
+      var t = $('#sf-code-txt'); var v = t ? String(t.textContent || '').trim() : '';
+      if (!v || v === '—') return;
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(v);
+      } catch(e){}
+      toast('اتنسخ', 'كود الغرفة اتنسخ: ' + v);
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', w); else w();
+})();
 function joinByCode(){
   var i = $('#jc-code'), err = $('#jc-err'), go = $('#jc-go');
   var code = String((i && i.value) || '').trim().toLowerCase().replace(/[^a-z0-9]/g, '');
@@ -2865,15 +2896,22 @@ function joinByCode(){
       else fail('الكود غلط — راجع الكود وجرّب تاني.');
       return;
     }
+    var rmode = (r.mode === 'color') ? 'color' : 'draw';
+    if (rmode !== jcRow){
+      fail(rmode === 'draw'
+        ? 'ده كود غرفة رسم — انضم من صف الرسم.'
+        : 'ده كود غرفة تلوين — انضم من صف التلوين.');
+      return;
+    }
     closeJoinSheet();
-    joinPrivateRoom(code, false, true, r.mode === 'color' ? 'color' : 'draw');
+    claimRoomAndJoin(code);
   }).catch(function(){ if (go) go.disabled = false; fail('الإنترنت قطع — جرّب تاني.'); });
 }
 (function wireJoinSheet(){
   function w(){
     var a = $('#btn-join-room'), b = $('#btn-join-room-color');
-    if (a) a.addEventListener('click', openJoinSheet);
-    if (b) b.addEventListener('click', openJoinSheet);
+    if (a) a.addEventListener('click', function(){ openJoinSheet('draw'); });
+    if (b) b.addEventListener('click', function(){ openJoinSheet('color'); });
     var x = $('#jc-close'); if (x) x.addEventListener('click', closeJoinSheet);
     var g = $('#jc-go'); if (g) g.addEventListener('click', joinByCode);
     var i = $('#jc-code'); if (i) i.addEventListener('keydown', function(ev){ if (ev.key === 'Enter'){ ev.preventDefault(); joinByCode(); } });
@@ -4878,6 +4916,14 @@ function matchIntro(){
   if (nm) nm.textContent = p.name || '—';
   if (cnt){ cnt.textContent = '5'; cnt.classList.remove('tick'); }
   if (scr) scr.classList.add('found');
+  if (session && session.private){
+    var __bar = $('#sf-code'), __ctxt = $('#sf-code-txt'), __cp = $('#sf-copy-code');
+    if (__bar && __ctxt){
+      __ctxt.textContent = 'الغرفة كاملة ٢/٢ — الكود استُخدم';
+      __bar.classList.add('full');
+      if (__cp) __cp.hidden = true;
+    }
+  }
   chime();
   if (session.introIv) clearInterval(session.introIv);
   var n = 5;
