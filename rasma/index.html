@@ -149,6 +149,10 @@ input,textarea{font-family:inherit}
   background:linear-gradient(135deg,#0A6E6A,#F5A524);color:#fff}
 #scr-search{position:fixed;inset:0;display:none;padding:0;overflow:hidden;text-align:center;
   background:linear-gradient(135deg,#0A6E6A 0%,#10B5A6 52%,#F5A524 100%)}
+.wait-duo{display:flex;align-items:center;justify-content:center;gap:clamp(12px,3vw,38px);flex-wrap:nowrap}
+.wait-side{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0}
+.wait-side b{font-size:clamp(13px,1.6vw,17px);font-weight:800;color:var(--text);max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wait-center{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
 .sf-me{position:absolute;left:clamp(40px,13vw,180px);top:50%;transform:translateY(-50%);
   display:flex;flex-direction:column;align-items:center;gap:12px;z-index:2}
 .sf-me .sf-av{width:clamp(96px,12vw,150px);height:clamp(96px,12vw,150px);border-radius:50%;overflow:hidden;
@@ -1318,9 +1322,20 @@ html[data-theme="light"] .mi-wrap .mi-card b{color:#0E3B38}
   </header>
   <div class="home-body" style="grid-template-columns:1fr;place-items:center">
     <div class="waiting">
-      <div class="ring"><img id="wait-avatar" alt="" /></div>
-      <h2 style="margin:0;font-size:22px" id="wait-title">مستني صاحبك يقبل</h2>
-      <p style="color:var(--muted);margin:0;font-size:14px;line-height:1.8;max-width:44ch" id="wait-sub">بعتنا دعوة رسم. أول ما يقبل، هتدخلوا الغرفة على طول.</p>
+      <div class="wait-duo">
+        <div class="wait-side">
+          <div class="ring"><img id="wait-me-avatar" alt="" /></div>
+          <b id="wait-me-name">—</b>
+        </div>
+        <div class="wait-center">
+          <h2 style="margin:0;font-size:22px" id="wait-title">مستني صاحبك يقبل</h2>
+          <p style="color:var(--muted);margin:0;font-size:14px;line-height:1.8;max-width:44ch" id="wait-sub">بعتنا دعوة رسم. أول ما يقبل، هتدخلوا الغرفة على طول.</p>
+        </div>
+        <div class="wait-side">
+          <div class="ring"><img id="wait-avatar" alt="" /></div>
+          <b id="wait-partner-name">—</b>
+        </div>
+      </div>
       <div class="invite-box on" style="width:min(520px,92vw);margin-top:6px">
         <div class="invite-label">أو ابعتله اللينك ده يفتحه من أي متصفح</div>
         <input id="wait-link" readonly />
@@ -2608,10 +2623,13 @@ function doClear(){
   }
   toast('مسح نصك كله؟', 'هيتمسح كل اللي انت رسمته في نصك — نص الطرف التاني هيفضل زي ما هو.', [
     { label: 'امسح نصي', primary: true, onClick: function(){
-        var ids = [];
-        for (var i=0;i<mine.length;i++) ids.push(mine[i].id);
-        var keep = [];
-        for (var j=0;j<strokes.length;j++) if (strokes[j].uid !== session.uid) keep.push(strokes[j]);
+        var ids = [], keep = [], removed = 0;
+        for (var j=0;j<strokes.length;j++){
+          var st = strokes[j];
+          var x0 = (st.pts && st.pts[0]) ? st.pts[0][0] : 0.5;
+          var shownX = (st.uid === session.uid) ? x0 : (1 - x0);   // مكانها على شاشتي
+          if (shownX >= 0.5){ ids.push(st.id); removed++; } else { keep.push(st); }
+        }
         strokes = keep; redoStack = []; myUndone = [];
         if (boardBase){
           try {
@@ -3262,6 +3280,11 @@ function startFriendDraw(u){
 }
 function showWaiting(u, code){
   show('scr-waiting');
+  var mav = $('#wait-me-avatar'), mnm = $('#wait-me-name');
+  if (mav && me) mav.src = me.avatar || initialsAvatar(me.name || me.username || '?');
+  if (mnm && me) mnm.textContent = me.name || me.username || '';
+  var pnm = $('#wait-partner-name');
+  if (pnm) pnm.textContent = (u && (u.name || u.username)) || '';
   $('#wait-avatar').src = frAvatar(u);
   $('#wait-title').textContent = 'مستني ' + (u.name || u.username) + ' يقبل';
   $('#wait-sub').textContent = 'بعتنا لـ' + (u.name || u.username) + ' دعوة رسم. أول ما يدوس «قبول» هتدخلوا الغرفة على طول.';
@@ -3284,14 +3307,31 @@ function joinUserChannel(){
     } else if (evt === 'ringok' && p.code === waitCode){
       var sub = $('#wait-sub');
       if (sub) sub.textContent = (p.name || 'صاحبك') + ' قبل الدعوة — بندخل الغرفة…';
+    } else if (evt === 'ringno' && p.code === waitCode){
+      waitCode = null; waitPartner = null;
+      leaveRoom(true);
+      show('scr-lobby');
+      toast('صاحبك رفض الدعوة', (p.name || 'صاحبك') + ' مش جاهز يرسم دلوقتي. جرّب حد تاني أو ابعتله اللينك بعدين.', [
+        { label: 'تمام', primary: true }
+      ]);
     }
   });
 }
 function invitePopup(p){
   askChoice('دعوة رسم', esc(p.name || p.from) + ' عايز يرسم معاك دلوقتي. تدخل؟', [
     { label: 'قبول', primary: true, onClick: function(){ acceptDrawReq(p); } },
-    { label: 'بعدين', primary: false }
+    { label: 'رفض', primary: false, onClick: function(){ declineDrawReq(p); } }
   ]);
+}
+function declineDrawReq(p){
+  var topic = 'realtime:rasma:u:' + p.from;
+  try {
+    rt.join(topic, function(){});
+    setTimeout(function(){
+      try { rt.broadcast(topic, 'ringno', { from: me.username, name: me.name, code: p.code }); } catch(e){}
+    }, 300);
+    setTimeout(function(){ rt.leave(topic); }, 4000);
+  } catch(e){}
 }
 function acceptDrawReq(p){
   joinPrivateRoom(p.code, true);
