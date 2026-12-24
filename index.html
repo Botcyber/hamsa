@@ -6,7 +6,7 @@
 <title>همسة — رسايل من غير اسم واختبارات</title>
 <meta name="description" content="همسة: رسايل مجهولة، واختبارات للصداقة والأخوات والأهل والشلة والزمايل واللي بتحبه." />
 <meta name="theme-color" content="#F4F1FF" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://*.supabase.co; connect-src 'self' https://*.supabase.co wss://*.supabase.co; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://*.supabase.co; media-src 'self' blob: data: https://*.supabase.co; connect-src 'self' https://*.supabase.co wss://*.supabase.co; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'" />
 <meta name="referrer" content="no-referrer" />
 
 <script>try{var _m=localStorage.getItem("hamsa_mode");if(_m!=="dark"&&_m!=="light")_m="light";document.documentElement.dataset.mode=_m;}catch(e){}</script>
@@ -7921,6 +7921,16 @@ const A = {
       toast(denied ? 'لازم تسمح للميكروفون من إعدادات المتصفح' : 'مش قادرين نوصل للميكروفون');
       return;
     }
+    const track = stream.getAudioTracks ? stream.getAudioTracks()[0] : null;
+    const ts = (track && track.getSettings) ? track.getSettings() : {};
+    if (track && track.readyState !== 'live') {
+      toast('الميكروفون مش متاح، جرّب تاني');
+      stream.getTracks().forEach(t => t.stop()); return;
+    }
+    if (ts && (ts.channelCount === 0 || ts.sampleRate === 0)) {
+      toast('الميكروفون شغال بس مش بيبعت صوت — اتأكد إنه مش مغطي أو مستخدم في تطبيق تاني');
+      stream.getTracks().forEach(t => t.stop()); return;
+    }
     const mime = A.voicePickMime();
     let mr;
     try { mr = new MediaRecorder(stream, mime ? { mimeType: mime, audioBitsPerSecond: 32000 } : { audioBitsPerSecond: 32000 }); }
@@ -7932,6 +7942,11 @@ const A = {
       try { stream.getTracks().forEach(t => t.stop()); } catch(e){}
       rec.ms = Math.min(60000, Date.now() - rec.t0);
       rec.blob = new Blob(rec.chunks, { type: (mr.mimeType || 'audio/webm').split(';')[0] });
+      if (!rec.blob.size || rec.blob.size < 800) {
+        toast('التسجيل طلع فاضي، جرّب تسجل تاني');
+        S.rec = null; const p0 = document.getElementById('vpanel'); if (p0) p0.remove();
+        return;
+      }
       rec.state = 'ready';
       A.voicePanel();
     };
@@ -8010,25 +8025,59 @@ const A = {
       if (btn) { btn.disabled = false; btn.textContent = 'ابعت'; }
     }
   },
-  voicePlay(btn){
+  async voicePlay(btn){
     const box = btn.closest('.vnote');
-    if (!box || !box._url) { toast('التسجيل لسه بيحمّل، جرّب تاني'); return; }
+    if (!box) return;
     if (VOICE_NODE === box && VOICE_AUDIO) {
-      if (VOICE_AUDIO.paused) { VOICE_AUDIO.play(); btn.textContent = '\u23F8'; }
+      if (VOICE_AUDIO.paused) { VOICE_AUDIO.play().catch(()=>{}); btn.textContent = '\u23F8'; }
       else { VOICE_AUDIO.pause(); btn.textContent = '\u25B6'; }
       return;
     }
+    if (!box._url && !box._blobUrl) { toast('التسجيل لسه بيحمّل، جرّب تاني'); return; }
     if (VOICE_AUDIO) { try { VOICE_AUDIO.pause(); } catch(e){} }
     const prev = document.querySelector('.vnote.playing');
     if (prev) { prev.classList.remove('playing'); const b = prev.querySelector('.vplay'); if (b) b.textContent = '\u25B6'; const f = prev.querySelector('.vfill'); if (f) f.style.width = '0%'; }
-    const a = new Audio(box._url);
+    const fill = box.querySelector('.vfill');
+    btn.textContent = '\u23F8';
+    let src = box._blobUrl;
+    if (!src){
+      try {
+        const r = await fetch(box._url);
+        if (!r.ok) throw new Error('http ' + r.status);
+        const bl = await r.blob();
+        if (!bl.size) throw new Error('empty');
+        src = box._blobUrl = URL.createObjectURL(bl);
+      } catch(e){
+        btn.textContent = '\u25B6';
+        console.log('voice fetch failed', e && e.message);
+        toast('مش عارفين نحمّل التسجيل، جرّب تاني');
+        return;
+      }
+    }
+    const a = new Audio();
+    a.preload = 'auto';
+    a.src = src;
     VOICE_AUDIO = a; VOICE_NODE = box;
     box.classList.add('playing');
-    btn.textContent = '\u23F8';
-    const fill = box.querySelector('.vfill');
-    a.ontimeupdate = () => { if (fill && a.duration) fill.style.width = Math.min(100, (a.currentTime / a.duration) * 100) + '%'; };
-    a.onended = () => { btn.textContent = '\u25B6'; if (fill) fill.style.width = '0%'; box.classList.remove('playing'); VOICE_NODE = null; VOICE_AUDIO = null; };
-    a.play().catch(() => { toast('مش قادرين نشغل التسجيل'); btn.textContent = '\u25B6'; });
+    a.ontimeupdate = () => { if (fill && isFinite(a.duration) && a.duration > 0) fill.style.width = Math.min(100, (a.currentTime / a.duration) * 100) + '%'; };
+    const reset = () => { btn.textContent = '\u25B6'; if (fill) fill.style.width = '0%'; box.classList.remove('playing'); if (VOICE_NODE === box) { VOICE_NODE = null; VOICE_AUDIO = null; } };
+    a.onended = reset;
+    a.onerror = () => {
+      const c = a.error ? a.error.code : 0;
+      console.log('voice play error code=' + c + ' msg=' + (a.error ? a.error.message : ''));
+      const msgs = { 1: 'التشغيل اتوقف، جرّب تاني', 2: 'مش عارفين نحمّل التسجيل، اتأكد من النت', 3: 'التسجيل ده مش سليم، اطلب من صاحبه يبعته تاني', 4: 'المتصفح مش عارف يشغل نوع التسجيل ده' };
+      toast(msgs[c] || 'مش قادرين نشغل التسجيل');
+      reset();
+    };
+    try { await a.play(); }
+    catch(e){
+      const n = e && e.name;
+      console.log('voice play rejected', n, e && e.message);
+      if (n === 'NotAllowedError') toast('دوس على التشغيل تاني عشان الصوت يشتغل');
+      else if (n === 'NotSupportedError') toast('المتصفح مش عارف يشغل نوع التسجيل ده');
+      else toast('مش قادرين نشغل التسجيل');
+      reset();
+    }
   },
   async chatSend(ev){
     ev.preventDefault();
@@ -8646,6 +8695,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='my207pfe';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='my217e2h';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
 </body>
 </html>
