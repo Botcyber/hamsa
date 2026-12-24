@@ -131,6 +131,8 @@ input,textarea{font-family:inherit}
   grid-template-columns:repeat(3,1fr);gap:8px}
 .sheet.on{display:grid;animation:pop .18s ease both}
 /* searching */
+.photo-label{display:inline-flex;align-items:center;justify-content:center;cursor:pointer;user-select:none}
+.ver-tag{margin-inline-start:auto;font-size:11px;font-weight:800;color:var(--muted);opacity:.75;letter-spacing:.5px}
 .file-hidden{position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0;border:0;padding:0;margin:0;pointer-events:none}
 .prompt-row{display:flex;align-items:center;gap:10px;padding:10px 14px;margin:0 0 8px;border-radius:14px;
   background:linear-gradient(135deg,rgba(16,181,166,.12),rgba(245,165,36,.12));border:1px solid rgba(16,181,166,.25)}
@@ -1074,6 +1076,7 @@ html[data-theme="light"] .mi-wrap .mi-card b{color:#0E3B38}
   <div class="page-head">
     <button class="ic" id="prof-back" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
     <h2>حسابي</h2>
+    <span class="ver-tag" id="ver-tag">v20</span>
   </div>
   <div class="profile-body">
     <div class="profile-card">
@@ -1083,7 +1086,7 @@ html[data-theme="light"] .mi-wrap .mi-card b{color:#0E3B38}
           <h3 id="prof-title">—</h3>
           <div class="handle" id="prof-handle">@—</div>
         </div>
-        <button class="btn ghost" id="prof-photo" type="button">غيّر الصورة</button>
+        <label class="btn ghost photo-label" id="prof-photo" for="prof-avatar-file">أضف صورة</label>
         <button class="btn ghost" id="prof-edit" type="button">تعديل</button>
       </div>
       <input type="file" id="prof-avatar-file" accept="image/*" class="file-hidden" />
@@ -2568,9 +2571,15 @@ function refreshGalleryCount(){
 }
 
 /* ================= profile ================= */
+function syncPhotoLabel(){
+  var b = $('#prof-photo');
+  if (!b) return;
+  b.textContent = (me && me.avatar) ? 'غيّر الصورة' : 'أضف صورة';
+}
 function openProfile(){
   if (!me) return;
   show('scr-profile');
+  syncPhotoLabel();
   $('#prof-avatar').innerHTML = '<img src="' + (me.avatar || initialsAvatar(me.name)) + '" alt="" />';
   $('#prof-title').textContent = me.name;
   $('#prof-handle').textContent = '@' + me.username;
@@ -3086,12 +3095,7 @@ function initUI(){
   });
   /* profile */
   on('#prof-edit', 'click', function(){ $('#prof-form').style.display = ''; });
-  on('#prof-photo', 'click', function(){
-    var inp = $('#prof-avatar-file');
-    if (!inp) return;
-    try { inp.value = ''; } catch(e){}
-    inp.click();
-  });
+  on('#prof-avatar-file', 'click', function(){ try { this.value = ''; } catch(e){} });
   on('#prof-avatar-file', 'change', function(e){
     var f = e.target.files && e.target.files[0];
     if (!f || !me) return;
@@ -3103,6 +3107,7 @@ function initUI(){
           me.avatar = data;
           $('#prof-avatar').innerHTML = '<img src="' + data + '" alt="" />';
           $('#me-avatar').src = data;
+          syncPhotoLabel();
           toast('اتحفظت الصورة', 'صورتك هتظهر لكل الناس من دلوقتي.');
         } else {
           toast('مش قادر أرفع الصورة', 'جرّب صورة أصغر أو جرّب تاني.');
