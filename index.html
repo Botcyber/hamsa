@@ -6759,8 +6759,28 @@ const A = {
     const pl = PLANS.find(x => x.id === id);
     if (!pl) return;
     const msg = 'عايز أشترك في ' + pl.label + ' (' + pl.price + ' جنيه في الشهر) — همسة';
+    // لينك https عادي (wa.me) بس — أي مخطط مخصص للمحادثة بيطلع صفحة خطأ في المتصفح والويب فيو
     const url = 'https://wa.me/' + SUB_WA + '?text=' + encodeURIComponent(msg);
-    window.open(url, '_blank');
+    const old = document.getElementById('planwa'); if (old) old.remove();
+    const box = document.createElement('div');
+    box.id = 'planwa'; box.className = 'achv-back';
+    box.innerHTML = '<div class="achv-card" style="text-align:right">' +
+      '<h3 style="margin:0 0 6px">' + esc(pl.label) + '</h3>' +
+      '<div class="sub" style="margin-bottom:8px">' + pl.price + ' جنيه في الشهر — كلّمنا على واتساب وهنفعّلهالك.</div>' +
+      '<div dir="ltr" style="font-size:21px;font-weight:800;letter-spacing:1.5px;text-align:center;margin:12px 0">0127 040 1031</div>' +
+      '<a class="btn" id="planwa-go" href="' + url + '" target="_blank" rel="noopener noreferrer" style="display:block;text-decoration:none;text-align:center">افتح واتساب</a>' +
+      '<div class="btn-row">' +
+        '<button class="btn ghost small" onclick="A.copyPlanWa(\'' + pl.id + '\')">انسخ الرسالة</button>' +
+        '<button class="btn ghost small" onclick="document.getElementById(\'planwa\').remove()">اقفل</button>' +
+      '</div>' +
+      '<div class="sub" style="margin-top:10px;font-size:12px">لو واتساب مش بيفتح من هنا، ابعت رسالة على الرقم اللي فوق.</div>' +
+      '</div>';
+    document.body.appendChild(box);
+  },
+  copyPlanWa(id){
+    const pl = PLANS.find(x => x.id === id);
+    const msg = pl ? ('عايز أشترك في ' + pl.label + ' (' + pl.price + ' جنيه في الشهر) — همسة') : ('عايز أشترك في همسة');
+    copyText(SUB_WA + '\n' + msg);
   },
   async myStatuses(){
     let mine = [];
@@ -8404,6 +8424,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='my0vjwcp';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='my1xf4mr';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
 </body>
 </html>
