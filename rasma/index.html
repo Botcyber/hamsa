@@ -1296,6 +1296,22 @@ html[data-theme="light"] .gal-tab{border-color:rgba(11,14,28,.12)}
 .pf-crown{--pf:linear-gradient(135deg,#FFE082,#FFB300,#FFF3C4)}
 .pf-fire{--pf:linear-gradient(135deg,#FF7A00,#FF2D00,#FFC300)}
 .pf-ornate{--pf:linear-gradient(135deg,#C9A227,#F3E5AB,#8B6F1E)}
+#rc-sheet .sheet-card,#fg-sheet .sheet-card{max-width:520px;gap:8px;padding:12px}
+#rc-sheet .sheet-body,#fg-sheet .sheet-body{max-height:none;gap:8px}
+#rc-sheet .sheet-foot,#fg-sheet .sheet-foot{justify-content:flex-end}
+#fg-sheet .sheet-body{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#fg-sheet .field{margin:0}
+#fg-sheet .field label{font-size:11.5px;margin-bottom:3px}
+#fg-sheet .field input{height:34px;font-size:13px}
+#fg-sheet .rc-note{font-size:11.5px;line-height:1.6;margin:0}
+#fg-sheet .err{grid-column:1/-1;min-height:14px;font-size:11.5px}
+.rc-warn{font-size:12px;line-height:1.75;color:#8A2B2B;background:rgba(255,77,109,.10);border:1px solid rgba(255,77,109,.35);border-radius:14px;padding:10px 12px;margin:0 0 12px}
+html[data-theme="light"] .rc-warn{color:#8A2B2B;background:rgba(255,77,109,.08)}
+.rc-code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:22px;font-weight:800;letter-spacing:2px;text-align:center;padding:10px 8px;border-radius:16px;background:rgba(20,180,140,.10);border:1px dashed rgba(20,180,140,.55);color:#0E7C62;margin-bottom:12px}
+html[data-theme="light"] .rc-code{color:#0B6B54}
+.rc-acts{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.rc-note{font-size:12.5px;line-height:1.8;color:var(--muted);margin:0 0 10px}
+#forgot-link{display:inline-block;margin-top:8px;font-size:13px;font-weight:700;color:#0E7C62;cursor:pointer;text-decoration:underline}
 #dl-sheet{position:fixed;inset:0;z-index:80;display:none;align-items:center;justify-content:center;background:rgba(6,9,20,.6);padding:16px}
 #dl-sheet.on{display:flex}
 .dl-card{width:min(420px,100%);background:var(--ink2);border:1px solid var(--line);border-radius:20px;padding:18px;
@@ -1410,6 +1426,7 @@ html[data-theme="light"] .fr-row button.neutral{background:rgba(11,14,28,.04);bo
         <div class="field"><label>كلمة السر</label><input id="f-pass" type="password" maxlength="40" placeholder="٤ حروف على الأقل" /></div>
         <div class="err" id="auth-err"></div>
         <button class="btn primary" id="auth-submit" type="submit">اعمل حساب وابدأ</button>
+        <a id="forgot-link" type="button">نسيت كلمة السر؟</a>
         <div class="tiny">الحساب محفوظ على جهازك. تقدر تدخل من أي تاب بنفس البيانات.</div>
       </form>
     </div>
@@ -1699,6 +1716,7 @@ html[data-theme="light"] .fr-row button.neutral{background:rgba(11,14,28,.04);bo
       </div>
       <div class="row" style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 4px">
         <button class="btn ghost" id="prof-frames" type="button">الإطارات</button>
+        <button class="btn ghost" id="prof-recovery" type="button">كود الاسترجاع</button>
         <button class="btn primary" id="prof-prime" type="button">اشتراك</button>
         <button class="btn ghost" id="prof-primes-admin" type="button" hidden>الاشتراكات</button>
         <button class="btn ghost" id="prof-ann" type="button" hidden>التحديثات</button>
@@ -2011,6 +2029,45 @@ html[data-theme="light"] .fr-row button.neutral{background:rgba(11,14,28,.04);bo
     <b id="dl-title">بنحضّر الصورة…</b>
     <div class="dl-bar"><i id="dl-fill"></i></div>
     <div class="dl-acts" id="dl-acts"></div>
+  </div>
+</div>
+
+<!-- rc sheet: كود الاسترجاع -->
+<div class="sheet" id="rc-sheet">
+  <div class="sheet-card">
+    <div class="sheet-head">
+      <b>كود استرجاع حسابك</b><span></span>
+      <button class="sheet-x" id="rc-close" type="button" aria-label="قفل"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12"/><path d="M18 6L6 18"/></svg></button>
+    </div>
+    <div class="sheet-body">
+      <div class="rc-warn"><b>الكود ده بيظهر مرة واحدة بس.</b> لو ضاع مفيش طريقة تانية ترجّع بيها كلمة السر — احفظه في مكان آمن (ورقة أو مدير باسورد) قبل ما تكمّل.</div>
+      <div class="rc-code" id="rc-code" dir="ltr">—</div>
+      <div class="rc-note" id="rc-note"></div>
+    </div>
+    <div class="sheet-foot">
+      <button class="btn ghost" id="rc-copy" type="button">نسخ الكود</button>
+      <button class="btn primary" id="rc-done" type="button">نزلته — كمّل</button>
+    </div>
+  </div>
+</div>
+
+<!-- fg sheet: نسيت كلمة السر -->
+<div class="sheet" id="fg-sheet">
+  <div class="sheet-card">
+    <div class="sheet-head">
+      <b>نسيت كلمة السر؟</b><span></span>
+      <button class="sheet-x" id="fg-close" type="button" aria-label="قفل"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12"/><path d="M18 6L6 18"/></svg></button>
+    </div>
+    <div class="sheet-body">
+      <div class="rc-note" style="grid-column:1/-1">اكتب اسم المستخدم وكود الاسترجاع اللي ظهرلك وقت التسجيل، واختار كلمة سر جديدة.</div>
+      <div class="field"><label>اسم المستخدم</label><input id="fg-user" dir="ltr" maxlength="20" placeholder="username" /></div>
+      <div class="field"><label>كود الاسترجاع</label><input id="fg-code" dir="ltr" maxlength="20" placeholder="XXXX-XXXX-XXXX" /></div>
+      <div class="field" style="grid-column:1/-1"><label>كلمة السر الجديدة</label><input id="fg-pass" type="password" maxlength="40" placeholder="٤ حروف على الأقل" /></div>
+      <div class="err" id="fg-err"></div>
+    </div>
+    <div class="sheet-foot">
+      <button class="btn primary" id="fg-go" type="button">غيّر كلمة السر</button>
+    </div>
   </div>
 </div>
 
@@ -2555,6 +2612,89 @@ function authError(code){
   if (code === 'offline') return 'مفيش اتصال بالسيرفر — جرّب تاني';
   return 'حصلت مشكلة، جرّب تاني';
 }
+/* ===== v72: كود استرجاع كلمة السر ===== */
+function rcErr(code){
+  if (code === 'bad_code') return 'الكود غلط — اتأكد من الحروف والأرقام';
+  if (code === 'too_many') return 'جرّبت كتير — استنى ١٠ دقايق وجرب تاني';
+  if (code === 'bad_pass') return 'كلمة السر ٤ حروف على الأقل';
+  if (code === 'banned') return 'الحساب ده موقوف';
+  if (code === 'no_session') return 'لازم تدخل الأول';
+  if (code === 'offline') return 'مفيش اتصال بالسيرفر — جرّب تاني';
+  return 'حصلت مشكلة، جرّب تاني';
+}
+function showRecoveryCode(code, mode){
+  var rc = document.getElementById('rc-code');
+  if (rc) rc.textContent = code || '—';
+  var note = document.getElementById('rc-note');
+  if (note) note.textContent = (mode === 'reset')
+    ? 'كلمة السر اتغيرت. ده كودك الجديد — الكود القديم بطَل خلاص.'
+    : (mode === 'renew' ? 'ده كودك الجديد — الكود القديم بطَل خلاص.' : '');
+  var done = document.getElementById('rc-done');
+  if (done) done.textContent = (mode === 'signup') ? 'نزلته — كمّل' : 'تمام';
+  var sh = document.getElementById('rc-sheet');
+  if (sh) sh.classList.add('on');
+}
+function copyRecovery(){
+  var el = document.getElementById('rc-code');
+  var txt = el ? el.textContent : '';
+  var ok = function(){ toast('اتنسخ', 'الكود بقى في الكليبورد — الصقه في مكان آمن.'); };
+  var bad = function(){
+    try { var r = document.createRange(); r.selectNodeContents(el); var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r); } catch(e){}
+    toast('انسخه بإيدك', 'الكود متحدد فوق — دوس مطوّل عليه واختار «نسخ»، أو اكتبه في ورقة.');
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(ok).catch(function(){ legacyCopy(txt) ? ok() : bad(); });
+  } else if (legacyCopy(txt)) ok(); else bad();
+}
+function legacyCopy(txt){
+  try {
+    var t = document.createElement('textarea');
+    t.value = txt; t.style.position = 'fixed'; t.style.opacity = '0';
+    document.body.appendChild(t); t.select();
+    var r = document.execCommand('copy'); document.body.removeChild(t); return r;
+  } catch(e){ return false; }
+}
+function openForgot(){
+  var e = document.getElementById('fg-err'); if (e) e.textContent = '';
+  var u = document.getElementById('fg-user'); if (u) u.value = (document.getElementById('f-user').value || '').trim();
+  var c = document.getElementById('fg-code'); if (c) c.value = '';
+  var p = document.getElementById('fg-pass'); if (p) p.value = '';
+  var sh = document.getElementById('fg-sheet'); if (sh) sh.classList.add('on');
+}
+async function doForgot(){
+  var err = document.getElementById('fg-err');
+  var u = (document.getElementById('fg-user').value || '').trim().toLowerCase();
+  var c = (document.getElementById('fg-code').value || '').trim();
+  var p = document.getElementById('fg-pass').value || '';
+  err.textContent = '';
+  if (!/^[a-z0-9_]{3,20}$/.test(u)){ err.textContent = 'اكتب اسم المستخدم صح'; return; }
+  if (c.replace(/[^A-Za-z0-9]/g,'').length !== 12){ err.textContent = 'الكود ١٢ حرف (زي XXXX-XXXX-XXXX)'; return; }
+  if (p.length < 4){ err.textContent = rcErr('bad_pass'); return; }
+  var btn = document.getElementById('fg-go'); btn.disabled = true;
+  var res = await rpc('recovery_reset', { p_username: u, p_code: c, p_newpass: p });
+  btn.disabled = false;
+  if (!res || res.error){ err.textContent = rcErr(res && res.error); return; }
+  document.getElementById('fg-sheet').classList.remove('on');
+  setAuthMode('login');
+  document.getElementById('f-user').value = u;
+  document.getElementById('f-pass').value = '';
+  showRecoveryCode(res.code, 'reset');
+}
+async function openMyRecovery(){
+  if (!me) return;
+  var st = await rpc('recovery_status', { p_token: me.token });
+  var has = !!(st && st.ok && st.has);
+  toast('كود الاسترجاع', has
+    ? 'عندك كود استرجاع محفوظ. لو عملت كود جديد، القديم هيبطَل خلاص ومش هينفع تاني.'
+    : 'لسه مفيش كود استرجاع لحسابك — لو نسيت كلمة السر مش هتقدر ترجع. اعمل كود دلوقتي واحفظه.',
+    [{ label: has ? 'اعمل كود جديد' : 'اعمل كود', primary: true, onClick: issueMyRecovery },
+     { label: 'بعدين' }]);
+}
+async function issueMyRecovery(){
+  var res = await rpc('recovery_issue', { p_token: me.token });
+  if (!res || res.error){ toast('مش قادر', rcErr(res && res.error)); return; }
+  showRecoveryCode(res.code, 'renew');
+}
 async function doAuth(e){
   if (e) e.preventDefault();
   var err = $('#auth-err');
@@ -2579,6 +2719,7 @@ async function doAuth(e){
   btn.disabled = false;
   if (!res || res.error){ err.textContent = authError(res && res.error); return; }
   enterApp({ username: res.user.username, name: res.user.name, avatar: res.user.avatar, token: res.token, is_admin: !!res.user.is_admin, is_assistant: !!res.user.is_assistant });
+  if (res.recovery_code) setTimeout(function(){ showRecoveryCode(res.recovery_code, 'signup'); }, 700);
 }
 function enterApp(user){
   me = user;
@@ -7313,6 +7454,13 @@ function wirePosts(){
   on('mine-close', function(){ closeMine(); });
   on('prep-close', function(){ closePostReports(); });
   on('uprof-close', function(){ closeUserSheet(); });
+  on('rc-close', function(){ document.getElementById('rc-sheet').classList.remove('on'); });
+  on('rc-done', function(){ document.getElementById('rc-sheet').classList.remove('on'); });
+  on('rc-copy', function(){ copyRecovery(); });
+  on('fg-close', function(){ document.getElementById('fg-sheet').classList.remove('on'); });
+  on('fg-go', function(){ doForgot(); });
+  on('forgot-link', function(e){ e.preventDefault(); openForgot(); });
+  on('prof-recovery', function(){ openMyRecovery(); });
   on('prof-frames', function(){ openFrames(); });
   on('prof-prime', function(){ openPrime(); });
   on('prof-primes-admin', function(){ openPrimeAdmin(); });
