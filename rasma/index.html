@@ -200,6 +200,10 @@ input,textarea{font-family:inherit}
 #scr-search .invite-box{display:none!important}
 .sf-bottom{display:flex;flex-direction:column;align-items:center;gap:clamp(13px,2.4vh,22px)}
 .sf-share{display:flex;flex-direction:column;align-items:center;gap:7px}
+.sf-code{display:flex;align-items:center;justify-content:center;gap:10px;margin:0 0 10px}
+.sf-code span{font-size:12.5px;color:var(--muted);font-weight:700}
+.sf-code b{font-size:26px;font-weight:900;letter-spacing:5px;color:var(--text);
+  background:rgba(16,181,166,.12);border:1px dashed rgba(16,181,166,.55);border-radius:12px;padding:4px 14px;direction:ltr}
 .sf-share-row{display:flex;align-items:center;gap:16px}
 .sf-hint{margin:0;font-size:clamp(10px,1.25vw,13px);font-weight:600;line-height:1.6;color:rgba(255,255,255,.62);text-align:center}
 .sf-link{background:none;border:0;padding:2px 6px;color:#fff;font-weight:800;font-size:clamp(13px,1.5vw,16px);
@@ -1448,6 +1452,7 @@ html[data-theme="light"] .fr-row button.neutral{background:rgba(11,14,28,.04);bo
   <div class="sf-bottom">
     <button class="btn ghost sf-cancel" id="btn-cancel" type="button">إلغاء</button>
     <div class="sf-share" id="sf-share" hidden>
+      <div class="sf-code" id="sf-code" hidden><span>كود الغرفة</span><b id="sf-code-txt">—</b></div>
       <div class="sf-share-row">
         <button class="sf-link" id="btn-copy-link" type="button">نسخ</button>
         <span class="sf-dot">·</span>
@@ -2801,10 +2806,18 @@ function joinPrivateRoom(code, quiet, asGuest, mode){
     if (scrS){ scrS.classList.remove('found'); scrS.classList.remove('invited'); }
     var sh = $('#sf-share');
     if (sh) sh.hidden = false;
+    showRoomCode(asGuest ? null : code);
   }
   $('#invite-link').value = inviteUrl(code);
   matchToken++;
   joinRoomChannel(topic, true);
+}
+function showRoomCode(code){
+  var box = $('#sf-code'), t = $('#sf-code-txt');
+  if (!box || !t) return;
+  if (!code){ box.hidden = true; return; }
+  box.hidden = false;
+  t.textContent = String(code).toUpperCase();
 }
 function copyInvite(){
   var v = $('#invite-link').value || '';
@@ -4119,6 +4132,7 @@ function openUser(username){
     } else {
       addBtn('إضافة صديق', 'primary', function(){ requestFriend({ username: p.username, name: p.name }); });
     }
+    if (p.relation !== 'accepted') addBtn('ابعت رسالة', 'ghost', function(){ openDm({ username: p.username, name: p.name, avatar: p.avatar }); });
     if (p.blocked) addBtn('إلغاء الحظر', 'ghost', function(){ blockUser(p.username, false); });
     else addBtn('احظر', 'ghost', function(){ blockUser(p.username, true); });
     addBtn('بلّغ', 'ghost', function(){ reportUser(p.username); });
@@ -4323,9 +4337,6 @@ function loadFriends(){
       });
       frState.outgoing.forEach(function(u){
         var row = frRow(u, [{ label: 'إلغاء', onClick: function(){ removeFriend(u); } }]);
-        var tag = document.createElement('span');
-        tag.className = 'who';
-        row.insertBefore(tag, row.querySelector('button'));
         pr.appendChild(row);
       });
     }
@@ -4349,6 +4360,7 @@ function searchUsers(){
       else if (u.incoming) actions.push({ label: 'قبول', kind: 'ok', onClick: function(){ answerFriend(u, true); } });
       else if (u.outgoing) actions.push({ label: 'طلب مرسل', onClick: function(){} });
       else actions.push({ label: 'إضافة صديق', kind: 'primary', onClick: function(){ requestFriend(u); } });
+      if (u.relation !== 'accepted' && u.username !== 'assistant') actions.push({ label: 'رسالة', onClick: function(){ openDm(u); } });
       box.appendChild(frRow(u, actions));
     });
   });
@@ -4362,10 +4374,28 @@ function requestFriend(u){
     } else toast('مش قادر أبعت الطلب', 'جرّب تاني.');
   });
 }
-function answerFriend(u, accept){
-  rpc('friend_answer', { p_token: me.token, p_username: u.username, p_accept: accept }).then(function(){
-    loadFriends(); searchUsers();
-  });
+function answerFriend(u, accept, rowEl){
+  if (!me) return;
+  var uname = (typeof u === 'string') ? u : (u && u.username);
+  if (!uname || typeof uname !== 'string' || uname === '[object Object]'){
+    toast('مش قادر', 'جرّب تحدّث الصفحة وجرّب تاني.'); return;
+  }
+  var want = !!accept;
+  rpc('friend_answer', { p_token: me.token, p_username: uname, p_accept: want }).then(function(r){
+    if (!r || r.error){
+      toast('مش قادر', (r && r.error === 'no_user') ? 'الحساب ده مش موجود.' : 'جرّب تاني بعد شوية.');
+      loadFriends(); return;
+    }
+    if (!r.updated){
+      toast('الطلب ماتغيّرش', 'يمكن اتنفذ قبل كده أو اترفض. بنحدّث القايمة دلوقتي.');
+      loadFriends(); return;
+    }
+    if (rowEl) rowEl.innerHTML = '<span class="dm-done">' + (want ? 'اتقبلت' : 'اترفضت') + '</span>';
+    if (want) toast('بقيتوا أصدقاء', 'هتلاقيه في «أصدقائي» ← «الشات» وتقدروا ترسموا سوا.');
+    else toast('اترفض الطلب', 'مفيش حاجة تانية محتاجة تعملها.');
+    loadFriends();
+    try { searchUsers(); } catch(e){}
+  }).catch(function(){ toast('مش قادر', 'جرّب تاني بعد شوية.'); });
 }
 function removeFriend(u){
   toast('تحذف ' + (u.name || u.username) + '؟', 'هيخرج من قايمة أصدقائك.', [
@@ -4425,6 +4455,7 @@ function showWaiting(u, code){
   if (tnm) tnm.innerHTML = nameHTML(nm, u && u.verified, u && u.username);
   var sh = $('#sf-share');
   if (sh) sh.hidden = false;
+  showRoomCode(code);
   if (session && session.introIv){ clearInterval(session.introIv); session.introIv = null; }
   show('scr-search');
   var il = $('#invite-link');
@@ -5062,14 +5093,6 @@ function dmAppend(m){
   list.appendChild(d);
   list.scrollTop = list.scrollHeight;
 }
-function answerFriend(username, accept, rowEl){
-  if (!username || !me) return;
-  rpc('friend_answer', { p_token: me.token, p_username: username, p_accept: !!accept }).then(function(r){
-    if (rowEl) rowEl.innerHTML = '<span class="dm-done">' + (accept ? 'اتقبلت' : 'اترفضت') + '</span>';
-    if (accept) toast('بقيتوا أصدقاء', 'هتلاقيه في «أصدقائي» → «الشات» وتقدروا ترسموا سوا.');
-    else toast('اترفض الطلب', 'مفيش حاجة تانية محتاجة تعملها.');
-  }).catch(function(){ toast('مش قادر', 'جرّب تاني.'); });
-}
 function sendDm(e){
   if (e) e.preventDefault();
   if (!dmPeer || !me) return;
@@ -5089,7 +5112,8 @@ function sendDm(e){
       rt.broadcast('rasma:dm:' + [me.username, dmPeer.username].sort().join(':'), 'msg', { body: body, at: res.at });
       rt.broadcast('rasma:dm:in:' + dmPeer.username, 'msg', { from: me.username, from_name: me.name, body: body, at: res.at });
     } else {
-      toast('مش اتبعت', (res && res.error === 'not_friends') ? 'لازم تكونوا أصدقاء الأول.'
+      toast('مش اتبعت', (res && res.error === 'limit') ? 'وصلت حد ٣ رسايل في اليوم لحد ما يرد عليك.'
+        : (res && res.error === 'not_friends') ? 'لازم تكونوا أصدقاء الأول.'
         : (res && res.error === 'you_blocked') ? 'انت حاظره — شيل الحظر عشان تقدر تبعتله.'
         : (res && res.error === 'blocked') ? 'مش قادر تبعتله — الحظر بينكم.'
         : 'جرّب تاني بعد شوية.');
