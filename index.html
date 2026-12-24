@@ -2901,7 +2901,7 @@ class SupabaseAPI {
   async signUp({ username, displayName, password, email }){
     username = String(username || '').toLowerCase().trim();
     if (!/^[a-z0-9_]{3,20}$/.test(username)) throw new Error('الاسم لازم يكون حروف إنجليزي وأرقام، من ٣ لـ ٢٠ حرف');
-    if (!password || password.length < 6) throw new Error('كلمة السر لازم ٦ حروف على الأقل');
+    if (!password || password.length < 8) throw new Error('كلمة السر لازم ٨ حروف على الأقل');
     const taken = await this._req('/rest/v1/profiles?username=eq.' + encodeURIComponent(username) + '&select=id', { auth: false });
     if (taken && taken.length) throw new Error('الاسم ده محجوز، جرّب غيره');
     const real = String(email || '').trim().toLowerCase();
@@ -2950,11 +2950,11 @@ class SupabaseAPI {
     await this._req('/rest/v1/rpc/set_recovery', { method: 'POST', body: { p_code: code } });
   }
   async changePassword(oldPw, newPw){
-    if (!newPw || newPw.length < 6) throw new Error('كلمة السر الجديدة لازم ٦ حروف على الأقل');
+    if (!newPw || newPw.length < 8) throw new Error('كلمة السر الجديدة لازم ٨ حروف على الأقل');
     await this._req('/rest/v1/rpc/change_password', { method: 'POST', body: { p_old: oldPw || '', p_new: newPw } });
   }
   async resetPassword({ username, code, password }){
-    if (!password || password.length < 6) throw new Error('كلمة السر لازم ٦ حروف على الأقل');
+    if (!password || password.length < 8) throw new Error('كلمة السر لازم ٨ حروف على الأقل');
     await this._req('/rest/v1/rpc/reset_password', { method: 'POST', auth: false,
       body: { p_username: username, p_code: code, p_new: password } });
   }
@@ -3372,7 +3372,7 @@ function translate(msg){
   const m = String(msg);
   if (/already registered|already exists/i.test(m)) return 'الاسم ده محجوز، جرّب غيره';
   if (/invalid login credentials/i.test(m)) return 'الاسم أو كلمة السر غلط';
-  if (/password should be/i.test(m)) return 'كلمة السر قصيرة، لازم ٦ حروف على الأقل';
+  if (/password should be/i.test(m)) return 'كلمة السر قصيرة، لازم ٨ حروف على الأقل';
   if (/rate limit|too many/i.test(m)) return 'محاولات كتير، استنى دقيقة وجرب تاني';
   if (/token has expired|invalid.*token|otp.*expired/i.test(m)) return 'الكود غلط أو انتهت صلاحيته — اطلب كود جديد';
   if (/user not found|no user/i.test(m)) return 'مفيش حساب بالإيميل ده';
@@ -4506,7 +4506,7 @@ function viewRecover(){
     '<form class="card" onsubmit="return A.recover(event)">' +
       '<div class="field"><label>اسم المستخدم</label><input class="input" name="username" autocapitalize="none" autocorrect="off" value="' + esc(S.lastUser || '') + '"><div class="sub" style="font-size:12.5px;margin-top:4px;color:var(--ink-2);line-height:1.5">اسم المستخدم اللي سجلت بيه: حروف إنجليزي وأرقام بس (٣–٢٠ حرف)</div></div>' +
       '<div class="field"><label>كود الاستعادة</label><input class="input" name="code" dir="ltr" placeholder="HMSA-XXXX-XXXX"></div>' +
-      '<div class="field"><label>كلمة السر الجديدة</label><input class="input" type="password" name="password" placeholder="6 حروف على الأقل"></div>' +
+      '<div class="field"><label>كلمة السر الجديدة</label><input class="input" type="password" name="password" placeholder="8 حروف على الأقل"></div>' +
       '<button class="btn" type="submit">غيّر كلمة السر</button></form>' +
     '<div class="card flat" style="margin-top:12px"><div class="row" onclick="A.recoverHelp()" style="cursor:pointer"><div class="grow">' +
       '<div class="title">مش معايا كود الاستعادة</div><div class="sub">ابعت طلب للدعم وهنساعدك ترجّع حسابك</div></div><div style="color:var(--ink-3)">‹</div></div></div>' +
@@ -4527,7 +4527,7 @@ function viewReset(){
       (S.authErr ? '<div class="err">' + esc(S.authErr) + '</div>' : '') +
       '<form class="card" onsubmit="return A.resetFinish(event)">' +
         '<div class="field"><label>الكود</label><input class="input" name="code" inputmode="numeric" autocomplete="one-time-code" dir="ltr" maxlength="8" placeholder="123456"></div>' +
-        '<div class="field"><label>كلمة السر الجديدة</label><input class="input" type="password" name="password" placeholder="6 حروف على الأقل"></div>' +
+        '<div class="field"><label>كلمة السر الجديدة</label><input class="input" type="password" name="password" placeholder="8 حروف على الأقل"></div>' +
         '<button class="btn" type="submit">غيّر كلمة السر</button>' +
       '</form>' +
       '<button class="btn ghost" style="margin-top:10px" onclick="A.resetAgain()">ماجاتش؟ ابعت الكود تاني</button>' +
@@ -4562,7 +4562,7 @@ function viewAuth(mode){
         (join ? '<div class="sub" id="unStat" style="font-size:12.5px;margin-top:4px;color:var(--ink-2);line-height:1.5">اسم المستخدم: حروف إنجليزي وأرقام بس (٣–٢٠ حرف)</div><div id="unSug" class="chip-list" style="margin-top:6px"></div>' : '') + '</div>' +
       (join ? '<div class="field"><label>اسمك اللي هيظهر</label><input class="input" name="display" maxlength="40"></div>' : '') +
       (join ? '<div class="field"><label>إيميلك</label><input class="input" type="email" name="email" placeholder="you@mail.com" dir="ltr" autocapitalize="none" autocorrect="off"><div class="sub" style="font-size:12px;color:var(--ink-3);margin-top:4px">مش بيظهر لأي حد. عليه هتسترجع كلمة السر لو نسيتها، فاكتبه صح.</div></div>' : '') +
-      '<div class="field"><label>كلمة السر</label><input class="input" type="password" name="password" placeholder="6 حروف على الأقل"></div>' +
+      '<div class="field"><label>كلمة السر</label><input class="input" type="password" name="password"' + (join ? ' placeholder="8 حروف على الأقل"' : '') + '></div>' +
       '<button class="btn" type="submit">' + (join ? 'يلا نبدأ' : 'دخول') + '</button>' +
     '</form>' +
     '<p class="center muted" style="margin-top:16px">' + (join ? 'عندك حساب؟ <a href="#/login" style="color:var(--brand);font-weight:700">ادخل من هنا</a>' : 'لسه ماعندكش حساب؟ <a href="#/join" style="color:var(--brand);font-weight:700">اعمل واحد</a>') + '</p>' +
@@ -5990,7 +5990,7 @@ function viewPassword(){
     '<p class="muted" style="margin:0 0 10px;font-size:12px;line-height:1.7">اكتب كلمة السر القديمة، وبعدها الجديدة مرتين.</p>' +
     '<form class="card" onsubmit="return A.changePassword(event)">' +
       '<div class="field"><label>كلمة السر القديمة</label><input class="input" type="password" name="old" autocomplete="current-password"></div>' +
-      '<div class="field"><label>كلمة السر الجديدة</label><input class="input" type="password" name="new1" autocomplete="new-password" placeholder="6 حروف على الأقل"></div>' +
+      '<div class="field"><label>كلمة السر الجديدة</label><input class="input" type="password" name="new1" autocomplete="new-password" placeholder="8 حروف على الأقل"></div>' +
       '<div class="field"><label>كررها تاني</label><input class="input" type="password" name="new2" autocomplete="new-password"></div>' +
       '<button class="btn" type="submit" style="width:100%">غيّر كلمة السر</button></form>' +
     '<div class="card flat" style="margin-top:10px"><div class="row" onclick="A.pwForgot()" style="cursor:pointer"><div class="grow">' +
@@ -6323,7 +6323,7 @@ const A = {
     ev.preventDefault();
     const f = ev.target;
     const oldPw = f.old.value, n1 = f.new1.value, n2 = f.new2.value;
-    if (!n1 || n1.length < 6) { toast('كلمة السر الجديدة لازم ٦ حروف على الأقل'); return false; }
+    if (!n1 || n1.length < 8) { toast('كلمة السر الجديدة لازم ٨ حروف على الأقل'); return false; }
     if (n1 !== n2) { toast('كلمتين السر مش زي بعض'); return false; }
     const btn = f.querySelector('button[type=submit]'); btn.disabled = true; btn.textContent = 'لحظة…';
     try {
@@ -6605,7 +6605,7 @@ const A = {
     const code = String(f.code.value || '').replace(/\s+/g, '');
     const pass = String(f.password.value || '');
     if (code.length < 4) { S.authErr = 'اكتب الكود اللي وصلك'; render(); return false; }
-    if (pass.length < 6) { S.authErr = 'كلمة السر 6 حروف على الأقل'; render(); return false; }
+    if (pass.length < 8) { S.authErr = 'كلمة السر 8 حروف على الأقل'; render(); return false; }
     S.authErr = '';
     try {
       const d = await api.verifyRecovery(S.reset.email, code);
@@ -8424,6 +8424,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='my1xf4mr';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='my1y5ebh';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
 </body>
 </html>
