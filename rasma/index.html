@@ -1918,6 +1918,28 @@ function linkExpiredToast(){
     { label: 'تمام', primary: true }
   ]);
 }
+function probeRoomEmpty(code, cb){
+  var topic = 'realtime:rasma:p:' + code;
+  var pid = 'probe-' + rnd(8);
+  var answered = false;
+  var h = function(evt, p){
+    if (evt === 'yes' && p && p.to === pid) answered = true;
+  };
+  try {
+    rt.join(topic, h);
+    setTimeout(function(){ try { rt.broadcast(topic, 'who', { id: pid }); } catch(e){} }, 250);
+  } catch(e){ cb(true); return; }
+  setTimeout(function(){
+    try { rt.leave(topic); } catch(e){}
+    cb(!answered);
+  }, 2000);
+}
+function linkEndedToast(){
+  show('scr-lobby');
+  toast('الغرفة انتهت', 'اللينك ده خلص — اللعبة اللي كانت فيه خلصت أو الكل خرج منها. اطلب من صاحبك لينك جديد.', [
+    { label: 'تمام', primary: true }
+  ]);
+}
 function linkFullToast(){
   show('scr-lobby');
   toast('الغرفة ممتلئة حاليًا', 'فيه حد بيلعب دلوقتي، والكود استخدم مرة واحدة.', [
@@ -1935,8 +1957,15 @@ function claimRoomAndJoin(code){
       clearPendingRoomCode();
       try { history.replaceState(null, '', location.pathname); } catch(e){}
       var err = (r && r.error) || 'expired';
-      if (err === 'used') linkFullToast();
+      if (err === 'full'){
+        probeRoomEmpty(code, function(empty){
+          if (!empty){ linkFullToast(); return; }
+          rpc('room_close', { p_code: code }).catch(function(){});
+          linkEndedToast();
+        });
+      }
       else if (err === 'self') joinPrivateRoom(code, false, true);
+      else if (err === 'ended') linkEndedToast();
       else linkExpiredToast();
     }
   }).catch(function(){ joinPrivateRoom(code, false, true); });
@@ -1961,7 +1990,7 @@ function joinPrivateRoom(code, quiet, asGuest){
   var topic = 'realtime:rasma:p:' + code;
   session = {
     uid: rnd(10), at: Date.now(), topic: null, partner: null,
-    prompt: '', started: 0, saved: false, searching: true, host: null, private: true
+    prompt: '', started: 0, saved: false, searching: true, host: null, private: true, roomCode: code
   };
   strokes = []; redoStack = []; myUndone = [];
   setPrompt(session.prompt);
@@ -2053,6 +2082,10 @@ function backToLobby(){
 }
 function onRoomChannel(evt, p){
   if (!session || !p) return;
+  if (evt === 'who'){
+    if (p && p.id) rt.broadcast(session && session.topic ? session.topic : '', 'yes', { to: p.id });
+    return;
+  }
   if (evt === 'hello'){
     if (p.id === session.uid) return;
     if (session.partner){
@@ -2177,6 +2210,10 @@ function startPing(){
   session.ping = setInterval(function(){
     if (!session || !session.partner) return;
     rt.broadcast(session.topic, 'ping', { to: session.partner.id, at: Date.now() });
+    if (session.roomCode && Date.now() - (session.lastTouch || 0) > 9000){
+      session.lastTouch = Date.now();
+      rpc('room_touch', { p_code: session.roomCode }).catch(function(){});
+    }
     var gap = Date.now() - lastPartnerAt;
     if (partnerHidden){ $('#conn-badge').classList.remove('on'); setNetBars(); return; }
     if (gap > 12000) $('#conn-badge').classList.add('on');
@@ -2832,6 +2869,7 @@ function partnerLeft(reason){
 }
 function leaveRoom(silent){
   if (!session) return;
+  if (session.roomCode) rpc('room_close', { p_code: session.roomCode }).catch(function(){});
   stopSeek(); stopPoll();
   if (me && me.token) rpc('queue_leave', { p_token: me.token }).catch(function(){});
   if (session.partner && !silent) rt.broadcast(session.topic, 'bye', { to: session.partner.id });
