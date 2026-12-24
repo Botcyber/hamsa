@@ -4082,6 +4082,23 @@ function downloadImage(){
     a.remove();
   } catch(err){ toast('مش قادر أحمل', 'جرّب من المتصفح تاني.'); }
 }
+function drawDigest(){
+  if (!strokes || !strokes.length) return null;
+  var out = [];
+  for (var i = 0; i < strokes.length; i++){
+    var st = strokes[i], p = st.pts || [];
+    if (!p.length) continue;
+    var x0 = 1, y0 = 1, x1 = 0, y1 = 0;
+    for (var j = 0; j < p.length; j++){
+      if (p[j][0] < x0) x0 = p[j][0];
+      if (p[j][0] > x1) x1 = p[j][0];
+      if (p[j][1] < y0) y0 = p[j][1];
+      if (p[j][1] > y1) y1 = p[j][1];
+    }
+    out.push([(st.tool === 'eraser') ? '' : String(st.color || '').toUpperCase(), x0, y0, x1, y1]);
+  }
+  return { w: Math.round(cw || 0), h: Math.round(ch || 0), s: out };
+}
 function saveCurrent(force){
   if (!session || !me) return Promise.resolve(false);
   if (!strokes.length && !boardBase) return Promise.resolve(false);
@@ -4100,7 +4117,8 @@ function saveCurrent(force){
     strokeCount: strokes.length,
     metrics: met
   };
-  return rpc('save_drawing', {
+  var dgst = (session.mode === 'color') ? null : drawDigest();
+  return rpc('save_drawing_v2', {
     p_token: me.token,
     p_partner: rec.partnerName,
     p_prompt: rec.prompt || '',
@@ -4113,7 +4131,8 @@ function saveCurrent(force){
     p_coverage: met.coverage,
     p_quality: met.quality,
     p_mode: (session.mode === 'color' ? (session.colorResult || 'color') : 'draw'),
-    p_training: !!session.training
+    p_training: !!session.training,
+    p_digest: dgst
   }).then(function(res){
     session.saving = false;
     if (res && res.ok){ session.saved = true; refreshGalleryCount(); celebrate(); return true; }
