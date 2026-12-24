@@ -131,6 +131,7 @@ input,textarea{font-family:inherit}
   grid-template-columns:repeat(3,1fr);gap:8px}
 .sheet.on{display:grid;animation:pop .18s ease both}
 /* searching */
+.file-hidden{position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0;border:0;padding:0;margin:0;pointer-events:none}
 .prompt-row{display:flex;align-items:center;gap:10px;padding:10px 14px;margin:0 0 8px;border-radius:14px;
   background:linear-gradient(135deg,rgba(16,181,166,.12),rgba(245,165,36,.12));border:1px solid rgba(16,181,166,.25)}
 .prompt-row span{font-size:12px;font-weight:800;color:var(--muted)}
@@ -141,18 +142,27 @@ input,textarea{font-family:inherit}
   background:linear-gradient(135deg,#0A6E6A,#F5A524);color:#fff}
 #scr-search{position:fixed;inset:0;display:none;padding:0;overflow:hidden;text-align:center;
   background:linear-gradient(135deg,#0A6E6A 0%,#10B5A6 52%,#F5A524 100%)}
-.sf-me{position:absolute;left:clamp(18px,6vw,90px);top:50%;transform:translateY(-50%);
+.sf-me{position:absolute;left:clamp(40px,13vw,180px);top:50%;transform:translateY(-50%);
   display:flex;flex-direction:column;align-items:center;gap:12px;z-index:2}
 .sf-me .sf-av{width:clamp(96px,12vw,150px);height:clamp(96px,12vw,150px);border-radius:50%;overflow:hidden;
   border:4px solid rgba(255,255,255,.55);box-shadow:0 14px 34px rgba(0,0,0,.28);background:rgba(255,255,255,.2)}
 .sf-me .sf-av img{width:100%;height:100%;object-fit:cover;display:block}
 .sf-me b{font-size:clamp(20px,2.6vw,30px);font-weight:900;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.25)}
-.sf-center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;align-items:center;
-  gap:clamp(8px,1.2vw,16px);z-index:2}
-.sf-spin{width:clamp(40px,5vw,58px);height:clamp(40px,5vw,58px);border-radius:50%;
-  border:4px solid rgba(255,255,255,.32);border-top-color:#fff;animation:spin 1s linear infinite}
+.sf-dots-center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2}
+.sf-dots-center .dots3{gap:9px;margin:0}
+.sf-dots-center .dots3 i{width:11px;height:11px;background:#fff}
+.sf-dots-center .dots3 i:nth-child(2){background:rgba(255,255,255,.72)}
+.sf-dots-center .dots3 i:nth-child(3){background:rgba(255,255,255,.45)}
+.sf-right{position:absolute;right:13%;top:50%;transform:translateY(-50%);z-index:2;
+  display:flex;flex-direction:column;align-items:flex-start;gap:10px;min-width:170px}
+.sf-searching{display:flex;flex-direction:column;align-items:flex-start;gap:10px}
 .sf-label{font-size:clamp(15px,1.7vw,19px);font-weight:800;color:#fff;white-space:nowrap}
-.sf-them{display:none;flex-direction:column;align-items:center;gap:8px}
+.sf-bar{width:clamp(130px,16vw,200px);height:6px;border-radius:99px;background:rgba(255,255,255,.24);
+  overflow:hidden;position:relative}
+.sf-bar i{position:absolute;top:0;bottom:0;width:42%;border-radius:99px;background:#fff;
+  animation:barSlide 1.15s cubic-bezier(.4,0,.2,1) infinite}
+@keyframes barSlide{0%{left:-45%}100%{left:100%}}
+.sf-them{display:none;flex-direction:column;align-items:flex-start;gap:8px}
 .sf-them .sf-av{width:clamp(64px,8vw,96px);height:clamp(64px,8vw,96px);border-radius:50%;overflow:hidden;
   border:4px solid rgba(255,255,255,.6);box-shadow:0 12px 28px rgba(0,0,0,.28)}
 .sf-them .sf-av img{width:100%;height:100%;object-fit:cover;display:block}
@@ -162,7 +172,7 @@ input,textarea{font-family:inherit}
 #scr-search .btn.sf-cancel:hover{background:rgba(0,0,0,.32)}
 .sf-count{display:none;font-size:clamp(34px,5vw,52px);font-weight:900;color:#fff;line-height:1;
   text-shadow:0 6px 22px rgba(0,0,0,.35)}
-#scr-search.found .sf-spin,#scr-search.found #sf-dots,#scr-search.found .sf-label{display:none}
+#scr-search.found .sf-searching{display:none}
 #scr-search.found .sf-them{display:flex;animation:themIn .55s cubic-bezier(.16,.9,.24,1) both}
 #scr-search.found .sf-cancel{display:none}
 #scr-search.found .sf-count{display:block}
@@ -858,14 +868,16 @@ html[data-theme="light"] .mi-wrap .mi-card b{color:#0E3B38}
     <div class="sf-av"><img id="search-av" alt="" /></div>
     <b id="search-name">—</b>
   </div>
-  <div class="sf-center">
-    <div class="sf-spin" id="sf-spin"></div>
+  <div class="sf-dots-center" id="sf-dots"><div class="dots3"><i></i><i></i><i></i></div></div>
+  <div class="sf-right">
+    <div class="sf-searching" id="sf-searching">
+      <span class="sf-label" id="sf-label">بندور لك على حد</span>
+      <div class="sf-bar"><i></i></div>
+    </div>
     <div class="sf-them" id="sf-them">
       <div class="sf-av them"><img id="sf-them-av" alt="" /></div>
       <b id="sf-them-name">—</b>
     </div>
-    <div class="dots3" id="sf-dots"><i></i><i></i><i></i></div>
-    <span class="sf-label" id="sf-label">بندور على حد</span>
   </div>
   <div class="sf-bottom">
     <button class="btn ghost sf-cancel" id="btn-cancel" type="button">إلغاء</button>
@@ -1068,8 +1080,8 @@ html[data-theme="light"] .mi-wrap .mi-card b{color:#0E3B38}
         <button class="btn ghost" id="prof-photo" type="button">غيّر الصورة</button>
         <button class="btn ghost" id="prof-edit" type="button">تعديل</button>
       </div>
+      <input type="file" id="prof-avatar-file" accept="image/*" class="file-hidden" />
       <div id="prof-form" style="display:none">
-        <input type="file" id="prof-avatar-file" accept="image/*" style="display:none" />
         <div class="field"><label>الاسم</label><input id="prof-name" maxlength="24" /></div>
         <div class="field"><label>نبذة قصيرة</label><input id="prof-bio" maxlength="80" placeholder="مثال: بحب أرسم كرتون" /></div>
         <div class="field"><label>اسم المستخدم</label><input id="prof-user" dir="ltr" disabled /></div>
@@ -1571,7 +1583,7 @@ function readAvatarFile(file){
     fr.onload = function(){
       var img = new Image();
       img.onload = function(){
-        var s = 160, c = document.createElement('canvas');
+        var s = 320, c = document.createElement('canvas');
         c.width = s; c.height = s;
         var ctx = c.getContext('2d');
         var m = Math.min(img.width, img.height);
@@ -3068,11 +3080,18 @@ function initUI(){
   });
   /* profile */
   on('#prof-edit', 'click', function(){ $('#prof-form').style.display = ''; });
-  on('#prof-photo', 'click', function(){ $('#prof-avatar-file').click(); });
+  on('#prof-photo', 'click', function(){
+    var inp = $('#prof-avatar-file');
+    if (!inp) return;
+    try { inp.value = ''; } catch(e){}
+    inp.click();
+  });
   on('#prof-avatar-file', 'change', function(e){
     var f = e.target.files && e.target.files[0];
     if (!f || !me) return;
     readAvatarFile(f).then(function(data){
+      if (!data){ toast('مش قادر أقرا الصورة', 'جرّب صورة تانية.'); return; }
+      $('#prof-avatar').innerHTML = '<img src="' + data + '" alt="" />';
       rpc('update_profile', { p_token: me.token, p_name: me.name, p_avatar: data, p_bio: me.bio || '' }).then(function(res){
         if (res && res.ok){
           me.avatar = data;
