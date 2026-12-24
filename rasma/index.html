@@ -1162,6 +1162,7 @@ html[data-theme="light"] .mi-wrap .mi-card b{color:#0E3B38}
       <button class="color-more" id="btn-palette" type="button" title="كل الألوان" aria-label="كل الألوان"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18h1.5a2 2 0 0 0 0-4H13a2 2 0 0 1 0-4h4a4 4 0 0 0 4-4 9 9 0 0 0-9-6z"/><circle cx="8" cy="9" r="1.1"/><circle cx="12" cy="7" r="1.1"/><circle cx="16" cy="9" r="1.1"/></svg></button>
     </div>
   </div>
+  <div id="color-bar"></div>
   <div class="palette-drawer" id="palette-drawer">
     <div class="sw-grid" id="sw-grid"></div>
     <div class="picker">
@@ -4560,7 +4561,10 @@ function buildColorBar(){
     '<button type="button" class="cbtn" data-tool="fill">ملء</button>' +
     '<button type="button" class="cbtn" data-tool="grad">تدرّج</button>' +
     '<button type="button" class="cbtn" data-tool="eraser">مسح</button>' +
-    '<div id="color-swatches">' + sw.map(function(c,i){ return '<button type="button" data-c="' + c + '" style="background:' + c + '"' + (i===0?' class="on"':'') + '></button>'; }).join('') + '</div>';
+    '<div id="color-swatches">' + sw.map(function(c,i){ return '<button type="button" data-c="' + c + '" style="background:' + c + '"' + (i===0?' class="on"':'') + '></button>'; }).join('') + '</div>' +
+    '<button type="button" class="cbtn cb-done" id="cb-done" style="display:none;margin-inline-start:auto;background:#10B5A6;color:#fff;border-color:transparent">خلصت</button>';
+  var __dn = document.getElementById('cb-done');
+  if (__dn) __dn.onclick = function(){ if (typeof colorFinishTap === 'function') colorFinishTap(); };
   Array.prototype.forEach.call(bar.querySelectorAll('[data-tool]'), function(b){
     b.onclick = function(){
       colorTool = b.dataset.tool;
@@ -4724,20 +4728,18 @@ var _colorEnterRoom = colorEnterRoom;
 colorEnterRoom = function(){
   _colorEnterRoom();
   cDoneMe = false; cDoneThem = false;
+  if (typeof resizeCanvas === 'function') resizeCanvas();
+  if (typeof colorRenderAll === 'function') colorRenderAll();
+  var __hb = document.getElementById('cb-done');
+  if (__hb) __hb.style.display = cIsChallenge() ? '' : 'none';
   if (!cIsChallenge()) return;
   var key = (session && (session.topic || session.room || session.code)) || 'x';
   var sh = challengeShape(key, cDiff);
   session.shapeMe = sh; session.shapeThem = sh;
   colorReadyMe = true; colorReadyThem = true;
   var pk = document.getElementById('shape-picker'); if (pk) pk.classList.remove('on');
-  var bar = document.getElementById('color-bar');
-  if (bar && !document.getElementById('cb-done')){
-    var b = document.createElement('button');
-    b.id = 'cb-done'; b.className = 'cb-tool cb-done'; b.type = 'button';
-    b.textContent = 'خلصت';
-    b.addEventListener('click', function(e){ e.preventDefault(); colorFinishTap(); });
-    bar.insertBefore(b, bar.firstChild);
-  }
+  var __fb = document.getElementById('cb-done');
+  if (__fb && !__fb.__wired){ __fb.__wired = true; __fb.addEventListener('click', function(e){ e.preventDefault(); colorFinishTap(); }); }
   colorCheckBoth();
   colorRenderAll();
 };
@@ -4754,24 +4756,18 @@ function colorDone(){
   if (session && session.partner){
     try { rt.broadcast(session.topic, 'cdone', { to: session.partner.id }); } catch(e){}
   }
+  var room = document.getElementById('scr-room'); if (room) room.classList.add('color-waiting');
   var w = document.getElementById('color-wait');
-  if (w){
-    var t = document.getElementById('cw-title'); if (t) t.textContent = 'خلصت!';
-    var s = document.getElementById('cw-sub'); if (s) s.textContent = 'مستنيين اللي معاك يخلّص…';
-    w.classList.add('on');
-  }
+  if (w) w.textContent = 'خلصت! مستنيين اللي معاك يخلّص…';
   maybeColorFinish();
 }
 function maybeColorFinish(){
   if (!cDoneMe || !cDoneThem) return;
+  var room = document.getElementById('scr-room'); if (room) room.classList.add('color-waiting');
   var w = document.getElementById('color-wait');
-  if (w){
-    var t = document.getElementById('cw-title'); if (t) t.textContent = 'جاري تقييم الرسومات…';
-    var s = document.getElementById('cw-sub'); if (s) s.textContent = 'لحظات';
-    w.classList.add('on');
-  }
+  if (w) w.textContent = 'جاري تقييم الرسومات…';
   setTimeout(function(){
-    var ww = document.getElementById('color-wait'); if (ww) ww.classList.remove('on');
+    var rr = document.getElementById('scr-room'); if (rr) rr.classList.remove('color-waiting');
     showColorResult();
   }, 1600);
 }
