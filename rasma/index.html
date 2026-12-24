@@ -1147,6 +1147,32 @@ html[data-theme="light"] .mine-row{background:rgba(11,14,28,.03)}
   .lobby-actions .btn{min-height:34px;font-size:12.5px;padding:7px 12px}
   .lobby-sep{margin:6px 0 4px;font-size:11px}
 }
+/* v54: التوثيق + البلاغات + المثبّت */
+.vbadge{display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;vertical-align:-2px;
+  margin-inline-start:4px;flex:none}
+.vbadge svg{width:14px;height:14px;display:block}
+.post-pin{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:900;color:var(--brand);
+  background:rgba(16,181,166,.14);border:1px solid rgba(16,181,166,.4);border-radius:999px;padding:2px 8px;flex:none}
+.post-card.pinned{border-color:rgba(16,181,166,.45);box-shadow:0 10px 30px rgba(16,181,166,.18)}
+#dl-sheet{position:fixed;inset:0;z-index:80;display:none;align-items:center;justify-content:center;background:rgba(6,9,20,.6);padding:16px}
+#dl-sheet.on{display:flex}
+.dl-card{width:min(420px,100%);background:var(--ink2);border:1px solid var(--line);border-radius:20px;padding:18px;
+  display:flex;flex-direction:column;gap:14px;box-shadow:var(--shadow);text-align:center}
+html[data-theme="light"] .dl-card{background:#fff}
+.dl-card b{font-size:15px;font-weight:900}
+.dl-bar{height:10px;border-radius:999px;background:rgba(255,255,255,.12);overflow:hidden}
+html[data-theme="light"] .dl-bar{background:rgba(11,14,28,.1)}
+.dl-bar i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#10B5A6,#F5A524);transition:width .16s linear}
+.dl-acts{display:flex;justify-content:center;gap:8px}
+#uprof-sheet .sheet-card{max-height:94vh}
+#uprof-sheet .sheet-body{padding:0;gap:0;max-height:80vh}
+#uprof-sheet .profile-card{border:0;background:transparent;box-shadow:none;padding:0;width:100%}
+html[data-theme="light"] #uprof-sheet .profile-card{background:transparent}
+.cnt{font-size:11px;font-weight:800;color:var(--muted);text-align:start;padding:0 8px;letter-spacing:.3px}
+.cnt.max{color:var(--bad)}
+.rep-comment{font-size:12.5px;line-height:1.7;color:var(--text);background:rgba(255,255,255,.05);
+  border:1px solid var(--line);border-radius:12px;padding:8px 10px;white-space:pre-wrap;word-break:break-word}
+html[data-theme="light"] .rep-comment{background:rgba(11,14,28,.04)}
 </style>
 </head>
 <body>
@@ -1561,6 +1587,10 @@ html[data-theme="light"] .mine-row{background:rgba(11,14,28,.03)}
       <div class="who"><b>الإبلاغات</b><span>بلاغات المستخدمين — راجع الشات وابعت إنذار</span></div>
       <button id="set-reports" type="button">افتح</button>
     </div>
+    <div class="fr-row" id="set-postrep-row" hidden>
+      <div class="who"><b>بلاغات الكومنتات</b><span>راجع الكومنتات المبلّغ عنها — حظر أو إنذار</span></div>
+      <button id="set-postrep" type="button">افتح</button>
+    </div>
     <div class="fr-row" id="set-ban-row" hidden>
       <div class="who"><b>حظر حساب نهائي</b><span>اكتب اليوزرنيم — الحساب مش هيدخل تاني</span></div>
       <button id="set-ban" type="button">احظر</button>
@@ -1653,8 +1683,9 @@ html[data-theme="light"] .mine-row{background:rgba(11,14,28,.03)}
     <div class="sheet-body" id="ps-list"></div>
     <div class="ps-banned" id="ps-banned">صاحب البوست منعك من الكتابة على البوست ده.</div>
     <div class="ps-reply" id="ps-reply-hint">بترد على <b id="ps-reply-name">—</b></div>
+    <div class="cnt" id="ps-count">0 / 300</div>
     <div class="sheet-foot">
-      <input id="ps-input" type="text" maxlength="800" placeholder="اكتب كومنت…" autocomplete="off" />
+      <input id="ps-input" type="text" maxlength="300" placeholder="اكتب كومنت… (٣٠٠ حرف)" autocomplete="off" />
       <button class="btn primary" id="ps-send" type="button">بعت</button>
     </div>
   </div>
@@ -1674,6 +1705,40 @@ html[data-theme="light"] .mine-row{background:rgba(11,14,28,.03)}
     <div class="mine-foot"><span id="mine-selcount">مختارش حاجة</span>
       <button class="btn primary" id="mine-del" type="button" disabled>احذف المحدد</button>
     </div>
+  </div>
+</div>
+
+<div id="dl-sheet">
+  <div class="dl-card">
+    <b id="dl-title">بنحضّر الصورة…</b>
+    <div class="dl-bar"><i id="dl-fill"></i></div>
+    <div class="dl-acts" id="dl-acts"></div>
+  </div>
+</div>
+
+<!-- uprof sheet: حساب صاحب البوست/الكومنت -->
+<div class="sheet" id="uprof-sheet">
+  <div class="sheet-card">
+    <div class="sheet-head">
+      <b>حساب</b><span></span>
+      <button class="sheet-x" id="uprof-close" type="button" aria-label="قفل">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12"/><path d="M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="sheet-body" id="uprof-body"></div>
+  </div>
+</div>
+
+<!-- preports sheet: بلاغات الكومنتات -->
+<div class="sheet" id="prep-sheet">
+  <div class="sheet-card">
+    <div class="sheet-head">
+      <b>بلاغات الكومنتات</b><span id="prep-count"></span>
+      <button class="sheet-x" id="prep-close" type="button" aria-label="قفل">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12"/><path d="M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="sheet-body" id="prep-list"></div>
   </div>
 </div>
 
@@ -1700,8 +1765,9 @@ html[data-theme="light"] .mine-row{background:rgba(11,14,28,.03)}
       </button>
     </div>
     <div class="cp-prevwrap"><img id="cp-prev" alt="الرسمة المختارة" /></div>
+    <div class="cnt" id="cp-count">0 / 300</div>
     <div class="sheet-foot">
-      <input id="cp-caption" type="text" maxlength="300" placeholder="اكتب كلام عن الرسمة…" autocomplete="off" />
+      <input id="cp-caption" type="text" maxlength="300" placeholder="اكتب كلام عن الرسمة… (٣٠٠ حرف)" autocomplete="off" />
       <button class="btn primary" id="cp-send" type="button" disabled>نشر</button>
     </div>
   </div>
@@ -2149,13 +2215,16 @@ async function doAuth(e){
 function enterApp(user){
   me = user;
   try {
-    var ar = $('#set-reports-row'), br = $('#set-ban-row');
+    var ar = $('#set-reports-row'), br = $('#set-ban-row'), pr = $('#set-postrep-row');
     if (ar) ar.hidden = !(user.is_admin || user.is_assistant);
     if (br) br.hidden = !(user.is_admin || user.is_assistant);
+    if (pr) pr.hidden = !(user.is_admin || user.is_assistant);
   } catch(e){}
   sessionSet(user.token || null);
   setLastUser(user.username);
-  $('#me-name').textContent = user.name;
+  $('#me-name').innerHTML = nameHTML(user.name, user.verified, user.username);
+  loadVerified();
+  setTimeout(checkWarnings, 1200);
   $('#me-avatar').src = user.avatar || initialsAvatar(user.name);
   refreshGalleryCount();
   show('scr-lobby');
@@ -2496,7 +2565,7 @@ function enterRoom(){
   try { if (pendingRoomCode()) { history.replaceState(null, '', location.pathname); clearPendingRoomCode(); } } catch(e){}
   session.searching = false;
   session.started = Date.now();
-  $('#partner-name').textContent = session.partner.name;
+  $('#partner-name').innerHTML = nameHTML(session.partner.name, session.partner.verified, session.partner.username);
   $('#partner-avatar').src = session.partner.avatar || initialsAvatar(session.partner.name || session.partner.username || '?');
   setPrompt(session.prompt || randomPrompt());
   var hostId = String(session.topic || '').split(':').pop();
@@ -2508,7 +2577,7 @@ function enterRoom(){
   session.allowThem = false;
   session.theyAllow = false;
   paintPerm();
-  $('#room-me-name').textContent = me.name;
+  $('#room-me-name').innerHTML = nameHTML(me.name, me.verified, me.username);
   $('#room-me-avatar').src = me.avatar || initialsAvatar(me.name);
   $('#partner-name').style.cursor = 'pointer';
   $('#partner-avatar').style.cursor = 'pointer';
@@ -3218,6 +3287,134 @@ function replay(){
 function canvasDataURL(){
   return canvas.toDataURL('image/png');
 }
+/* ---------- v54: كارت البراند + تنزيل + مشاركة ---------- */
+function dataURLtoBlob(u){
+  var p = String(u).split(','), m = p[0].match(/:(.*?);/), b = atob(p[1]), n = b.length, arr = new Uint8Array(n);
+  while (n--) arr[n] = b.charCodeAt(n);
+  return new Blob([arr], { type: m ? m[1] : 'image/jpeg' });
+}
+function roundRect(g, x, y, w, h, r){
+  g.beginPath();
+  g.moveTo(x + r, y);
+  g.arcTo(x + w, y, x + w, y + h, r);
+  g.arcTo(x + w, y + h, x, y + h, r);
+  g.arcTo(x, y + h, x, y, r);
+  g.arcTo(x, y, x + w, y, r);
+  g.closePath();
+}
+function logoSvgURL(){
+  var el = document.querySelector('.logo .mark svg') || document.querySelector('.mark svg');
+  var inner = el ? el.innerHTML : '';
+  var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="220" height="220" viewBox="130 70 330 345">' + inner + '</svg>';
+  return 'data:image/svg+xml,' + encodeURIComponent(svg);
+}
+function cardCanvas(src, cb){
+  var im = new Image();
+  var lg = new Image();
+  var done = 0;
+  var go = function(){
+    if (++done < 2) return;
+    try {
+      var W = 1080, H = 1080;
+      var c = document.createElement('canvas'); c.width = W; c.height = H;
+      var g = c.getContext('2d');
+      var grad = g.createLinearGradient(0, 0, W, H);
+      grad.addColorStop(0, '#10B5A6'); grad.addColorStop(1, '#F5A524');
+      g.fillStyle = grad; g.fillRect(0, 0, W, H);
+      var bx = 90, by = 292, bw = W - 180, bh = H - 420;
+      g.save();
+      g.shadowColor = 'rgba(6,12,24,.28)'; g.shadowBlur = 40; g.shadowOffsetY = 14;
+      g.fillStyle = '#fff'; roundRect(g, bx, by, bw, bh, 44); g.fill();
+      g.restore();
+      if (im.width){
+        var k = Math.min((bw - 64) / im.width, (bh - 64) / im.height);
+        var dw = im.width * k, dh = im.height * k;
+        g.drawImage(im, bx + (bw - dw) / 2, by + (bh - dh) / 2, dw, dh);
+      }
+      if (lg.width){
+        var s2 = 130;
+        g.save();
+        g.fillStyle = 'rgba(255,255,255,.22)';
+        roundRect(g, W - 90 - s2, 64, s2, s2, 34); g.fill();
+        g.drawImage(lg, W - 90 - s2 + 14, 64 + 14, s2 - 28, s2 - 28);
+        g.restore();
+      }
+      g.fillStyle = '#fff';
+      g.textAlign = 'right';
+      g.font = '900 62px system-ui, -apple-system, "Segoe UI", sans-serif';
+      g.fillText('Rasma', W - 90, 248);
+      cb(c);
+    } catch(e){ cb(null); }
+  };
+  im.onload = go; im.onerror = go; lg.onload = go; lg.onerror = go;
+  im.src = src; lg.src = logoSvgURL();
+}
+function cardDataURL(src, cb){
+  cardCanvas(src, function(c){
+    if (!c){ cb(src); return; }
+    try { cb(c.toDataURL('image/jpeg', 0.9)); } catch(e){ cb(src); }
+  });
+}
+function saveFile(url, name){
+  try {
+    var blob = dataURLtoBlob(url);
+    var u = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = u; a.download = name; a.rel = 'noopener';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ try { URL.revokeObjectURL(u); } catch(e){} }, 8000);
+    return blob.size;
+  } catch(e){
+    try { var w = window.open(url, '_blank'); return w ? -1 : 0; } catch(e2){ return 0; }
+  }
+}
+var dlTimer = null;
+function askDownload(src, name){
+  toast('تنزيل الصورة', 'هنعمل كارت عليه رسمتك ولوجو رسمة، وبعدين تنزلها.', [
+    { label: 'تنزيل', primary: true, onClick: function(){ startDownload(src, name); } },
+    { label: 'إلغاء' }
+  ]);
+}
+function startDownload(src, name){
+  var sheet = $('#dl-sheet'); if (!sheet) return;
+  sheet.classList.add('on');
+  $('#dl-title').textContent = 'بنحضّر الصورة…';
+  $('#dl-fill').style.width = '0%';
+  $('#dl-acts').innerHTML = '';
+  cardDataURL(src, function(url){
+    var p = 0;
+    if (dlTimer) clearInterval(dlTimer);
+    dlTimer = setInterval(function(){
+      p += Math.random() * 16 + 9;
+      if (p > 100) p = 100;
+      $('#dl-fill').style.width = p + '%';
+      if (p >= 100){
+        clearInterval(dlTimer); dlTimer = null;
+        $('#dl-title').textContent = 'بننزّل…';
+        var size = saveFile(url, name);
+        setTimeout(function(){
+          $('#dl-title').textContent = 'تم تنزيل الصورة';
+          $('#dl-acts').innerHTML = '<button class="btn primary" id="dl-ok" type="button">تم</button>';
+          var ok = document.getElementById('dl-ok');
+          if (ok) ok.onclick = function(){ sheet.classList.remove('on'); };
+          window.__lastDownload = { name: name, bytes: size };
+        }, 600);
+      }
+    }, 130);
+  });
+}
+function shareCard(src, name){
+  cardDataURL(src, function(url){
+    var file = null;
+    try { file = new File([dataURLtoBlob(url)], name, { type: 'image/jpeg' }); } catch(e){}
+    if (file && navigator.canShare && navigator.share && navigator.canShare({ files: [file] })){
+      navigator.share({ files: [file], title: 'رسمة' }).catch(function(){});
+      return;
+    }
+    saveFile(url, name);
+    toast('الصورة اتنزلت', 'المشاركة المباشرة مش متاحة هنا — الصورة نزلت في الصور، شاركها من المعرض.');
+  });
+}
 function downloadImage(){
   try {
     var url = canvasDataURL();
@@ -3370,13 +3567,12 @@ function openGallery(){
         esc(when) + '</div>' +
         '<div class="acts"><button data-act="open" class="primary">افتح</button>' +
         '<button data-act="dl">تحميل</button>' +
+        '<button data-act="share">مشاركة</button>' +
         '<button data-act="star" class="star">' + (d.featured ? '★ مميز' : '★ تمييز') + '</button>' +
         '<button data-act="del" class="del">حذف</button>' +
         '<button data-act="rep">بلّغ</button></div>';
-      card.querySelector('[data-act="dl"]').onclick = function(){
-        var a = document.createElement('a'); a.href = d.image; a.download = 'rasma-' + d.id + '.png';
-        document.body.appendChild(a); a.click(); a.remove();
-      };
+      card.querySelector('[data-act="dl"]').onclick = function(){ askDownload(d.image, 'rasma-' + d.id + '.jpg'); };
+      card.querySelector('[data-act="share"]').onclick = function(){ shareCard(d.image, 'rasma-' + d.id + '.jpg'); };
       card.querySelector('[data-act="star"]').onclick = function(){
         var want = !d.featured;
         rpc('set_featured', { p_token: me.token, p_drawing: d.id, p_featured: want }).then(function(r){
@@ -3427,7 +3623,7 @@ function openProfile(){
   show('scr-profile');
   syncPhotoLabel();
   $('#prof-avatar').innerHTML = '<img src="' + (me.avatar || initialsAvatar(me.name)) + '" alt="" />';
-  $('#prof-title').textContent = me.name;
+  $('#prof-title').innerHTML = nameHTML(me.name, me.verified, me.username);
   $('#prof-handle').textContent = '@' + me.username;
   $('#prof-name').value = me.name;
   $('#prof-user').value = me.username;
@@ -3489,7 +3685,7 @@ function openUser(username){
       return;
     }
     $('#u-avatar').innerHTML = '<img src="' + (p.avatar || initialsAvatar(p.name || p.username)) + '" alt="" />';
-    $('#u-name').textContent = p.name || p.username;
+    $('#u-name').innerHTML = nameHTML(p.name || p.username, p.verified, p.username);
     $('#u-handle').textContent = '@' + p.username;
     $('#u-bio').textContent = p.bio || '';
     $('#u-draws').textContent = p.drawings_count || 0;
@@ -3967,7 +4163,7 @@ function initUI(){
   on('#btn-redo', 'click', doRedo);
   on('#btn-clear', 'click', doClear);
   on('#btn-replay', 'click', replay);
-  on('#btn-download', 'click', downloadImage);
+  on('#btn-download', 'click', function(){ askDownload(canvasDataURL(), 'rasma-' + Date.now() + '.jpg'); });
   on('#btn-leave', 'click', leaveFlow);
   on('#btn-block', 'click', function(){
     if (!session || !session.partner) return;
@@ -4079,6 +4275,7 @@ function initUI(){
   on('#set-profile', 'click', openProfile);
   on('#set-friends', 'click', openFriends);
   on('#set-reports', 'click', openReports);
+  on('#set-postrep', 'click', function(){ openPostReports(); });
   on('#rep-back', 'click', function(){ show('scr-settings'); });
   on('#set-ban', 'click', function(){
     askText({
@@ -5661,6 +5858,101 @@ function postWhen(iso){
 }
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); }
 
+/* ---------- v54: التوثيق ---------- */
+var VERIFIED = {};
+function loadVerified(){
+  if (!me || !me.token) return;
+  rpc('verified_list', { p_token: me.token }).then(function(rows){
+    if (Array.isArray(rows)){
+      VERIFIED = {}; rows.forEach(function(u){ VERIFIED[u] = 1; });
+      if (me && VERIFIED[me.username]) me.verified = true;
+      var a = $('#me-name'), b = $('#room-me-name'), c = $('#prof-title');
+      if (a && me) a.innerHTML = nameHTML(me.name, me.verified, me.username);
+      if (b && me) b.innerHTML = nameHTML(me.name, me.verified, me.username);
+      if (c && me) c.innerHTML = nameHTML(me.name, me.verified, me.username);
+    }
+  }).catch(function(){});
+}
+function vBadgeHTML(on){
+  if (!on) return '';
+  return '<span class="vbadge" aria-label="موثّق" title="موثّق"><svg viewBox="0 0 24 24" aria-hidden="true">' +
+    '<path d="M12 2.1l2.5 1.9 3.1-.4 1 3 2.6 1.8-1.3 2.9 1.3 2.9-2.6 1.8-1 3-3.1-.4L12 21.9l-2.5-1.9-3.1.4-1-3-2.6-1.8 1.3-2.9-1.3-2.9 2.6-1.8 1-3 3.1.4z" fill="#1E88E5"/>' +
+    '<path d="M8.4 12.2l2.4 2.4 4.8-4.9" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg></span>';
+}
+function nameHTML(name, verified, username){
+  var v = verified === true || (username && VERIFIED[username]);
+  return '<span class="nm">' + esc(name || username || '') + '</span>' + vBadgeHTML(v);
+}
+
+/* ---------- v54: نافذة حساب صاحب البوست/الكومنت ---------- */
+function openUserSheet(username){
+  if (!me || !username) return;
+  if (username === me.username){ openProfile(); return; }
+  var card = document.querySelector('#scr-user .profile-card');
+  var host = $('#uprof-body');
+  var sh = $('#uprof-sheet');
+  if (!card || !host || !sh) return;
+  if (card.parentElement !== host) host.appendChild(card);
+  sh.classList.add('on');
+  openUser(username);
+}
+function closeUserSheet(){
+  var sh = $('#uprof-sheet');
+  if (sh) sh.classList.remove('on');
+  var card = document.querySelector('#uprof-body .profile-card');
+  var back = document.querySelector('#scr-user .profile-body');
+  if (card && back && card.parentElement !== back) back.insertBefore(card, back.firstChild);
+  show('scr-posts');
+}
+
+/* ---------- v54: بلاغات الكومنتات (للإدارة) ---------- */
+function openPostReports(){
+  var sh = $('#prep-sheet'); if (!sh) return;
+  sh.classList.add('on');
+  loadPostReports();
+}
+function closePostReports(){ var sh = $('#prep-sheet'); if (sh) sh.classList.remove('on'); }
+function loadPostReports(){
+  var box = $('#prep-list'), cnt = $('#prep-count');
+  if (box) box.innerHTML = '<div class="empty">بنجيب البلاغات…</div>';
+  rpc('post_reports_list', { p_token: me.token }).then(function(r){
+    if (!box) return;
+    if (!r || !r.ok){ box.innerHTML = '<div class="empty">مش مسموح.</div>'; return; }
+    var rows = r.reports || [];
+    if (cnt) cnt.textContent = rows.length ? rows.length + ' بلاغ' : '';
+    if (!rows.length){ box.innerHTML = '<div class="empty">مفيش بلاغات.</div>'; return; }
+    box.innerHTML = rows.map(function(x){
+      var st = x.status === 'banned' ? 'اتحظر' : x.status === 'warned' ? 'اتعمل إنذار' : 'جديد';
+      return '<div class="rep-card">' +
+        '<div class="rep-top"><b dir="ltr">@' + esc(x.commenter_username) + '</b><span>' + st + '</span></div>' +
+        '<div class="rep-meta">' + (x.commenter_name ? esc(x.commenter_name) + ' · ' : '') + esc(postWhen(x.at)) + '</div>' +
+        '<div class="rep-comment">' + esc(x.comment) + '</div>' +
+        '<div class="rep-meta">بلّغ: <span dir="ltr">@' + esc(x.reporter_username) + '</span>' + (x.reason ? ' · ' + esc(x.reason) : '') + '</div>' +
+        '<div class="rep-acts">' +
+          (x.banned ? '<button type="button" disabled>محظور من البوست</button>' : '<button data-pr="ban" data-id="' + x.id + '" type="button">حظر</button>') +
+          '<button data-pr="warn" data-id="' + x.id + '" type="button">إنذار</button>' +
+        '</div></div>';
+    }).join('');
+    Array.prototype.forEach.call(box.querySelectorAll('button[data-pr]'), function(b){
+      b.onclick = function(){
+        var id = parseInt(b.getAttribute('data-id'), 10), act = b.getAttribute('data-pr');
+        rpc(act === 'ban' ? 'post_report_ban' : 'post_report_warn', { p_token: me.token, p_report_id: id }).then(function(res){
+          if (res && res.ok){ toast('تم', act === 'ban' ? 'اتحظر على البوست ده.' : 'اتبعتله إنذار.'); loadPostReports(); }
+          else toast('مش قادر', 'جرّب تاني.');
+        });
+      };
+    });
+  }).catch(function(){ if (box) box.innerHTML = '<div class="empty">مش قادر أجيب البلاغات.</div>'; });
+}
+function checkWarnings(){
+  if (!me || !me.token) return;
+  rpc('my_warnings', { p_token: me.token }).then(function(r){
+    if (!r || !r.ok || !r.warnings || !r.warnings.length) return;
+    var txt = r.warnings.map(function(w){ return esc(w.body); }).join('<br><br>');
+    toast('إنذار', txt, [{ label: 'فهمت', primary: true }]);
+  }).catch(function(){});
+}
+
 var postsCache = [], postImgCache = {};
 function openPosts(){
   if (!me){ show('scr-auth'); return; }
@@ -5686,10 +5978,11 @@ function loadPosts(){
 }
 function postCardHTML(p){
   var mine = !!p.mine;
-  return '<article class="post-card" data-id="' + p.id + '">' +
+  return '<article class="post-card' + (p.pinned ? ' pinned' : '') + '" data-id="' + p.id + '" data-usr="' + esc(p.username) + '">' +
     '<div class="post-head">' +
       '<img class="post-av" src="' + esc(p.avatar || '') + '" alt="" onerror="this.style.visibility=\'hidden\'" />' +
-      '<div class="post-who"><b>' + esc(p.name || p.username) + '</b><span>' + esc(postWhen(p.created_at)) + '</span></div>' +
+      '<div class="post-who"><b>' + esc(p.name || p.username) + vBadgeHTML(p.verified === true || VERIFIED[p.username]) + '</b><span>' + esc(postWhen(p.created_at)) + '</span></div>' +
+      (p.pinned ? '<span class="post-pin">مثبّت</span>' : '') +
       (mine ? '<button class="post-del" data-act="delpost" type="button" title="حذف البوست" aria-label="حذف البوست">' +
         '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg></button>' : '') +
     '</div>' +
@@ -5720,6 +6013,11 @@ function wirePostCards(){
         else if (act === 'comments') openPostComments(id);
         else if (act === 'delpost') deletePost(id);
       };
+    });
+    var usr = card.dataset.usr;
+    card.querySelectorAll('.post-av, .post-who b').forEach(function(el){
+      el.style.cursor = 'pointer';
+      el.onclick = function(ev){ ev.stopPropagation(); openUserSheet(usr); };
     });
   });
 }
@@ -5810,7 +6108,7 @@ function commentHTML(c, isReply){
   return '<div class="cmt' + (isReply ? ' reply' : '') + '" data-id="' + c.id + '" data-user="' + esc(c.username) + '">' +
     '<img class="cmt-av" src="' + esc(c.avatar || '') + '" alt="" onerror="this.style.visibility=\'hidden\'" />' +
     '<div class="cmt-body">' +
-      '<div class="cmt-top"><b>' + esc(c.name || c.username) + '</b><span>' + esc(postWhen(c.date)) + '</span></div>' +
+      '<div class="cmt-top"><b>' + esc(c.name || c.username) + vBadgeHTML(c.verified === true || VERIFIED[c.username]) + '</b><span>' + esc(postWhen(c.date)) + '</span></div>' +
       '<div class="cmt-text">' + esc(c.body) + '</div>' +
       '<div class="cmt-acts">' +
         '<button class="cmt-a' + (c.liked ? ' on' : '') + '" data-cact="like" type="button">' +
@@ -5819,12 +6117,17 @@ function commentHTML(c, isReply){
         '<button class="cmt-a" data-cact="reply" type="button">رد</button>' +
         (c.can_del ? '<button class="cmt-a danger" data-cact="del" type="button">حذف</button>' : '') +
         (c.can_ban ? '<button class="cmt-a danger" data-cact="ban" type="button">' + (c.banned_user ? 'فك الحظر' : 'حظر') + '</button>' : '') +
+        (c.mine ? '' : (c.reported ? '<span class="cmt-a on" style="pointer-events:none">مبلّغ عنه</span>' : '<button class="cmt-a danger" data-cact="report" type="button">إبلاغ</button>')) +
       '</div>' +
     '</div></div>';
 }
 function wireComments(){
   Array.prototype.forEach.call(document.querySelectorAll('#ps-list .cmt'), function(el){
     var id = parseInt(el.dataset.id, 10), user = el.dataset.user;
+    el.querySelectorAll('.cmt-av, .cmt-top b').forEach(function(n){
+      n.style.cursor = 'pointer';
+      n.onclick = function(ev){ ev.stopPropagation(); openUserSheet(user); };
+    });
     el.querySelectorAll('[data-cact]').forEach(function(b){
       b.onclick = function(ev){
         ev.stopPropagation();
@@ -5841,6 +6144,17 @@ function wireComments(){
             else toast('مش قادر', 'جرّب تاني.');
           });
         }
+        else if (a === 'report'){
+          toast('تبلّغ عن الكومنت ده؟', 'البلاغ بيوصل للإدارة وبيتراجع.', [
+            { label: 'إبلاغ', primary: true, onClick: function(){
+                rpc('post_report', { p_token: me.token, p_comment_id: id }).then(function(r){
+                  if (r && r.ok){ toast('وصل', 'البلاغ وصل للإدارة.'); loadComments(); }
+                  else toast('مش قادر', 'جرّب تاني.');
+                });
+              } },
+            { label: 'لا', primary: false }
+          ]);
+        }
         else if (a === 'reply'){ replyTo = { id: id, username: user, name: el.querySelector('.cmt-top b').textContent }; renderComments(); $('#ps-input').focus(); }
       };
     });
@@ -5854,8 +6168,10 @@ function sendComment(){
   var parent = replyTo ? replyTo.id : null;
   rpc('post_comment_add', { p_token: me.token, p_post_id: curPost, p_body: v, p_parent: parent }).then(function(r){
     if (r && r.error === 'banned'){ toast('مش مسموح', 'صاحب البوست منعك من الكتابة على البوست ده.'); return; }
+    if (r && r.error === 'too_long'){ toast('طويل أوي', 'الكومنت أطول من ٣٠٠ حرف — قصّره شوية.'); return; }
     if (!r || r.error) return;
     inp.value = ''; replyTo = null;
+    var c = document.getElementById('ps-count'); if (c){ c.textContent = '0 / 300'; c.classList.remove('max'); }
     loadComments();
   });
 }
@@ -6061,7 +6377,8 @@ function sendPost(img){
     rpc('post_new', { p_token: me.token, p_caption: cap, p_image: shrunk }).then(function(r){
       if (btn){ btn.disabled = false; btn.textContent = 'نشر'; }
       if (r && r.id){ closeComposer(); toast('اتنشر', 'البوست بقى في الفيد.'); openPosts(); }
-      else toast('مش قادر أنشر', r && r.error === 'too_big' ? 'الصورة كبيرة شوية — جرّب رسمة تانية.' : 'شوف لو النت فصل — جرّب تاني.');
+      else toast('مش قادر أنشر', r && r.error === 'too_long' ? 'الكلام أطول من ٣٠٠ حرف — قصّره شوية.'
+               : r && r.error === 'too_big' ? 'الصورة كبيرة شوية — جرّب رسمة تانية.' : 'شوف لو النت فصل — جرّب تاني.');
     }).catch(function(){
       if (btn){ btn.disabled = false; btn.textContent = 'نشر'; }
       toast('مش قادر أنشر', 'جرّب تاني.');
@@ -6069,11 +6386,25 @@ function sendPost(img){
   });
 }
 
+function bindCounter(inputId, countId){
+  var i = document.getElementById(inputId), c = document.getElementById(countId);
+  if (!i || !c || i.__cnt) return;
+  i.__cnt = 1;
+  var upd = function(){
+    var n = i.value.length;
+    c.textContent = n + ' / 300';
+    c.classList.toggle('max', n >= 300);
+  };
+  i.addEventListener('input', upd);
+  upd();
+}
 function wirePosts(){
   var on=function(id,fn){ var el=document.getElementById(id); if(el && !el.__pw){ el.__pw=1; el.addEventListener('click',fn); } };
   on('posts-fab', function(e){ e.preventDefault(); openPicker(); });
   on('posts-mine', function(e){ e.preventDefault(); openMine(); });
   on('mine-close', function(){ closeMine(); });
+  on('prep-close', function(){ closePostReports(); });
+  on('uprof-close', function(){ closeUserSheet(); });
   on('mine-select', function(){ toggleMineMode(); });
   on('mine-del', function(){ deleteMineSel(); });
   on('posts-back', function(){ show('scr-lobby'); });
@@ -6082,6 +6413,8 @@ function wirePosts(){
   on('ps-send', function(){ sendComment(); });
   on('cp-close', function(){ closeComposer(); });
   on('cp-send', function(){ publishPost(); });
+  bindCounter('cp-caption', 'cp-count');
+  bindCounter('ps-input', 'ps-count');
   var inp = document.getElementById('ps-input');
   if (inp && !inp.__pk) { inp.__pk = 1; inp.addEventListener('keydown', function(e){ if (e.key === 'Enter'){ e.preventDefault(); sendComment(); } }); }
 }
