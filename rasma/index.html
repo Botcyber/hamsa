@@ -107,6 +107,12 @@ input,textarea{font-family:inherit}
 .lobby-hero p{margin:0;color:var(--muted);font-size:15px;line-height:1.75;max-width:52ch}
 .lobby-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px}
 .lobby-actions .btn{flex:1 1 0;min-width:0;justify-content:center;text-align:center}
+.lobby-actions.three{flex-wrap:nowrap}
+.lobby-actions.three .btn{flex:1 1 0;font-size:13px;padding:9px 6px;line-height:1.2;white-space:normal;min-height:40px}
+@media (max-width:430px){.lobby-actions.three .btn{font-size:11.5px;padding:7px 4px;min-height:34px;letter-spacing:0}}
+#join-sheet .jc-in{width:100%;box-sizing:border-box;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--text);font:inherit;font-size:17px;font-weight:800;letter-spacing:3px;text-align:center;text-transform:uppercase}
+#join-sheet .jc-err{margin-top:6px;color:#e05b5b;font-size:13px;font-weight:700;text-align:center}
+#join-sheet .jc-go{margin-top:10px;width:100%}
 .lobby-side{display:flex;flex-direction:column;gap:14px}
 .panel{background:rgba(18,23,43,.85);border:1px solid var(--line);border-radius:22px;padding:18px;transition:.18s}
 .panel:hover{border-color:var(--line2)}
@@ -1402,14 +1408,16 @@ html[data-theme="light"] .fr-row button.neutral{background:rgba(11,14,28,.04);bo
     <div class="lobby-hero">
       <h2>جاهز ترسم مع حد؟</h2>
       <p>بندورلك على حد عشوائي دلوقتي، أو ارسم مع صاحبك. الغرفة لاتنين بس — مفيش تالت، ومفيش حد يرسم لوحده.</p>
-      <div class="lobby-actions">
+      <div class="lobby-actions three">
         <button class="btn primary big" id="btn-match" type="button">ارسم مع حد دلوقتي</button>
         <button class="btn ghost" id="btn-invite" type="button">ارسم مع صاحبك بلينك</button>
+        <button class="btn ghost" id="btn-join-room" type="button">انضمام للغرفة</button>
       </div>
       <div class="lobby-sep"><span>تلوين</span></div>
-      <div class="lobby-actions">
+      <div class="lobby-actions three">
         <button class="btn primary big" id="btn-color" type="button">لوّن مع حد دلوقتي</button>
         <button class="btn ghost" id="btn-color-link" type="button">لوّن مع صاحبك بلينك</button>
+        <button class="btn ghost" id="btn-join-room-color" type="button">انضمام للغرفة</button>
       </div>
       <div class="lobby-sep train-sep"></div>
       <div class="train-cta-wrap"><button class="train-cta" id="btn-train" type="button">تدريب</button></div>
@@ -1893,6 +1901,21 @@ html[data-theme="light"] .fr-row button.neutral{background:rgba(11,14,28,.04);bo
 </div>
 
 <!-- frames sheet -->
+<div class="sheet" id="join-sheet">
+  <div class="sheet-card">
+    <div class="sheet-head">
+      <b>انضمام للغرفة</b><span>اكتب الكود اللي وصلك من صاحبك</span>
+      <button class="sheet-x" id="jc-close" type="button" aria-label="قفل">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12"/><path d="M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="sheet-body">
+      <input id="jc-code" class="jc-in" type="text" inputmode="latin" autocapitalize="characters" autocomplete="off" spellcheck="false" maxlength="12" placeholder="كود الغرفة">
+      <div class="jc-err" id="jc-err" hidden></div>
+      <button class="btn primary jc-go" id="jc-go" type="button">انضمام</button>
+    </div>
+  </div>
+</div>
 <div class="sheet" id="frames-sheet">
   <div class="sheet-card">
     <div class="sheet-head">
@@ -2665,7 +2688,7 @@ function joinLobby(){
   session.partner = null;
   stopSeek(); stopPoll();
   var my = ++matchToken;
-  rpc('queue_join', { p_token: me.token }).then(function(res){
+  rpc('queue_join', { p_token: me.token, p_mode: 'draw', p_diff: null }).then(function(res){
     if (my !== matchToken || !session || !session.searching) return;
     if (res && res.status === 'matched'){ onMatched(res); return; }
     startPoll(my);
@@ -2820,6 +2843,44 @@ function showRoomCode(code){
   box.hidden = false;
   t.textContent = String(code).toUpperCase();
 }
+/* v66: انضمام لغرفة بكود */
+function openJoinSheet(){
+  var sh = $('#join-sheet'); if (!sh) return;
+  var e = $('#jc-err'); if (e){ e.hidden = true; e.textContent = ''; }
+  var i = $('#jc-code'); if (i) i.value = '';
+  sh.classList.add('on');
+  setTimeout(function(){ if (i) { try { i.focus(); } catch(_e){} } }, 140);
+}
+function closeJoinSheet(){ var sh = $('#join-sheet'); if (sh) sh.classList.remove('on'); }
+function joinByCode(){
+  var i = $('#jc-code'), err = $('#jc-err'), go = $('#jc-go');
+  var code = String((i && i.value) || '').trim().toLowerCase().replace(/[^a-z0-9]/g, '');
+  function fail(msg){ if (err){ err.hidden = false; err.textContent = msg; } else { toast('مش عارف', msg); } }
+  if (!code){ fail('اكتب كود الغرفة الأول.'); return; }
+  if (go) go.disabled = true;
+  rpc('room_info', { p_code: code }).then(function(r){
+    if (go) go.disabled = false;
+    if (!r || !r.ok){
+      if (r && r.error === 'closed') fail('الغرفة اتقفلت — اطلب من صاحبك يعمل غرفة جديدة.');
+      else fail('الكود غلط — راجع الكود وجرّب تاني.');
+      return;
+    }
+    closeJoinSheet();
+    joinPrivateRoom(code, false, true, r.mode === 'color' ? 'color' : 'draw');
+  }).catch(function(){ if (go) go.disabled = false; fail('الإنترنت قطع — جرّب تاني.'); });
+}
+(function wireJoinSheet(){
+  function w(){
+    var a = $('#btn-join-room'), b = $('#btn-join-room-color');
+    if (a) a.addEventListener('click', openJoinSheet);
+    if (b) b.addEventListener('click', openJoinSheet);
+    var x = $('#jc-close'); if (x) x.addEventListener('click', closeJoinSheet);
+    var g = $('#jc-go'); if (g) g.addEventListener('click', joinByCode);
+    var i = $('#jc-code'); if (i) i.addEventListener('keydown', function(ev){ if (ev.key === 'Enter'){ ev.preventDefault(); joinByCode(); } });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', w); else w();
+})();
+
 function copyInvite(){
   var v = $('#invite-link').value || '';
   var done = function(){ toast('اتنسخ', 'ابعت اللينك لصاحبك على واتساب أو أي حاجة.'); };
