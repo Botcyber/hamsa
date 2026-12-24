@@ -1933,6 +1933,18 @@ function endLive(){
   myUndone.push(s2);
   redoStack = [];
 }
+function abortLiveForGesture(){
+  if (!live) return;
+  var s = live;
+  if (s.pts && s.pts.length > 2){ endLive(); return; }
+  live = null; pendingPts = [];
+  var i = strokes.indexOf(s);
+  if (i >= 0) strokes.splice(i,1);
+  if (session && session.partner){
+    rt.broadcast(session.topic, 'undo', { to: session.partner.id, ids: [s.id] });
+  }
+  renderAll();
+}
 function onDown(e){
   if (session && session.over) return;
   if (replaying || !session || !session.partner) return;
@@ -1940,7 +1952,7 @@ function onDown(e){
   e.preventDefault();
   ptrs[e.pointerId] = { x: e.clientX, y: e.clientY };
   if (Object.keys(ptrs).length >= 2){
-    endLive();
+    abortLiveForGesture();
     startGesture();
     return;
   }
