@@ -1931,7 +1931,6 @@ function endLive(){
   }
   if (session && session.partner) rt.broadcast(session.topic, 'e', { to: session.partner.id, id: s2.id });
   myUndone.push(s2);
-  redoStack = [];
 }
 function abortLiveForGesture(){
   if (!live) return;
@@ -2036,7 +2035,7 @@ function onRoom(evt, p){
       removeStroke(p.id);
     }
   } else if (evt === 'redo'){
-    if (p.stroke && !findStroke(p.stroke.id)){ strokes.push(p.stroke); drawWholeStroke(p.stroke); }
+    if (p.stroke && !findStroke(p.stroke.id)){ strokes.push(p.stroke); renderAll(); }
   } else if (evt === 'snap'){
     if (p.img){ setBase(p.img); strokes = []; redoStack = []; myUndone = []; }
   } else if (evt === 'clear'){
@@ -2092,14 +2091,24 @@ function doUndo(){
   }
   removeStroke(mine.id);
   redoStack.push(mine);
+  var keepUndone = [];
+  for (var k=0;k<myUndone.length;k++) if (myUndone[k].id !== mine.id) keepUndone.push(myUndone[k]);
+  myUndone = keepUndone;
+  renderAll();
   rt.broadcast(session.topic, 'undo', { to: session.partner.id, id: mine.id });
 }
 function doRedo(){
   if (replaying || !session) return;
+  if (!redoStack.length){
+    toast('مفيش حاجة ترجّعها', 'مفيش خط اتشال عشان يترجّع.');
+    return;
+  }
   var s = redoStack.pop();
   if (!s) return;
+  if (findStroke(s.id)){ renderAll(); return; }
   strokes.push(s);
-  drawWholeStroke(s);
+  myUndone.push(s);
+  renderAll();
   rt.broadcast(session.topic, 'redo', { to: session.partner.id, stroke: s });
 }
 function doClear(){
