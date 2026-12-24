@@ -5,10 +5,10 @@
     ],
     "target": {
       "namespace": "android_app",
-      "package_name": "app.hamsa",
+      "package_name": "com.rasma.app",
       "sha256_cert_fingerprints": [
-        "DD:E9:02:44:DA:E5:A2:00:07:B4:5D:97:68:18:BF:22:87:C8:7D:0A:55:3E:71:13:08:E5:55:FB:4B:AB:12:D5",
-        "61:3E:D9:0B:9D:31:7E:8C:EB:7B:0F:92:D7:5A:15:C8:4A:44:49:1D:D2:88:B0:1D:21:2A:17:7B:3A:FD:00:F8"
+        "ED:42:DD:6F:4A:23:E5:D0:CA:7C:4A:C7:4C:C3:32:48:99:E2:83:77:38:18:4C:6E:A5:7C:7E:E1:C6:73:70:A0",
+        "ED:3D:BD:CC:56:5A:C4:9C:D7:D0:9F:77:C3:66:0B:85:47:0C:E7:13:D1:31:70:DA:94:C2:2E:84:D6:4F:34:03"
       ]
     }
   }
