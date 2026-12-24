@@ -3237,7 +3237,7 @@ class SupabaseAPI {
   async listMessages(){
     const s = await this._ensure(); if (!s) return [];
     try { await this._req('/rest/v1/rpc/purge_old_messages', { method: 'POST', body: {} }); } catch(e){}
-    return await this._req('/rest/v1/messages?to_user=eq.' + s.user.id + '&select=id,body,created_at,read_at,sender_token,reported_at,image_url,public_ok,public_at,kind&deleted_at=is.null&order=created_at.desc&limit=200') || [];
+    return await this._req('/rest/v1/messages?to_user=eq.' + s.user.id + '&select=id,body,created_at,read_at,sender_token,reported_at,image_url,image_path,public_ok,public_at,kind&deleted_at=is.null&order=created_at.desc&limit=200') || [];
   }
   async markAllRead(){
     const s = await this._ensure(); if (!s) return;
@@ -8459,6 +8459,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='my1yp1pd';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='my1ys4wg';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
 </body>
 </html>
