@@ -1160,6 +1160,49 @@ html[data-theme="light"] .mine-row{background:rgba(11,14,28,.03)}
   .lobby-actions .btn{min-height:34px;font-size:12.5px;padding:7px 12px}
   .lobby-sep{margin:6px 0 4px;font-size:11px}
 }
+/* v58: الإطارات + البرايمر */
+.av-frame{position:relative;border-radius:50%;padding:4px;display:inline-grid;place-items:center;flex:none;background-image:var(--fr)}
+.av-frame img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block;background:#fff}
+.avatar-big.av-frame{background-image:var(--fr);overflow:visible;border-radius:50%;padding:4px;background-color:transparent}
+.avatar-big.av-frame img{border-radius:50%}
+.av-frame .femb{position:absolute;top:-10px;left:50%;transform:translateX(-50%);width:22px;height:22px;filter:drop-shadow(0 2px 4px rgba(0,0,0,.35))}
+.av-frame .femb svg{width:100%;height:100%;display:block}
+.f-gold{--fr:conic-gradient(from 0deg,#F7D774,#B8860B,#FFE9A8,#C9971C,#F7D774)}
+.f-heart{--fr:conic-gradient(from 45deg,#FF4D6D,#B3123A,#FF8FA3,#D81B60,#FF4D6D)}
+.f-fire{--fr:conic-gradient(from 0deg,#FF7A00,#FF2D00,#FFC300,#FF3D00,#FF7A00)}
+.f-bolt{--fr:conic-gradient(from 0deg,#7C4DFF,#00E5FF,#7C4DFF)}
+.f-cloud{--fr:conic-gradient(from 0deg,#9AD0FF,#E8F4FF,#6FB3E0,#FFFFFF,#9AD0FF)}
+.f-muscle{--fr:conic-gradient(from 0deg,#3E3E3E,#8E8E8E,#C9C9C9,#5A5A5A,#3E3E3E)}
+.f-neon{--fr:conic-gradient(from 0deg,#00FFC8,#00A3FF,#B300FF,#00FFC8)}
+.f-rainbow{--fr:conic-gradient(from 0deg,#FF3B30,#FF9500,#FFCC00,#34C759,#007AFF,#AF52DE,#FF3B30)}
+.f-ice{--fr:conic-gradient(from 0deg,#B3ECFF,#FFFFFF,#5BC8FF,#E8FBFF,#B3ECFF)}
+.f-star{--fr:conic-gradient(from 0deg,#FFD54F,#FFF8E1,#FFB300,#FFE082,#FFD54F)}
+.f-leaf{--fr:conic-gradient(from 0deg,#2ECC71,#A8E6A1,#1E8E4E,#7BE495,#2ECC71)}
+.f-galaxy{--fr:conic-gradient(from 0deg,#2B1055,#7597DE,#B14EFF,#12002E,#2B1055)}
+.frame-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px;align-content:start}
+.frame-tile{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 4px;border-radius:14px;
+  border:1px solid var(--line);background:rgba(255,255,255,.04);position:relative}
+html[data-theme="light"] .frame-tile{background:rgba(11,14,28,.03)}
+.frame-tile .av-frame{width:60px;height:60px;padding:3px}
+.frame-tile b{font-size:10px;font-weight:800;color:var(--muted);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.frame-tile.on{border-color:var(--brand);box-shadow:0 0 0 2px rgba(16,181,166,.35)}
+.frame-tile.lock::after{content:'';position:absolute;inset:0;border-radius:14px;background:rgba(6,9,20,.45)}
+.frame-tile .lk{position:absolute;top:6px;left:6px;width:18px;height:18px;z-index:2;color:#fff}
+.frame-tile .lk svg{width:18px;height:18px}
+.post-frame-demo{width:100%;border-radius:14px;padding:6px;display:grid;place-items:center;min-height:64px}
+.post-frame-demo .inner{background:#fff;border-radius:10px;width:100%;height:46px;display:grid;place-items:center;color:#9aa3b2;font-size:9px;font-weight:800}
+.pf-gold{background:linear-gradient(135deg,#F7D774,#B8860B,#FFE9A8)}
+.pf-neon{background:linear-gradient(135deg,#00FFC8,#00A3FF,#B300FF)}
+.pf-wings{background:linear-gradient(135deg,#DDE7FF,#8FA9D8,#FFFFFF)}
+.pf-crown{background:linear-gradient(135deg,#FFE082,#FFB300,#FFF3C4)}
+.pf-fire{background:linear-gradient(135deg,#FF7A00,#FF2D00,#FFC300)}
+.pf-ornate{background:linear-gradient(135deg,#C9A227,#F3E5AB,#8B6F1E)}
+.prime-hero{display:flex;flex-direction:column;gap:7px;border-radius:16px;padding:11px 12px;
+  background:linear-gradient(150deg,rgba(16,181,166,.22),rgba(245,165,36,.18));border:1px solid var(--line)}
+.prime-hero h4{margin:0;font-size:14.5px;font-weight:900}
+.prime-hero .price{font-size:19px;font-weight:900;color:var(--brand)}
+.prime-list{margin:0;padding-inline-start:16px;color:var(--text);font-size:11.5px;line-height:1.65}
+#prime-sheet .sheet-body{max-height:72vh}
 /* v54: التوثيق + البلاغات + المثبّت */
 .vbadge{display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;vertical-align:-2px;
   margin-inline-start:4px;flex:none}
@@ -1186,6 +1229,56 @@ html[data-theme="light"] #uprof-sheet .profile-card{background:transparent}
 .rep-comment{font-size:12.5px;line-height:1.7;color:var(--text);background:rgba(255,255,255,.05);
   border:1px solid var(--line);border-radius:12px;padding:8px 10px;white-space:pre-wrap;word-break:break-word}
 html[data-theme="light"] .rep-comment{background:rgba(11,14,28,.04)}
+/* v58b: علامة التوثيق في الأصدقاء + حجمها في ساحة الانتظار */
+.fr-row .who b{display:flex;align-items:center;gap:6px;min-width:0;line-height:1.35}
+.fr-row .who b .nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fr-row .who b .vbadge{flex:none;width:15px;height:15px}
+.fr-row .who b .vbadge svg{width:15px;height:15px}
+@media (max-width:900px){ .fr-row .who b .vbadge,.fr-row .who b .vbadge svg{width:13px;height:13px} }
+#search-name{gap:7px}
+.sf-me b .vbadge{flex:none;width:22px;height:22px;margin-top:-3px}
+.sf-me b .vbadge svg{width:100%;height:100%}
+.sf-them b .vbadge{flex:none;width:clamp(15px,1.7vw,20px);height:clamp(15px,1.7vw,20px);margin-top:-2px}
+.sf-them b .vbadge svg{width:100%;height:100%}
+#sf-them-name{gap:6px}
+/* v58c: إعلان التحديث + الترحيب */
+.ann-wrap{display:flex;flex-direction:column;gap:10px}
+.ann-head{font-size:15px;font-weight:900}
+.ann-sub{font-size:11.5px;color:var(--muted);line-height:1.7}
+.ann-list{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:7px}
+.ann-list li{display:flex;gap:8px;align-items:flex-start;font-size:12px;line-height:1.65}
+.ann-list li i{width:6px;height:6px;border-radius:50%;background:var(--brand);flex:none;margin-top:7px}
+.ann-hero{border-radius:16px;padding:12px;background:linear-gradient(150deg,rgba(16,181,166,.18),rgba(245,165,36,.14));border:1px solid var(--line)}
+.ann-hero b{display:block;font-size:16px;font-weight:900;margin-bottom:6px}
+.ann-hero p{margin:0;font-size:11.5px;line-height:1.75;color:var(--text)}
+#ann-sheet .sheet-body,#annadmin-sheet .sheet-body{max-height:78vh}
+#ann-body .ann-list li{font-size:11px;line-height:1.5}
+#ann-body .ann-wrap{gap:8px}
+/* v59: مساحة تحت المحتوى عشان الشريط السفلي */
+.page-body,.profile-body,.friends-body,.home-body,.posts-wrap{padding-bottom:calc(var(--nav-h) + 44px)}
+#scr-gallery .page-body{padding-bottom:calc(var(--nav-h) + 44px)}
+@media (max-width:820px){
+  .page-body,.profile-body,.friends-body,.home-body,.posts-wrap{padding-bottom:calc(var(--nav-h) + 40px)}
+}
+.sheet-foot{padding:10px 0 0;display:flex;flex:none}
+#ann-ok{width:100%}
+.aa-row{border:1px solid var(--line);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px}
+.aa-row b{font-size:13px;font-weight:900}
+.aa-row .tag{font-size:10px;font-weight:800;padding:2px 7px;border-radius:99px;border:1px solid var(--line);color:var(--muted)}
+.aa-row .tag.on{color:var(--brand);border-color:rgba(16,181,166,.5);background:rgba(16,181,166,.12)}
+.aa-row textarea{width:100%;min-height:88px;border-radius:11px;border:1px solid var(--line);background:rgba(0,0,0,.22);
+  color:var(--text);font-size:11.5px;line-height:1.7;padding:8px;font-family:inherit;resize:vertical}
+html[data-theme="light"] .aa-row textarea{background:#fff}
+.fr-row{flex-wrap:wrap}
+.fr-acts{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end;margin-inline-start:auto}
+.fr-row .fr-acts button{white-space:nowrap}
+.fr-row button.neutral{background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--muted)}
+html[data-theme="light"] .fr-row button.neutral{background:rgba(11,14,28,.04);border-color:var(--line);color:#7A8296}
+.fr-acts{gap:7px}
+@media (max-width:620px){
+  .fr-acts{width:100%;order:9;justify-content:flex-start;margin:6px 0 0}
+  .fr-row .who{flex:1 1 auto}
+}
 </style>
 </head>
 <body>
@@ -1504,6 +1597,12 @@ html[data-theme="light"] .rep-comment{background:rgba(11,14,28,.04)}
         <label class="btn ghost photo-label" id="prof-photo" for="prof-avatar-file">أضف صورة</label>
         <button class="btn ghost" id="prof-edit" type="button">تعديل</button>
       </div>
+      <div class="row" style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 4px">
+        <button class="btn ghost" id="prof-frames" type="button">الإطارات</button>
+        <button class="btn primary" id="prof-prime" type="button">اشتراك</button>
+        <button class="btn ghost" id="prof-primes-admin" type="button" hidden>الاشتراكات</button>
+        <button class="btn ghost" id="prof-ann" type="button" hidden>التحديثات</button>
+      </div>
       <input type="file" id="prof-avatar-file" accept="image/*" class="file-hidden" />
       <div id="prof-form" style="display:none">
         <div class="field"><label>الاسم</label><input id="prof-name" maxlength="24" /></div>
@@ -1718,6 +1817,77 @@ html[data-theme="light"] .rep-comment{background:rgba(11,14,28,.04)}
     <div class="mine-foot"><span id="mine-selcount">مختارش حاجة</span>
       <button class="btn primary" id="mine-del" type="button" disabled>احذف المحدد</button>
     </div>
+  </div>
+</div>
+
+<!-- frames sheet -->
+<div class="sheet" id="frames-sheet">
+  <div class="sheet-card">
+    <div class="sheet-head">
+      <b>الإطارات</b><span id="fr-hint">للمشتركين في البرايمر</span>
+      <button class="sheet-x" id="fr-close" type="button" aria-label="قفل">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12"/><path d="M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="sheet-body">
+      <div class="tiny" style="font-weight:900;color:var(--text);margin:2px 0 6px">إطارات صورة البروفايل</div>
+      <div class="frame-grid" id="fr-profile"></div>
+      <div class="tiny" style="font-weight:900;color:var(--text);margin:12px 0 6px">إطارات البوستات</div>
+      <div class="frame-grid" id="fr-post"></div>
+    </div>
+  </div>
+</div>
+
+<!-- prime sheet -->
+<div class="sheet" id="prime-sheet">
+  <div class="sheet-card">
+    <div class="sheet-head">
+      <b>البرايمر</b><span>اشتراك واحد بس</span>
+      <button class="sheet-x" id="pr-close" type="button" aria-label="قفل">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12"/><path d="M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="sheet-body" id="pr-body"></div>
+  </div>
+</div>
+
+<!-- primes admin sheet -->
+<div class="sheet" id="padmin-sheet">
+  <div class="sheet-card">
+    <div class="sheet-head">
+      <b>الاشتراكات</b><span id="pa-count"></span>
+      <button class="sheet-x" id="pa-close" type="button" aria-label="قفل">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12"/><path d="M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="sheet-body" id="pa-list"></div>
+  </div>
+</div>
+
+<!-- v58c: إعلان التحديث -->
+<div class="sheet" id="ann-sheet">
+  <div class="sheet-card">
+    <div class="sheet-head">
+      <b>تم تحديث</b><span id="ann-count"></span>
+      <button class="sheet-x" id="ann-x" type="button" aria-label="قفل">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12"/><path d="M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="sheet-body" id="ann-body"></div>
+    <div class="sheet-foot"><button class="btn primary" id="ann-ok" type="button">تمام</button></div>
+  </div>
+</div>
+
+<!-- v58c: إدارة التحديثات -->
+<div class="sheet" id="annadmin-sheet">
+  <div class="sheet-card">
+    <div class="sheet-head">
+      <b>التحديثات</b><span id="aa-count"></span>
+      <button class="sheet-x" id="aa-close" type="button" aria-label="قفل">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12"/><path d="M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="sheet-body" id="aa-list"></div>
   </div>
 </div>
 
@@ -2237,6 +2407,8 @@ function enterApp(user){
   setLastUser(user.username);
   $('#me-name').innerHTML = nameHTML(user.name, user.verified, user.username);
   loadVerified();
+  loadPrime();
+  setTimeout(loadAnn, 900);
   setTimeout(checkWarnings, 1200);
   $('#me-avatar').src = user.avatar || initialsAvatar(user.name);
   refreshGalleryCount();
@@ -3642,6 +3814,10 @@ function openProfile(){
   syncPhotoLabel();
   $('#prof-avatar').innerHTML = '<img src="' + (me.avatar || initialsAvatar(me.name)) + '" alt="" />';
   $('#prof-title').innerHTML = nameHTML(me.name, me.verified, me.username);
+  loadPrime().then(function(){
+    var t = $('#prof-title'); if (t) t.innerHTML = nameHTML(me.name, me.verified, me.username);
+    var pf = $('#prof-frames'); if (pf) pf.textContent = MYPRIME.prime ? 'الإطارات' : 'الإطارات 🔒';
+  });
   $('#prof-handle').textContent = '@' + me.username;
   $('#prof-name').value = me.name;
   $('#prof-user').value = me.username;
@@ -3870,19 +4046,24 @@ function frRow(u, actions){
   var row = document.createElement('div');
   row.className = 'fr-row';
   row.innerHTML = '<img src="' + frAvatar(u) + '" alt="" />' +
-    '<div class="who"><b>' + esc(u.name || u.username) + '</b><span>@' + esc(u.username) + '</span></div>';
+    '<div class="who"><b>' + nameHTML(u.name || u.username, u.verified === true || VERIFIED[u.username], u.username) + '</b><span>@' + esc(u.username) + '</span></div>';
   var av = row.querySelector('img');
   if (av){
     av.style.cursor = 'pointer';
     av.addEventListener("click", function(ev){ ev.stopPropagation(); openUser(u.username); });
   }
-  (actions || []).forEach(function(a){
-    var b = document.createElement('button');
-    b.className = a.kind || '';
-    b.textContent = a.label;
-    b.onclick = a.onClick;
-    row.appendChild(b);
-  });
+  if (actions && actions.length){
+    var acts = document.createElement('div');
+    acts.className = 'fr-acts';
+    actions.forEach(function(a){
+      var b = document.createElement('button');
+      b.className = a.kind || '';
+      b.textContent = a.label;
+      b.onclick = a.onClick;
+      acts.appendChild(b);
+    });
+    row.appendChild(acts);
+  }
   return row;
 }
 function openFriends(){
@@ -3914,9 +4095,10 @@ function loadFriends(){
     } else {
       frState.friends.forEach(function(u){
         var row = frRow(u, [
-          { label: 'شات', kind: 'ok', onClick: function(){ openDm(u); } },
+          { label: 'شات', kind: 'primary', onClick: function(){ openDm(u); } },
           { label: 'ارسم معاه', kind: 'primary', onClick: function(){ startFriendDraw(u); } },
-          { label: 'حذف', onClick: function(){ removeFriend(u); } }
+          { label: 'لون معاه', kind: 'primary', onClick: function(){ startFriendColor(u); } },
+          { label: 'حذف', kind: 'neutral', onClick: function(){ removeFriend(u); } }
         ]);
         row.querySelector('img').onclick = function(){ openUser(u.username); };
         row.querySelector('.who').onclick = function(){ openUser(u.username); };
@@ -3954,7 +4136,10 @@ function searchUsers(){
     if (!rows.length){ box.innerHTML = '<div class="fr-empty">مفيش حد بالاسم ده.</div>'; return; }
     rows.forEach(function(u){
       var actions = [];
-      if (u.relation === 'accepted') actions.push({ label: 'ارسم معاه', kind: 'primary', onClick: function(){ startFriendDraw(u); } });
+      if (u.relation === 'accepted'){
+        actions.push({ label: 'ارسم معاه', kind: 'primary', onClick: function(){ startFriendDraw(u); } });
+        actions.push({ label: 'لون معاه', kind: 'primary', onClick: function(){ startFriendColor(u); } });
+      }
       else if (u.incoming) actions.push({ label: 'قبول', kind: 'ok', onClick: function(){ answerFriend(u, true); } });
       else if (u.outgoing) actions.push({ label: 'طلب مرسل', onClick: function(){} });
       else actions.push({ label: 'إضافة صديق', kind: 'primary', onClick: function(){ requestFriend(u); } });
@@ -3983,6 +4168,19 @@ function removeFriend(u){
       } },
     { label: 'لا', primary: false }
   ]);
+}
+var pendingFriend = null;
+function startFriendColor(u){
+  if (!me) return;
+  if (u && u.username === 'assistant'){
+    toast('المساعد الذكي مش بيلوّن', 'الحساب ده للأسئلة والمساعدة بس. ابعته سؤالك في الشات وهيرد عليك على طول.', [
+      { label: 'افتح الشات', primary: true, onClick: function(){ openDm({ username: u.username, name: u.name, avatar: u.avatar }); } },
+      { label: 'تمام' }
+    ]);
+    return;
+  }
+  pendingFriend = u;
+  openColorMode('friend');
 }
 function startFriendDraw(u){
   if (!me) return;
@@ -5636,7 +5834,7 @@ function openColorMode(intent){
   closeModal();
   wireColorScreens();
   if (!me){ show('scr-auth'); return; }
-  cIntent = (intent === 'link') ? 'link' : 'random';
+  cIntent = (intent === 'link') ? 'link' : (intent === 'friend' ? 'friend' : 'random');
   cMode = 'free'; cDiff = null;
   pickCMode('free');
   show('scr-cmode');
@@ -5670,6 +5868,14 @@ function colorFlowStart(mode, diff){
   closeModal();
   if (cIntent === 'link'){
     newRoomCode(function(code){ joinPrivateRoom(code, false, false, 'color'); }, 'color');
+  } else if (cIntent === 'friend' && pendingFriend){
+    var fu = pendingFriend; pendingFriend = null;
+    newRoomCode(function(code){
+      waitCode = code; waitPartner = fu;
+      joinPrivateRoom(code, true, false, 'color');
+      showWaiting(fu, code);
+      ringFriend(fu.username, code);
+    }, 'color');
   } else {
     startColorMatch();
   }
@@ -5902,6 +6108,269 @@ function nameHTML(name, verified, username){
   return '<span class="nm">' + esc(name || username || '') + '</span>' + vBadgeHTML(v);
 }
 
+/* ---------- v58c: إعلان التحديث + الترحيب ---------- */
+var ANN = { version:0, seen:0, title:'', items:[], is_new:false, is_admin:false, loaded:false, open:false };
+function loadAnn(){
+  if (!me || !me.token) return Promise.resolve();
+  return rpc('ann_state', { p_token: me.token }).then(function(r){
+    if (r && !r.error){
+      ANN = { version: r.version||0, seen: r.seen||0, title: r.title||'', items: r.items||[], is_new: !!r.is_new, is_admin: !!r.is_admin, loaded:true, open:false };
+      var pa = $('#prof-ann'); if (pa) pa.hidden = !ANN.is_admin;
+      maybeShowAnn();
+    }
+  }).catch(function(){});
+}
+function maybeShowAnn(){
+  if (!ANN.loaded || !ANN.version) return;
+  if (ANN.seen >= ANN.version) return;
+  if (ANN.open) return;
+  ANN.open = true;
+  var welcome = !!ANN.is_new;
+  var body = $('#ann-body'); if (!body) return;
+  var items = (ANN.items||[]).map(function(t){ return '<li><i></i><span>' + esc(t) + '</span></li>'; }).join('');
+  body.innerHTML =
+    (welcome
+      ? '<div class="ann-hero"><b>إيه هي رسمة؟</b>' +
+        '<p>ارسم مع صاحبك في نفس اللحظة — كل واحد في نص الشاشة، والخط بيظهر عنده على طول. وكل رسمة بتتحفظ لوحدها في «رسوماتي».</p></div>'
+      : '') +
+    '<div class="ann-wrap">' +
+      (items ? '<ul class="ann-list">' + items + '</ul>' : '<div class="ann-sub">مفيش تفاصيل.</div>') +
+    '</div>';
+  var t = document.querySelector('#ann-sheet .sheet-head b');
+  if (t) t.textContent = welcome ? 'أهلاً بيك' : (ANN.title || 'تم تحديث');
+  var c = $('#ann-count'); if (c) c.textContent = 'v' + ANN.version;
+  $('#ann-sheet').classList.add('on');
+  var ok = document.getElementById('ann-ok');
+  if (ok) ok.onclick = function(){ ackAnn(); };
+}
+function ackAnn(){
+  var v = ANN.version;
+  $('#ann-sheet').classList.remove('on');
+  ANN.seen = v; ANN.open = false;
+  if (me && me.token) rpc('ann_seen', { p_token: me.token, p_version: v }).catch(function(){});
+}
+function openAnnAdmin(){
+  var sh = $('#annadmin-sheet'); if (!sh) return;
+  sh.classList.add('on');
+  loadAnnAdmin();
+}
+function closeAnnAdmin(){ var sh = $('#annadmin-sheet'); if (sh) sh.classList.remove('on'); }
+function loadAnnAdmin(){
+  var box = $('#aa-list'); if (!box) return;
+  box.innerHTML = '<div class="fr-empty">بنجيب التحديثات…</div>';
+  rpc('ann_list', { p_token: me.token }).then(function(r){
+    if (!r || r.error || !r.rows){ box.innerHTML = '<div class="fr-empty">مش قادر أجيب القائمة.</div>'; return; }
+    var rows = r.rows;
+    var cnt = $('#aa-count');
+    var draft = rows.filter(function(x){ return !x.published_at; })[0];
+    if (cnt) cnt.textContent = draft ? 'مسودة v' + draft.version : (rows.length ? 'منشور v' + rows[0].version : '');
+    box.innerHTML = rows.map(function(a){
+      var isDraft = !a.published_at;
+      var txt = (a.items||[]).join('\n');
+      return '<div class="aa-row" data-id="' + a.id + '">' +
+        '<div style="display:flex;align-items:center;gap:8px;justify-content:space-between">' +
+          '<b>v' + a.version + ' · ' + esc(a.title) + '</b>' +
+          '<span class="tag' + (isDraft ? '' : ' on') + '">' + (isDraft ? 'مسودة' : 'منشور') + '</span>' +
+        '</div>' +
+        (isDraft
+          ? '<textarea data-aa-txt="' + a.id + '">' + esc(txt) + '</textarea>' +
+            '<div style="display:flex;gap:8px;justify-content:flex-end">' +
+              '<button class="btn ghost" data-aa-save="' + a.id + '" type="button">حفظ النص</button>' +
+              '<button class="btn primary" data-aa-pub="' + a.id + '" type="button">نزّلي للكل</button>' +
+            '</div>'
+          : '<div class="ann-sub">اتنشر ' + esc(String(a.published_at).slice(0,10)) + (a.published_by ? ' · ' + esc(a.published_by) : '') + '</div>' +
+            '<ul class="ann-list">' + (a.items||[]).map(function(t){ return '<li><i></i><span>' + esc(t) + '</span></li>'; }).join('') + '</ul>') +
+      '</div>';
+    }).join('') || '<div class="fr-empty">مفيش تحديثات.</div>';
+    Array.prototype.forEach.call(box.querySelectorAll('[data-aa-save]'), function(b){
+      b.onclick = function(){
+        var id = b.getAttribute('data-aa-save');
+        var ta = box.querySelector('[data-aa-txt="' + id + '"]');
+        var arr = (ta.value||'').split('\n').map(function(x){ return x.trim(); }).filter(Boolean);
+        rpc('ann_save', { p_token: me.token, p_id: id, p_title: 'تم تحديث', p_items: arr }).then(function(res){
+          if (res && res.ok){ toast('اتحفظ', 'النص اتحدّث.'); loadAnnAdmin(); } else toast('مش قادر', 'جرّب تاني.');
+        });
+      };
+    });
+    Array.prototype.forEach.call(box.querySelectorAll('[data-aa-pub]'), function(b){
+      b.onclick = function(){
+        var id = b.getAttribute('data-aa-pub');
+        var ta = box.querySelector('[data-aa-txt="' + id + '"]');
+        var arr = ta ? (ta.value||'').split('\n').map(function(x){ return x.trim(); }).filter(Boolean) : null;
+        var go = function(){
+          rpc('ann_publish', { p_token: me.token }).then(function(res){
+            if (res && res.ok){ toast('اتنشر', 'التحديث هيظهر لكل المستخدمين مرة واحدة.'); loadAnnAdmin(); loadAnn(); }
+            else toast('مش قادر', 'جرّب تاني.');
+          });
+        };
+        if (arr && arr.length){
+          rpc('ann_save', { p_token: me.token, p_id: id, p_title: 'تم تحديث', p_items: arr }).then(go).catch(go);
+        } else go();
+      };
+    });
+  }).catch(function(){ box.innerHTML = '<div class="fr-empty">مش قادر أجيب القائمة.</div>'; });
+}
+
+/* ---------- v58: الإطارات + البرايمر ---------- */
+var FRAMES = [
+  { id:'gold', n:'ذهبي + تاج', em:'crown' }, { id:'heart', n:'قلبين', em:'heart' },
+  { id:'muscle', n:'عضلات', em:'muscle' }, { id:'bolt', n:'صاعقة', em:'bolt' },
+  { id:'cloud', n:'سحاب', em:'cloud' }, { id:'fire', n:'نار', em:'flame' },
+  { id:'neon', n:'نيون', em:'' }, { id:'rainbow', n:'قوس قزح', em:'' },
+  { id:'ice', n:'تلج', em:'' }, { id:'star', n:'نجوم', em:'star' },
+  { id:'leaf', n:'ورق', em:'' }, { id:'galaxy', n:'مجرة', em:'' }
+];
+var PFRAMES = [
+  { id:'gold', n:'ذهبي' }, { id:'neon', n:'نيون' }, { id:'wings', n:'أجنحة' },
+  { id:'crown', n:'تاج' }, { id:'fire', n:'نار' }, { id:'ornate', n:'نقوش' }
+];
+var MYPRIME = { prime:false, frame:null, post_frame:null, verified:false };
+var EMB = {
+  crown:'<svg viewBox="0 0 24 24"><path d="M3 8l4 4 5-7 5 7 4-4v10H3z" fill="#FFD54F" stroke="#B8860B" stroke-width="1.2" stroke-linejoin="round"/></svg>',
+  heart:'<svg viewBox="0 0 24 24"><path d="M12 21s-8-5.1-8-10.4A4.6 4.6 0 0 1 12 7a4.6 4.6 0 0 1 8 3.6C20 15.9 12 21 12 21z" fill="#FF4D6D"/></svg>',
+  muscle:'<svg viewBox="0 0 24 24"><path d="M4 9c3-1 6 0 7 3 1-3 4-4 7-3 2 .6 3 2 2.6 4-.5 2.6-3 4-6 4H9c-3 0-5.6-1.6-6-4C2.6 11 3 9.4 4 9z" fill="#C9C9C9" stroke="#7A7A7A" stroke-width="1"/></svg>',
+  bolt:'<svg viewBox="0 0 24 24"><path d="M13 2L4 14h6l-1 8 9-12h-6z" fill="#7C4DFF" stroke="#4A2FB0" stroke-width="1"/></svg>',
+  cloud:'<svg viewBox="0 0 24 24"><path d="M7 18a4 4 0 0 1 .6-8A5.5 5.5 0 0 1 18 10.5 3.75 3.75 0 0 1 17.5 18z" fill="#E8F4FF" stroke="#6FB3E0" stroke-width="1.2"/></svg>',
+  flame:'<svg viewBox="0 0 24 24"><path d="M12 2c1 4-3 5-3 9a3 3 0 0 0 6 0c0-1.4-.6-2.3-1-3 3 1.6 5 4.2 5 7a7 7 0 1 1-14 0C5 10 10 8 12 2z" fill="#FF7A00" stroke="#D84315" stroke-width="1"/></svg>',
+  star:'<svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.3 6.9.7-5.1 4.6 1.4 6.8L12 17.1 5.9 20.4l1.4-6.8L2.2 9l6.9-.7z" fill="#FFD54F" stroke="#B8860B" stroke-width="1"/></svg>'
+};
+function loadPrime(){
+  if (!me || !me.token) return Promise.resolve();
+  return rpc('prime_me', { p_token: me.token }).then(function(r){
+    if (r && !r.error){
+      MYPRIME = { prime: !!r.prime, frame: r.frame || null, post_frame: r.post_frame || null, verified: !!r.verified };
+      me.prime = !!r.prime; me.verified = !!r.verified; me.frame = r.frame || null;
+      applyMyLook();
+      var pa = $('#prof-primes-admin'); if (pa) pa.hidden = !me.is_admin;
+      loadVerified();
+    }
+  }).catch(function(){});
+}
+function applyMyLook(){
+  var av = $('#prof-avatar');
+  if (!av) return;
+  av.className = 'avatar-big' + (MYPRIME.frame ? ' av-frame f-' + MYPRIME.frame : '');
+  var old = av.querySelector('.femb'); if (old) old.remove();
+  if (MYPRIME.frame){
+    var f = FRAMES.filter(function(x){ return x.id === MYPRIME.frame; })[0];
+    if (f && f.em) av.insertAdjacentHTML('beforeend', '<span class="femb">' + (EMB[f.em] || '') + '</span>');
+  }
+}
+function openFrames(){
+  var sh = $('#frames-sheet'); if (!sh) return;
+  sh.classList.add('on');
+  renderFrames();
+}
+function closeFrames(){ var sh = $('#frames-sheet'); if (sh) sh.classList.remove('on'); }
+function renderFrames(){
+  var g = $('#fr-profile'), pg = $('#fr-post');
+  var av = (me && me.avatar) || initialsAvatar((me && (me.name || me.username)) || '?');
+  var hint = $('#fr-hint');
+  if (hint) hint.textContent = MYPRIME.prime ? 'مفتوحة ليك بالبرايمر' : 'مقفولة — تفتح بالبرايمر';
+  if (g){
+    g.innerHTML = FRAMES.map(function(f){
+      var locked = !MYPRIME.prime;
+      return '<button class="frame-tile' + (locked ? ' lock' : '') + (MYPRIME.frame === f.id ? ' on' : '') + '" data-fr="' + f.id + '" type="button">' +
+        (locked ? '<span class="lk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>' : '') +
+        '<span class="av-frame f-' + f.id + '"><img src="' + esc(av) + '" alt="" />' + (f.em ? '<span class="femb">' + (EMB[f.em] || '') + '</span>' : '') + '</span>' +
+        '<b>' + esc(f.n) + '</b></button>';
+    }).join('');
+  }
+  if (pg){
+    pg.innerHTML = PFRAMES.map(function(f){
+      var locked = !MYPRIME.prime;
+      return '<button class="frame-tile' + (locked ? ' lock' : '') + (MYPRIME.post_frame === f.id ? ' on' : '') + '" data-pfr="' + f.id + '" type="button">' +
+        (locked ? '<span class="lk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>' : '') +
+        '<span class="post-frame-demo pf-' + f.id + '"><span class="inner">البوست</span></span>' +
+        '<b>' + esc(f.n) + '</b></button>';
+    }).join('');
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('#fr-profile [data-fr]'), function(b){
+    b.onclick = function(){
+      if (!MYPRIME.prime){ closeFrames(); openPrime(); return; }
+      var id = b.getAttribute('data-fr'), next = (MYPRIME.frame === id) ? '' : id;
+      rpc('frame_set', { p_token: me.token, p_kind: 'profile', p_frame: next }).then(function(r){
+        if (r && r.ok){ loadPrime().then(renderFrames); } else toast('مش قادر', 'جرّب تاني.');
+      });
+    };
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('#fr-post [data-pfr]'), function(b){
+    b.onclick = function(){
+      if (!MYPRIME.prime){ closeFrames(); openPrime(); return; }
+      var id = b.getAttribute('data-pfr'), next = (MYPRIME.post_frame === id) ? '' : id;
+      rpc('frame_set', { p_token: me.token, p_kind: 'post', p_frame: next }).then(function(r){
+        if (r && r.ok){ loadPrime().then(function(){ renderFrames(); loadPosts(); }); } else toast('مش قادر', 'جرّب تاني.');
+      });
+    };
+  });
+}
+function waLink(){
+  var txt = 'عايز أشترك في خطة البرايمر 300 جنيه في تطبيق رسمة\n'
+          + 'اليوزر: @' + ((me && me.username) || '') + '\n'
+          + 'الاسم: ' + ((me && me.name) || '');
+  return 'https://wa.me/201270401031?text=' + encodeURIComponent(txt);
+}
+function openPrime(){
+  var sh = $('#prime-sheet'); if (!sh) return;
+  var box = $('#pr-body');
+  if (box) box.innerHTML =
+    '<div class="prime-hero">' +
+      '<h4>خطة البرايمر</h4>' +
+      '<div class="price">300 جنيه / شهر</div>' +
+      '<ul class="prime-list">' +
+        '<li>تفتح كل إطارات صورة البروفايل</li>' +
+        '<li>تفتح كل إطارات البوستات</li>' +
+        '<li>علامة التوثيق ✓ جنب اسمك في كل حتة</li>' +
+      '</ul>' +
+      (MYPRIME.prime ? '<div style="font-weight:900;color:var(--brand)">اشتراكك مفعّل دلوقتي</div>' : '') +
+      '<button class="btn primary" id="pr-wa" type="button">اشترك على واتساب</button>' +
+      '<div style="font-size:10.5px;color:var(--muted);text-align:center">الاشتراك بيتفعّل بعد رسالتك على واتساب</div>' +
+    '</div>';
+  sh.classList.add('on');
+  var wa = document.getElementById('pr-wa');
+  if (wa) wa.onclick = function(){ try { window.open(waLink(), '_blank'); } catch(e){} };
+}
+function closePrime(){ var sh = $('#prime-sheet'); if (sh) sh.classList.remove('on'); }
+function openPrimeAdmin(){
+  var sh = $('#padmin-sheet'); if (!sh) return;
+  sh.classList.add('on');
+  loadPrimeAdmin();
+}
+function closePrimeAdmin(){ var sh = $('#padmin-sheet'); if (sh) sh.classList.remove('on'); }
+function loadPrimeAdmin(){
+  var box = $('#pa-list'), cnt = $('#pa-count');
+  if (box) box.innerHTML = '<div class="empty">بنجيب الحسابات…</div>';
+  rpc('prime_list', { p_token: me.token }).then(function(r){
+    if (!box) return;
+    if (!r || !r.ok){ box.innerHTML = '<div class="empty">مش مسموح.</div>'; return; }
+    var rows = r.users || [];
+    if (cnt) cnt.textContent = rows.filter(function(u){ return u.prime; }).length + ' مشترك';
+    box.innerHTML = rows.map(function(u){
+      return '<div class="mine-row" data-u="' + esc(u.username) + '">' +
+        '<img class="mine-thumb" style="border-radius:50%" src="' + esc(u.avatar) + '" alt="" />' +
+        '<div class="mine-meta"><b>' + esc(u.name) + ' <span dir="ltr">@' + esc(u.username) + '</span></b>' +
+        '<span>' + (u.prime ? 'مشترك في البرايمر' : 'مش مشترك') + '</span></div>' +
+        '<button class="mine-go" data-prime="' + (u.prime ? '0' : '1') + '" data-un="' + esc(u.username) + '" type="button">' + (u.prime ? 'إيقاف' : 'تفعيل') + '</button>' +
+      '</div>';
+    }).join('');
+    Array.prototype.forEach.call(box.querySelectorAll('button[data-prime]'), function(b){
+      b.onclick = function(){
+        var on = b.getAttribute('data-prime') === '1', un = b.getAttribute('data-un');
+        toast(on ? ('تفعّل البرايمر لـ @' + un + '؟') : ('توقف اشتراك @' + un + '؟'),
+          on ? 'هتفتح عنده كل الإطارات وتظهر علامة التوثيق.' : 'كل الإطارات هترجع مقفولة والتوثيق هيتشال.', [
+          { label: on ? 'فعّل' : 'أوقف', primary: true, onClick: function(){
+              rpc('prime_set', { p_token: me.token, p_username: un, p_on: on }).then(function(res){
+                if (res && res.ok){ toast('تم', on ? 'البرايمر اتفعّل.' : 'الاشتراك اتوقف.'); loadPrimeAdmin(); loadPrime(); }
+                else toast('مش قادر', 'جرّب تاني.');
+              });
+            } },
+          { label: 'إلغاء' }
+        ]);
+      };
+    });
+  }).catch(function(){ if (box) box.innerHTML = '<div class="empty">مش قادر أجيب الحسابات.</div>'; });
+}
+
 /* ---------- v54: نافذة حساب صاحب البوست/الكومنت ---------- */
 function openUserSheet(username){
   if (!me || !username) return;
@@ -6005,7 +6474,7 @@ function postCardHTML(p){
         '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg></button>' : '') +
     '</div>' +
     (p.caption ? '<p class="post-cap">' + esc(p.caption) + '</p>' : '') +
-    '<div class="post-imgwrap"><img class="post-img" src="' + esc(p.image) + '" alt="رسمة" loading="lazy" /></div>' +
+    '<div class="post-imgwrap' + (p.post_frame ? ' post-frame-demo pf-' + esc(p.post_frame) : '') + '"><img class="post-img" src="' + esc(p.image) + '" alt="رسمة" loading="lazy" /></div>' +
     '<div class="post-acts">' +
       '<button class="post-act' + (p.my_vote === 1 ? ' on' : '') + '" data-act="like" type="button">' +
         '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10v10H4V10z"/><path d="M7 10l4-7a2.4 2.4 0 0 1 2.4 2.4V9h5.2a2 2 0 0 1 2 2.3l-1.2 7A2 2 0 0 1 17.4 20H7"/></svg>' +
@@ -6423,6 +6892,15 @@ function wirePosts(){
   on('mine-close', function(){ closeMine(); });
   on('prep-close', function(){ closePostReports(); });
   on('uprof-close', function(){ closeUserSheet(); });
+  on('prof-frames', function(){ openFrames(); });
+  on('prof-prime', function(){ openPrime(); });
+  on('prof-primes-admin', function(){ openPrimeAdmin(); });
+  on('prof-ann', function(){ openAnnAdmin(); });
+  on('aa-close', function(){ closeAnnAdmin(); });
+  on('ann-x', function(){ ackAnn(); });
+  on('fr-close', function(){ closeFrames(); });
+  on('pr-close', function(){ closePrime(); });
+  on('pa-close', function(){ closePrimeAdmin(); });
   on('mine-select', function(){ toggleMineMode(); });
   on('mine-del', function(){ deleteMineSel(); });
   on('posts-back', function(){ show('scr-lobby'); });
