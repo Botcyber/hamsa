@@ -1803,7 +1803,7 @@ function enterApp(user){
   joinUserChannel();
   dmSubscribe();
   var code = pendingRoomCode();
-  if (code){ setTimeout(function(){ if (!session) joinPrivateRoom(code, false, true); }, 400); }
+  if (code){ setTimeout(function(){ if (!session) claimRoomAndJoin(code); }, 400); }
 }
 function logout(){
   sessionSet(null);
@@ -1913,13 +1913,39 @@ function joinRoomChannel(topic, keepWaiting){
     }, 5000);
   }
 }
+function linkExpiredToast(){
+  show('scr-lobby');
+  toast('انتهت صلاحية الرابط', 'اللينك ده اتستخدم خلاص أو انتهت مدته. اطلب من صاحبك يبعتلك لينك جديد.', [
+    { label: 'تمام', primary: true }
+  ]);
+}
+function claimRoomAndJoin(code){
+  if (!me || !me.token){ joinPrivateRoom(code, false, true); return; }
+  rpc('room_claim', { p_token: me.token, p_code: code }).then(function(r){
+    if (r && r.ok){
+      clearPendingRoomCode();
+      try { history.replaceState(null, '', location.pathname); } catch(e){}
+      joinPrivateRoom(code, false, true);
+    } else {
+      clearPendingRoomCode();
+      try { history.replaceState(null, '', location.pathname); } catch(e){}
+      linkExpiredToast();
+    }
+  }).catch(function(){ joinPrivateRoom(code, false, true); });
+}
 function inviteUrl(code){
   return location.origin + location.pathname + '#r=' + code;
 }
 function startInvite(){
   if (!me) { show('scr-auth'); return; }
-  var code = rnd(8).toLowerCase();
-  joinPrivateRoom(code);
+  newRoomCode(function(code){ joinPrivateRoom(code); });
+}
+function newRoomCode(cb){
+  var fallback = function(){ cb(rnd(8).toLowerCase()); };
+  if (!me || !me.token){ fallback(); return; }
+  rpc('room_new', { p_token: me.token }).then(function(r){
+    if (r && r.code) cb(String(r.code).toLowerCase()); else fallback();
+  }).catch(fallback);
 }
 function joinPrivateRoom(code, quiet, asGuest){
   if (!me) { show('scr-auth'); return; }
@@ -3266,17 +3292,18 @@ function startFriendDraw(u){
     ]);
     return;
   }
-  var code = rnd(8).toLowerCase();
-  waitCode = code; waitPartner = u;
-  joinPrivateRoom(code, true);
-  showWaiting(u, code);
-  ringFriend(u.username, code);
-  setTimeout(function(){
-    if (session && !session.partner && waitCode === code){
-      var sub = $('#wait-sub');
-      if (sub) sub.textContent = 'لسه مستنيين. لو مش راضي يفتح، ابعتله اللينك اللي تحت على واتساب.';
-    }
-  }, 25000);
+  newRoomCode(function(code){
+    waitCode = code; waitPartner = u;
+    joinPrivateRoom(code, true);
+    showWaiting(u, code);
+    ringFriend(u.username, code);
+    setTimeout(function(){
+      if (session && !session.partner && waitCode === code){
+        var sub = $('#wait-sub');
+        if (sub) sub.textContent = 'لسه مستنيين. لو مش راضي يفتح، ابعتله اللينك اللي تحت على واتساب.';
+      }
+    }, 25000);
+  });
 }
 function showWaiting(u, code){
   show('scr-waiting');
