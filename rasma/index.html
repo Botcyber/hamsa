@@ -151,7 +151,7 @@ input,textarea{font-family:inherit}
 @keyframes pulse{0%,100%{transform:scale(1);opacity:.85}50%{transform:scale(1.06);opacity:1}}
 .waiting .ring img{width:64px;height:64px;border-radius:50%;object-fit:cover}
 /* room */
-#scr-room{display:none;grid-template-rows:auto 1fr auto;height:100%}
+#scr-room{display:none;grid-template-rows:1fr auto;height:100%}
 #scr-room.on{display:grid;animation:screenIn .25s ease both}
 .room-top{display:flex;align-items:center;gap:12px;padding:10px 14px;background:rgba(14,18,36,.85);
   backdrop-filter:blur(12px);border-bottom:1px solid rgba(42,51,88,.7)}
@@ -459,6 +459,15 @@ html[data-theme="light"] .modal-card,
 html[data-theme="light"] .chat-panel,
 html[data-theme="light"] .sheet{background:#fff;box-shadow:0 10px 30px rgba(24,30,60,.07)}
 html[data-theme="light"] .bottom-nav{background:rgba(255,255,255,.95)}
+html[data-theme="light"] .palette-drawer,
+html[data-theme="light"] .drw-pane,
+html[data-theme="light"] .room-sheet{background:#fff;border-color:var(--line);box-shadow:0 14px 40px rgba(24,30,60,.14)}
+html[data-theme="light"] .room-sheet button{background:#F2F4FB;border-color:var(--line);color:var(--text)}
+html[data-theme="light"] .sizes{background:#F2F4FB;border-color:var(--line)}
+html[data-theme="light"] .sizes .sz i{color:#141A2E}
+html[data-theme="light"] .drw-stat{background:#F5F7FD;border-color:var(--line)}
+html[data-theme="light"] .dm-head{border-color:var(--line)}
+html[data-theme="light"] .bar-wrap{background:rgba(20,26,46,.10)}
 html[data-theme="light"] .room-top{background:rgba(255,255,255,.94);border-bottom-color:var(--line)}
 html[data-theme="light"] .lobby-hero{background:linear-gradient(160deg,rgba(124,92,255,.14),rgba(255,107,138,.09) 60%,#fff)}
 html[data-theme="light"] .tabs,
@@ -520,6 +529,106 @@ html[data-theme="light"] .who-them{color:var(--muted)}
 html[data-theme="dark"] .seg{background:rgba(255,255,255,.05)}
 .seg button{padding:7px 12px;border-radius:9px;font-size:12px;font-weight:700;color:var(--muted)}
 .seg button.on{background:linear-gradient(135deg,var(--brand),#6b4bf0);color:#fff}
+
+/* v4 styles */
+.room-float{position:absolute;inset:8px 10px auto 10px;display:flex;align-items:flex-start;gap:10px;pointer-events:none;z-index:6}
+.room-float>*{pointer-events:auto}
+.who-pill{display:flex;align-items:center;gap:8px;background:rgba(12,16,32,.72);backdrop-filter:blur(14px);
+  border:1px solid rgba(255,255,255,.1);border-radius:999px;padding:4px 12px 4px 4px;color:#fff;font-size:13px;font-weight:700;max-width:210px;cursor:pointer}
+.who-pill.me{padding:4px 4px 4px 12px}
+.who-pill img{width:34px;height:34px;border-radius:50%;object-fit:cover;background:var(--ink3);flex:none}
+.who-pill span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.who-pill.them{border-color:rgba(255,107,138,.4)}
+.who-pill.them:hover{background:rgba(255,107,138,.22)}
+.room-mid{position:absolute;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none}
+.timer-pill{background:rgba(12,16,32,.78);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.1);
+  border-radius:999px;padding:6px 16px;font-size:15px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:.5px;color:#fff}
+.timer-pill.warn{border-color:rgba(255,159,28,.6);color:#FFB44D;animation:pulseWarn 1.2s infinite}
+.timer-pill.over{border-color:rgba(255,77,109,.7);color:#FF6B8A;animation:none}
+@keyframes pulseWarn{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+.prompt-pill{background:rgba(255,255,255,.94);border:1px solid rgba(124,92,255,.45);border-radius:999px;
+  padding:5px 16px;font-size:12.5px;font-weight:800;color:#5B47C7;max-width:46vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  box-shadow:0 6px 18px rgba(24,30,60,.12)}
+.room-right{display:flex;align-items:center;gap:8px}
+.who-pill.them{margin-inline-start:auto}
+.ic.glass{background:rgba(12,16,32,.72);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.1)}
+.room-sheet{grid-template-columns:1fr 1fr;bottom:96px;z-index:30}
+.room-sheet button{display:flex;align-items:center;gap:8px;padding:14px 12px;border-radius:14px;background:rgba(255,255,255,.06);
+  border:1px solid var(--line);color:var(--text);font-size:13px;font-weight:700;cursor:pointer}
+.room-sheet button:hover{background:rgba(255,255,255,.12)}
+.room-sheet button.danger{color:#FF8FA3;border-color:rgba(255,77,109,.35)}
+.chat-panel{top:0;z-index:20}
+.zoom-pill{position:absolute;inset-inline-start:12px;bottom:12px;background:rgba(12,16,32,.72);color:#fff;
+  border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:5px 13px;font-size:12px;font-weight:800;
+  backdrop-filter:blur(10px);z-index:5;font-variant-numeric:tabular-nums}
+.zoom-pill.on{border-color:rgba(124,92,255,.75);background:rgba(124,92,255,.5)}
+.toolbar{gap:10px;padding:10px 14px 14px}
+.sizes{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.05);border:1px solid var(--line);
+  border-radius:14px;padding:4px 10px}
+.sizes .sz{width:26px;height:26px;border-radius:9px;border:1px solid transparent;background:transparent;display:grid;place-items:center;cursor:pointer}
+.sizes .sz i{display:block;border-radius:50%;background:currentColor;color:var(--text)}
+.sizes .sz.on{background:rgba(124,92,255,.3);border-color:rgba(124,92,255,.6)}
+.sizes input[type=range]{width:96px;accent-color:#7C5CFF;height:18px}
+.sz-val{font-size:11px;color:var(--muted);min-width:18px;text-align:center;font-variant-numeric:tabular-nums}
+.color{width:26px;height:26px}
+.palette-drawer{grid-template-columns:1fr 220px;gap:14px;padding:14px;bottom:86px;display:none;z-index:25}
+.palette-drawer.on{display:grid}
+.sw-grid{display:grid;grid-template-columns:repeat(10,1fr);gap:7px;align-content:start}
+.sw-grid .sw{width:100%;aspect-ratio:1;border-radius:8px;border:1px solid rgba(255,255,255,.14);cursor:pointer}
+.sw-grid .sw:hover{transform:scale(1.12)}
+.picker{display:flex;flex-direction:column;gap:9px}
+.sv{position:relative;height:104px;border-radius:12px;cursor:crosshair;border:1px solid rgba(255,255,255,.16)}
+.hue{position:relative;height:16px;border-radius:9px;cursor:pointer;
+  background:linear-gradient(to right,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00)}
+.hue-dot{position:absolute;top:50%;width:16px;height:16px;border-radius:50%;border:2px solid #fff;transform:translate(-50%,-50%);box-shadow:0 2px 6px rgba(0,0,0,.5)}
+.sv-dot{position:absolute;width:14px;height:14px;border-radius:50%;border:2px solid #fff;transform:translate(-50%,-50%);box-shadow:0 0 0 1px rgba(0,0,0,.4)}
+.pick-row{display:flex;align-items:center;gap:8px}
+.pick-prev{width:34px;height:34px;border-radius:10px;border:1px solid rgba(255,255,255,.2);flex:none}
+.pick-row input{width:88px;padding:8px;border-radius:10px;background:rgba(0,0,0,.35);border:1px solid var(--line);color:var(--text);font-size:12px;direction:ltr !important;unicode-bidi:plaintext;text-align:center}
+.pick-row .btn{padding:9px 12px;font-size:12px}
+.pcard{display:flex;align-items:center;gap:14px;margin:6px 0 2px}
+.pcard img{width:74px;height:74px;border-radius:22px;object-fit:cover;background:var(--ink3)}
+.pcard .pc-meta b{display:block;font-size:16px}
+.pcard .pc-meta span{color:var(--muted);font-size:12px;direction:ltr}
+.drw-split{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:0 20px}
+.drw-pane{background:rgba(18,23,43,.9);border:1px solid var(--line);border-radius:18px;padding:10px;display:flex;flex-direction:column;gap:8px}
+.drw-pane .shot{width:100%;aspect-ratio:4/3;object-fit:contain;background:#fff;border-radius:12px;display:block}
+.drw-who{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800}
+.drw-who img{width:30px;height:30px;border-radius:50%;object-fit:cover;background:var(--ink3)}
+.drw-who .tag{margin-inline-start:auto;font-size:11px;color:var(--muted);font-weight:600}
+.drw-stats{display:flex;gap:10px;flex-wrap:wrap;padding:14px 20px 20px}
+.drw-stat{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:14px;padding:10px 16px;font-size:11.5px;color:var(--muted);min-width:104px}
+.drw-stat b{display:block;color:var(--text);font-size:17px;margin-bottom:2px}
+.bar-wrap{height:7px;border-radius:6px;background:rgba(255,255,255,.1);overflow:hidden;margin-top:6px}
+.bar-wrap i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#7C5CFF,#FF6B8A)}
+.dm-wrap{display:flex;flex-direction:column;height:100%;min-height:0}
+.dm-head{display:flex;align-items:center;gap:10px;padding:12px 20px;border-bottom:1px solid var(--line)}
+.dm-head img{width:38px;height:38px;border-radius:14px;object-fit:cover}
+.dm-list{flex:1;overflow:auto;padding:16px 20px;display:flex;flex-direction:column;gap:8px}
+.dm-msg{max-width:72%;padding:9px 14px;border-radius:16px;font-size:14px;line-height:1.6;background:rgba(124,92,255,.13);color:var(--text);align-self:flex-end}
+.dm-msg.me{align-self:flex-start;background:linear-gradient(135deg,#7C5CFF,#FF6B8A);color:#fff}
+[data-theme="dark"] .dm-msg{background:rgba(255,255,255,.09)}
+.dm-form{display:flex;gap:8px;padding:12px 20px;border-top:1px solid var(--line)}
+.dm-form input{flex:1;padding:12px 14px;border-radius:14px;background:#F4F6FD;border:1px solid var(--line);color:var(--text)}
+[data-theme="dark"] .dm-form input{background:rgba(0,0,0,.35)}
+.dm-empty{color:var(--muted);text-align:center;padding:26px 10px;font-size:13px}
+.unread-dot{background:#FF4D6D;color:#fff;border-radius:999px;font-size:10px;padding:2px 7px;font-weight:800}
+
+.mi-wrap{flex:1;display:flex;align-items:center;justify-content:center;gap:clamp(18px,4vw,60px);padding:20px}
+.mi-card{display:flex;flex-direction:column;align-items:center;gap:12px;animation:miIn .6s cubic-bezier(.2,.9,.3,1.2) both}
+.mi-card img{width:clamp(90px,15vw,150px);height:clamp(90px,15vw,150px);border-radius:38px;object-fit:cover;
+  border:3px solid rgba(124,92,255,.6);box-shadow:0 18px 50px rgba(124,92,255,.35);background:var(--ink3)}
+.mi-card b{font-size:clamp(15px,2vw,21px)}
+.mi-card.them img{border-color:rgba(255,107,138,.65);box-shadow:0 18px 50px rgba(255,107,138,.3);animation:miPulse 2s ease-in-out infinite}
+.mi-card.them{animation-delay:.12s}
+@keyframes miIn{from{opacity:0;transform:translateY(26px) scale(.9)}to{opacity:1;transform:none}}
+@keyframes miPulse{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.mi-mid{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;animation:miIn .5s .2s both}
+.mi-title{font-size:clamp(17px,2.4vw,25px);font-weight:800;background:linear-gradient(135deg,#9B86FF,#FF8FA3);
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.mi-sub{color:var(--muted);font-size:13px}
+.mi-sub span{display:inline-grid;place-items:center;min-width:26px;height:26px;border-radius:9px;
+  background:rgba(124,92,255,.25);color:#fff;font-weight:800;margin:0 4px}
 </style>
 </head>
 <body>
@@ -573,6 +682,7 @@ html[data-theme="dark"] .seg{background:rgba(255,255,255,.05)}
 <!-- ============ LOBBY ============ -->
 <section class="screen" id="scr-lobby">
   <header class="bar">
+    <button class="chip" id="btn-settings-top" type="button"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 15H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10 3V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1A1.7 1.7 0 0 0 21 11h.1a2 2 0 1 1 0 4H21z"/></svg>الإعدادات</button>
     <div class="logo small"><span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L20 8l-4-4L4 16v4z"/><path d="M14 6l4 4"/></svg></span> رسمة</div>
     <div class="spacer"></div>
     <button class="chip" id="user-chip" type="button"><img id="me-avatar" alt="" /><span id="me-name">—</span></button>
@@ -625,27 +735,35 @@ html[data-theme="dark"] .seg{background:rgba(255,255,255,.05)}
   <button class="btn ghost" id="btn-cancel" type="button">إلغاء</button>
 </section>
 
-<!-- ============ ROOM ============ -->
-<section class="screen" id="scr-room">
-  <div class="room-top">
-    <div class="who-me"><span id="room-me-name">—</span><img id="room-me-avatar" alt="" /></div>
-    <div class="prompt-box">
-      <span class="pb-label">المطلوب</span>
-      <span id="prompt-text">—</span>
-      <button class="mini" id="btn-new-prompt" type="button">رسمة جديدة</button>
+<!-- MATCH INTRO -->
+<section class="screen" id="scr-match">
+  <div class="mi-wrap">
+    <div class="mi-card me"><img id="mi-me-av" alt="" /><b id="mi-me-name">—</b></div>
+    <div class="mi-mid">
+      <div class="mi-title">لقيناكم لبعض!</div>
+      <div class="mi-sub">هتبدأوا ترسموا بعد <span id="mi-count">5</span> ثواني</div>
     </div>
-    <div class="who-them"><img id="partner-avatar" alt="" /><span id="partner-name">—</span></div>
-    <div class="timer" id="room-timer">0:00</div>
-    <div class="room-actions">
-      <button class="ic" id="btn-chat" type="button" title="شات" aria-label="شات"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5 8.6 8.6 0 0 1-3.7-.8L3 21l1.8-5.6A8.5 8.5 0 1 1 21 11.5z"/></svg></button>
-      <button class="ic" id="btn-replay" type="button" title="إعادة الرسمة" aria-label="إعادة الرسمة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4l13 8-13 8V4z"/></svg></button>
-      <button class="ic" id="btn-download" type="button" title="تحميل الرسمة" aria-label="تحميل الرسمة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M4 21h16"/></svg></button>
-      <button class="ic" id="btn-block" type="button" title="بلّغ أو احظر" aria-label="بلّغ أو احظر"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4h12l-2 4.5L17 13H5"/></svg></button>
-      <button class="ic danger" id="btn-leave" type="button" title="خروج" aria-label="خروج"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12"/><path d="M18 6L6 18"/></svg></button>
-    </div>
+    <div class="mi-card them"><img id="mi-them-av" alt="" /><b id="mi-them-name">—</b></div>
   </div>
+</section>
+
+<!-- ROOM -->
+<section class="screen" id="scr-room">
   <div class="canvas-wrap">
     <canvas id="board"></canvas>
+    <div class="room-float">
+      <div class="room-right">
+        <div class="who-pill me"><span id="room-me-name">—</span><img id="room-me-avatar" alt="" /></div>
+        <button class="ic glass" id="btn-chat" type="button" title="شات" aria-label="شات"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5 8.6 8.6 0 0 1-3.7-.8L3 21l1.8-5.6A8.5 8.5 0 1 1 21 11.5z"/></svg></button>
+        <button class="ic glass" id="btn-menu" type="button" title="المزيد" aria-label="المزيد"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/></svg></button>
+      </div>
+      <div class="room-mid">
+        <div class="timer-pill" id="room-timer">10:00</div>
+        <div class="prompt-pill"><span id="prompt-text">—</span></div>
+      </div>
+      <button class="who-pill them" id="partner-chip" type="button"><img id="partner-avatar" alt="" /><span id="partner-name">—</span></button>
+    </div>
+    <button class="zoom-pill" id="zoom-pill" type="button" title="إعادة الزوم">100%</button>
     <div class="replay-badge" id="replay-badge">إعادة الرسمة…</div>
     <div class="conn-badge" id="conn-badge">الاتصال ضعيف… بنحاول نرجع</div>
   </div>
@@ -653,6 +771,7 @@ html[data-theme="dark"] .seg{background:rgba(255,255,255,.05)}
     <div class="tools">
       <button class="tool on" data-tool="pen" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg><span>قلم</span></button>
       <button class="tool" data-tool="brush" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 12.5l8-8a2.5 2.5 0 0 1 3.5 3.5l-8 8"/><path d="M7 14.5c-1.7 0-3 1.4-3 3 0 1.3-2.5 1.5-2 2 1 1.1 2.5 2 4 2 2.2 0 4-1.8 4-4a3 3 0 0 0-3-3z"/></svg><span>فرشاة</span></button>
+      <button class="tool" data-tool="marker" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l4-1 9-9-3-3-9 9-1 4z"/><path d="M14 5l3 3"/><path d="M3 21h6"/></svg><span>ماركر</span></button>
       <button class="tool" data-tool="eraser" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 20H8L3.5 15.5a2 2 0 0 1 0-2.8l8.7-8.7a2 2 0 0 1 2.8 0l4.5 4.5a2 2 0 0 1 0 2.8L11 20"/><path d="M9 9l7 7"/></svg><span>ممحاة</span></button>
       <button class="tool" data-tool="fill" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13l7-7 7 7-7 7z"/><path d="M11 6V3"/><path d="M18 15c1.5 2 2 3 2 4a2 2 0 1 1-4 0c0-1 .5-2 2-4z"/></svg><span>تلوين</span></button>
       <div class="sep"></div>
@@ -665,8 +784,17 @@ html[data-theme="dark"] .seg{background:rgba(255,255,255,.05)}
       <div class="sep"></div>
       <button class="tool" id="btn-clear" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg><span>مسح</span></button>
     </div>
-    <div class="colors">
+    <div class="sizes" id="size-box">
+      <button class="sz" data-sz="3" type="button" title="رفيع"><i style="width:4px;height:4px"></i></button>
+      <button class="sz on" data-sz="8" type="button" title="وسط"><i style="width:8px;height:8px"></i></button>
+      <button class="sz" data-sz="18" type="button" title="تخين"><i style="width:14px;height:14px"></i></button>
+      <button class="sz" data-sz="40" type="button" title="عريض"><i style="width:20px;height:20px"></i></button>
+      <input type="range" id="size-range" min="1" max="80" step="1" value="8" aria-label="حجم الفرشاة" />
+      <span class="sz-val" id="size-val">8</span>
+    </div>
+    <div class="colors" id="colors-row">
       <button class="color on" data-color="#141726" style="--c:#141726" type="button"></button>
+      <button class="color" data-color="#FFFFFF" style="--c:#FFFFFF" type="button"></button>
       <button class="color" data-color="#FF4D6D" style="--c:#FF4D6D" type="button"></button>
       <button class="color" data-color="#FF9F1C" style="--c:#FF9F1C" type="button"></button>
       <button class="color" data-color="#FFD60A" style="--c:#FFD60A" type="button"></button>
@@ -674,10 +802,28 @@ html[data-theme="dark"] .seg{background:rgba(255,255,255,.05)}
       <button class="color" data-color="#3A86FF" style="--c:#3A86FF" type="button"></button>
       <button class="color" data-color="#7C5CFF" style="--c:#7C5CFF" type="button"></button>
       <button class="color" data-color="#C77DFF" style="--c:#C77DFF" type="button"></button>
-      <button class="color-more" id="btn-palette" type="button" title="درج الألوان" aria-label="درج الألوان"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18h1.5a2 2 0 0 0 0-4H13a2 2 0 0 1 0-4h4a4 4 0 0 0 4-4 9 9 0 0 0-9-6z"/><circle cx="8" cy="9" r="1.1"/><circle cx="12" cy="7" r="1.1"/><circle cx="16" cy="9" r="1.1"/></svg></button>
+      <button class="color" data-color="#7A4B2A" style="--c:#7A4B2A" type="button"></button>
+      <button class="color-more" id="btn-palette" type="button" title="كل الألوان" aria-label="كل الألوان"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18h1.5a2 2 0 0 0 0-4H13a2 2 0 0 1 0-4h4a4 4 0 0 0 4-4 9 9 0 0 0-9-6z"/><circle cx="8" cy="9" r="1.1"/><circle cx="12" cy="7" r="1.1"/><circle cx="16" cy="9" r="1.1"/></svg></button>
     </div>
   </div>
-  <div class="palette-drawer" id="palette-drawer"></div>
+  <div class="palette-drawer" id="palette-drawer">
+    <div class="sw-grid" id="sw-grid"></div>
+    <div class="picker">
+      <div class="sv" id="sv-box"><span class="sv-dot" id="sv-dot"></span></div>
+      <div class="hue" id="hue-bar"><span class="hue-dot" id="hue-dot"></span></div>
+      <div class="pick-row">
+        <span class="pick-prev" id="pick-prev"></span>
+        <input id="pick-hex" maxlength="7" value="#7C5CFF" dir="ltr" />
+        <button class="btn primary" id="pick-ok" type="button">استخدمه</button>
+      </div>
+    </div>
+  </div>
+  <div class="sheet room-sheet" id="room-sheet">
+    <button id="btn-replay" type="button">إعادة الرسمة</button>
+    <button id="btn-download" type="button">تحميل الرسمة</button>
+    <button id="btn-block" type="button">بلّغ أو احظر</button>
+    <button id="btn-leave" class="danger" type="button">خروج من الغرفة</button>
+  </div>
   <aside class="chat-panel" id="chat-panel">
     <div class="chat-head"><span>شات الغرفة</span><button class="mini" id="chat-close" type="button">✕</button></div>
     <div class="chat-list" id="chat-list"></div>
@@ -696,6 +842,40 @@ html[data-theme="dark"] .seg{background:rgba(255,255,255,.05)}
   <div class="page-body"><div class="gallery-grid" id="gallery-grid"></div></div>
 </section>
 
+<section class="screen" id="scr-drawing">
+  <div class="page-head">
+    <button class="ic" id="drw-back" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+    <h2 id="drw-title">الرسمة</h2>
+    <div class="spacer"></div>
+    <span class="tiny" id="drw-date" style="margin:0"></span>
+  </div>
+  <div class="page-body">
+    <div class="drw-split">
+      <div class="drw-pane">
+        <div class="drw-who"><img id="drw-them-av" alt="" /><b id="drw-them-name">—</b><span class="tag">الطرف التاني</span></div>
+        <img class="shot" id="drw-them-img" alt="رسم الطرف التاني" />
+      </div>
+      <div class="drw-pane">
+        <div class="drw-who"><img id="drw-me-av" alt="" /><b id="drw-me-name">—</b><span class="tag">رسمك انت</span></div>
+        <img class="shot" id="drw-me-img" alt="رسمك" />
+      </div>
+    </div>
+    <div class="drw-stats" id="drw-stats"></div>
+  </div>
+</section>
+
+<section class="screen" id="scr-chat">
+  <div class="dm-wrap">
+    <div class="dm-head">
+      <button class="ic" id="dm-back" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+      <img id="dm-avatar" alt="" />
+      <div style="flex:1;min-width:0"><b id="dm-name" style="display:block;font-size:15px">—</b><span class="tiny" id="dm-handle" style="margin:0"></span></div>
+    </div>
+    <div class="dm-list" id="dm-list"></div>
+    <form class="dm-form" id="dm-form"><input id="dm-input" maxlength="800" placeholder="اكتب رسالة…" /><button class="btn primary" type="submit">بعت</button></form>
+  </div>
+</section>
+
 <!-- ============ FRIENDS ============ -->
 <section class="screen" id="scr-friends">
   <div class="page-head">
@@ -705,12 +885,14 @@ html[data-theme="dark"] .seg{background:rgba(255,255,255,.05)}
     <div class="fr-tabs">
       <button class="fr-tab on" data-tab="friends" type="button">أصدقائي</button>
       <button class="fr-tab" data-tab="requests" type="button">طلبات <span id="fr-badge"></span></button>
+      <button class="fr-tab" data-tab="chats" type="button">الشات <span id="fr-chat-badge"></span></button>
       <button class="fr-tab" data-tab="search" type="button">بحث</button>
     </div>
   </div>
   <div class="friends-body">
     <div class="fr-pane on" id="fr-pane-friends"></div>
     <div class="fr-pane" id="fr-pane-requests"></div>
+    <div class="fr-pane" id="fr-pane-chats"></div>
     <div class="fr-pane" id="fr-pane-search">
       <div class="fr-search">
         <input id="fr-q" placeholder="اكتب اسم المستخدم…" dir="ltr" maxlength="20" />
@@ -1156,7 +1338,7 @@ var strokes = [];              // [{id,uid,tool,color,size,pts:[[x,y]]}]
 var redoStack = [];            // my undone strokes
 var myUndone = [];             // stack of my strokes for undo
 var tool = 'pen', color = '#141726';
-var sizes = { pen: 4, brush: 14, eraser: 30, line: 4, rect: 4, ellipse: 4 };
+var sizes = { pen: 8, brush: 16, marker: 22, eraser: 30, line: 6, rect: 6, ellipse: 6 };
 var blocked = {};              // {id:true}
 var replaying = false;
 var lastPartnerAt = 0;
@@ -1274,6 +1456,7 @@ function enterApp(user){
   show('scr-lobby');
   rt.connect();
   joinUserChannel();
+  dmSubscribe();
   var code = pendingRoomCode();
   if (code){ setTimeout(function(){ if (!session) joinPrivateRoom(code); }, 400); }
 }
@@ -1449,12 +1632,12 @@ function onRoomChannel(evt, p){
     setPartner(p);
     rt.broadcast(session.topic, 'here', { to: p.id, me: publicMe() });
     sendSync(p.id);
-    enterRoom();
+    matchIntro();
   } else if (evt === 'here'){
     if (p.to !== session.uid || !p.me || session.partner) return;
     setPartner(p.me);
     sendSync(p.me.id);
-    enterRoom();
+    matchIntro();
   } else if (evt === 'full'){
     if (session && session.private){
       toast('الغرفة مليانة', 'الغرفة دي فيها اتنين بالفعل.');
@@ -1473,7 +1656,7 @@ function setPartner(p){
 }
 function sendSync(to){
   if (!session) return;
-  rt.broadcast(session.topic, 'sync', { to: to, strokes: strokes, prompt: session.prompt, base: boardBase ? boardBase.src : null });
+  rt.broadcast(session.topic, 'sync', { to: to, strokes: strokes, prompt: session.prompt, started: session.started, base: boardBase ? boardBase.src : null });
 }
 
 /* ================= room ================= */
@@ -1486,26 +1669,57 @@ function enterRoom(){
   session.searching = false;
   session.started = Date.now();
   $('#partner-name').textContent = session.partner.name;
-  $('#partner-avatar').src = session.partner.avatar;
+  $('#partner-avatar').src = session.partner.avatar || initialsAvatar(session.partner.name || session.partner.username || '?');
+  setPrompt(session.prompt || randomPrompt());
   $('#room-me-name').textContent = me.name;
   $('#room-me-avatar').src = me.avatar || initialsAvatar(me.name);
   $('#partner-name').style.cursor = 'pointer';
   $('#partner-avatar').style.cursor = 'pointer';
-  $('#room-timer').textContent = '0:00';
+  $('#room-timer').textContent = fmtTime(ROOM_MS);
+  $('#room-timer').classList.remove('over','warn');
   $('#chat-list').innerHTML = '';
   addChat('system', 'system', 'دخلتوا الغرفة — ارسموا سوا');
   show('scr-room');
-  setTimeout(resizeCanvas, 30);
+  setTimeout(function(){ resizeCanvas(); resetView(); }, 30);
   startTimer();
   startPing();
   requestOrientationLock();
 }
+var ROOM_MS = 10 * 60 * 1000;
 function startTimer(){
   if (session.timer) clearInterval(session.timer);
-  session.timer = setInterval(function(){
-    if (!session || !session.started) return;
-    $('#room-timer').textContent = fmtTime(Date.now() - session.started);
-  }, 1000);
+  session.timer = setInterval(tickTimer, 250);
+  tickTimer();
+}
+function tickTimer(){
+  if (!session || !session.started) return;
+  var el = $('#room-timer');
+  if (!el) return;
+  var left = ROOM_MS - (Date.now() - session.started);
+  if (left <= 0){
+    el.textContent = '0:00';
+    el.classList.remove('warn'); el.classList.add('over');
+    if (!session.over) endRoomByTime();
+    return;
+  }
+  el.textContent = fmtTime(left);
+  el.classList.toggle('warn', left < 60000);
+  el.classList.remove('over');
+}
+function endRoomByTime(){
+  if (!session || session.over) return;
+  session.over = true;
+  live = null;
+  $('#chat-panel').classList.remove('on');
+  var had = strokes.length > 0 || !!boardBase;
+  saveCurrent(true).then(function(saved){
+    toast('انتهت مدة الغرفة', (saved || had)
+      ? 'الـ١٠ دقايق خلصت. رسمتكم اتحفظت في «رسوماتي».'
+      : 'الـ١٠ دقايق خلصت. اللوحة كانت فاضية فمفيش حاجة اتحفظت.', [
+      { label: 'رسوماتي', primary: true, onClick: function(){ leaveRoom(true); openGallery(); } },
+      { label: 'الرئيسية', primary: false, onClick: function(){ leaveRoom(true); } }
+    ]);
+  });
 }
 function startPing(){
   if (session.ping) clearInterval(session.ping);
@@ -1540,7 +1754,7 @@ function paintStroke(c, s, W, H){
   c.strokeStyle = strokeColor(s); c.fillStyle = strokeColor(s);
   c.lineWidth = baseWidth(s, W, H);
   c.lineCap = 'round'; c.lineJoin = 'round';
-  c.globalAlpha = (s.tool === 'brush') ? 0.9 : 1;
+  c.globalAlpha = (s.tool === 'brush') ? 0.9 : (s.tool === 'marker' ? 0.32 : 1);
   var p0 = s.pts[0];
   if (s.tool === 'rect' || s.tool === 'ellipse'){
     if (s.pts.length < 2) { c.restore(); return; }
@@ -1581,7 +1795,7 @@ function drawSegment(s, from, to){
   ctx.strokeStyle = strokeColor(s);
   ctx.lineWidth = baseWidth(s, cw, ch);
   ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-  ctx.globalAlpha = (s.tool === 'brush') ? 0.9 : 1;
+  ctx.globalAlpha = (s.tool === 'brush') ? 0.9 : (s.tool === 'marker' ? 0.32 : 1);
   ctx.beginPath();
   ctx.moveTo(from[0]*cw, from[1]*ch);
   ctx.lineTo(to[0]*cw, to[1]*ch);
@@ -1660,11 +1874,69 @@ function posOf(e){
   var r = canvas.getBoundingClientRect();
   return [ clamp((e.clientX - r.left) / r.width, 0, 1), clamp((e.clientY - r.top) / r.height, 0, 1) ];
 }
+var zoom = 1, panX = 0, panY = 0;
+var ptrs = {}, gesture = null;
+function applyView(){
+  if (!canvas) return;
+  canvas.style.transformOrigin = '0 0';
+  canvas.style.transform = 'translate(' + panX + 'px,' + panY + 'px) scale(' + zoom + ')';
+  var pl = $('#zoom-pill');
+  if (pl){ pl.textContent = Math.round(zoom * 100) + '%'; pl.classList.toggle('on', zoom > 1.01); }
+}
+function clampView(){
+  zoom = clamp(zoom, 1, 6);
+  var w = (canvas && canvas.clientWidth) || 1, h = (canvas && canvas.clientHeight) || 1;
+  panX = clamp(panX, w - w * zoom, 0);
+  panY = clamp(panY, h - h * zoom, 0);
+  if (zoom <= 1.001){ panX = 0; panY = 0; }
+}
+function resetView(){ zoom = 1; panX = 0; panY = 0; clampView(); applyView(); }
+function startGesture(){
+  var ids = Object.keys(ptrs);
+  if (ids.length < 2) return;
+  var a = ptrs[ids[0]], b = ptrs[ids[1]];
+  gesture = { d: Math.max(1, Math.sqrt(Math.pow(a.x-b.x,2) + Math.pow(a.y-b.y,2))),
+    cx: (a.x+b.x)/2, cy: (a.y+b.y)/2, z: zoom, tx: panX, ty: panY };
+}
+function moveGesture(){
+  var ids = Object.keys(ptrs);
+  if (!gesture || ids.length < 2) return;
+  var a = ptrs[ids[0]], b = ptrs[ids[1]];
+  var d = Math.max(1, Math.sqrt(Math.pow(a.x-b.x,2) + Math.pow(a.y-b.y,2)));
+  var cx = (a.x+b.x)/2, cy = (a.y+b.y)/2;
+  var rect = canvas.parentElement.getBoundingClientRect();
+  var nz = clamp(gesture.z * (d / gesture.d), 1, 6);
+  var px = (gesture.cx - rect.left - gesture.tx) / gesture.z;
+  var py = (gesture.cy - rect.top - gesture.ty) / gesture.z;
+  panX = (cx - rect.left) - px * nz;
+  panY = (cy - rect.top) - py * nz;
+  zoom = nz;
+  clampView();
+  applyView();
+}
+function endLive(){
+  if (!live) return;
+  var s2 = live; live = null;
+  if (pendingPts.length && session && session.partner){
+    rt.broadcast(session.topic, 'pt', { to: session.partner.id, id: s2.id, pts: pendingPts });
+    pendingPts = [];
+  }
+  if (session && session.partner) rt.broadcast(session.topic, 'e', { to: session.partner.id, id: s2.id });
+  myUndone.push(s2);
+  redoStack = [];
+}
 function onDown(e){
+  if (session && session.over) return;
   if (replaying || !session || !session.partner) return;
   if (e.button != null && e.button > 0) return;
   e.preventDefault();
-  canvas.setPointerCapture && canvas.setPointerCapture(e.pointerId);
+  ptrs[e.pointerId] = { x: e.clientX, y: e.clientY };
+  if (Object.keys(ptrs).length >= 2){
+    endLive();
+    startGesture();
+    return;
+  }
+  try { canvas.setPointerCapture && canvas.setPointerCapture(e.pointerId); } catch(err){}
   var p = posOf(e);
   if (tool === 'fill'){ doFill(p[0], p[1]); beep(300, 0.09, 'sine', 0.02); return; }
   beep(tool === 'eraser' ? 170 : 520, tool === 'eraser' ? 0.07 : 0.045, tool === 'eraser' ? 'sawtooth' : 'triangle', 0.018);
@@ -1679,6 +1951,8 @@ function onDown(e){
   drawWholeStroke(live);
 }
 function onMove(e){
+  if (ptrs[e.pointerId]){ ptrs[e.pointerId].x = e.clientX; ptrs[e.pointerId].y = e.clientY; }
+  if (gesture){ e.preventDefault(); moveGesture(); return; }
   if (!live) return;
   e.preventDefault();
   var p = posOf(e);
@@ -1701,15 +1975,11 @@ function onMove(e){
   }
 }
 function onUp(e){
-  if (!live) return;
-  var s = live; live = null;
-  if (pendingPts.length && session && session.partner){
-    rt.broadcast(session.topic, 'pt', { to: session.partner.id, id: s.id, pts: pendingPts });
-    pendingPts = [];
+  if (e && e.pointerId != null){
+    delete ptrs[e.pointerId];
+    if (Object.keys(ptrs).length < 2) gesture = null;
   }
-  if (session && session.partner) rt.broadcast(session.topic, 'e', { to: session.partner.id, id: s.id });
-  myUndone.push(s);
-  redoStack = [];
+  endLive();
 }
 
 /* ================= remote events ================= */
@@ -1758,6 +2028,10 @@ function onRoom(evt, p){
     }
     if (p.prompt){ setPrompt(p.prompt); }
     if (p.base){ setBase(p.base); }
+    if (p.started && session && session.started && Math.abs(p.started - session.started) > 1500){
+      session.started = Math.min(session.started, p.started);
+      tickTimer();
+    }
   } else if (evt === 'prompt'){
     setPrompt(p.prompt);
   } else if (evt === 'chat'){
@@ -1918,6 +2192,7 @@ function saveCurrent(force){
   if (!strokes.length && !boardBase) return Promise.resolve(false);
   if (session.saved && !force) return Promise.resolve(false);
   session.saved = true;
+  var met = drawMetrics();
   var rec = {
     id: 'd-' + Date.now() + '-' + rnd(4),
     owner: me.username,
@@ -1926,13 +2201,21 @@ function saveCurrent(force){
     partnerName: session.partner ? session.partner.name : '—',
     partnerId: session.partner ? session.partner.id : '',
     date: Date.now(),
-    strokeCount: strokes.length
+    strokeCount: strokes.length,
+    metrics: met
   };
   return rpc('save_drawing', {
     p_token: me.token,
     p_partner: rec.partnerName,
     p_prompt: rec.prompt || '',
-    p_image: rec.png
+    p_image: rec.png,
+    p_image_me: strokesDataURL(function(st){ return st.uid === session.uid; }),
+    p_image_them: strokesDataURL(function(st){ return st.uid !== session.uid; }),
+    p_partner_id: (session.partner && /^[0-9a-f-]{36}$/.test(session.partner.id || '')) ? session.partner.id : null,
+    p_strokes: met.strokes,
+    p_colors: met.colors,
+    p_coverage: met.coverage,
+    p_quality: met.quality
   }).then(function(res){
     if (res && res.ok){ refreshGalleryCount(); celebrate(); return true; }
     return dbPut(rec).then(function(){ refreshGalleryCount(); celebrate(); return true; }).catch(function(){ return false; });
@@ -1957,6 +2240,9 @@ function leaveRoom(silent){
   if (session.topic) rt.leave(session.topic);
   if (session.timer) clearInterval(session.timer);
   if (session.ping) clearInterval(session.ping);
+  if (session.introIv) clearInterval(session.introIv);
+  if (introTimer){ clearTimeout(introTimer); introTimer = null; }
+  ptrs = {}; gesture = null;
   matchToken++;
   session = null;
   strokes = []; redoStack = []; myUndone = [];
@@ -2004,10 +2290,10 @@ function openGallery(){
         '<img src="' + d.image + '" alt="رسمة" />' +
         '<div class="meta"><b>مع ' + esc(d.partner || '—') + '</b>' +
         esc(d.prompt || '') + '<br>' + esc(when) + '</div>' +
-        '<div class="acts"><button data-act="dl">تحميل</button>' +
+        '<div class="acts"><button data-act="open" class="primary">افتح</button>' +
+        '<button data-act="dl">تحميل</button>' +
         '<button data-act="star" class="star">' + (d.featured ? '★ مميز' : '⭐ تمييز') + '</button>' +
-        '<button data-act="rep">بلّغ</button>' +
-        '<button data-act="del">حذف</button></div>';
+        '<button data-act="rep">بلّغ</button></div>';
       card.querySelector('[data-act="dl"]').onclick = function(){
         var a = document.createElement('a'); a.href = d.image; a.download = 'rasma-' + d.id + '.png';
         document.body.appendChild(a); a.click(); a.remove();
@@ -2020,15 +2306,8 @@ function openGallery(){
           else toast('مش قادر', 'جرّب تاني.');
         });
       };
+      card.querySelector('[data-act="open"]').onclick = function(){ openDrawing(d); };
       card.querySelector('[data-act="rep"]').onclick = function(){ reportUser(null, d.id, 'drawing'); };
-      card.querySelector('[data-act="del"]').onclick = function(){
-        toast('تحذف الرسمة؟', 'مش هترجع تاني.', [
-          { label: 'احذف', primary: true, onClick: function(){
-              rpc('delete_drawing', { p_token: me.token, p_id: d.id }).then(openGallery);
-            } },
-          { label: 'لا', primary: false }
-        ]);
-      };
       grid.appendChild(card);
     });
   });
@@ -2228,7 +2507,7 @@ function openFriends(){
 }
 function setFrTab(tab){
   $$('.fr-tab').forEach(function(t){ t.classList.toggle('on', t.dataset.tab === tab); });
-  ['friends','requests','search'].forEach(function(t){
+  ['friends','requests','chats','search'].forEach(function(t){
     var el = $('#fr-pane-' + t);
     if (el) el.classList.toggle('on', t === tab);
   });
@@ -2248,10 +2527,14 @@ function loadFriends(){
       pf.innerHTML = '<div class="fr-empty">لسه مفيش أصدقاء.<br>روح تاب «بحث» وابحث باسم المستخدم وابعت طلب صداقة.</div>';
     } else {
       frState.friends.forEach(function(u){
-        pf.appendChild(frRow(u, [
+        var row = frRow(u, [
+          { label: 'شات', kind: 'ok', onClick: function(){ openDm(u); } },
           { label: 'ارسم معاه', kind: 'primary', onClick: function(){ startFriendDraw(u); } },
           { label: 'حذف', onClick: function(){ removeFriend(u); } }
-        ]));
+        ]);
+        row.querySelector('img').onclick = function(){ openUser(u.username); };
+        row.querySelector('.who').onclick = function(){ openUser(u.username); };
+        pf.appendChild(row);
       });
     }
     pr.innerHTML = '';
@@ -2418,6 +2701,7 @@ function initUI(){
     t.addEventListener('click', function(){
       setFrTab(t.dataset.tab);
       if (t.dataset.tab === 'search') $('#fr-q').focus();
+      else if (t.dataset.tab === 'chats') loadThreads();
       else loadFriends();
     });
   });
@@ -2440,6 +2724,7 @@ function initUI(){
       tool = b.dataset.tool;
       buzz(8); beep(420, 0.04, 'square', 0.012);
       $$('.tool[data-tool]').forEach(function(x){ x.classList.toggle('on', x === b); });
+      setSize(sizes[tool] || 8);
     });
   });
   $$('.color').forEach(function(c){
@@ -2448,22 +2733,25 @@ function initUI(){
       $$('.color').forEach(function(x){ x.classList.toggle('on', x === c); });
     });
   });
-  var drawer = $('#palette-drawer');
-  PALETTE.forEach(function(hex){
-    var b = document.createElement('button');
-    b.className = 'sw'; b.type = 'button'; b.style.background = hex;
-    b.onclick = function(){
-      color = hex;
-      $$('.color').forEach(function(x){ x.classList.remove('on'); });
-      drawer.classList.remove('on');
-    };
-    drawer.appendChild(b);
+  initPicker();
+  on('#btn-palette', 'click', function(){
+    var d = $('#palette-drawer');
+    d.classList.toggle('on');
+    if (d.classList.contains('on')) renderPick();
   });
-  on('#btn-palette', 'click', function(){ drawer.classList.toggle('on'); });
+  /* sizes */
+  $$('.sizes .sz').forEach(function(b){
+    b.addEventListener('click', function(){ setSize(+b.dataset.sz); buzz(6); });
+  });
+  var sr = $('#size-range');
+  if (sr) sr.addEventListener('input', function(){ setSize(+sr.value); });
+  on('#btn-settings-top', 'click', openSettings);
+  on('#dm-form', 'submit', sendDm);
+  on('#dm-back', 'click', function(){ show('scr-friends'); setFrTab('chats'); loadThreads(); });
+  on('#drw-back', 'click', function(){ openGallery(); });
   on('#btn-undo', 'click', doUndo);
   on('#btn-redo', 'click', doRedo);
   on('#btn-clear', 'click', doClear);
-  on('#btn-new-prompt', 'click', newPrompt);
   on('#btn-replay', 'click', replay);
   on('#btn-download', 'click', downloadImage);
   on('#btn-leave', 'click', leaveFlow);
@@ -2487,6 +2775,8 @@ function initUI(){
   on('#chat-close', 'click', function(){
     $('#chat-panel').classList.remove('on');
     $('#btn-chat').classList.remove('on');
+    renderAll();
+    if (session && session.partner) sendSync(session.partner.id);
   });
   on('#chat-form', 'submit', sendChat);
 
@@ -2532,8 +2822,11 @@ function initUI(){
   on('#prof-gallery', 'click', openGallery);
   on('#prof-settings', 'click', openSettings);
   on('#u-back', 'click', function(){ show('scr-lobby'); });
-  on('#partner-name', 'click', function(){ if (session && session.partner && session.partner.username) openUser(session.partner.username); });
-  on('#partner-avatar', 'click', function(){ if (session && session.partner && session.partner.username) openUser(session.partner.username); });
+  on('#partner-chip', 'click', partnerCard);
+  on('#btn-menu', 'click', function(){
+    var sh = $('#room-sheet');
+    sh.classList.toggle('on');
+  });
   /* theme / paper / sound */
   $$('#seg-theme button').forEach(function(b){ b.addEventListener('click', function(){ applyTheme(b.dataset.themeOpt); }); });
   $$('#seg-paper button').forEach(function(b){ b.addEventListener('click', function(){ applyPaper(b.dataset.paper); buzz(8); }); });
@@ -2562,6 +2855,17 @@ function initUI(){
   canvas.addEventListener('pointerup', onUp);
   canvas.addEventListener('pointercancel', onUp);
   canvas.addEventListener('pointerleave', function(e){ if (live) onUp(e); });
+  canvas.addEventListener('wheel', function(e){
+    if (!e.ctrlKey && !e.metaKey) return;
+    e.preventDefault();
+    var rect = canvas.parentElement.getBoundingClientRect();
+    var nz = clamp(zoom * (e.deltaY < 0 ? 1.12 : 0.9), 1, 6);
+    var px = (e.clientX - rect.left - panX) / zoom, py = (e.clientY - rect.top - panY) / zoom;
+    panX = (e.clientX - rect.left) - px * nz;
+    panY = (e.clientY - rect.top) - py * nz;
+    zoom = nz; clampView(); applyView();
+  }, { passive: false });
+  on('#zoom-pill', 'click', function(){ resetView(); buzz(8); });
 
   window.addEventListener('resize', function(){ resizeCanvas(); checkOrientation(); });
   window.addEventListener('orientationchange', function(){ setTimeout(function(){ resizeCanvas(); checkOrientation(); }, 250); });
@@ -2574,6 +2878,301 @@ function initUI(){
   };
   rt.heartbeat();
 }
+
+/* ================= v4: match intro ================= */
+var introTimer = null;
+function matchIntro(){
+  if (!session || !session.partner) return;
+  if (introTimer){ clearTimeout(introTimer); introTimer = null; }
+  var p = session.partner;
+  $('#mi-me-av').src = me.avatar || initialsAvatar(me.name);
+  $('#mi-me-name').textContent = me.name;
+  $('#mi-them-av').src = p.avatar || initialsAvatar(p.name || '');
+  $('#mi-them-name').textContent = p.name || '—';
+  $('#mi-count').textContent = '5';
+  show('scr-match');
+  chime();
+  if (session.introIv) clearInterval(session.introIv);
+  var n = 5;
+  session.introIv = setInterval(function(){
+    n--;
+    var el = $('#mi-count');
+    if (el) el.textContent = String(Math.max(0, n));
+    if (n <= 0){
+      clearInterval(session.introIv);
+      session.introIv = null;
+      introTimer = setTimeout(function(){ introTimer = null; enterRoom(); }, 400);
+    }
+  }, 1000);
+}
+
+/* ================= v4: partner card ================= */
+function partnerCard(){
+  if (!session || !session.partner) return;
+  var p = session.partner;
+  var av = p.avatar || initialsAvatar(p.name || p.username || '');
+  var html = '<div class="pcard"><img src="' + av + '" alt="" /><div class="pc-meta"><b>' +
+    esc(p.name || '—') + '</b><span>@' + esc(p.username || '') + '</span></div></div>';
+  var acts = [];
+  if (p.username){
+    acts.push({ label: 'أضيفه صديق', primary: true, onClick: function(){
+      requestFriend({ username: p.username, name: p.name, avatar: p.avatar }); } });
+    acts.push({ label: 'افتح حسابه', onClick: function(){ openUser(p.username); } });
+    acts.push({ label: 'احظر', onClick: function(){ blockUser(p.username, true); } });
+  }
+  acts.push({ label: 'إغلاق' });
+  toast(p.name || 'الطرف التاني', html, acts);
+}
+
+/* ================= v4: colors ================= */
+var pickH = 265, pickS = 72, pickV = 100;
+function hsvHex(h, s, v){
+  s /= 100; v /= 100;
+  var c = v * s, x = c * (1 - Math.abs((h / 60) % 2 - 1)), m = v - c, r = 0, g = 0, b = 0;
+  if (h < 60){ r = c; g = x; } else if (h < 120){ r = x; g = c; } else if (h < 180){ g = c; b = x; }
+  else if (h < 240){ g = x; b = c; } else if (h < 300){ r = x; b = c; } else { r = c; b = x; }
+  function hx(n){ var t = Math.round((n + m) * 255); return ('0' + clamp(t, 0, 255).toString(16)).slice(-2); }
+  return '#' + hx(r) + hx(g) + hx(b);
+}
+function renderPick(){
+  var box = $('#sv-box');
+  if (!box) return;
+  var hex = hsvHex(pickH, pickS, pickV);
+  box.style.background = 'linear-gradient(to top,#000,rgba(0,0,0,0)),linear-gradient(to right,#fff,hsl(' + pickH + ',100%,50%))';
+  $('#sv-dot').style.left = pickS + '%';
+  $('#sv-dot').style.top = (100 - pickV) + '%';
+  $('#hue-dot').style.left = (pickH / 360 * 100) + '%';
+  $('#pick-prev').style.background = hex;
+  $('#pick-hex').value = hex;
+  return hex;
+}
+function applyColor(hex){
+  color = hex;
+  $$('.color').forEach(function(x){ x.classList.toggle('on', String(x.dataset.color || '').toUpperCase() === String(hex).toUpperCase()); });
+  var d = $('#palette-drawer');
+  if (d) d.classList.remove('on');
+  buzz(6);
+}
+function initPicker(){
+  var grid = $('#sw-grid');
+  if (grid && !grid.childNodes.length){
+    var extra = ['#FFE0B2','#FFAB91','#F48FB1','#CE93D8','#B39DDB','#9FA8DA','#90CAF9','#81D4FA',
+      '#80DEEA','#80CBC4','#A5D6A7','#C5E1A5','#E6EE9C','#FFF59D','#FFE082','#FFCC80','#BCAAA4','#90A4AE'];
+    PALETTE.concat(extra).forEach(function(hex){
+      var b = document.createElement('button');
+      b.className = 'sw'; b.type = 'button'; b.style.background = hex; b.title = hex;
+      b.onclick = function(){ applyColor(hex); };
+      grid.appendChild(b);
+    });
+  }
+  var box = $('#sv-box'), hue = $('#hue-bar');
+  function dragSv(e){
+    var r = box.getBoundingClientRect();
+    pickS = clamp(Math.round((e.clientX - r.left) / r.width * 100), 0, 100);
+    pickV = clamp(Math.round(100 - (e.clientY - r.top) / r.height * 100), 0, 100);
+    renderPick();
+  }
+  function dragHue(e){
+    var r = hue.getBoundingClientRect();
+    pickH = clamp(Math.round((e.clientX - r.left) / r.width * 360), 0, 359);
+    renderPick();
+  }
+  function bindDrag(el, fn){
+    if (!el) return;
+    el.addEventListener('pointerdown', function(e){
+      try { el.setPointerCapture(e.pointerId); } catch(err){}
+      el._drag = true; fn(e);
+    });
+    el.addEventListener('pointermove', function(e){ if (el._drag) fn(e); });
+    el.addEventListener('pointerup', function(){ el._drag = false; });
+    el.addEventListener('pointercancel', function(){ el._drag = false; });
+  }
+  bindDrag(box, dragSv);
+  bindDrag(hue, dragHue);
+  var hexIn = $('#pick-hex');
+  if (hexIn) hexIn.addEventListener('input', function(){
+    var v = hexIn.value.trim();
+    if (/^#[0-9a-f]{6}$/i.test(v)) $('#pick-prev').style.background = v;
+  });
+  on('#pick-ok', 'click', function(){
+    var v = ($('#pick-hex').value || '').trim();
+    if (!/^#[0-9a-f]{6}$/i.test(v)) v = hsvHex(pickH, pickS, pickV);
+    applyColor(v);
+  });
+  renderPick();
+}
+
+/* ================= v4: brush size ================= */
+function setSize(v){
+  v = clamp(Math.round(v || 1), 1, 80);
+  sizes[tool] = v;
+  var sr = $('#size-range'); if (sr) sr.value = v;
+  var sv = $('#size-val'); if (sv) sv.textContent = v;
+  $$('.sizes .sz').forEach(function(b){ b.classList.toggle('on', +b.dataset.sz === v); });
+}
+
+/* ================= v4: per-author images + metrics ================= */
+function strokesDataURL(keep){
+  var off = document.createElement('canvas');
+  off.width = canvas.width || 800;
+  off.height = canvas.height || 600;
+  var c = off.getContext('2d');
+  c.setTransform(dpr, 0, 0, dpr, 0, 0);
+  c.fillStyle = '#FFFFFF';
+  c.fillRect(0, 0, cw || off.width, ch || off.height);
+  if (boardBase){ try { c.drawImage(boardBase, 0, 0, cw, ch); } catch(e){} }
+  for (var i = 0; i < strokes.length; i++){
+    if (keep(strokes[i])) paintStroke(c, strokes[i], cw, ch);
+  }
+  return off.toDataURL('image/jpeg', 0.82);
+}
+function drawMetrics(){
+  var cs = {}, pts = 0, x0 = 1, y0 = 1, x1 = 0, y1 = 0;
+  for (var i = 0; i < strokes.length; i++){
+    var st = strokes[i];
+    if (st.tool !== 'eraser') cs[String(st.color || '').toUpperCase()] = 1;
+    for (var j = 0; j < st.pts.length; j++){
+      var p = st.pts[j];
+      pts++;
+      if (p[0] < x0) x0 = p[0];
+      if (p[0] > x1) x1 = p[0];
+      if (p[1] < y0) y0 = p[1];
+      if (p[1] > y1) y1 = p[1];
+    }
+  }
+  var colorsCount = Object.keys(cs).length;
+  var area = Math.max(0, x1 - x0) * Math.max(0, y1 - y0);
+  var coverage = clamp(Math.round(area * 100), 0, 100);
+  var q = 34 + Math.min(30, strokes.length * 0.6) + Math.min(18, colorsCount * 3) + Math.min(18, coverage * 0.18);
+  return { strokes: strokes.length, colors: colorsCount, coverage: coverage,
+    quality: clamp(Math.round(q), 0, 99), points: pts };
+}
+
+/* ================= v4: drawing detail ================= */
+function openDrawing(d){
+  if (!me || !d) return;
+  show('scr-drawing');
+  $('#drw-title').textContent = d.prompt || 'رسمة';
+  var when = '';
+  try { when = new Date(d.date).toLocaleString('ar-EG', { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' }); } catch(e){}
+  $('#drw-date').textContent = when;
+  $('#drw-me-av').src = me.avatar || initialsAvatar(me.name);
+  $('#drw-me-name').textContent = me.name;
+  $('#drw-them-av').src = initialsAvatar(d.partner || '?');
+  $('#drw-them-name').textContent = d.partner || '—';
+  $('#drw-me-img').src = d.image_me || d.image;
+  $('#drw-them-img').src = d.image_them || d.image;
+  var q = d.quality || 0, cov = d.coverage || 0;
+  var detail = clamp(Math.round((d.strokes || 0) * 1.4 + (d.colors || 0) * 4), 0, 99);
+  $('#drw-stats').innerHTML =
+    '<div class="drw-stat"><b>' + q + '%</b>جودة الرسمة<div class="bar-wrap"><i style="width:' + q + '%"></i></div></div>' +
+    '<div class="drw-stat"><b>' + detail + '%</b>دقة التفاصيل<div class="bar-wrap"><i style="width:' + detail + '%"></i></div></div>' +
+    '<div class="drw-stat"><b>' + cov + '%</b>تغطية اللوحة<div class="bar-wrap"><i style="width:' + cov + '%"></i></div></div>' +
+    '<div class="drw-stat"><b>' + (d.strokes || 0) + '</b>خط مرسوم</div>' +
+    '<div class="drw-stat"><b>' + (d.colors || 0) + '</b>لون مستخدم</div>';
+}
+
+/* ================= v4: friend chat ================= */
+var dmPeer = null, dmTopic = null;
+function openDm(u){
+  if (!me || !u) return;
+  dmPeer = u;
+  $('#dm-name').textContent = u.name || u.username;
+  $('#dm-handle').textContent = '@' + u.username;
+  $('#dm-avatar').src = u.avatar || initialsAvatar(u.name || u.username);
+  $('#dm-list').innerHTML = '<div class="dm-empty">بنجيب الرسايل…</div>';
+  show('scr-chat');
+  var t = 'rasma:dm:' + [me.username, u.username].sort().join(':');
+  if (dmTopic && dmTopic !== t) rt.leave(dmTopic);
+  dmTopic = t;
+  rt.join(t, function(evt, p){ if (evt === 'msg') dmAppend({ body: p.body, mine: false }); });
+  rpc('dm_history', { p_token: me.token, p_with: u.username }).then(function(rows){
+    rows = Array.isArray(rows) ? rows : [];
+    var list = $('#dm-list');
+    if (!list) return;
+    if (!rows.length){ list.innerHTML = '<div class="dm-empty">لسه مفيش كلام بينكم. ابدأ انت.</div>'; return; }
+    list.innerHTML = '';
+    rows.forEach(function(m){ dmAppend(m); });
+  });
+}
+function dmAppend(m){
+  var list = $('#dm-list');
+  if (!list) return;
+  var e = list.querySelector('.dm-empty');
+  if (e) e.remove();
+  var d = document.createElement('div');
+  d.className = 'dm-msg' + (m.mine ? ' me' : '');
+  d.textContent = m.body;
+  list.appendChild(d);
+  list.scrollTop = list.scrollHeight;
+}
+function sendDm(e){
+  if (e) e.preventDefault();
+  if (!dmPeer || !me) return;
+  var inp = $('#dm-input'), body = (inp.value || '').trim();
+  if (!body) return;
+  inp.value = '';
+  rpc('dm_send', { p_token: me.token, p_to: dmPeer.username, p_body: body }).then(function(res){
+    if (res && res.ok){
+      dmAppend({ body: body, mine: true, at: res.at });
+      rt.broadcast('rasma:dm:' + [me.username, dmPeer.username].sort().join(':'), 'msg', { body: body, at: res.at });
+      rt.broadcast('rasma:dm:in:' + dmPeer.username, 'msg', { from: me.username, from_name: me.name, body: body, at: res.at });
+    } else {
+      toast('مش اتبعت', (res && res.error === 'not_friends') ? 'لازم تكونوا أصدقاء الأول.' : 'جرّب تاني بعد شوية.');
+    }
+  });
+}
+function dmSubscribe(){
+  if (!me) return;
+  rt.join('rasma:dm:in:' + me.username, function(evt, p){
+    if (evt !== 'msg' || !p) return;
+    if (dmPeer && p.from === dmPeer.username) dmAppend({ body: p.body, mine: false });
+    else {
+      var b = $('#fr-chat-badge');
+      if (b) b.textContent = '•';
+      chime();
+      toast('رسالة من ' + (p.from_name || 'صاحبك'), esc(String(p.body || '')).slice(0, 140), [
+        { label: 'افتح الشات', primary: true, onClick: function(){ openFriends(); setFrTab('chats'); loadThreads(); } },
+        { label: 'بعدين' }
+      ]);
+    }
+  });
+}
+function loadThreads(){
+  var box = $('#fr-pane-chats');
+  if (!box || !me) return;
+  box.innerHTML = '<div class="fr-empty">بنجيب الشاتات…</div>';
+  rpc('dm_threads', { p_token: me.token }).then(function(rows){
+    rows = Array.isArray(rows) ? rows : [];
+    box.innerHTML = '';
+    if (!rows.length){
+      box.innerHTML = '<div class="fr-empty">لسه مفيش أصدقاء.<br>ضيف صاحبك من «بحث» ولما يقبل هيظهر هنا وتقدروا تتكلموا.</div>';
+      return;
+    }
+    rows.forEach(function(t){
+      var row = frRow({ username: t.username, name: t.name, avatar: t.avatar }, [
+        { label: 'افتح', kind: 'primary', onClick: function(){ openDm(t); } }
+      ]);
+      if (t.last){
+        var prev = document.createElement('span');
+        prev.className = 'tiny';
+        prev.style.cssText = 'margin:0 6px;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap';
+        prev.textContent = (t.mine ? 'انت: ' : '') + t.last;
+        row.insertBefore(prev, row.querySelector('button'));
+      }
+      if (t.unread){
+        var dot = document.createElement('span');
+        dot.className = 'unread-dot';
+        dot.textContent = t.unread;
+        row.appendChild(dot);
+      }
+      row.querySelector('img').onclick = function(){ openUser(t.username); };
+      row.querySelector('.who').onclick = function(){ openUser(t.username); };
+      box.appendChild(row);
+    });
+  });
+}
+
 
 /* ================= boot ================= */
 function boot(){
@@ -2613,6 +3212,7 @@ function boot(){
   checkOrientation();
   setInterval(checkOrientation, 800);
   window.__ev = {};
+
   window.__rasma = function(){
     var on = $$('.screen.on')[0];
     return { ready: rt.ready, topic: session ? session.topic : null,
