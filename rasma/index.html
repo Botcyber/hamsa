@@ -195,6 +195,22 @@ input,textarea{font-family:inherit}
 .sf-link:active{opacity:.6}
 .sf-dot{color:rgba(255,255,255,.45);font-weight:800}
 #scr-search.on{display:block;animation:screenIn .3s cubic-bezier(.2,.8,.2,1) both}
+#scr-search::before,#scr-search::after{content:"";position:absolute;inset:-25%;z-index:0;pointer-events:none}
+#scr-search::before{background:radial-gradient(48% 58% at 32% 34%,rgba(16,181,166,.55),rgba(16,181,166,0) 72%);
+  animation:gradA 15s ease-in-out infinite}
+#scr-search::after{background:radial-gradient(48% 58% at 70% 66%,rgba(245,165,36,.5),rgba(245,165,36,0) 72%);
+  animation:gradB 19s ease-in-out infinite}
+@keyframes gradA{0%{transform:translate3d(-5%,-4%,0) scale(1.08)}50%{transform:translate3d(6%,5%,0) scale(1.18)}100%{transform:translate3d(-5%,-4%,0) scale(1.08)}}
+@keyframes gradB{0%{transform:translate3d(5%,6%,0) scale(1.14)}50%{transform:translate3d(-6%,-5%,0) scale(1.05)}100%{transform:translate3d(5%,6%,0) scale(1.14)}}
+.sf-me .sf-av{animation:floaty 7.5s ease-in-out infinite}
+.sf-me b{animation:nameIn .7s .1s cubic-bezier(.2,.8,.2,1) both}
+.sf-them .sf-av{animation:floaty 6.5s ease-in-out infinite}
+@keyframes floaty{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(0,-8px,0) scale(1.012)}}
+@keyframes nameIn{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
+.sf-dots-center .dots3 i{animation:dotPulse 1.7s ease-in-out infinite}
+.sf-dots-center .dots3 i:nth-child(2){animation-delay:.22s}
+.sf-dots-center .dots3 i:nth-child(3){animation-delay:.44s}
+@keyframes dotPulse{0%,100%{transform:scale(.8);opacity:.42}45%{transform:scale(1.2);opacity:1}}
 .spinner{width:84px;height:84px;border-radius:50%;border:4px solid rgba(16,181,166,.18);border-top-color:var(--brand);
   animation:spin 1s linear infinite;margin-bottom:18px}
 @keyframes spin{to{transform:rotate(360deg)}}
@@ -492,8 +508,14 @@ html,body{touch-action:pan-y;-webkit-text-size-adjust:100%}
   .profile-card .field input{padding:8px 10px;font-size:12.5px}
   .profile-card .field label{font-size:10.5px;margin-bottom:3px}
 }
-#scr-splash{justify-content:center;align-items:center}
-.splash-wrap{display:flex;flex-direction:column;align-items:center;gap:22px;animation:pop .25s ease both}
+#scr-splash{justify-content:center;align-items:center;z-index:60}
+#scr-splash.out{animation:splashOut .42s cubic-bezier(.4,0,.2,1) both;pointer-events:none}
+@keyframes splashOut{from{opacity:1;transform:scale(1)}to{opacity:0;transform:scale(1.045)}}
+.splash-wrap{display:flex;flex-direction:column;align-items:center;gap:22px}
+#scr-splash.on .splash-logo{animation:splashLogo .85s cubic-bezier(.2,.8,.2,1) both}
+#scr-splash.on .splash-dot{animation:splashDots .7s .34s ease both}
+@keyframes splashLogo{0%{opacity:0;transform:scale(.84) translateY(14px)}60%{opacity:1}100%{opacity:1;transform:none}}
+@keyframes splashDots{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 .splash-logo{font-size:30px}
 .splash-logo .mark{width:54px;height:54px;border-radius:18px}
 .splash-logo .mark svg{width:28px;height:28px}
@@ -502,6 +524,30 @@ html,body{touch-action:pan-y;-webkit-text-size-adjust:100%}
 .splash-dot i:nth-child(2){animation-delay:.15s}
 .splash-dot i:nth-child(3){animation-delay:.3s}
 @keyframes sdot{0%,100%{opacity:.25;transform:scale(.85)}50%{opacity:1;transform:scale(1.1)}}
+/* ---- v27: motion pass ---- */
+#scr-lobby.on .lobby-hero{animation:heroIn .6s cubic-bezier(.2,.8,.2,1) both}
+#scr-lobby.on .tile-row .tile:nth-child(1){animation:tileIn .5s .10s cubic-bezier(.2,.8,.2,1) both}
+#scr-lobby.on .tile-row .tile:nth-child(2){animation:tileIn .5s .17s cubic-bezier(.2,.8,.2,1) both}
+#scr-lobby.on .tile-row .tile:nth-child(3){animation:tileIn .5s .24s cubic-bezier(.2,.8,.2,1) both}
+#scr-lobby.on .lobby-side{animation:tileIn .55s .16s cubic-bezier(.2,.8,.2,1) both}
+@keyframes heroIn{from{opacity:0;transform:translateY(16px) scale(.99)}to{opacity:1;transform:none}}
+@keyframes tileIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.lobby-hero::after{animation:blobDrift 17s ease-in-out infinite}
+@keyframes blobDrift{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(-26px,18px,0) scale(1.12)}}
+.btn.primary.big{position:relative;overflow:hidden;isolation:isolate}
+.btn.primary.big::after{content:'';position:absolute;top:-40%;bottom:-40%;left:-60%;width:46%;
+  background:linear-gradient(100deg,rgba(255,255,255,0),rgba(255,255,255,.34),rgba(255,255,255,0));
+  transform:skewX(-16deg);animation:sheen 6.5s ease-in-out infinite;pointer-events:none}
+@keyframes sheen{0%{left:-60%}55%{left:130%}100%{left:130%}}
+#sf-share{animation:shareIn .45s cubic-bezier(.2,.8,.2,1) both}
+@keyframes shareIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.sf-count.tick{animation:countPop .5s cubic-bezier(.2,.8,.2,1)}
+@keyframes countPop{0%{transform:scale(1.3);opacity:.55}60%{transform:scale(.97)}100%{transform:scale(1);opacity:1}}
+#scr-waiting::before{content:'';position:absolute;inset:-30%;z-index:0;pointer-events:none;
+  background:radial-gradient(45% 55% at 30% 40%,rgba(16,181,166,.22),rgba(16,181,166,0) 72%);animation:gradA 16s ease-in-out infinite}
+#scr-waiting .home-body,#scr-waiting .bar{position:relative;z-index:1}
+.waiting .ring{animation:pulse 2.2s ease-in-out infinite}
+#scr-waiting.on .waiting{animation:heroIn .5s cubic-bezier(.2,.8,.2,1) both}
 
 html[data-theme="light"]{
   --ink:#F4F6FC; --ink2:#FFFFFF; --ink3:#EDF0F9; --ink4:#E1E6F4;
@@ -787,6 +833,10 @@ html[data-theme="light"] .mi-wrap .mi-card b{color:#0E3B38}
 @media (max-height:420px){
   .palette-drawer{max-height:calc(100% - 96px)}
   .sw-grid{grid-template-columns:repeat(8,1fr);gap:4px}
+}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  #scr-search::before,#scr-search::after{display:none}
 }
 </style>
 </head>
@@ -1198,7 +1248,7 @@ html[data-theme="light"] .mi-wrap .mi-card b{color:#0E3B38}
       <div class="who"><b>خروج من الحساب</b><span style="direction:rtl">تقدر تدخل تاني بنفس اليوزرنيم</span></div>
       <button id="set-logout" type="button">خروج</button>
     </div>
-    <div id="ver-foot" style="text-align:center;color:var(--muted2);font-size:12px;margin-top:20px;line-height:1.9">v25</div>
+    <div id="ver-foot" style="text-align:center;color:var(--muted2);font-size:12px;margin-top:20px;line-height:1.9">v27</div>
   </div>
 </section>
 
@@ -1548,7 +1598,7 @@ var NAV_SCREENS = { 'scr-lobby':'home', 'scr-friends':'friends', 'scr-gallery':'
 function updateVerFoot(){
   var f = $('#ver-foot'); if (!f) return;
   var app = (typeof window.RASMA_APP === 'string' && window.RASMA_APP) ? window.RASMA_APP : '';
-  f.textContent = app ? ('الأبلكيشن ' + app + ' · الموقع v25') : 'v25';
+  f.textContent = app ? ('الأبلكيشن ' + app + ' · الموقع v27') : 'v27';
 }
 window.addEventListener('rasmaapp', updateVerFoot);
 updateVerFoot();
@@ -1564,7 +1614,14 @@ function updateNav(id){
   $$('.nav-item').forEach(function(b){ b.classList.toggle('on', b.dataset.nav === (active||'')); });
 }
 function show(id){
-  $$('.screen').forEach(function(s){ s.classList.remove('on'); });
+  var prev = $$('.screen.on')[0];
+  if (prev && prev.id === 'scr-splash' && id !== 'scr-splash'){
+    prev.classList.add('out');
+    setTimeout(function(){ prev.classList.remove('on', 'out'); }, 430);
+    $$('.screen').forEach(function(s){ if (s !== prev) s.classList.remove('on'); });
+  } else {
+    $$('.screen').forEach(function(s){ s.classList.remove('on'); });
+  }
   var el = $('#'+id); if (el) el.classList.add('on');
   updateNav(id);
 }
@@ -3124,7 +3181,7 @@ function initUI(){
   on('#sheet-suggest', 'click', function(){ closeSheet(); openSettings(); setTimeout(function(){ suggestForm(); }, 200); });
   on('#sheet-about', 'click', function(){
     closeSheet();
-    toast('رسمة', 'تطبيق رسم لايف لاتنين. v25.<br>ارسم مع حد عشوائي أو مع صاحبك بلينك، وكل رسمة بتتحفظ في «رسوماتي».');
+    toast('رسمة', 'تطبيق رسم لايف لاتنين. v27.<br>ارسم مع حد عشوائي أو مع صاحبك بلينك، وكل رسمة بتتحفظ في «رسوماتي».');
   });
   on('#tile-friends', 'click', openFriends);
   on('#tile-gallery', 'click', openGallery);
@@ -3239,7 +3296,7 @@ function matchIntro(){
   var av = $('#sf-them-av'), nm = $('#sf-them-name'), cnt = $('#sf-count');
   if (av) av.src = p.avatar || initialsAvatar(p.name || '');
   if (nm) nm.textContent = p.name || '—';
-  if (cnt) cnt.textContent = '5';
+  if (cnt){ cnt.textContent = '5'; cnt.classList.remove('tick'); }
   if (scr) scr.classList.add('found');
   chime();
   if (session.introIv) clearInterval(session.introIv);
@@ -3247,7 +3304,10 @@ function matchIntro(){
   session.introIv = setInterval(function(){
     n--;
     var c = $('#sf-count');
-    if (c) c.textContent = String(Math.max(0, n));
+    if (c){
+      c.textContent = String(Math.max(0, n));
+      c.classList.remove('tick'); void c.offsetWidth; c.classList.add('tick');
+    }
     if (n <= 0){
       clearInterval(session.introIv);
       session.introIv = null;
