@@ -2,10 +2,9 @@
  "android": {
   "force": true,
   "minVersionCode": 22,
-  "apkUrl": "https://hamsaapp.duckdns.org/app/hamsa-1.9.13.apk",
-  "version": "1.9.13",
+  "apkUrl": "https://hamsaapp.duckdns.org/app/hamsa-1.9.9.apk",
+  "version": "1.9.9",
   "message": "نزّلنا نسخة جديدة من همسة. حمّلها من هنا وافتحها تاني — حسابك وبياناتك زي ما هما.",
-  "versionCode": 26,
-  "sha256": "cb19473a2c40bac682ba2dd21dd20fea5d2ea0d0b2de3f1355e8de2002ac10c9"
+  "versionCode": 22
  }
 }
