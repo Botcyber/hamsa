@@ -1788,7 +1788,7 @@ function enterApp(user){
   joinUserChannel();
   dmSubscribe();
   var code = pendingRoomCode();
-  if (code){ setTimeout(function(){ if (!session) joinPrivateRoom(code); }, 400); }
+  if (code){ setTimeout(function(){ if (!session) joinPrivateRoom(code, false, true); }, 400); }
 }
 function logout(){
   sessionSet(null);
@@ -1906,7 +1906,7 @@ function startInvite(){
   var code = rnd(8).toLowerCase();
   joinPrivateRoom(code);
 }
-function joinPrivateRoom(code, quiet){
+function joinPrivateRoom(code, quiet, asGuest){
   if (!me) { show('scr-auth'); return; }
   if (session) leaveRoom(true);
   var topic = 'realtime:rasma:p:' + code;
@@ -1919,9 +1919,9 @@ function joinPrivateRoom(code, quiet){
   if (!quiet){
     fillSearchMe();
     show('scr-search');
-    $('#search-status').textContent = 'مستني صاحبك يفتح اللينك…';
+    $('#search-status').textContent = asGuest ? 'دخلت الغرفة — مستنيين صاحبك يبدأ يرسم…' : 'مستني صاحبك يفتح اللينك…';
     var lbl = $('#sf-label');
-    if (lbl) lbl.textContent = 'مستني صاحبك يدخل';
+    if (lbl) lbl.textContent = asGuest ? 'انت جوه الغرفة' : 'مستني صاحبك يدخل';
     var scrS = $('#scr-search');
     if (scrS) scrS.classList.remove('found');
     var sh = $('#sf-share');
@@ -1971,9 +1971,29 @@ function shareInvite(){
     }).catch(function(){ copyInvite(); });
   } else { copyInvite(); }
 }
+var pendingCode = null;
 function pendingRoomCode(){
-  var m = String(location.hash || '').match(/^#r=([a-z0-9]{4,20})$/i);
-  return m ? m[1].toLowerCase() : null;
+  var h = String(location.hash || ''), q = String(location.search || '');
+  var m = h.match(/#r=([a-z0-9]{4,20})/i) || h.match(/[#&]r=([a-z0-9]{4,20})/i) || q.match(/[?&](?:r|room)=([a-z0-9]{4,20})/i);
+  if (m){
+    pendingCode = m[1].toLowerCase();
+    try { sessionStorage.setItem('rasma:room', JSON.stringify({ code: pendingCode, at: Date.now() })); } catch(e){}
+    return pendingCode;
+  }
+  if (pendingCode) return pendingCode;
+  try {
+    var raw = sessionStorage.getItem('rasma:room');
+    if (raw){
+      var o = JSON.parse(raw);
+      if (o && o.code && (Date.now() - (o.at || 0) < 20 * 60 * 1000)){ pendingCode = o.code; return pendingCode; }
+      sessionStorage.removeItem('rasma:room');
+    }
+  } catch(e){}
+  return null;
+}
+function clearPendingRoomCode(){
+  pendingCode = null;
+  try { sessionStorage.removeItem('rasma:room'); } catch(e){}
 }
 function backToLobby(){
   if (!session) return;
@@ -2028,14 +2048,16 @@ var canvas, ctx, cw = 0, ch = 0, dpr = 1;
 function enterRoom(){
   if (!session || !session.partner) return;
   $('#invite-box').classList.remove('on');
-  try { if (pendingRoomCode()) history.replaceState(null, '', location.pathname); } catch(e){}
+  try { if (pendingRoomCode()) { history.replaceState(null, '', location.pathname); clearPendingRoomCode(); } } catch(e){}
   session.searching = false;
   session.started = Date.now();
   $('#partner-name').textContent = session.partner.name;
   $('#partner-avatar').src = session.partner.avatar || initialsAvatar(session.partner.name || session.partner.username || '?');
   setPrompt(session.prompt || randomPrompt());
   var hostId = String(session.topic || '').split(':').pop();
-  session.side = (session.uid && String(session.uid) === hostId) ? 'l' : 'r';
+  // v35: نصي أنا هو النص اللي تحت اسمي على الشاشة = اليمين دايمًا (مفيش تبديل)
+  session.side = 'r';
+  session.partnerSide = 'l';
   var sl = $('#split-line');
   if (sl){ sl.hidden = !session.partner; }
   session.allowThem = false;
@@ -2137,6 +2159,9 @@ function baseWidth(s, W, H){ var m = Math.min(W || cw, H || ch); return s.size *
 function strokeColor(s){ return s.tool === 'eraser' ? '#FFFFFF' : s.color; }
 function paintStroke(c, s, W, H){
   if (!s.pts || !s.pts.length) return;
+  // v35: رسم الطرف التاني معكوس أفقيًا — كل واحد يشوف رسمته في نصه هو
+  var flip = !!(session && session.uid && s.uid && String(s.uid) !== String(session.uid));
+  var PX = function(v){ return (flip ? 1 - v : v) * W; };
   c.save();
   c.strokeStyle = strokeColor(s); c.fillStyle = strokeColor(s);
   c.lineWidth = baseWidth(s, W, H);
@@ -2146,7 +2171,7 @@ function paintStroke(c, s, W, H){
   if (s.tool === 'rect' || s.tool === 'ellipse'){
     if (s.pts.length < 2) { c.restore(); return; }
     var p1 = s.pts[s.pts.length - 1];
-    var x = p0[0]*W, y = p0[1]*H, w = (p1[0]-p0[0])*W, h = (p1[1]-p0[1])*H;
+    var x = PX(p0[0]), y = p0[1]*H, w = (p1[0]-p0[0])*W, h = (p1[1]-p0[1])*H;
     c.beginPath();
     if (s.tool === 'rect') c.rect(x, y, w, h);
     else c.ellipse(x + w/2, y + h/2, Math.abs(w)/2, Math.abs(h)/2, 0, 0, Math.PI*2);
@@ -2154,13 +2179,13 @@ function paintStroke(c, s, W, H){
   } else if (s.tool === 'line'){
     if (s.pts.length < 2) { c.restore(); return; }
     var q1 = s.pts[s.pts.length - 1];
-    c.beginPath(); c.moveTo(p0[0]*W, p0[1]*H); c.lineTo(q1[0]*W, q1[1]*H); c.stroke();
+    c.beginPath(); c.moveTo(PX(p0[0]), p0[1]*H); c.lineTo(PX(q1[0]), q1[1]*H); c.stroke();
   } else {
     if (s.pts.length === 1){
-      c.beginPath(); c.arc(p0[0]*W, p0[1]*H, Math.max(0.6, baseWidth(s, W, H)/2), 0, Math.PI*2); c.fill();
+      c.beginPath(); c.arc(PX(p0[0]), p0[1]*H, Math.max(0.6, baseWidth(s, W, H)/2), 0, Math.PI*2); c.fill();
     } else {
-      c.beginPath(); c.moveTo(p0[0]*W, p0[1]*H);
-      for (var i=1;i<s.pts.length;i++) c.lineTo(s.pts[i][0]*W, s.pts[i][1]*H);
+      c.beginPath(); c.moveTo(PX(p0[0]), p0[1]*H);
+      for (var i=1;i<s.pts.length;i++) c.lineTo(PX(s.pts[i][0]), s.pts[i][1]*H);
       c.stroke();
     }
   }
@@ -2178,14 +2203,16 @@ function renderAll(){
   for (var i=0;i<strokes.length;i++) paintStroke(ctx, strokes[i], cw, ch);
 }
 function drawSegment(s, from, to){
+  var flip = !!(session && session.uid && s.uid && String(s.uid) !== String(session.uid));
+  var PX = function(v){ return (flip ? 1 - v : v) * cw; };
   ctx.save();
   ctx.strokeStyle = strokeColor(s);
   ctx.lineWidth = baseWidth(s, cw, ch);
   ctx.lineCap = 'round'; ctx.lineJoin = 'round';
   ctx.globalAlpha = (s.tool === 'brush') ? 0.9 : (s.tool === 'marker' ? 0.32 : 1);
   ctx.beginPath();
-  ctx.moveTo(from[0]*cw, from[1]*ch);
-  ctx.lineTo(to[0]*cw, to[1]*ch);
+  ctx.moveTo(PX(from[0]), from[1]*ch);
+  ctx.lineTo(PX(to[0]), to[1]*ch);
   ctx.stroke();
   ctx.restore();
 }
@@ -2232,10 +2259,23 @@ function floodFill(c, x, y, rgb){
   }
   c.putImageData(img, 0, 0);
 }
-function setBase(url){
+function setBase(url, mirror){
   if (!url){ boardBase = null; renderAll(); return; }
   var im = new Image();
-  im.onload = function(){ boardBase = im; renderAll(); };
+  im.onload = function(){
+    if (!mirror){ boardBase = im; renderAll(); return; }
+    try {
+      var oc = document.createElement('canvas');
+      oc.width = im.width; oc.height = im.height;
+      var ox = oc.getContext('2d');
+      ox.translate(oc.width, 0); ox.scale(-1, 1);
+      ox.drawImage(im, 0, 0);
+      var m = new Image();
+      m.onload = function(){ boardBase = m; renderAll(); };
+      m.onerror = function(){ boardBase = im; renderAll(); };
+      m.src = oc.toDataURL('image/jpeg', 0.85);
+    } catch(e){ boardBase = im; renderAll(); }
+  };
   im.onerror = function(){ boardBase = null; renderAll(); };
   im.src = url;
 }
@@ -2251,8 +2291,8 @@ function doFill(nx, ny){
   if (session.side && !session.theyAllow && off.width){
     var octx = off.getContext('2d'), half = Math.floor(off.width / 2);
     octx.save();
-    if (session.side === 'l'){ octx.beginPath(); octx.rect(half, 0, off.width - half, off.height); }
-    else { octx.beginPath(); octx.rect(0, 0, half, off.height); }
+    if (session.side === 'r'){ octx.beginPath(); octx.rect(0, 0, half, off.height); }
+    else { octx.beginPath(); octx.rect(half, 0, off.width - half, off.height); }
     octx.clip();
     octx.drawImage(preCanvas, 0, 0);
     octx.restore();
@@ -2270,6 +2310,15 @@ var live = null;       // current local stroke
 var pendingPts = [];   // points to flush to partner
 var flushTimer = null;
 
+function rawPos(e){
+  var r = canvas.getBoundingClientRect();
+  return [clamp((e.clientX - r.left) / r.width, 0, 1), clamp((e.clientY - r.top) / r.height, 0, 1)];
+}
+var blockedToastAt = 0;
+function outsideMyHalf(x){
+  if (!session || !session.partner || !session.side || session.theyAllow) return false;
+  return session.side === 'r' ? (x < 0.495) : (x > 0.505);
+}
 function posOf(e){
   var r = canvas.getBoundingClientRect();
   var x = clamp((e.clientX - r.left) / r.width, 0, 1);
@@ -2292,8 +2341,9 @@ function applyView(){
 function clampView(){
   zoom = clamp(zoom, 1, 6);
   var w = (canvas && canvas.clientWidth) || 1, h = (canvas && canvas.clientHeight) || 1;
-  panX = clamp(panX, w - w * zoom, 0);
   panY = clamp(panY, h - h * zoom, 0);
+  // v35: الخط الفاصل ثابت في نص الشاشة — الزوم حواليه والتحريك الأفقي مقفول
+  panX = (w - w * zoom) / 2;
   if (zoom <= 1.001){ panX = 0; panY = 0; }
 }
 function resetView(){ zoom = 1; panX = 0; panY = 0; clampView(); applyView(); }
@@ -2370,6 +2420,14 @@ function onDown(e){
     return;
   }
   try { canvas.setPointerCapture && canvas.setPointerCapture(e.pointerId); } catch(err){}
+  var raw = rawPos(e);
+  if (outsideMyHalf(raw[0])){
+    if (Date.now() - blockedToastAt > 2500){
+      blockedToastAt = Date.now();
+      toast('ده نص صاحبك', 'انت بترسم في نصك انت — النص التاني بتاعه.');
+    }
+    return;
+  }
   var p = posOf(e);
   if (tool === 'fill'){ doFill(p[0], p[1]); beep(300, 0.09, 'sine', 0.02); return; }
   beep(tool === 'eraser' ? 170 : 520, tool === 'eraser' ? 0.07 : 0.045, tool === 'eraser' ? 'sawtooth' : 'triangle', 0.018);
@@ -2451,7 +2509,7 @@ function onRoom(evt, p){
   } else if (evt === 'redo'){
     if (p.stroke && !findStroke(p.stroke.id)){ strokes.push(p.stroke); drawWholeStroke(p.stroke); }
   } else if (evt === 'snap'){
-    if (p.img){ setBase(p.img); strokes = []; redoStack = []; myUndone = []; }
+    if (p.img){ setBase(p.img, true); strokes = []; redoStack = []; myUndone = []; }
   } else if (evt === 'clear'){
     strokes = []; redoStack = []; myUndone = []; renderAll();
   } else if (evt === 'sync'){
@@ -2464,7 +2522,7 @@ function onRoom(evt, p){
       if (added) renderAll();
     }
     if (p.prompt){ setPrompt(p.prompt); }
-    if (p.base){ setBase(p.base); }
+    if (p.base){ setBase(p.base, true); }
     if (p.started && session && session.started && Math.abs(p.started - session.started) > 1500){
       session.started = Math.min(session.started, p.started);
       tickTimer();
@@ -2543,19 +2601,36 @@ function doRedo(){
 function doClear(){
   if (!session) return;
   var mine = myStrokes();
-  if (!mine.length){
-    toast('مفيش خطوط ليك', 'مفيش حاجة تتمسح من رسمك انت.');
+  var hasBase = !!boardBase;
+  if (!mine.length && !hasBase){
+    toast('مفيش حاجة تتمسح', 'مفيش حاجة في نصك تتمسح.');
     return;
   }
-  toast('مسح رسمك انت؟', 'هيتمسح رسمك انت بس — رسم الطرف التاني هيفضل زي ما هو.', [
-    { label: 'امسح رسمي', primary: true, onClick: function(){
+  toast('مسح نصك كله؟', 'هيتمسح كل اللي انت رسمته في نصك — نص الطرف التاني هيفضل زي ما هو.', [
+    { label: 'امسح نصي', primary: true, onClick: function(){
         var ids = [];
         for (var i=0;i<mine.length;i++) ids.push(mine[i].id);
         var keep = [];
         for (var j=0;j<strokes.length;j++) if (strokes[j].uid !== session.uid) keep.push(strokes[j]);
         strokes = keep; redoStack = []; myUndone = [];
-        renderAll();
-        rt.broadcast(session.topic, 'undo', { to: session.partner.id, ids: ids });
+        if (boardBase){
+          try {
+            var W = boardBase.width || 900, H = boardBase.height || 1;
+            var oc = document.createElement('canvas'); oc.width = W; oc.height = H;
+            var ox = oc.getContext('2d');
+            ox.fillStyle = '#FFFFFF'; ox.fillRect(0, 0, W, H);
+            ox.drawImage(boardBase, 0, 0, W, H);
+            ox.fillStyle = '#FFFFFF';
+            ox.fillRect(Math.floor(W/2), 0, W - Math.floor(W/2), H);
+            var u = oc.toDataURL('image/jpeg', 0.85);
+            setBase(u, false);
+            rt.broadcast(session.topic, 'snap', { to: session.partner.id, img: u });
+          } catch(e){ renderAll(); }
+        } else {
+          renderAll();
+        }
+        if (ids.length) rt.broadcast(session.topic, 'undo', { to: session.partner.id, ids: ids });
+        addChat('system', 'system', 'مسحت نصه كله');
       } },
     { label: 'لا', primary: false }
   ]);
