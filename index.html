@@ -2977,7 +2977,7 @@ class SupabaseAPI {
   async sendMessage({ toUserId, body, senderToken, imageUrl, publicOk }){
     body = String(body || '').trim();
     if (!body && !imageUrl) throw new Error('اكتب حاجة الأول');
-    if (body.length > 500) throw new Error('الرسالة طويلة أوي، ٥٠٠ حرف بحد أقصى');
+    if (body.length > 2000) throw new Error('الرسالة طويلة أوي');
     await this._req('/rest/v1/rpc/send_message', { method: 'POST', body: {
       p_to: toUserId, p_body: body, p_token: senderToken || null,
       p_image: imageUrl || null, p_public: !!publicOk } });
@@ -4216,7 +4216,7 @@ const IC = {
 };
 
 /* ---------- router ---------- */
-window.addEventListener('hashchange', () => { try { const m = document.getElementById('svmenu'); const b = document.getElementById('sv'); if (m) m.remove(); if (b) b.remove(); if (m || b) { S.viewer = null; document.body.style.overflow = ''; } } catch(e){} });
+window.addEventListener('hashchange', () => { try { if (!S.viewer) { const m = document.getElementById('svmenu'); if (m) m.remove(); const b = document.getElementById('sv'); if (b) b.remove(); } } catch(e){} });
 function route(){
   const h = (location.hash || '#/').replace(/^#/, '');
   const parts = h.split('/').filter(Boolean);
@@ -5128,7 +5128,7 @@ async function viewGroupThread(id){
       name_frame: m.sender_name_frame, color: m.sender_color });
     return sep + msgRow(m, who, 'group', (d.can_purge || m.mine), (!!d.official && !d.can_purge), !!d.can_purge);
   }).join('');
-  return '<div class="screen chat-screen' + (d.theme ? ' gtheme-' + d.theme : '') + '">' +
+  return '<div class="screen chat-screen' + (['rose', 'mint', 'sand', 'midnight'].indexOf(d.theme) >= 0 ? ' gtheme-' + d.theme : '') + '">' +
     '<div class="chat-head"><button class="icon-btn" onclick="A.go(\'#/chat\')">‹</button>' +
       '<a href="#/g/' + id + '/info" style="display:flex;gap:8px;align-items:center;text-decoration:none;color:inherit">' +
       groupAvatar(d) + '<div class="chead-txt"><div class="chead-row"><b>' + esc(d.name) + '</b>' +
@@ -8471,6 +8471,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='my2262r7';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='my223ya9';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
 </body>
 </html>
