@@ -5169,7 +5169,7 @@ function openDm(u){
   if (!(u && u.frame)) rpc('profile', { p_token: me.token, p_username: u.username }).then(function(p){ if (p && !p.error && p.frame) applyFrameImg($('#dm-avatar'), p.frame); }).catch(function(){});
   $('#dm-list').innerHTML = '<div class="dm-empty">بنجيب الرسايل…</div>';
   show('scr-chat');
-  var t = 'rasma:dm:' + [me.username, u.username].sort().join(':');
+  var t = 'realtime:rasma:dm:' + [me.username, u.username].sort().join(':');
   if (dmTopic && dmTopic !== t) rt.leave(dmTopic);
   dmTopic = t;
   rt.join(t, function(evt, p){ if (evt === 'msg') dmAppend({ body: p.body, mine: false }); });
@@ -5227,8 +5227,8 @@ function sendDm(e){
           chime();
         }, 450);
       }
-      rt.broadcast('rasma:dm:' + [me.username, dmPeer.username].sort().join(':'), 'msg', { body: body, at: res.at });
-      rt.broadcast('rasma:dm:in:' + dmPeer.username, 'msg', { from: me.username, from_name: me.name, body: body, at: res.at });
+      rt.broadcast('realtime:rasma:dm:' + [me.username, dmPeer.username].sort().join(':'), 'msg', { body: body, at: res.at });
+      rt.broadcast('realtime:rasma:dm:in:' + dmPeer.username, 'msg', { from: me.username, from_name: me.name, body: body, at: res.at });
     } else {
       toast('مش اتبعت', (res && res.error === 'limit') ? 'وصلت حد ٣ رسايل في اليوم لحد ما يرد عليك.'
         : (res && res.error === 'not_friends') ? 'لازم تكونوا أصدقاء الأول.'
@@ -5240,7 +5240,7 @@ function sendDm(e){
 }
 function dmSubscribe(){
   if (!me) return;
-  rt.join('rasma:dm:in:' + me.username, function(evt, p){
+  rt.join('realtime:rasma:dm:in:' + me.username, function(evt, p){
     if (evt !== 'msg' || !p) return;
     if (dmPeer && p.from === dmPeer.username) dmAppend({ body: p.body, mine: false });
     else {
