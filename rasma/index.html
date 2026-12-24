@@ -139,7 +139,37 @@ input,textarea{font-family:inherit}
 #scr-user.asst .bio{font-size:14.5px;line-height:1.9;color:var(--text)}
 #scr-user.asst .asst-tag{display:block;width:max-content;margin-top:10px;padding:5px 12px;border-radius:999px;font-size:12px;font-weight:800;
   background:linear-gradient(135deg,#7C3AED,#EC4899);color:#fff}
-#scr-search{justify-content:center;align-items:center;text-align:center;gap:8px}
+#scr-search{position:fixed;inset:0;display:none;padding:0;overflow:hidden;text-align:center;
+  background:radial-gradient(120% 90% at 12% 8%, rgba(168,85,247,.85), transparent 60%),
+             radial-gradient(110% 90% at 88% 92%, rgba(236,72,153,.8), transparent 62%),
+             linear-gradient(135deg,#4C1D95 0%,#6D28D9 45%,#9D174D 100%)}
+.sf-me{position:absolute;left:clamp(18px,6vw,90px);top:50%;transform:translateY(-50%);
+  display:flex;flex-direction:column;align-items:center;gap:12px;z-index:2}
+.sf-me .sf-av{width:clamp(96px,12vw,150px);height:clamp(96px,12vw,150px);border-radius:50%;overflow:hidden;
+  border:4px solid rgba(255,255,255,.55);box-shadow:0 14px 34px rgba(0,0,0,.28);background:rgba(255,255,255,.2)}
+.sf-me .sf-av img{width:100%;height:100%;object-fit:cover;display:block}
+.sf-me b{font-size:clamp(20px,2.6vw,30px);font-weight:900;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.25)}
+.sf-center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;align-items:center;
+  gap:clamp(8px,1.2vw,16px);z-index:2}
+.sf-spin{width:clamp(40px,5vw,58px);height:clamp(40px,5vw,58px);border-radius:50%;
+  border:4px solid rgba(255,255,255,.32);border-top-color:#fff;animation:spin 1s linear infinite}
+.sf-label{font-size:clamp(15px,1.7vw,19px);font-weight:800;color:#fff;white-space:nowrap}
+.sf-them{display:none;flex-direction:column;align-items:center;gap:8px}
+.sf-them .sf-av{width:clamp(64px,8vw,96px);height:clamp(64px,8vw,96px);border-radius:50%;overflow:hidden;
+  border:4px solid rgba(255,255,255,.6);box-shadow:0 12px 28px rgba(0,0,0,.28)}
+.sf-them .sf-av img{width:100%;height:100%;object-fit:cover;display:block}
+.sf-them b{font-size:clamp(15px,1.8vw,20px);font-weight:900;color:#fff}
+.sf-bottom{position:absolute;left:50%;bottom:clamp(14px,5vh,48px);transform:translateX(-50%);z-index:2}
+#scr-search .btn.sf-cancel{background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.55);color:#fff;backdrop-filter:blur(6px);padding:11px 34px;font-weight:800}
+#scr-search .btn.sf-cancel:hover{background:rgba(0,0,0,.32)}
+.sf-count{display:none;font-size:clamp(34px,5vw,52px);font-weight:900;color:#fff;line-height:1;
+  text-shadow:0 6px 22px rgba(0,0,0,.35)}
+#scr-search.found .sf-spin,#scr-search.found #sf-dots,#scr-search.found .sf-label{display:none}
+#scr-search.found .sf-them{display:flex;animation:themIn .55s cubic-bezier(.16,.9,.24,1) both}
+#scr-search.found .sf-cancel{display:none}
+#scr-search.found .sf-count{display:block}
+@keyframes themIn{from{transform:translateX(170px);opacity:0}to{transform:translateX(0);opacity:1}}
+#scr-search.on{display:block;animation:screenIn .3s cubic-bezier(.2,.8,.2,1) both}
 .spinner{width:84px;height:84px;border-radius:50%;border:4px solid rgba(124,92,255,.18);border-top-color:var(--brand);
   animation:spin 1s linear infinite;margin-bottom:18px}
 @keyframes spin{to{transform:rotate(360deg)}}
@@ -826,11 +856,24 @@ html[data-theme="light"] .mi-wrap .mi-card b{color:#3A2A5C}
 
 <!-- ============ SEARCHING ============ -->
 <section class="screen" id="scr-search">
-  <div class="spinner"></div>
-  <h2>بندور على حد يرسم معاك…</h2>
-  <div class="search-me"><img id="search-av" alt="" /><span id="search-name">—</span></div>
-  <div class="dots3"><i></i><i></i><i></i></div>
-  <p id="search-status">ثواني بس</p>
+  <div class="sf-me">
+    <div class="sf-av"><img id="search-av" alt="" /></div>
+    <b id="search-name">—</b>
+  </div>
+  <div class="sf-center">
+    <div class="sf-spin" id="sf-spin"></div>
+    <div class="sf-them" id="sf-them">
+      <div class="sf-av them"><img id="sf-them-av" alt="" /></div>
+      <b id="sf-them-name">—</b>
+    </div>
+    <div class="dots3" id="sf-dots"><i></i><i></i><i></i></div>
+    <span class="sf-label" id="sf-label">بندور على حد</span>
+  </div>
+  <div class="sf-bottom">
+    <button class="btn ghost sf-cancel" id="btn-cancel" type="button">إلغاء</button>
+    <div class="sf-count" id="sf-count">٥</div>
+  </div>
+  <p id="search-status" hidden>ثواني بس</p>
   <div class="invite-box" id="invite-box">
     <div class="invite-label">لينك الغرفة الخاص</div>
     <input id="invite-link" readonly dir="ltr" />
@@ -839,7 +882,6 @@ html[data-theme="light"] .mi-wrap .mi-card b{color:#3A2A5C}
       <button class="btn ghost" id="btn-share-link" type="button">شارك</button>
     </div>
   </div>
-  <button class="btn ghost" id="btn-cancel" type="button">إلغاء</button>
 </section>
 
 <!-- MATCH INTRO -->
@@ -1636,6 +1678,9 @@ function startMatch(){
   };
   strokes = []; redoStack = []; myUndone = [];
   setPrompt(session.prompt);
+  var scr = $('#scr-search');
+  if (scr) scr.classList.remove('found');
+  if (session.introIv){ clearInterval(session.introIv); session.introIv = null; }
   show('scr-search');
   $('#invite-box').classList.remove('on');
   $('#search-status').textContent = 'بندور على حد فاضي يرسم معاك…';
@@ -3109,26 +3154,28 @@ function matchIntro(){
   if (!session || !session.partner) return;
   if (introTimer){ clearTimeout(introTimer); introTimer = null; }
   var p = session.partner;
-  $('#mi-me-av').src = me.avatar || initialsAvatar(me.name);
-  $('#mi-me-name').textContent = me.name;
-  $('#mi-them-av').src = p.avatar || initialsAvatar(p.name || '');
-  $('#mi-them-name').textContent = p.name || '—';
-  $('#mi-count').textContent = '5';
-  show('scr-match');
+  var scr = $('#scr-search');
+  if (!scr || !scr.classList.contains('on')) show('scr-search');
+  var av = $('#sf-them-av'), nm = $('#sf-them-name'), cnt = $('#sf-count');
+  if (av) av.src = p.avatar || initialsAvatar(p.name || '');
+  if (nm) nm.textContent = p.name || '—';
+  if (cnt) cnt.textContent = '5';
+  if (scr) scr.classList.add('found');
   chime();
   if (session.introIv) clearInterval(session.introIv);
   var n = 5;
   session.introIv = setInterval(function(){
     n--;
-    var el = $('#mi-count');
-    if (el) el.textContent = String(Math.max(0, n));
+    var c = $('#sf-count');
+    if (c) c.textContent = String(Math.max(0, n));
     if (n <= 0){
       clearInterval(session.introIv);
       session.introIv = null;
-      introTimer = setTimeout(function(){ introTimer = null; enterRoom(); }, 400);
+      introTimer = setTimeout(function(){ introTimer = null; enterRoom(); }, 350);
     }
   }, 1000);
 }
+
 
 /* ================= v4: partner card ================= */
 function partnerCard(){
