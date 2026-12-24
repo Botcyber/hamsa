@@ -5034,7 +5034,7 @@ async function viewChat(){
         (r.pinned ? '<span style="font-size:12px">📌</span>' : '') +
         (storyOf[r.username] ? '<span class="av-ring">' : '') +
         (r.is_group
-          ? avHtml(r.name || r.username, r.photo || r.avatar, 'avatar sm')
+          ? (r.photo ? '<span class="avatar sm">' + imgTag(r.photo) + '</span>' : avHtml(r.name || r.username, r.avatar, 'avatar sm'))
           : chatAvatar({ name: r.name || r.username, avatar: r.avatar, equipped_photo_frame: r.photo_frame })) +
         (storyOf[r.username] ? '</span>' : '') +
         '<div class="grow" style="margin-inline-start:10px;min-width:0">' +
@@ -8459,6 +8459,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='my1ys4wg';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='my1zm4c2';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
 </body>
 </html>
