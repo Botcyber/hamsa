@@ -140,6 +140,15 @@ input,textarea{font-family:inherit}
   border:1px solid var(--line);border-radius:22px;padding:12px;display:none;z-index:38;box-shadow:var(--shadow);
   grid-template-columns:repeat(3,1fr);gap:8px}
 .sheet.on{display:grid;animation:pop .18s ease both}
+/* v77: قايمة الغرفة بقت popover صغير تحت زرار ⋮ — مش شيت بعرض الشاشة */
+#room-sheet{position:absolute;top:52px;right:14px;left:auto;bottom:auto;width:212px;max-width:calc(100% - 28px);max-height:calc(100vh - 20px);overflow-y:auto;overscroll-behavior:contain;padding:8px;grid-template-columns:1fr;gap:6px;border-radius:18px;z-index:95}
+#room-sheet.on{display:grid}
+#room-sheet>button{width:100%;min-height:40px;padding:10px 12px;font-size:13.5px;font-weight:800;text-align:start;display:flex;align-items:center;justify-content:flex-start;border-radius:12px}
+#room-sheet #btn-leave{color:#FF6B81}
+.rs-head{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 6px 2px;font-size:12px;font-weight:800;color:var(--muted)}
+.rs-x{width:26px;height:26px;border-radius:9px;border:1px solid var(--line);background:rgba(255,255,255,.08);color:var(--text);font-size:14px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.rs-x:active{transform:scale(.94)}
+html[data-theme="light"] .rs-x{background:#EEF1FA;color:#141A2E}
 [hidden]{display:none!important}
 /* searching */
 .photo-label{display:inline-flex;align-items:center;justify-content:center;cursor:pointer;user-select:none}
@@ -1620,6 +1629,7 @@ html[data-theme="light"] .fr-row button.neutral{background:rgba(11,14,28,.04);bo
     </div>
   </div>
   <div class="sheet room-sheet" id="room-sheet">
+    <div class="rs-head"><span>الغرفة</span><button class="rs-x" id="room-sheet-x" type="button" aria-label="إغلاق">✕</button></div>
     <button id="btn-replay" type="button">إعادة الرسمة</button>
     <button id="btn-download" type="button">تحميل الرسمة</button>
     <button id="btn-block" type="button">بلّغ أو احظر</button>
@@ -2490,6 +2500,38 @@ function updateNav(id){
   if (!on2) closeSheet();
   $$('.nav-item').forEach(function(b){ b.classList.toggle('on', b.dataset.nav === (active||'')); });
 }
+function placeRoomSheet(){
+  var sh = $('#room-sheet'), m = $('#btn-menu');
+  if (!sh || !m) return;
+  var host = sh.offsetParent || document.getElementById('scr-room');
+  if (!host) return;
+  var hr = host.getBoundingClientRect(), mr = m.getBoundingClientRect();
+  var vh = window.innerHeight || hr.height;
+  var pad = 8;
+  sh.style.maxHeight = Math.max(120, Math.min(vh - 20, hr.height - 12)) + 'px';
+  sh.style.top = '0px'; sh.style.bottom = 'auto';
+  var h = sh.offsetHeight;
+  var topBelow = mr.bottom - hr.top + pad;
+  var roomBottom = hr.height;
+  var fitsBelow = (topBelow + h) <= (roomBottom - pad);
+  if (fitsBelow){
+    sh.style.top = Math.round(topBelow) + 'px';
+  } else {
+    var topAbove = (mr.top - hr.top) - h - pad;
+    sh.style.top = Math.round(Math.max(pad, topAbove)) + 'px';
+  }
+  sh.style.bottom = 'auto';
+}
+function closeRoomSheet(){
+  var sh = $('#room-sheet');
+  if (sh) sh.classList.remove('on');
+}
+function closeRoomOverlays(){
+  closeRoomSheet();
+  var cp = $('#chat-panel'); if (cp) cp.classList.remove('on');
+  var pd = $('#palette-drawer'); if (pd) pd.classList.remove('on');
+  var ib = $('#invite-box'); if (ib) ib.classList.remove('on');
+}
 function show(id){
   var prev = $$('.screen.on')[0];
   if (prev && prev.id === 'scr-splash' && id !== 'scr-splash'){
@@ -2499,6 +2541,7 @@ function show(id){
   } else {
     $$('.screen').forEach(function(s){ s.classList.remove('on'); });
   }
+  closeRoomOverlays();
   var el = $('#'+id); if (el) el.classList.add('on');
   updateNav(id);
 }
@@ -4182,6 +4225,7 @@ function leaveRoom(silent){
   refreshGalleryCount();
 }
 function leaveFlow(){
+  closeRoomSheet();
   if (!session) { show('scr-lobby'); return; }
   if (!strokes.length){ leaveRoom(false); return; }
   toast('تخرج من الغرفة؟', 'الرسمة هتتحفظ في «رسوماتي» قبل الخروج.', [
@@ -5007,10 +5051,26 @@ function initUI(){
   on('#u-back', 'click', function(){ if (fromRoom && session){ fromRoom = false; show('scr-room'); } else show('scr-lobby'); });
   on('#partner-chip', 'click', partnerCard);
   on('#perm-btn', 'click', openPerm);
-  on('#btn-menu', 'click', function(){
+  on('#btn-menu', 'click', function(e){
+    if (e) e.stopPropagation();
     var sh = $('#room-sheet');
-    sh.classList.toggle('on');
+    if (!sh) return;
+    var willOpen = !sh.classList.contains('on');
+    closeRoomSheet();
+    if (willOpen){ sh.classList.add('on'); placeRoomSheet(); }
   });
+  on('#room-sheet-x', 'click', function(e){ if (e) e.stopPropagation(); closeRoomSheet(); });
+  function outsideClose(e){
+    var sh = $('#room-sheet');
+    if (!sh || !sh.classList.contains('on')) return;
+    if (sh.contains(e.target)) return;
+    var m = $('#btn-menu');
+    if (m && m.contains(e.target)) return;
+    closeRoomSheet();
+  }
+  document.addEventListener('pointerdown', outsideClose, true);
+  document.addEventListener('click', outsideClose, true);
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closeRoomSheet(); });
   /* theme / paper / sound */
   $$('#seg-theme button').forEach(function(b){ b.addEventListener('click', function(){ applyTheme(b.dataset.themeOpt); }); });
   $$('#seg-paper button').forEach(function(b){ b.addEventListener('click', function(){ applyPaper(b.dataset.paper); buzz(8); }); });
