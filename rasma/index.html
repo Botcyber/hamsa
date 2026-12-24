@@ -2640,6 +2640,7 @@ function fillSearchMe(){
 }
 var pollTimer = null;
 function startMatch(){
+  showRoomCode(null);
   fillSearchMe();
   if (!me) { show('scr-auth'); return; }
   session = {
@@ -6036,6 +6037,7 @@ function startColorFlow(){
 }
 function startColorMatch(){
   if (!me){ show('scr-auth'); return; }
+  showRoomCode(null);
   fillSearchMe();
   session = { uid: rnd(10), at: Date.now(), topic: null, partner: null, prompt: '', started: 0,
               saved: false, searching: true, host: null, mode: 'color' };
