@@ -941,10 +941,22 @@ html[data-theme="light"] .mi-wrap .mi-card b{color:#0E3B38}
 #shape-picker.on{display:flex}
 .sp-head{display:flex;align-items:center;justify-content:space-between;color:#fff;font-size:15px;font-weight:800}
 .sp-head span{color:#9BA3C7;font-size:12px;font-weight:700}
+.sp-tools{display:flex;gap:8px;align-items:center;padding:0 2px 6px}
+.sp-tools input{flex:1;height:36px;border-radius:12px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.07);color:inherit;padding:0 12px;font-family:inherit;font-size:13px}
+.sp-tools input::placeholder{color:rgba(255,255,255,.45)}
+.sp-tools select{flex:none;height:36px;border-radius:12px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.07);color:inherit;font-family:inherit;font-size:12.5px;padding:0 8px}
+.sp-credit{font-size:10px;opacity:.5;margin-inline-start:auto;margin-inline-end:8px;align-self:center}
+.sp-item b{font-size:9.5px;line-height:1.25;display:block;margin-top:2px;font-weight:700;opacity:.85;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sp-cats{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
 .sp-cats button{flex:none;font-size:12px;font-weight:700;padding:6px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.14);
   background:rgba(255,255,255,.06);color:#C9D1F0}
 .sp-cats button.on{background:linear-gradient(135deg,#10B5A6,#F5A524);color:#0B1020;border-color:transparent}
+.sp-load{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:26px 12px;color:#8A93B8;font-size:13px;font-weight:700;text-align:center}
+.sp-spin{width:26px;height:26px;border-radius:50%;border:3px solid rgba(255,255,255,.16);border-top-color:#10B5A6;animation:sp-spin .8s linear infinite;display:block}
+@keyframes sp-spin{to{transform:rotate(360deg)}}
+.sp-fail b{color:#F2F4FF;font-size:14px}
+.sp-fail span{font-weight:600;opacity:.8}
+.sp-fail .btn{margin-top:4px}
 .sp-grid{padding-bottom:74px;flex:1;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px;align-content:start;padding:2px}
 .sp-item{background:#fff;border-radius:14px;border:2px solid transparent;display:flex;flex-direction:column;align-items:center;
   justify-content:center;padding:6px 4px;gap:2px;cursor:pointer;transition:.15s}
@@ -1872,12 +1884,21 @@ html[data-theme="light"] .fr-row button.neutral{background:rgba(11,14,28,.04);bo
 <div id="shape-picker">
   <div class="sp-head">
     <b>اختار الشكل اللي هتلوّنه</b>
-    <span id="sp-count">0 / 133</span>
+    <span id="sp-count">…</span>
+  </div>
+  <div class="sp-tools">
+    <input id="sp-q" type="search" placeholder="دوّر على شكل بالاسم…" autocomplete="off" />
+    <select id="sp-sort" aria-label="ترتيب">
+      <option value="def">الترتيب: زي ما هو</option>
+      <option value="az">أبجدي</option>
+      <option value="new">الأحدث</option>
+    </select>
   </div>
   <div class="sp-cats" id="sp-cats"></div>
   <div class="sp-grid" id="sp-grid"></div>
   <div class="sp-foot">
     <span id="sp-sel">لسه مختارتش</span>
+    <span class="sp-credit">بعض الأشكال من OpenMoji · CC BY-SA 4.0</span>
     <button class="btn primary" id="sp-ok" type="button" disabled>موافق</button>
   </div>
 </div>
@@ -5484,6 +5505,47 @@ function boot(){
 document.addEventListener('DOMContentLoaded', boot);
 /* ================= v42: مود التلوين ================= */
 /* ================= v47: مولّد أشكال التلوين (ماندالا / لوتس / هندسي / أرابيسك / نجوم / موج) ================= */
+var SHAPE_ICONS=[];            /* بتتحمّل من shapes.js أول ما نحتاجها */
+var SHAPE_ICON_N=833;          /* عدد ثابت — عشان ترقيم الأشكال مايتغيّرش قبل التحميل */
+var SHAPE_JS_V='5', SHAPE_KEY='rasma_shapes_'+SHAPE_JS_V, __shapesP=null, __shapesFail=false;
+function shapesLoaded(){ return !!(window.SHAPE_ICONS && window.SHAPE_ICONS.length); }
+function ensureShapes(){
+  if (shapesLoaded()){ if (SHAPE_ICONS.length !== SHAPE_ICON_N) SHAPE_ICONS = window.SHAPE_ICONS; return Promise.resolve(window.SHAPE_ICONS); }
+  if (__shapesP) return __shapesP;
+  __shapesP = new Promise(function(res, rej){
+    try {
+      var c = localStorage.getItem(SHAPE_KEY);
+      if (c){ var a = JSON.parse(c); if (a && a.length === SHAPE_ICON_N){ window.SHAPE_ICONS = a; SHAPE_ICONS = a; return res(a); } }
+    } catch(e){}
+    var sc = document.createElement('script');
+    sc.src = 'shapes.js?v=' + SHAPE_JS_V;
+    sc.async = true;
+    sc.onload = function(){
+      if (!shapesLoaded()) return rej(new Error('empty'));
+      SHAPE_ICONS = window.SHAPE_ICONS; __shapesFail = false;
+      try { localStorage.setItem(SHAPE_KEY, JSON.stringify(window.SHAPE_ICONS)); } catch(e){}
+      res(SHAPE_ICONS);
+    };
+    sc.onerror = function(){ rej(new Error('net')); };
+    document.head.appendChild(sc);
+  });
+  __shapesP.then(null, function(){ __shapesP = null; });
+  return __shapesP;
+}
+function spLoading(){
+  var g = document.getElementById('sp-grid');
+  if (g) g.innerHTML = '<div class="sp-load"><span class="sp-spin"></span><span>بنجهّز الأشكال…</span></div>';
+  var c = document.getElementById('sp-count'); if (c) c.textContent = 'بنجهّز…';
+}
+function spFail(){
+  __shapesFail = true;
+  var g = document.getElementById('sp-grid');
+  if (!g) return;
+  g.innerHTML = '<div class="sp-load sp-fail"><b>الأشكال ماحمّلِتش</b><span>يمكن النت فصل. جرّب تاني.</span><button type="button" class="btn primary" id="sp-retry">حاول تاني</button></div>';
+  var c = document.getElementById('sp-count'); if (c) c.textContent = 'ماحمّلِتش';
+  var r = document.getElementById('sp-retry');
+  if (r) r.onclick = function(){ spLoading(); ensureShapes().then(function(){ renderShapeGrid(); }).catch(spFail); };
+}
 var SHAPE_CATS = ['ماندالا','لوتس وزهور','هندسي مقدس','نجوم وأشكال','موج وبحر'];
 /* [family, seed] — تُولَّد عند الطلب وتُحفظ في الكاش */
 var SHAPE_META = [[0,2654435761,2],[0,1013904226,1],[0,3668339987,2],[0,2027808452,2],[0,387276917,2],[0,3041712678,2],[0,1401181143,2],[0,4055616904,2],[0,2415085369,0],[0,774553834,1],[0,3428989595,2],[0,1788458060,2],[0,147926525,2],[0,2802362286,2],[0,1161830751,1],[0,3816266512,0],[0,2175734977,2],[0,535203442,0],[0,3189639203,1],[0,1549107668,2],[0,4203543429,2],[0,2563011894,2],[0,922480359,0],[0,3576916120,1],[0,1936384585,2],[0,295853050,2],[0,2950288811,2],[0,1309757276,1],[0,3964193037,1],[0,2323661502,2],[0,683129967,0],[0,3337565728,2],[0,1697034193,1],[0,56502658,0],[0,2710938419,1],[0,1070406884,0],[0,3724842645,2],[0,2084311110,2],[0,443779575,2],[0,3098215336,2],[0,1457683801,2],[0,4112119562,2],[0,2471588027,0],[0,831056492,1],[0,3485492253,1],[0,1844960718,2],[0,204429183,0],[0,2858864944,2],[0,1218333409,1],[0,3872769170,1],[0,2232237635,1],[0,591706100,0],[0,3246141861,1],[0,1605610326,1],[0,4260046087,2],[0,2619514552,2],[0,978983017,1],[0,3633418778,2],[0,1992887243,1],[0,352355708,1],[0,3006791469,2],[0,1366259934,2],[0,4020695695,0],[0,2380164160,2],[0,739632625,1],[0,3394068386,1],[0,1753536851,1],[0,113005316,0],[0,2767441077,1],[0,1126909542,1],[0,3781345303,1],[0,2140813768,0],[0,500282233,1],[0,3154717994,1],[0,1514186459,1],[0,4168622220,2],[0,2528090685,2],[0,887559150,0],[0,3541994911,1],[0,1901463376,2],[0,260931841,1],[0,2915367602,2],[0,1274836067,1],[0,3929271828,1],[0,2288740293,2],[0,648208758,2],[0,3302644519,1],[0,1662112984,1],[0,21581449,0],[0,2676017210,1],[0,1035485675,1],[0,3689921436,1],[0,2049389901,0],[0,408858366,1],[0,3063294127,2],[0,1422762592,2],[0,4077198353,1],[0,2436666818,1],[0,796135283,1],[0,3450571044,0],[0,1810039509,1],[0,169507974,2],[0,2823943735,1],[0,1183412200,0],[0,3837847961,2],[0,2197316426,1],[0,556784891,1],[0,3211220652,2],[0,1570689117,1],[0,4225124878,1],[1,2584593343,1],[1,944061808,1],[1,3598497569,1],[1,1957966034,2],[1,317434499,2],[1,2971870260,1],[1,1331338725,2],[1,3985774486,1],[1,2345242951,2],[1,704711416,1],[1,3359147177,2],[1,1718615642,2],[1,78084107,2],[1,2732519868,2],[1,1091988333,1],[1,3746424094,1],[1,2105892559,1],[1,465361024,2],[1,3119796785,1],[1,1479265250,1],[1,4133701011,1],[1,2493169476,2],[1,852637941,2],[1,3507073702,1],[1,1866542167,1],[1,226010632,1],[1,2880446393,2],[1,1239914858,2],[1,3894350619,1],[1,2253819084,2],[1,613287549,1],[1,3267723310,1],[1,1627191775,1],[1,4281627536,1],[1,2641096001,2],[1,1000564466,2],[1,3655000227,1],[1,2014468692,1],[1,373937157,2],[1,3028372918,1],[1,1387841383,1],[1,4042277144,2],[1,2401745609,1],[1,761214074,2],[1,3415649835,2],[1,1775118300,1],[1,134586765,1],[1,2789022526,2],[1,1148490991,1],[1,3802926752,1],[1,2162395217,2],[1,521863682,2],[1,3176299443,2],[1,1535767908,2],[1,4190203669,1],[1,2549672134,2],[1,909140599,1],[1,3563576360,2],[1,1923044825,2],[1,282513290,2],[1,2936949051,2],[1,1296417516,1],[1,3950853277,2],[1,2310321742,2],[1,669790207,2],[1,3324225968,2],[1,1683694433,1],[1,43162898,1],[1,2697598659,2],[1,1057067124,2],[2,3711502885,2],[2,2070971350,1],[2,430439815,1],[2,3084875576,2],[2,1444344041,2],[2,4098779802,1],[2,2458248267,1],[2,817716732,1],[2,3472152493,1],[2,1831620958,1],[2,191089423,1],[2,2845525184,1],[2,1204993649,1],[2,3859429410,2],[2,2218897875,1],[2,578366340,1],[2,3232802101,2],[2,1592270566,1],[2,4246706327,1],[2,2606174792,2],[2,965643257,1],[2,3620079018,1],[2,1979547483,2],[2,339015948,1],[2,2993451709,1],[2,1352920174,2],[2,4007355935,1],[2,2366824400,1],[2,726292865,2],[2,3380728626,2],[2,1740197091,2],[2,99665556,1],[2,2754101317,1],[2,1113569782,1],[2,3768005543,1],[2,2127474008,1],[2,486942473,1],[2,3141378234,1],[2,1500846699,1],[2,4155282460,1],[2,2514750925,2],[2,874219390,1],[2,3528655151,1],[2,1888123616,1],[2,247592081,1],[2,2902027842,2],[2,1261496307,1],[2,3915932068,1],[2,2275400533,1],[2,634868998,1],[2,3289304759,2],[2,1648773224,1],[2,8241689,1],[2,2662677450,1],[2,1022145915,1],[2,3676581676,2],[2,2036050141,2],[2,395518606,1],[2,3049954367,1],[2,1409422832,1],[3,4063858593,2],[3,2423327058,2],[3,782795523,1],[3,3437231284,2],[3,1796699749,1],[3,156168214,1],[3,2810603975,1],[3,1170072440,2],[3,3824508201,2],[3,2183976666,2],[3,543445131,2],[3,3197880892,1],[3,1557349357,2],[3,4211785118,2],[3,2571253583,2],[3,930722048,2],[3,3585157809,1],[3,1944626274,2],[3,304094739,2],[3,2958530500,1],[3,1317998965,2],[3,3972434726,1],[3,2331903191,2],[3,691371656,2],[3,3345807417,2],[3,1705275882,1],[3,64744347,2],[3,2719180108,2],[3,1078648573,2],[3,3733084334,2],[3,2092552799,2],[3,452021264,1],[3,3106457025,2],[3,1465925490,1],[3,4120361251,2],[3,2479829716,2],[3,839298181,1],[3,3493733942,2],[3,1853202407,2],[3,212670872,2],[4,2867106633,0],[4,1226575098,1],[4,3881010859,0],[4,2240479324,0],[4,599947789,1],[4,3254383550,0],[4,1613852015,1],[4,4268287776,1],[4,2627756241,0],[4,987224706,1],[4,3641660467,0],[4,2001128932,0],[4,360597397,0],[4,3015033158,0],[4,1374501623,0],[4,4028937384,1],[4,2388405849,0],[4,747874314,0],[4,3402310075,0],[4,1761778540,0],[4,121247005,1],[4,2775682766,0],[4,1135151231,0],[4,3789586992,1],[4,2149055457,0],[4,508523922,1],[4,3162959683,0],[4,1522428148,0],[4,4176863909,1],[4,2536332374,0]];
@@ -5756,7 +5818,12 @@ function genWaves(seed){
 var SHAPE_FN = [genMandala, genLotus, genSacred, genGeometric, genWaves];
 var __shapeCache = {};
 function shapeAt(i){
-  var m = SHAPE_META[i];
+  if (i < SHAPE_ICON_N){
+    var ic = SHAPE_ICONS[i];
+    if (!ic) return null;
+    return { id: i + 1, n: ic.n, c: ic.c, e: ic.e, lv: 'e', d: ic.d, bb: [0,0,72,72] };
+  }
+  var m = SHAPE_META[i - SHAPE_ICON_N];
   if (!m) return null;
   var key = i;
   if (!__shapeCache[key]){
@@ -5766,27 +5833,30 @@ function shapeAt(i){
   }
   return __shapeCache[key];
 }
+function shapeAll(){ return SHAPE_ICON_N + SHAPE_META.length; }
 function shapesOfCat(cat){
   var out = [];
-  for (var i = 0; i < SHAPE_META.length; i++){
+  for (var i = 0; i < shapeAll(); i++){
     var s = shapeAt(i);
-    if (cat === 'الكل' || s.c === cat) out.push(s);
+    if (s && (cat === 'الكل' || s.c === cat)) out.push(s);
   }
   return out;
 }
 function shapesByLevel(lv){
   var out = [];
-  for (var i = 0; i < SHAPE_META.length; i++){
+  for (var i = 0; i < shapeAll(); i++){
     var s = shapeAt(i);
-    if (s.lv === lv) out.push(s);
+    if (s && s.lv === lv) out.push(s);
   }
   return out;
 }
-function shapeTotal(){ return SHAPE_META.length; }
+function shapeTotal(){ return shapeAll(); }
 
-var COLOR_CATS = ['الكل'].concat(SHAPE_CATS);
+var SHAPE_ICON_CATS = ['حيوانات','طبيعة','فواكه وأكل','مركبات','أماكن','مناسبات وأعياد','رياضة ولعب','حاجات بسيطة'];
+var COLOR_CATS = ['الكل'].concat(SHAPE_ICON_CATS).concat(SHAPE_CATS);
 var colorTool = 'brush', colorPick = '#FF4D6D', gradA = '#FFD60A', gradB = '#3A86FF';
 var colorCat = 'الكل', colorSel = null, colorReadyMe = false, colorReadyThem = false;
+var spQuery = '', spSort = 'def';
 var gradStart = null, lastPointerX = 0, lastPointerY = 0;
 
 function isColor(){ return !!(session && session.mode === 'color'); }
@@ -6131,6 +6201,10 @@ function openShapePicker(){
   var picker = document.getElementById('shape-picker');
   if (!picker) return;
   picker.classList.add('on');
+  if (!shapesLoaded()){
+    spLoading();
+    ensureShapes().then(function(){ renderShapeGrid(); }).catch(spFail);
+  }
   var cats = document.getElementById('sp-cats');
   if (cats && !cats.dataset.built){
     cats.dataset.built = '1';
@@ -6147,12 +6221,28 @@ function openShapePicker(){
       cats.appendChild(b);
     });
   }
+  var qi = document.getElementById('sp-q');
+  if (qi && !qi.dataset.wired){
+    qi.dataset.wired = '1';
+    qi.addEventListener('input', function(){ spQuery = qi.value || ''; renderShapeGrid(); });
+    var so = document.getElementById('sp-sort');
+    if (so) so.addEventListener('change', function(){ spSort = so.value; renderShapeGrid(); });
+  }
   renderShapeGrid();
 }
 function renderShapeGrid(){
   var grid = document.getElementById('sp-grid');
   if (!grid) return;
+  if (!shapesLoaded()){ if (__shapesFail) spFail(); else spLoading(); return; }
   var list = shapesOfCat(colorCat);
+  if (spQuery){
+    var qq = spQuery.trim().toLowerCase();
+    if (qq) list = list.filter(function(s){
+      return (s.n && s.n.toLowerCase().indexOf(qq) >= 0) || (s.e && s.e.toLowerCase().indexOf(qq) >= 0);
+    });
+  }
+  if (spSort === 'az') list = list.slice().sort(function(a,b){ return String(a.n).localeCompare(String(b.n), 'ar'); });
+  else if (spSort === 'new') list = list.slice().sort(function(a,b){ return b.id - a.id; });
   grid.innerHTML = '';
   var i = 0;
   function pick(el){
@@ -6173,7 +6263,8 @@ function renderShapeGrid(){
       b.type = 'button';
       b.className = 'sp-item' + (colorSel === s.id ? ' on' : '');
       b.dataset.id = s.id;
-      b.innerHTML = '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="' + s.d + '" fill="#FFFFFF" stroke="#111318" stroke-width="1.5" stroke-linejoin="round"/></svg><b>#' + s.id + '</b>';
+      var vb = s.bb ? (s.bb[0] + ' ' + s.bb[1] + ' ' + (s.bb[2]-s.bb[0]) + ' ' + (s.bb[3]-s.bb[1])) : '0 0 100 100';
+      b.innerHTML = '<svg viewBox="' + vb + '" aria-hidden="true"><path d="' + s.d + '" fill="#FFFFFF" stroke="#111318" stroke-width="' + (s.bb ? 1.6 : 1.5) + '" stroke-linejoin="round" stroke-linecap="round"/></svg><b>' + esc(String(s.n || ('#' + s.id))) + '</b>';
       b.onclick = (function(el){ return function(){ pick(el); }; })(b);
       frag.appendChild(b);
     }
@@ -6183,6 +6274,7 @@ function renderShapeGrid(){
   chunk();
   var cnt = document.getElementById('sp-count');
   if (cnt) cnt.textContent = list.length + ' شكل من ' + shapeTotal();
+  if (spQuery && !list.length){ grid.innerHTML = '<div class="sp-none">مفيش شكل بالاسم ده — جرّب كلمة تانية.</div>'; }
 }
 function confirmShape(){
   if (!colorSel || !session) return;
@@ -6221,6 +6313,11 @@ function colorEnterRoom(){
   setTimeout(function(){ resizeCanvas(); resetView(); colorRenderAll(); }, 40);
   if (!colorReadyMe) openShapePicker();
   colorCheckBoth();
+  ensureShapes().then(function(){
+    colorRenderAll(); colorCheckBoth();
+    var pk = document.getElementById('shape-picker');
+    if (pk && pk.classList.contains('on')) renderShapeGrid();
+  }).catch(function(){});
   if (!session.training) startPing();
 }
 function buildColorBar(){
