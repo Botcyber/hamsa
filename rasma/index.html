@@ -1269,7 +1269,7 @@ function enterApp(user){
   sessionSet(user.token || null);
   setLastUser(user.username);
   $('#me-name').textContent = user.name;
-  $('#me-avatar').src = user.avatar;
+  $('#me-avatar').src = user.avatar || initialsAvatar(user.name);
   refreshGalleryCount();
   show('scr-lobby');
   rt.connect();
@@ -1488,7 +1488,7 @@ function enterRoom(){
   $('#partner-name').textContent = session.partner.name;
   $('#partner-avatar').src = session.partner.avatar;
   $('#room-me-name').textContent = me.name;
-  $('#room-me-avatar').src = me.avatar;
+  $('#room-me-avatar').src = me.avatar || initialsAvatar(me.name);
   $('#partner-name').style.cursor = 'pointer';
   $('#partner-avatar').style.cursor = 'pointer';
   $('#room-timer').textContent = '0:00';
@@ -1734,7 +1734,17 @@ function onRoom(evt, p){
     }
   } else if (evt === 'e'){
   } else if (evt === 'undo'){
-    removeStroke(p.id);
+    if (p.ids && p.ids.length){
+      var any = false;
+      for (var ui=0;ui<p.ids.length;ui++){
+        for (var sj=0;sj<strokes.length;sj++){
+          if (strokes[sj].id === p.ids[ui]){ strokes.splice(sj,1); any = true; break; }
+        }
+      }
+      if (any) renderAll();
+    } else {
+      removeStroke(p.id);
+    }
   } else if (evt === 'redo'){
     if (p.stroke && !findStroke(p.stroke.id)){ strokes.push(p.stroke); drawWholeStroke(p.stroke); }
   } else if (evt === 'snap'){
@@ -1770,6 +1780,12 @@ function removeStroke(id){
 }
 
 /* ================= room actions ================= */
+function myStrokes(){
+  var out = [];
+  if (!session) return out;
+  for (var i=0;i<strokes.length;i++) if (strokes[i].uid === session.uid) out.push(strokes[i]);
+  return out;
+}
 function doUndo(){
   if (replaying || !session) return;
   var mine = null;
@@ -1777,11 +1793,7 @@ function doUndo(){
     if (strokes[i].uid === session.uid){ mine = strokes[i]; break; }
   }
   if (!mine){
-    if (fillUndo.length){
-      var prev = fillUndo.pop();
-      setBase(prev); strokes = []; redoStack = []; myUndone = [];
-      rt.broadcast(session.topic, 'snap', { to: session.partner.id, img: prev });
-    }
+    toast('مفيش حاجة ترجعها', 'التراجع بيشيل خطوطك انت بس — رسم الطرف التاني مش بيتمس.');
     return;
   }
   removeStroke(mine.id);
@@ -1798,11 +1810,20 @@ function doRedo(){
 }
 function doClear(){
   if (!session) return;
-  if (!strokes.length) return;
-  toast('مسح اللوحة؟', 'هتمسح الرسمة للطرفين.', [
-    { label: 'امسح', primary: true, onClick: function(){
-        strokes = []; redoStack = []; myUndone = []; boardBase = null; fillUndo = []; renderAll();
-        rt.broadcast(session.topic, 'clear', { to: session.partner.id });
+  var mine = myStrokes();
+  if (!mine.length){
+    toast('مفيش خطوط ليك', 'مفيش حاجة تتمسح من رسمك انت.');
+    return;
+  }
+  toast('مسح رسمك انت؟', 'هيتمسح رسمك انت بس — رسم الطرف التاني هيفضل زي ما هو.', [
+    { label: 'امسح رسمي', primary: true, onClick: function(){
+        var ids = [];
+        for (var i=0;i<mine.length;i++) ids.push(mine[i].id);
+        var keep = [];
+        for (var j=0;j<strokes.length;j++) if (strokes[j].uid !== session.uid) keep.push(strokes[j]);
+        strokes = keep; redoStack = []; myUndone = [];
+        renderAll();
+        rt.broadcast(session.topic, 'undo', { to: session.partner.id, ids: ids });
       } },
     { label: 'لا', primary: false }
   ]);
