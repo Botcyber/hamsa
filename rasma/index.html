@@ -973,6 +973,32 @@ html[data-theme="light"] .mi-wrap .mi-card b{color:#0E3B38}
   .lobby-hero{padding:10px 14px 8px}
   .lobby-hero .doodles{display:none}
 }
+/* v45: ألوان الشاشات الجديدة — مقروءة في الثيمين */
+#scr-cmode,#scr-clevel{color:var(--text)}
+.cw{background:var(--ink2);color:var(--text);border:1px solid var(--line);position:relative}
+.cw-title{color:var(--text)}
+.cw-sub{color:var(--muted)}
+.cmode{background:rgba(255,255,255,.05);border:2px solid var(--line);color:var(--text);position:relative}
+.cmode b{color:var(--text)}
+.cmode small{color:var(--muted)}
+.cmode.on{border-color:var(--brand);background:rgba(16,181,166,.18);box-shadow:0 0 0 2px rgba(16,181,166,.25) inset}
+.cmode.on::after{content:"✓";position:absolute;top:8px;left:10px;width:22px;height:22px;border-radius:50%;background:var(--brand);color:#04120F;font-weight:900;font-size:14px;display:grid;place-items:center}
+.lvl{background:rgba(255,255,255,.05);border:2px solid var(--line);color:var(--text);position:relative}
+.lvl b{color:var(--text)}
+.lvl small{color:var(--muted)}
+.lvl.on{border-color:var(--brand);background:rgba(16,181,166,.18);box-shadow:0 0 0 2px rgba(16,181,166,.25) inset}
+.lvl.on::after{content:"✓";position:absolute;top:6px;left:8px;width:20px;height:20px;border-radius:50%;background:var(--brand);color:#04120F;font-weight:900;font-size:13px;display:grid;place-items:center}
+.cw-foot .btn{color:var(--text)}
+.cw-foot .btn.primary{color:#04120F}
+html[data-theme="light"] .cw{background:#fff;color:#141726;border-color:rgba(20,23,38,.12)}
+html[data-theme="light"] .cw-title{color:#141726}
+html[data-theme="light"] .cw-sub{color:#5A6180}
+html[data-theme="light"] .cmode,html[data-theme="light"] .lvl{background:#F6F7FB;border-color:rgba(20,23,38,.12);color:#141726}
+html[data-theme="light"] .cmode b,html[data-theme="light"] .lvl b{color:#141726}
+html[data-theme="light"] .cmode small,html[data-theme="light"] .lvl small{color:#5A6180}
+html[data-theme="light"] .cmode.on,html[data-theme="light"] .lvl.on{background:rgba(16,181,166,.12);border-color:#0E9E90}
+html[data-theme="light"] .cw-foot .btn{color:#141726}
+html[data-theme="light"] .cw-foot .btn.primary{color:#04120F}
 </style>
 </head>
 <body>
