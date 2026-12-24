@@ -908,16 +908,31 @@ html[data-theme="light"] .mi-wrap .mi-card b{color:#0E3B38}
 .sp-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#C9D1F0;font-size:13px;font-weight:700}
 #color-bar{display:none}
 #scr-room.color-mode #color-bar{display:flex}
-#scr-room.color-mode .tools{display:none}
-#color-bar{position:absolute;left:0;right:0;bottom:0;z-index:7;align-items:center;gap:10px;padding:8px 12px;
-  background:rgba(12,16,32,.82);backdrop-filter:blur(14px);border-top:1px solid rgba(255,255,255,.08)}
-#color-bar .cbtn{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:800;color:#C9D1F0;
-  background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:7px 11px}
-#color-bar .cbtn.on{background:linear-gradient(135deg,#10B5A6,#F5A524);color:#0B1020;border-color:transparent}
-#color-bar .csw{width:22px;height:22px;border-radius:50%;border:2px solid rgba(255,255,255,.5)}
-#color-swatches{display:flex;gap:5px;overflow-x:auto;flex:1}
-#color-swatches button{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid rgba(255,255,255,.35)}
-#color-swatches button.on{border-color:#fff;box-shadow:0 0 0 2px rgba(16,181,166,.6)}
+#scr-room.color-mode .toolbar{display:none}
+#color-bar{position:relative;z-index:7;align-items:center;gap:12px;padding:8px 14px 12px;flex-wrap:nowrap;overflow-x:auto;
+  background:rgba(14,18,36,.85);backdrop-filter:blur(12px);border-top:1px solid var(--line)}
+html[data-theme="light"] #color-bar{background:rgba(255,255,255,.92)}
+#color-bar .tool{flex:none}
+#color-bar .sep{width:1px;height:34px;background:var(--line);margin:0 2px;flex:none}
+#color-swatches{display:flex;gap:7px;overflow-x:auto;flex:1;align-items:center;margin-inline-start:auto;padding-inline-start:8px}
+#color-swatches button{flex:none;width:30px;height:30px;border-radius:50%;border:2px solid transparent;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.22);transition:.15s}
+#color-swatches button.on{border-color:var(--text);transform:scale(1.12)}
+#color-bar .color-more{flex:none;width:34px;height:34px;border-radius:12px;background:rgba(255,255,255,.07);
+  border:1px solid var(--line);display:grid;place-items:center;color:var(--text)}
+html[data-theme="light"] #color-bar .color-more{background:rgba(11,14,28,.05)}
+#color-bar .color-more svg{width:18px;height:18px}
+html[data-theme="light"] #color-swatches button{box-shadow:inset 0 0 0 1px rgba(11,14,28,.2)}
+@media (max-width:860px){
+  #color-bar{gap:9px;padding:6px 10px 10px}
+  #color-swatches{gap:6px}
+  #color-swatches button{width:26px;height:26px}
+  #color-bar .color-more{width:30px;height:30px}
+}
+@media (max-height:520px){
+  #color-bar .tool{width:34px;height:34px;padding:6px}
+  #color-bar .tool span{display:none}
+}
 #color-wait{position:absolute;inset:0;display:none;place-items:center;background:rgba(10,14,28,.72);z-index:58;color:#fff;font-weight:800;font-size:16px;text-align:center;padding:20px}
 #scr-room.color-waiting #color-wait{display:grid}
 
@@ -2798,6 +2813,8 @@ function onRoom(evt, p){
     if (sh2){ session.shapeThem = sh2; colorReadyThem = true; colorCheckBoth(); }
   } else if (evt === 'cfill'){
     colorFillAt(p.x, p.y, p.c, true);
+  } else if (evt === 'csync'){
+    clApplySync(p.img);
   } else if (evt === 'cgrad'){
     colorGradAt(p.x0, p.y0, p.x1, p.y1, p.a, p.b, true);
   } else if (evt === 'cdone'){
@@ -2825,6 +2842,7 @@ function myStrokes(){
 }
 function doUndo(){
   if (replaying || !session) return;
+  if (isColor()){ clUndo(); return; }
   var mine = null, idx = -1;
   for (var i=strokes.length-1;i>=0;i--){
     if (strokes[i].uid === session.uid && strokes[i] !== live){ mine = strokes[i]; idx = i; break; }
@@ -2840,6 +2858,7 @@ function doUndo(){
 }
 function doRedo(){
   if (replaying || !session) return;
+  if (isColor()){ clRedo(); return; }
   if (!redoStack.length){
     toast('مفيش حاجة ترجّعها', 'التراجع شال آخر خط بتاعك — التقدّم بيرجّعه تاني.');
     return;
@@ -4004,6 +4023,13 @@ function renderPick(){
 }
 function applyColor(hex){
   color = hex;
+  if (typeof isColor === 'function' && isColor()){
+    colorPick = hex;
+    var cw2 = document.getElementById('color-swatches');
+    if (cw2) Array.prototype.forEach.call(cw2.querySelectorAll('button'), function(x){
+      x.classList.toggle('on', String(x.dataset.c || '').toUpperCase() === String(hex).toUpperCase());
+    });
+  }
   $$('.color').forEach(function(x){ x.classList.toggle('on', String(x.dataset.color || '').toUpperCase() === String(hex).toUpperCase()); });
   var d = $('#palette-drawer');
   if (d) d.classList.remove('on');
@@ -4353,6 +4379,149 @@ function shapeSpace(c2, g, mirror){
   if (mirror){ c2.translate(g.ox + g.size, g.oy); c2.scale(-g.k, g.k); }
   else { c2.translate(g.ox, g.oy); c2.scale(g.k, g.k); }
 }
+/* ===== v46: تلوين بالمناطق — راستر لكل نص + ملء محصور بالخطوط ===== */
+var CL_R = 512;
+var clRaster = { me: null, them: null }, clMask = { me: null, them: null }, clClip = { me: null, them: null };
+var clMaskShape = { me: null, them: null };
+var clUndoStack = [], clRedoStack = [];
+function clReset(){
+  clRaster = { me: null, them: null }; clMask = { me: null, them: null }; clClip = { me: null, them: null };
+  clMaskShape = { me: null, them: null }; clUndoStack = []; clRedoStack = [];
+}
+function clNewCanvas(){ var c = document.createElement('canvas'); c.width = CL_R; c.height = CL_R; return c; }
+function clPrep(who, sh){
+  if (!sh) return false;
+  if (clMaskShape[who] === sh && clMask[who] && clClip[who]) return true;
+  var p = shapePath(sh); if (!p) return false;
+  var m = clMask[who] || clNewCanvas();
+  var x = m.getContext('2d');
+  x.setTransform(1,0,0,1,0,0); x.clearRect(0,0,CL_R,CL_R);
+  x.save(); x.scale(CL_R/100, CL_R/100);
+  x.strokeStyle = '#000'; x.lineWidth = 0.55; x.lineJoin = 'round'; x.lineCap = 'round';
+  x.stroke(p); x.restore();
+  var cl = clClip[who] || clNewCanvas();
+  var y = cl.getContext('2d');
+  y.setTransform(1,0,0,1,0,0); y.clearRect(0,0,CL_R,CL_R);
+  y.save(); y.scale(CL_R/100, CL_R/100); y.fillStyle = '#000'; y.fill(p); y.restore();
+  clMask[who] = m; clClip[who] = cl; clMaskShape[who] = sh;
+  return true;
+}
+function clLayer(who){
+  var c = clRaster[who];
+  if (!c){ c = clNewCanvas(); var x = c.getContext('2d'); x.fillStyle = '#FFFFFF'; x.fillRect(0,0,CL_R,CL_R); clRaster[who] = c; }
+  return c;
+}
+function clFillAt(who, sh, sx, sy, hex){
+  if (!clPrep(who, sh)) return false;
+  var c = clLayer(who), c2 = c.getContext('2d');
+  var px = Math.round(sx / 100 * CL_R), py = Math.round(sy / 100 * CL_R);
+  if (px < 0 || py < 0 || px >= CL_R || py >= CL_R) return false;
+  var md = clMask[who].getContext('2d').getImageData(0,0,CL_R,CL_R).data;
+  var cd = clClip[who].getContext('2d').getImageData(0,0,CL_R,CL_R).data;
+  var i0 = py*CL_R + px;
+  if (md[i0*4+3] > 40 || cd[i0*4+3] < 40) return false;
+  var img = c2.getImageData(0,0,CL_R,CL_R), d = img.data;
+  var o0 = i0*4, sr = d[o0], sg = d[o0+1], sb = d[o0+2];
+  var rgb = hexToRgb(hex);
+  if (Math.abs(sr-rgb[0]) < 6 && Math.abs(sg-rgb[1]) < 6 && Math.abs(sb-rgb[2]) < 6) return false;
+  var tol = 26, seen = new Uint8Array(CL_R*CL_R), stack = [i0];
+  while (stack.length){
+    var i = stack.pop();
+    if (seen[i]) continue; seen[i] = 1;
+    var o = i*4;
+    if (md[o+3] > 40 || cd[o+3] < 40) continue;
+    if (Math.abs(d[o]-sr) > tol || Math.abs(d[o+1]-sg) > tol || Math.abs(d[o+2]-sb) > tol) continue;
+    d[o] = rgb[0]; d[o+1] = rgb[1]; d[o+2] = rgb[2]; d[o+3] = 255;
+    var qx = i % CL_R, qy = (i - qx) / CL_R;
+    if (qx > 0) stack.push(i-1);
+    if (qx < CL_R-1) stack.push(i+1);
+    if (qy > 0) stack.push(i-CL_R);
+    if (qy < CL_R-1) stack.push(i+CL_R);
+  }
+  c2.putImageData(img, 0, 0);
+  return true;
+}
+function clDrawLayer(c2, ras, sh, rect, mirror){
+  if (!ras || !sh) return;
+  var g = shapeGeom(sh, rect);
+  c2.save(); shapeSpace(c2, g, mirror);
+  c2.imageSmoothingEnabled = true;
+  c2.drawImage(ras, 0, 0, 100, 100);
+  c2.restore();
+}
+function clSnap(){
+  var mine = [];
+  if (session) for (var i=0;i<strokes.length;i++) if (strokes[i].uid === session.uid) mine.push(strokes[i]);
+  return { me: clRaster.me ? clRaster.me.toDataURL('image/png') : null, strokes: JSON.stringify(mine) };
+}
+function clPush(){
+  if (!session) return;
+  try { clUndoStack.push(clSnap()); } catch(e){ return; }
+  if (clUndoStack.length > 12) clUndoStack.shift();
+  clRedoStack = [];
+}
+function clRestore(snap, done){
+  var keep = [], mine = [];
+  if (session) for (var i=0;i<strokes.length;i++) if (strokes[i].uid !== session.uid) keep.push(strokes[i]);
+  try { mine = JSON.parse(snap.strokes || '[]'); } catch(e){ mine = []; }
+  strokes = keep.concat(mine);
+  if (!snap.me){ clRaster.me = null; colorRenderAll(); if (done) done(); return; }
+  var im = new Image();
+  im.onload = function(){
+    var c = clNewCanvas(), x = c.getContext('2d');
+    x.fillStyle = '#FFFFFF'; x.fillRect(0,0,CL_R,CL_R);
+    x.drawImage(im, 0, 0, CL_R, CL_R);
+    clRaster.me = c; colorRenderAll(); if (done) done();
+  };
+  im.onerror = function(){ clRaster.me = null; colorRenderAll(); if (done) done(); };
+  im.src = snap.me;
+}
+function clUndo(){
+  if (!clUndoStack.length){ toast('مفيش حاجة ترجعها', 'التراجع بيرجّع آخر لون أو خط بتاعك انت بس.'); return; }
+  clRedoStack.push(clSnap());
+  clRestore(clUndoStack.pop(), clSendSync);
+}
+function clRedo(){
+  if (!clRedoStack.length){ toast('مفيش حاجة ترجّعها', 'مفيش حاجة اتشالت ترجع تاني.'); return; }
+  clUndoStack.push(clSnap());
+  clRestore(clRedoStack.pop(), clSendSync);
+}
+function clWhiteLayer(){
+  var c = clNewCanvas(), x = c.getContext('2d');
+  x.fillStyle = '#FFFFFF'; x.fillRect(0, 0, CL_R, CL_R);
+  return c;
+}
+function clClearMine(){
+  if (!session || !isColor()) return;
+  toast('تمسح تلوينك كله؟', 'هيتمسح كل الألوان والخطوط بتاعتك في نصك — نص الطرف التاني هيفضل زي ما هو.', [
+    { label: 'امسح تلويني', primary: true, onClick: function(){
+        clPush();
+        clRaster.me = clWhiteLayer();
+        var keep = [];
+        for (var i=0;i<strokes.length;i++) if (strokes[i].uid !== session.uid) keep.push(strokes[i]);
+        strokes = keep;
+        colorRenderAll();
+        clSendSync();
+        addChat('system', 'system', 'مسحت تلوينه كله');
+      } },
+    { label: 'لا', primary: false }
+  ]);
+}
+function clSendSync(){
+  if (!session || !session.partner || !clRaster.me) return;
+  try { rt.broadcast(session.topic, 'csync', { to: session.partner.id, img: clRaster.me.toDataURL('image/png') }); } catch(e){}
+}
+function clApplySync(img){
+  if (!img){ clRaster.them = null; colorRenderAll(); return; }
+  var im = new Image();
+  im.onload = function(){
+    var c = clNewCanvas(), x = c.getContext('2d');
+    x.fillStyle = '#FFFFFF'; x.fillRect(0,0,CL_R,CL_R);
+    x.drawImage(im, 0, 0, CL_R, CL_R);
+    clRaster.them = c; colorRenderAll();
+  };
+  im.src = img;
+}
 function drawShapeOutlineOnly(c2, sh, rect, mirror){
   if (!sh) return;
   var g = shapeGeom(sh, rect), p;
@@ -4433,13 +4602,12 @@ function colorRenderAll(){
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.fillStyle = '#FFFFFF';
   ctx.fillRect(0, 0, cw, ch);
-  if (hasThem) drawShapeOutlineOnly(ctx, session.shapeThem, themHalfRect(), true);
-  if (hasMe) drawShapeOutlineOnly(ctx, session.shapeMe, myHalfRect(), false);
+  if (hasThem) clDrawLayer(ctx, clRaster.them, session.shapeThem, themHalfRect(), true);
+  if (hasMe) clDrawLayer(ctx, clRaster.me, session.shapeMe, myHalfRect(), false);
   for (var i=0;i<strokes.length;i++){
     var st = strokes[i];
-    if (st.tool === 'fill') applyShapeFill(st);
-    else if (st.tool === 'grad') applyGradStroke(st);
-    else paintColorStrokeTo(ctx, st);
+    if (st.tool === 'fill' || st.tool === 'grad') continue;
+    paintColorStrokeTo(ctx, st);
   }
   if (hasThem) drawShapeOutlineOnly(ctx, session.shapeThem, themHalfRect(), true);
   if (hasMe) drawShapeOutlineOnly(ctx, session.shapeMe, myHalfRect(), false);
@@ -4461,10 +4629,18 @@ function inMyShape(x, y){
 }
 function colorFillAt(x, y, hex, remote){
   if (!session || !session.shapeMe) return;
+  var mine = !remote;
+  var sh = mine ? session.shapeMe : session.shapeThem;
+  if (!sh) return;
   if (!remote && !inMyShape(x, y)) return;
-  var st = { id: rnd(8), uid: remote ? (session.partner ? session.partner.id : 'P') : session.uid,
-             tool: 'fill', color: hex, size: 10, pts: [[x, y]] };
-  strokes.push(st);
+  var rect = mine ? myHalfRect() : themHalfRect();
+  var g = shapeGeom(sh, rect);
+  var X = x*cw, Y = y*ch;
+  var sx = mine ? (X - g.ox)/g.k : (g.ox + g.size - X)/g.k;
+  var sy = (Y - g.oy)/g.k;
+  if (!remote) clPush();
+  var ok = clFillAt(mine ? 'me' : 'them', sh, sx, sy, hex);
+  if (!ok){ if (!remote) clUndoStack.pop(); return; }
   if (!remote && session.partner) rt.broadcast(session.topic, 'cfill', { to: session.partner.id, x: x, y: y, c: hex });
   colorRenderAll();
 }
@@ -4482,8 +4658,8 @@ function colorPointerDown(e){
   if (!session || !session.shapeMe) return;
   var p = rawPos(e); if (!p) return;
   if (colorTool === 'fill'){ colorFillAt(p[0], p[1], colorPick); return; }
-  if (colorTool === 'grad'){ colorGradAt(p[0], p[1], p[0], p[1], gradA, gradB); colorLive = { grad: true, st: strokes[strokes.length-1] }; return; }
-  var col = (colorTool === 'erase') ? '#FFFFFF' : colorPick;
+  var col = (colorTool === 'eraser') ? '#FFFFFF' : colorPick;
+  clPush();
   var st = { id: rnd(8), uid: session.uid, tool: 'brush', color: col, size: colorSize(), pts: [p] };
   strokes.push(st);
   colorLive = { st: st };
@@ -4563,6 +4739,7 @@ function renderShapeGrid(){
 function confirmShape(){
   if (!colorSel || !session) return;
   session.shapeMe = shapeById(colorSel);
+  clReset();
   colorReadyMe = true;
   try { rt.broadcast(session.topic, 'cshape', { to: session.partner ? session.partner.id : '', id: colorSel }); } catch(e){}
   var picker = document.getElementById('shape-picker');
@@ -4602,28 +4779,60 @@ function buildColorBar(){
   if (!bar || bar.dataset.built) return;
   bar.dataset.built = '1';
   var sw = ['#FF4D6D','#FF8A3D','#FFD60A','#2ED47A','#10B5A6','#3A86FF','#7C5CFF','#FF6BC1','#8B5E3C','#111318','#FFFFFF'];
-  bar.innerHTML = '<button type="button" class="cbtn on" data-tool="brush">قلم</button>' +
-    '<button type="button" class="cbtn" data-tool="fill">ملء</button>' +
-    '<button type="button" class="cbtn" data-tool="grad">تدرّج</button>' +
-    '<button type="button" class="cbtn" data-tool="eraser">مسح</button>' +
-    '<div id="color-swatches">' + sw.map(function(c,i){ return '<button type="button" data-c="' + c + '" style="background:' + c + '"' + (i===0?' class="on"':'') + '></button>'; }).join('') + '</div>' +
-    '<button type="button" class="cbtn cb-done" id="cb-done" style="display:none;margin-inline-start:auto;background:#10B5A6;color:#fff;border-color:transparent">خلصت</button>';
+  var I = {
+    brush:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>',
+    fill:'<path d="M4 13l7-7 7 7-7 7z"/><path d="M11 6V3"/><path d="M18 15c1.5 2 2 3 2 4a2 2 0 1 1-4 0c0-1 .5-2 2-4z"/>',
+    eraser:'<path d="M20 20H8L3.5 15.5a2 2 0 0 1 0-2.8l8.7-8.7a2 2 0 0 1 2.8 0l4.5 4.5a2 2 0 0 1 0 2.8L11 20"/><path d="M9 9l7 7"/>',
+    undo:'<path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
+    redo:'<path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/>',
+    clear:'<path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/>'
+  };
+  function tbtn(k, label, on, id){
+    return '<button class="tool' + (on ? ' on' : '') + '"' + (id ? ' id="' + id + '"' : ' data-tool="' + k + '"') +
+      ' type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      I[k] + '</svg><span>' + label + '</span></button>';
+  }
+  bar.innerHTML =
+    tbtn('brush', 'قلم', true) + tbtn('fill', 'ملء') + tbtn('eraser', 'ممحاة') +
+    '<span class="sep"></span>' +
+    tbtn('undo', 'تراجع', false, 'cb-undo') + tbtn('redo', 'تقدّم', false, 'cb-redo') +
+    '<span class="sep"></span>' +
+    tbtn('clear', 'مسح', false, 'cb-clear') +
+    '<span class="sep"></span>' +
+    '<div id="color-swatches">' + sw.map(function(c, i){
+      return '<button type="button" data-c="' + c + '" style="background:' + c + '"' + (i === 0 ? ' class="on"' : '') + '></button>';
+    }).join('') + '</div>' +
+    '<button class="color-more" id="cb-palette" type="button" title="كل الألوان" aria-label="كل الألوان"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18h1.5a2 2 0 0 0 0-4H13a2 2 0 0 1 0-4h4a4 4 0 0 0 4-4 9 9 0 0 0-9-6z"/><circle cx="8" cy="9" r="1.1"/><circle cx="12" cy="7" r="1.1"/><circle cx="16" cy="9" r="1.1"/></svg></button>' +
+    '<button class="btn primary" id="cb-done" type="button" style="display:none;flex:none;margin-inline-start:8px">خلصت</button>';
   var __dn = document.getElementById('cb-done');
   if (__dn) __dn.onclick = function(){ if (typeof colorFinishTap === 'function') colorFinishTap(); };
   Array.prototype.forEach.call(bar.querySelectorAll('[data-tool]'), function(b){
     b.onclick = function(){
       colorTool = b.dataset.tool;
       Array.prototype.forEach.call(bar.querySelectorAll('[data-tool]'), function(x){ x.classList.toggle('on', x === b); });
+      buzz(6);
     };
   });
+  var bu = document.getElementById('cb-undo'), br = document.getElementById('cb-redo');
+  if (bu) bu.onclick = function(){ clUndo(); };
+  if (br) br.onclick = function(){ clRedo(); };
+  var bc = document.getElementById('cb-clear');
+  if (bc) bc.onclick = function(){ clClearMine(); };
   Array.prototype.forEach.call(bar.querySelectorAll('#color-swatches button'), function(b){
     b.onclick = function(){
       colorPick = b.dataset.c;
       Array.prototype.forEach.call(bar.querySelectorAll('#color-swatches button'), function(x){ x.classList.toggle('on', x === b); });
+      if (colorTool === 'eraser'){ colorTool = 'brush'; Array.prototype.forEach.call(bar.querySelectorAll('[data-tool]'), function(x){ x.classList.toggle('on', x.dataset.tool === 'brush'); }); }
     };
   });
+  var bp = document.getElementById('cb-palette');
+  if (bp) bp.onclick = function(){
+    var d = document.getElementById('palette-drawer');
+    if (!d) return;
+    d.classList.toggle('on');
+    if (d.classList.contains('on') && typeof renderPick === 'function') renderPick();
+  };
 }
-
 /* ---------- بدء غرف التلوين ---------- */
 function startColorFlow(){
   if (!me){ show('scr-auth'); return; }
@@ -4770,6 +4979,7 @@ function challengeShape(key, diff){
 var _colorEnterRoom = colorEnterRoom;
 colorEnterRoom = function(){
   _colorEnterRoom();
+  clReset();
   cDoneMe = false; cDoneThem = false;
   if (typeof resizeCanvas === 'function') resizeCanvas();
   if (typeof colorRenderAll === 'function') colorRenderAll();
@@ -4836,11 +5046,12 @@ function cScore(uid){
   var y2 = cv2.getContext('2d');
   y2.save(); y2.scale(sc, sc); y2.clip(p);
   var cols = {}, fills = 0, grads = 0, brush = 0;
+  var ras = mine ? clRaster.me : clRaster.them;
+  if (ras){ try { y2.drawImage(ras, 0, 0, 100, 100); } catch(e){} }
   for (var k = 0; k < strokes.length; k++){
     var st = strokes[k];
     if (st.uid !== uid) continue;
-    if (st.tool === 'fill'){ fills++; cols[st.color] = 1; y2.fillStyle = st.color; y2.fill(p); continue; }
-    if (st.tool === 'grad'){ grads++; cols[st.color] = 1; cols[st.color2 || '#fff'] = 1; y2.fillStyle = st.color; y2.fill(p); continue; }
+    if (st.tool === 'fill' || st.tool === 'grad') continue;
     brush++;
     var q = st.pts || []; if (!q.length) continue;
     cols[st.color] = 1;
@@ -4855,7 +5066,10 @@ function cScore(uid){
   y2.restore();
   var px = y2.getImageData(0, 0, S, S).data, painted = 0;
   for (var m = 0; m < px.length; m += 4){
-    if (px[m+3] > 10 && !(px[m] > 245 && px[m+1] > 245 && px[m+2] > 245)) painted++;
+    if (px[m+3] > 10 && !(px[m] > 245 && px[m+1] > 245 && px[m+2] > 245)){
+      painted++;
+      cols[(px[m]>>4) + ',' + (px[m+1]>>4) + ',' + (px[m+2]>>4)] = 1;
+    }
   }
   var cov = inside ? Math.min(1, painted / inside) : 0;
   var nc = Object.keys(cols).length;
