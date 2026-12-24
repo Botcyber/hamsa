@@ -43,6 +43,7 @@ input,textarea{font-family:inherit}
 .btn:active{transform:scale(.97)}
 .btn.primary{background:linear-gradient(135deg,var(--brand),var(--brand2));border:0;color:#fff;box-shadow:var(--glow)}
 .btn.big{padding:18px 34px;font-size:19px;border-radius:20px}
+.btn.color{background:linear-gradient(135deg,#7C5CFF,#FF6BC1);border:0;color:#fff;box-shadow:0 8px 24px rgba(124,92,255,.35)}
 .btn.ghost{background:rgba(255,255,255,.05)}
 .btn:disabled{opacity:.45;cursor:not-allowed}
 .logo{display:flex;align-items:center;gap:10px;font-weight:900;font-size:24px;letter-spacing:-.5px}
@@ -887,6 +888,76 @@ html[data-theme="light"] .mi-wrap .mi-card b{color:#0E3B38}
   *,*::before,*::after{animation:none!important;transition:none!important}
   #scr-search::before,#scr-search::after{display:none}
 }
+/* ================= v42: التلوين ================= */
+#shape-picker{position:fixed;inset:0;z-index:60;background:linear-gradient(160deg,#0E1124,#16203A);
+  display:none;flex-direction:column;padding:10px 14px 8px;gap:8px}
+#shape-picker.on{display:flex}
+.sp-head{display:flex;align-items:center;justify-content:space-between;color:#fff;font-size:15px;font-weight:800}
+.sp-head span{color:#9BA3C7;font-size:12px;font-weight:700}
+.sp-cats{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+.sp-cats button{flex:none;font-size:12px;font-weight:700;padding:6px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.14);
+  background:rgba(255,255,255,.06);color:#C9D1F0}
+.sp-cats button.on{background:linear-gradient(135deg,#10B5A6,#F5A524);color:#0B1020;border-color:transparent}
+.sp-grid{padding-bottom:74px;flex:1;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px;align-content:start;padding:2px}
+.sp-item{background:#fff;border-radius:14px;border:2px solid transparent;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;padding:6px 4px;gap:2px;cursor:pointer;transition:.15s}
+.sp-item svg{width:100%;height:auto;display:block}
+.sp-item b{font-size:9.5px;color:#3A4266;font-weight:700;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sp-item.on{border-color:#10B5A6;box-shadow:0 0 0 3px rgba(16,181,166,.25)}
+.sp-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#C9D1F0;font-size:13px;font-weight:700}
+#color-bar{display:none}
+#scr-room.color-mode #color-bar{display:flex}
+#scr-room.color-mode .tools{display:none}
+#color-bar{position:absolute;left:0;right:0;bottom:0;z-index:7;align-items:center;gap:10px;padding:8px 12px;
+  background:rgba(12,16,32,.82);backdrop-filter:blur(14px);border-top:1px solid rgba(255,255,255,.08)}
+#color-bar .cbtn{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:800;color:#C9D1F0;
+  background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:7px 11px}
+#color-bar .cbtn.on{background:linear-gradient(135deg,#10B5A6,#F5A524);color:#0B1020;border-color:transparent}
+#color-bar .csw{width:22px;height:22px;border-radius:50%;border:2px solid rgba(255,255,255,.5)}
+#color-swatches{display:flex;gap:5px;overflow-x:auto;flex:1}
+#color-swatches button{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid rgba(255,255,255,.35)}
+#color-swatches button.on{border-color:#fff;box-shadow:0 0 0 2px rgba(16,181,166,.6)}
+#color-wait{position:absolute;inset:0;display:none;place-items:center;background:rgba(10,14,28,.72);z-index:58;color:#fff;font-weight:800;font-size:16px;text-align:center;padding:20px}
+#scr-room.color-waiting #color-wait{display:grid}
+
+
+
+#scr-cmode,#scr-clevel{align-items:center;justify-content:center}
+.cw{width:min(720px,92vw);background:#fff;border-radius:22px;padding:18px 20px;box-shadow:0 18px 60px rgba(0,0,0,.25)}
+.cw-title{font-size:22px;font-weight:800;margin-bottom:4px}
+.cw-sub{opacity:.65;font-size:14px;margin-bottom:14px}
+.cmode-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.cmode{display:flex;flex-direction:column;align-items:center;gap:6px;padding:18px 10px;border-radius:16px;border:2px solid rgba(0,0,0,.08);background:rgba(0,0,0,.02);cursor:pointer}
+.cmode.on{border-color:#2BB6A6;background:rgba(43,182,166,.12)}
+.cm-ico{font-size:30px}
+.cm-svg{width:34px;height:34px;color:#2BB6A6}
+.cmode b{font-size:18px}
+.cmode small{opacity:.6;font-size:12px}
+.lvl-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.lvl{display:flex;flex-direction:column;gap:4px;padding:14px 8px;border-radius:14px;border:2px solid rgba(0,0,0,.08);background:rgba(0,0,0,.02);cursor:pointer}
+.lvl.on{border-color:#2BB6A6;background:rgba(43,182,166,.12)}
+.cw-foot{display:flex;gap:10px;justify-content:flex-end;margin-top:16px}
+.cb-done{margin-inline-start:auto;background:#2BB6A6;color:#fff;border-radius:12px;padding:8px 14px;font-weight:700}
+#scr-cresult{align-items:center;justify-content:center;background:#0d1117}
+.cr-wrap{width:min(1000px,98vw);color:#fff;display:flex;flex-direction:column;gap:6px;max-height:100vh;padding:8px 0}
+.cr-head{font-size:17px;font-weight:800;text-align:center}
+.cr-split{display:grid;grid-template-columns:1fr 4px 1fr;gap:12px;align-items:stretch}
+.cr-line{background:linear-gradient(180deg,transparent,#2BB6A6,transparent);border-radius:4px}
+.cr-half{background:rgba(255,255,255,.06);border-radius:14px;padding:8px;display:grid;grid-template-columns:104px 1fr;gap:8px;align-items:center}
+.cr-name{grid-column:1 / -1;font-weight:700;font-size:14px;text-align:center}
+.cr-img{width:104px;height:104px;border-radius:10px;background:#fff;object-fit:contain}
+.cr-side{grid-column:2;display:flex;flex-direction:column;gap:4px}
+.cr-total{font-size:18px;font-weight:800;text-align:center;color:#2BB6A6}
+.cr-rows{display:flex;flex-direction:column;gap:3px}
+.cr-row{display:flex;justify-content:space-between;font-size:12px;background:rgba(255,255,255,.05);padding:3px 8px;border-radius:7px}
+.cr-win{text-align:center;font-size:17px;font-weight:800;margin-top:0}
+.cr-foot{text-align:center;margin-top:2px}
+.gal-sec{grid-column:1/-1;font-weight:800;font-size:16px;margin:10px 2px 2px;opacity:.85}
+.res-badge{position:absolute;top:8px;left:8px;font-size:12px;font-weight:800;padding:3px 9px;border-radius:9px;color:#fff}
+.res-badge.win{background:#18A87B}
+.res-badge.lose{background:#D8443C}
+.res-badge.tie{background:#6B7280}
+.draw-card{position:relative}
 </style>
 </head>
 <body>
@@ -953,6 +1024,7 @@ html[data-theme="light"] .mi-wrap .mi-card b{color:#0E3B38}
       <div class="lobby-actions">
         <button class="btn primary big" id="btn-match" type="button">ارسم مع حد دلوقتي</button>
         <button class="btn ghost" id="btn-invite" type="button">ارسم مع صاحبك بلينك</button>
+        <button class="btn color" id="btn-color" type="button"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="9" cy="9" r="1.4" fill="currentColor"/><circle cx="15" cy="9" r="1.4" fill="currentColor"/><circle cx="9.5" cy="15" r="1.4" fill="currentColor"/></svg>لوّن مع حد</button>
       </div>
       <div class="tile-row">
         <button class="tile" id="tile-friends" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 5.2a3 3 0 0 1 0 5.6"/><path d="M17.5 20a6 6 0 0 0-2-4.5"/></svg><span>أصدقائي</span></button>
@@ -1346,6 +1418,20 @@ html[data-theme="light"] .mi-wrap .mi-card b{color:#0E3B38}
         </div>
   </div>
 </section>
+
+<!-- ============ COLOR: SHAPE PICKER ============ -->
+<div id="shape-picker">
+  <div class="sp-head">
+    <b>اختار الشكل اللي هتلوّنه</b>
+    <span id="sp-count">0 / 133</span>
+  </div>
+  <div class="sp-cats" id="sp-cats"></div>
+  <div class="sp-grid" id="sp-grid"></div>
+  <div class="sp-foot">
+    <span id="sp-sel">لسه مختارتش</span>
+    <button class="btn primary" id="sp-ok" type="button" disabled>موافق</button>
+  </div>
+</div>
 
 <!-- ============ NAV ============ -->
 <nav class="bottom-nav" id="main-nav">
@@ -1886,6 +1972,7 @@ function onMatched(res){
   stopPoll(); stopSeek();
   session.searching = false;
   if (res.self) session.uid = res.self;
+  if (res.mode) session.mode = res.mode;
   joinRoomChannel(res.room, true);
   setPartner(res.partner);
   matchIntro();
@@ -1952,7 +2039,7 @@ function claimRoomAndJoin(code){
     if (r && r.ok){
       clearPendingRoomCode();
       try { history.replaceState(null, '', location.pathname); } catch(e){}
-      joinPrivateRoom(code, false, true);
+      joinPrivateRoom(code, false, true, (r && r.mode) || 'draw');
     } else {
       clearPendingRoomCode();
       try { history.replaceState(null, '', location.pathname); } catch(e){}
@@ -1977,20 +2064,21 @@ function startInvite(){
   if (!me) { show('scr-auth'); return; }
   newRoomCode(function(code){ joinPrivateRoom(code); });
 }
-function newRoomCode(cb){
+function newRoomCode(cb, mode){
   var fallback = function(){ cb(rnd(8).toLowerCase()); };
   if (!me || !me.token){ fallback(); return; }
-  rpc('room_new', { p_token: me.token }).then(function(r){
+  rpc('room_new', { p_token: me.token, p_mode: (mode === 'color' ? 'color' : 'draw'), p_diff: (mode === 'color' && cIsChallenge()) ? cDiff : null }).then(function(r){
     if (r && r.code) cb(String(r.code).toLowerCase()); else fallback();
   }).catch(fallback);
 }
-function joinPrivateRoom(code, quiet, asGuest){
+function joinPrivateRoom(code, quiet, asGuest, mode){
   if (!me) { show('scr-auth'); return; }
   if (session) leaveRoom(true);
   var topic = 'realtime:rasma:p:' + code;
   session = {
     uid: rnd(10), at: Date.now(), topic: null, partner: null,
-    prompt: '', started: 0, saved: false, searching: true, host: null, private: true, roomCode: code
+    prompt: '', started: 0, saved: false, searching: true, host: null, private: true, roomCode: code,
+    mode: (mode === 'color' ? 'color' : 'draw')
   };
   strokes = []; redoStack = []; myUndone = [];
   setPrompt(session.prompt);
@@ -2154,6 +2242,11 @@ function enterRoom(){
   $('#chat-list').innerHTML = '';
   addChat('system', 'system', 'دخلتوا الغرفة — ارسموا سوا');
   show('scr-room');
+  if (session.mode === 'color'){
+    if (typeof colorEnterRoom === 'function'){ colorEnterRoom(); requestOrientationLock(); return; }
+  }
+  var roomEl = document.getElementById('scr-room');
+  if (roomEl) roomEl.classList.remove('color-mode');
   setTimeout(function(){ resizeCanvas(); resetView(); }, 30);
   startTimer();
   startPing();
@@ -2161,6 +2254,7 @@ function enterRoom(){
 }
 var ROOM_MS = 10 * 60 * 1000;
 function startTimer(){
+  if (session && session.mode === 'color') return;
   if (session.timer) clearInterval(session.timer);
   session.timer = setInterval(tickTimer, 250);
   tickTimer();
@@ -2280,6 +2374,7 @@ function paintStroke(c, s, W, H){
 function drawWholeStroke(s){ paintStroke(ctx, s, cw, ch); }
 function renderAll(){
   if (!ctx) return;
+  if (session && session.mode === 'color' && typeof colorRenderAll === 'function'){ colorRenderAll(); return; }
   ctx.save();
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.fillStyle = '#FFFFFF';
@@ -2495,6 +2590,13 @@ function endLive(){
   if (s2.pts && s2.pts.length > 1) redoStack = [];
 }
 function onDown(e){
+  if (session && session.mode === 'color' && typeof colorPointerDown === 'function'){
+    e.preventDefault();
+    ptrs[e.pointerId] = { x: e.clientX, y: e.clientY };
+    if (Object.keys(ptrs).length >= 2){ startGesture(); return; }
+    colorPointerDown(e);
+    return;
+  }
   if (session && session.over) return;
   if (replaying || !session || !session.partner) return;
   if (e.button != null && e.button > 0) return;
@@ -2529,6 +2631,12 @@ function onDown(e){
 }
 function onMove(e){
   if (ptrs[e.pointerId]){ ptrs[e.pointerId].x = e.clientX; ptrs[e.pointerId].y = e.clientY; }
+  if (session && session.mode === 'color' && typeof colorPointerMove === 'function'){
+    if (gesture){ e.preventDefault(); moveGesture(); return; }
+    e.preventDefault();
+    colorPointerMove(e);
+    return;
+  }
   if (gesture){ e.preventDefault(); moveGesture(); return; }
   if (!live) return;
   e.preventDefault();
@@ -2552,6 +2660,12 @@ function onMove(e){
   }
 }
 function onUp(e){
+  if (session && session.mode === 'color' && typeof colorPointerUp === 'function'){
+    delete ptrs[e.pointerId];
+    if (Object.keys(ptrs).length < 2) gesture = null;
+    colorPointerUp();
+    return;
+  }
   if (e && e.pointerId != null){
     delete ptrs[e.pointerId];
     if (Object.keys(ptrs).length < 2) gesture = null;
@@ -2568,13 +2682,14 @@ function onRoom(evt, p){
   if (evt === 's'){
     var s = { id: p.id, uid: p.uid, tool: p.tool, color: p.color, size: p.size, pts: [p.p] };
     strokes.push(s);
-    drawWholeStroke(s);
+    if (session && session.mode === 'color') colorRenderAll(); else drawWholeStroke(s);
   } else if (evt === 'pt'){
     var st = findStroke(p.id);
     if (st && p.pts){
       for (var i=0;i<p.pts.length;i++){
         var last = st.pts[st.pts.length-1];
         st.pts.push(p.pts[i]);
+        if (session && session.mode === 'color'){ continue; }
         if (st.tool === 'rect' || st.tool === 'ellipse' || st.tool === 'line'){ renderAll(); drawWholeStroke(st); }
         else drawSegment(st, last, p.pts[i]);
       }
@@ -2632,6 +2747,15 @@ function onRoom(evt, p){
   } else if (evt === 'vis'){
     partnerHidden = !!p.h;
     setNetBars();
+  } else if (evt === 'cshape'){
+    var sh2 = shapeById(p.id);
+    if (sh2){ session.shapeThem = sh2; colorReadyThem = true; colorCheckBoth(); }
+  } else if (evt === 'cfill'){
+    colorFillAt(p.x, p.y, p.c, true);
+  } else if (evt === 'cgrad'){
+    colorGradAt(p.x0, p.y0, p.x1, p.y1, p.a, p.b, true);
+  } else if (evt === 'cdone'){
+    cDoneThem = true; maybeColorFinish();
   } else if (evt === 'bye'){
     partnerLeft();
   }
@@ -2839,7 +2963,8 @@ function saveCurrent(force){
     p_strokes: met.strokes,
     p_colors: met.colors,
     p_coverage: met.coverage,
-    p_quality: met.quality
+    p_quality: met.quality,
+    p_mode: (session.mode === 'color' ? (session.colorResult || 'color') : 'draw')
   }).then(function(res){
     session.saving = false;
     if (res && res.ok){ session.saved = true; refreshGalleryCount(); celebrate(); return true; }
@@ -2917,13 +3042,34 @@ function openGallery(){
       return;
     }
     grid.innerHTML = '';
+    rows.sort(function(a,b){
+      var ga = ((a.mode||'draw').indexOf('color') === 0) ? 0 : 1;
+      var gb = ((b.mode||'draw').indexOf('color') === 0) ? 0 : 1;
+      return ga - gb;
+    });
+    var __lastG = null;
     rows.forEach(function(d){
+      var __g = ((d.mode||'draw').indexOf('color') === 0) ? 'color' : 'draw';
+      if (__g !== __lastG){
+        var __sec = document.createElement('div');
+        __sec.className = 'gal-sec';
+        __sec.textContent = (__g === 'color' ? 'تلوين' : 'رسم');
+        grid.appendChild(__sec);
+        __lastG = __g;
+      }
+      var __badge = '';
+      if (__g === 'color'){
+        var __m = String(d.mode || '');
+        if (__m.indexOf('win') > 0) __badge = '<span class="res-badge win">فاز</span>';
+        else if (__m.indexOf('lose') > 0) __badge = '<span class="res-badge lose">خسارة</span>';
+        else if (__m.indexOf('tie') > 0) __badge = '<span class="res-badge tie">تعادل</span>';
+      }
       var card = document.createElement('div');
       card.className = 'draw-card';
       var when = '';
       try { when = new Date(d.date).toLocaleString('ar-EG', { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' }); } catch(e){}
       card.innerHTML =
-        (d.featured ? '<span class="feat-badge">★ مميزة</span>' : '') +
+        __badge + (d.featured ? '<span class="feat-badge">★ مميزة</span>' : '') +
         '<img src="' + d.image + '" alt="رسمة" />' +
         '<div class="meta"><b>مع ' + esc(d.partner || '—') + '</b>' +
         esc(when) + '</div>' +
@@ -3466,6 +3612,8 @@ function initUI(){
   on('#btn-profile', 'click', openProfile);
   on('#btn-cancel', 'click', function(){ $('#invite-box').classList.remove('on'); leaveRoom(true); });
   on('#btn-invite', 'click', startInvite);
+  on('#btn-color', 'click', function(){ startColorFlow(); });
+  on('#sp-ok', 'click', confirmShape);
   on('#btn-friends', 'click', openFriends);
   on('#fr-back', 'click', function(){ show('scr-lobby'); refreshGalleryCount(); });
   $$('.fr-tab').forEach(function(t){
@@ -4123,7 +4271,636 @@ function boot(){
   };
 }
 document.addEventListener('DOMContentLoaded', boot);
+/* ================= v42: مود التلوين ================= */
+var SHAPES = [{"n":"قطة","c":"حيوانات","lv":"e","d":"M 14.00 44.00 C 14.50 41.00 15.83 35.17 18.00 32.00 C 20.17 28.83 25.17 28.67 27.00 25.00 C 28.83 21.33 27.50 10.00 29.00 10.00 C 30.50 10.00 33.33 21.83 36.00 25.00 C 38.67 28.17 42.50 26.00 45.00 29.00 C 47.50 32.00 48.83 39.17 51.00 43.00 C 53.17 46.83 55.50 48.17 58.00 52.00 C 60.50 55.83 64.00 60.67 66.00 66.00 C 68.00 71.33 73.33 80.17 70.00 84.00 C 66.67 87.83 51.00 90.67 46.00 89.00 C 41.00 87.33 41.00 79.17 40.00 74.00 C 39.00 68.83 41.17 61.83 40.00 58.00 C 38.83 54.17 37.17 52.33 33.00 51.00 C 28.83 49.67 18.17 51.17 15.00 50.00 C 11.83 48.83 13.50 47.00 14.00 44.00 Z M 21.60 37.00 a 2.40 2.40 0 1 0 0.01 0 Z M 14.00 45.00 L 4.00 42.00 M 14.00 48.00 L 3.00 50.00 M 70.00 84.00 C 70.33 88.00 79.33 80.00 82.00 76.00 C 84.67 72.00 86.33 64.00 86.00 60.00 C 85.67 56.00 82.67 48.00 80.00 52.00 C 77.33 56.00 69.67 80.00 70.00 84.00 Z M 41.00 84.00 a 7.00 3.00 0 1 0 14.00 0 a 7.00 3.00 0 1 0 -14.00 0 Z","bb":[3,10,86,89],"id":1},{"n":"كلب","c":"حيوانات","lv":"e","d":"M 12.00 46.00 C 12.33 42.33 15.33 36.17 18.00 33.00 C 20.67 29.83 25.50 30.50 28.00 27.00 C 30.50 23.50 31.00 11.83 33.00 12.00 C 35.00 12.17 37.17 24.67 40.00 28.00 C 42.83 31.33 47.00 29.17 50.00 32.00 C 53.00 34.83 54.67 41.83 58.00 45.00 C 61.33 48.17 66.33 47.67 70.00 51.00 C 73.67 54.33 78.00 59.17 80.00 65.00 C 82.00 70.83 84.00 82.00 82.00 86.00 C 80.00 90.00 71.67 91.00 68.00 89.00 C 64.33 87.00 62.67 74.33 60.00 74.00 C 57.33 73.67 55.17 84.83 52.00 87.00 C 48.83 89.17 43.17 90.50 41.00 87.00 C 38.83 83.50 40.33 71.33 39.00 66.00 C 37.67 60.67 36.83 56.83 33.00 55.00 C 29.17 53.17 19.50 56.50 16.00 55.00 C 12.50 53.50 11.67 49.67 12.00 46.00 Z M 21.60 38.00 a 2.40 2.40 0 1 0 0.01 0 Z M 14.00 48.00 a 2.00 2.00 0 1 0 0.01 0 Z M 80.00 66.00 C 79.67 68.33 88.00 61.67 90.00 58.00 C 92.00 54.33 93.67 42.67 92.00 44.00 C 90.33 45.33 80.33 63.67 80.00 66.00 Z M 28.00 50.00 L 26.00 58.00","bb":[12,12,92,89],"id":2},{"n":"أرنب","c":"حيوانات","lv":"e","d":"M 16.00 44.00 C 16.50 40.33 18.17 35.83 20.00 30.00 C 21.83 24.17 24.83 9.50 27.00 9.00 C 29.17 8.50 31.33 27.33 33.00 27.00 C 34.67 26.67 35.33 6.83 37.00 7.00 C 38.67 7.17 40.50 22.17 43.00 28.00 C 45.50 33.83 49.17 37.50 52.00 42.00 C 54.83 46.50 58.00 48.67 60.00 55.00 C 62.00 61.33 65.67 74.33 64.00 80.00 C 62.33 85.67 54.33 87.50 50.00 89.00 C 45.67 90.50 40.67 92.17 38.00 89.00 C 35.33 85.83 35.50 75.50 34.00 70.00 C 32.50 64.50 31.83 59.00 29.00 56.00 C 26.17 53.00 19.17 54.00 17.00 52.00 C 14.83 50.00 15.50 47.67 16.00 44.00 Z M 22.80 38.00 a 2.20 2.20 0 1 0 0.01 0 Z M 14.20 46.00 a 1.80 1.80 0 1 0 0.01 0 Z M 49.00 84.00 a 5.00 5.00 0 1 0 0.01 0 Z","bb":[14.2,7,64,89],"id":3},{"n":"دبدوب","c":"حيوانات","lv":"e","d":"M 28.00 24.00 C 29.00 19.67 24.00 11.33 26.00 10.00 C 28.00 8.67 36.00 15.33 40.00 16.00 C 44.00 16.67 46.67 14.00 50.00 14.00 C 53.33 14.00 56.00 16.67 60.00 16.00 C 64.00 15.33 72.00 8.67 74.00 10.00 C 76.00 11.33 71.00 19.67 72.00 24.00 C 73.00 28.33 78.67 30.33 80.00 36.00 C 81.33 41.67 81.33 51.67 80.00 58.00 C 78.67 64.33 77.00 70.00 72.00 74.00 C 67.00 78.00 57.33 82.00 50.00 82.00 C 42.67 82.00 33.00 78.00 28.00 74.00 C 23.00 70.00 21.33 64.33 20.00 58.00 C 18.67 51.67 18.67 41.67 20.00 36.00 C 21.33 30.33 27.00 28.33 28.00 24.00 Z M 37.40 36.00 a 2.60 2.60 0 1 0 0.01 0 Z M 57.40 36.00 a 2.60 2.60 0 1 0 0.01 0 Z M 41.00 48.00 a 9.00 7.00 0 1 0 18.00 0 a 9.00 7.00 0 1 0 -18.00 0 Z M 50.00 55.00 C 48.00 55.00 44.00 60.17 44.00 62.00 C 44.00 63.83 48.00 66.00 50.00 66.00 C 52.00 66.00 56.00 63.83 56.00 62.00 C 56.00 60.17 52.00 55.00 50.00 55.00 Z M 26.00 72.00 C 23.33 73.00 17.33 81.33 18.00 84.00 C 18.67 86.67 27.33 89.00 30.00 88.00 C 32.67 87.00 34.67 80.67 34.00 78.00 C 33.33 75.33 28.67 71.00 26.00 72.00 Z M 74.00 72.00 C 76.67 73.00 82.67 81.33 82.00 84.00 C 81.33 86.67 72.67 89.00 70.00 88.00 C 67.33 87.00 65.33 80.67 66.00 78.00 C 66.67 75.33 71.33 71.00 74.00 72.00 Z","bb":[18,10,82,88],"id":4},{"n":"عصفور","c":"حيوانات","lv":"m","d":"M 16.00 46.00 C 17.00 41.83 20.00 36.17 24.00 33.00 C 28.00 29.83 34.67 26.33 40.00 27.00 C 45.33 27.67 51.00 32.83 56.00 37.00 C 61.00 41.17 64.33 50.83 70.00 52.00 C 75.67 53.17 87.67 42.67 90.00 44.00 C 92.33 45.33 89.00 56.83 84.00 60.00 C 79.00 63.17 66.67 61.00 60.00 63.00 C 53.33 65.00 49.33 71.17 44.00 72.00 C 38.67 72.83 32.33 70.33 28.00 68.00 C 23.67 65.67 20.00 61.67 18.00 58.00 C 16.00 54.33 15.00 50.17 16.00 46.00 Z M 25.60 40.00 a 2.40 2.40 0 1 0 0.01 0 Z M 14.00 44.00 L 2.00 48.00 L 14.00 51.00 Z M 40.00 44.00 C 42.00 42.00 53.00 42.00 56.00 44.00 C 59.00 46.00 60.00 54.00 58.00 56.00 C 56.00 58.00 47.00 58.00 44.00 56.00 C 41.00 54.00 38.00 46.00 40.00 44.00 Z M 46.00 70.00 L 44.00 82.00 M 56.00 68.00 L 58.00 80.00","bb":[2,27,90,82],"id":5},{"n":"بطة","c":"حيوانات","lv":"m","d":"M 10.00 62.00 C 10.00 58.00 11.00 51.67 14.00 48.00 C 17.00 44.33 23.33 41.00 28.00 40.00 C 32.67 39.00 38.33 40.33 42.00 42.00 C 45.67 43.67 48.00 50.33 50.00 50.00 C 52.00 49.67 52.67 44.00 54.00 40.00 C 55.33 36.00 56.00 29.67 58.00 26.00 C 60.00 22.33 62.67 19.67 66.00 18.00 C 69.33 16.33 74.33 15.33 78.00 16.00 C 81.67 16.67 86.00 20.00 88.00 22.00 C 90.00 24.00 91.67 26.67 90.00 28.00 C 88.33 29.33 81.33 29.33 78.00 30.00 C 74.67 30.67 72.00 30.00 70.00 32.00 C 68.00 34.00 65.67 38.67 66.00 42.00 C 66.33 45.33 70.00 48.00 72.00 52.00 C 74.00 56.00 80.00 61.67 78.00 66.00 C 76.00 70.33 67.33 75.67 60.00 78.00 C 52.67 80.33 41.67 81.00 34.00 80.00 C 26.33 79.00 18.00 75.00 14.00 72.00 C 10.00 69.00 10.00 66.00 10.00 62.00 Z M 69.80 22.00 a 2.20 2.20 0 1 0 0.01 0 Z M 30.00 54.00 C 32.00 51.67 42.67 48.67 46.00 50.00 C 49.33 51.33 52.00 59.67 50.00 62.00 C 48.00 64.33 37.33 65.33 34.00 64.00 C 30.67 62.67 28.00 56.33 30.00 54.00 Z M 34.00 80.00 L 32.00 90.00 M 52.00 78.00 L 54.00 88.00","bb":[10,16,90,90],"id":6},{"n":"بومة","c":"حيوانات","lv":"m","d":"M 50.00 10.00 C 44.00 10.00 36.33 12.33 32.00 16.00 C 27.67 19.67 25.67 25.33 24.00 32.00 C 22.33 38.67 21.67 48.67 22.00 56.00 C 22.33 63.33 23.33 70.33 26.00 76.00 C 28.67 81.67 34.00 87.33 38.00 90.00 C 42.00 92.67 46.00 92.00 50.00 92.00 C 54.00 92.00 58.00 92.67 62.00 90.00 C 66.00 87.33 71.33 81.67 74.00 76.00 C 76.67 70.33 77.67 63.33 78.00 56.00 C 78.33 48.67 77.67 38.67 76.00 32.00 C 74.33 25.33 72.33 19.67 68.00 16.00 C 63.67 12.33 56.00 10.00 50.00 10.00 Z M 30.00 20.00 L 26.00 4.00 L 42.00 14.00 Z M 70.00 20.00 L 74.00 4.00 L 58.00 14.00 Z M 27.00 42.00 a 11.00 11.00 0 1 0 0.01 0 Z M 51.00 42.00 a 11.00 11.00 0 1 0 0.01 0 Z M 33.50 42.00 a 4.50 4.50 0 1 0 0.01 0 Z M 57.50 42.00 a 4.50 4.50 0 1 0 0.01 0 Z M 45.00 54.00 L 55.00 54.00 L 50.00 63.00 Z M 30.00 58.00 C 28.33 57.67 24.33 66.33 24.00 70.00 C 23.67 73.67 26.33 79.67 28.00 80.00 C 29.67 80.33 33.67 75.67 34.00 72.00 C 34.33 68.33 31.67 58.33 30.00 58.00 Z M 70.00 58.00 C 71.67 57.67 75.67 66.33 76.00 70.00 C 76.33 73.67 73.67 79.67 72.00 80.00 C 70.33 80.33 66.33 75.67 66.00 72.00 C 65.67 68.33 68.33 58.33 70.00 58.00 Z M 42.00 90.00 L 42.00 97.00 M 58.00 90.00 L 58.00 97.00","bb":[22,4,78,97],"id":7},{"n":"فيل","c":"حيوانات","lv":"h","d":"M 20.00 34.00 C 22.00 29.67 28.67 25.33 34.00 24.00 C 39.33 22.67 46.00 24.67 52.00 26.00 C 58.00 27.33 65.00 29.33 70.00 32.00 C 75.00 34.67 79.33 37.67 82.00 42.00 C 84.67 46.33 85.67 51.00 86.00 58.00 C 86.33 65.00 86.00 79.33 84.00 84.00 C 82.00 88.67 76.33 90.33 74.00 86.00 C 71.67 81.67 72.67 62.33 70.00 58.00 C 67.33 53.67 60.67 55.33 58.00 60.00 C 55.33 64.67 56.67 81.67 54.00 86.00 C 51.33 90.33 44.33 90.00 42.00 86.00 C 39.67 82.00 42.00 66.67 40.00 62.00 C 38.00 57.33 33.00 60.00 30.00 58.00 C 27.00 56.00 23.67 54.00 22.00 50.00 C 20.33 46.00 18.00 38.33 20.00 34.00 Z M 22.00 44.00 C 20.00 44.67 15.00 51.33 14.00 56.00 C 13.00 60.67 14.67 68.00 16.00 72.00 C 17.33 76.00 20.33 79.67 22.00 80.00 C 23.67 80.33 26.00 76.67 26.00 74.00 C 26.00 71.33 22.00 67.67 22.00 64.00 C 22.00 60.33 26.00 55.33 26.00 52.00 C 26.00 48.67 24.00 43.33 22.00 44.00 Z M 34.00 30.00 C 32.00 27.00 28.33 17.33 30.00 16.00 C 31.67 14.67 42.00 19.00 44.00 22.00 C 46.00 25.00 43.67 32.67 42.00 34.00 C 40.33 35.33 36.00 33.00 34.00 30.00 Z M 27.80 36.00 a 2.20 2.20 0 1 0 0.01 0 Z","bb":[14,16,86,86],"id":8},{"n":"زرافة","c":"حيوانات","lv":"h","d":"M 18.00 86.00 C 14.00 82.33 14.33 72.67 16.00 68.00 C 17.67 63.33 23.33 59.33 28.00 58.00 C 32.67 56.67 40.00 60.67 44.00 60.00 C 48.00 59.33 50.00 60.33 52.00 54.00 C 54.00 47.67 54.33 30.00 56.00 22.00 C 57.67 14.00 58.33 8.33 62.00 6.00 C 65.67 3.67 74.67 6.00 78.00 8.00 C 81.33 10.00 83.33 15.67 82.00 18.00 C 80.67 20.33 72.67 19.00 70.00 22.00 C 67.33 25.00 67.67 30.00 66.00 36.00 C 64.33 42.00 60.00 52.00 60.00 58.00 C 60.00 64.00 65.67 67.33 66.00 72.00 C 66.33 76.67 66.33 83.00 62.00 86.00 C 57.67 89.00 47.33 90.00 40.00 90.00 C 32.67 90.00 22.00 89.67 18.00 86.00 Z M 70.00 15.00 a 2.00 2.00 0 1 0 0.01 0 Z M 64.00 7.00 L 62.00 0.00 M 72.00 6.00 L 74.00 0.00 M 32.00 68.00 a 4.00 4.00 0 1 0 0.01 0 Z M 46.00 72.00 a 4.00 4.00 0 1 0 0.01 0 Z M 23.00 74.00 a 3.00 3.00 0 1 0 0.01 0 Z M 26.00 86.00 L 26.00 96.00 M 52.00 86.00 L 52.00 96.00","bb":[16,0,82,96],"id":9},{"n":"خروف","c":"حيوانات","lv":"h","d":"M 84.00 52.00 C 84.00 54.93 76.71 57.27 75.25 60.80 C 73.78 64.34 77.29 71.14 75.21 73.21 C 73.14 75.29 66.34 71.78 62.80 73.25 C 59.27 74.71 56.93 82.00 54.00 82.00 C 51.07 82.00 48.73 74.71 45.20 73.25 C 41.66 71.78 34.86 75.29 32.79 73.21 C 30.71 71.14 34.22 64.34 32.75 60.80 C 31.29 57.27 24.00 54.93 24.00 52.00 C 24.00 49.07 31.29 46.73 32.75 43.20 C 34.22 39.66 30.71 32.86 32.79 30.79 C 34.86 28.71 41.66 32.22 45.20 30.75 C 48.73 29.29 51.07 22.00 54.00 22.00 C 56.93 22.00 59.27 29.29 62.80 30.75 C 66.34 32.22 73.14 28.71 75.21 30.79 C 77.29 32.86 73.78 39.66 75.25 43.20 C 76.71 46.73 84.00 49.07 84.00 52.00 Z M 30.00 44.00 C 28.33 40.67 21.33 37.67 18.00 38.00 C 14.67 38.33 10.33 42.67 10.00 46.00 C 9.67 49.33 13.00 56.00 16.00 58.00 C 19.00 60.00 25.67 60.33 28.00 58.00 C 30.33 55.67 31.67 47.33 30.00 44.00 Z M 17.80 50.00 a 2.20 2.20 0 1 0 0.01 0 Z M 12.00 46.00 a 2.00 2.00 0 1 0 0.01 0 Z M 37.00 74.00 H 36.00 a 3.00 3.00 0 0 1 3.00 3.00 V 84.00 a 3.00 3.00 0 0 1 -3.00 3.00 H 37.00 a 3.00 3.00 0 0 1 -3.00 3.00 V 80.00 a 3.00 3.00 0 0 1 3.00 -3.00 Z M 55.00 76.00 H 54.00 a 3.00 3.00 0 0 1 3.00 3.00 V 84.00 a 3.00 3.00 0 0 1 -3.00 3.00 H 55.00 a 3.00 3.00 0 0 1 -3.00 3.00 V 82.00 a 3.00 3.00 0 0 1 3.00 -3.00 Z M 71.00 74.00 H 70.00 a 3.00 3.00 0 0 1 3.00 3.00 V 84.00 a 3.00 3.00 0 0 1 -3.00 3.00 H 71.00 a 3.00 3.00 0 0 1 -3.00 3.00 V 80.00 a 3.00 3.00 0 0 1 3.00 -3.00 Z M 80.00 56.00 C 81.33 54.00 88.33 59.00 90.00 62.00 C 91.67 65.00 91.33 72.00 90.00 74.00 C 88.67 76.00 83.67 77.00 82.00 74.00 C 80.33 71.00 78.67 58.00 80.00 56.00 Z","bb":[10,22.0,90,90],"id":10},{"n":"فأر","c":"حيوانات","lv":"h","d":"M 16.00 66.00 C 14.33 62.33 17.00 55.67 20.00 52.00 C 23.00 48.33 28.67 45.33 34.00 44.00 C 39.33 42.67 47.00 42.67 52.00 44.00 C 57.00 45.33 61.67 48.67 64.00 52.00 C 66.33 55.33 67.67 60.67 66.00 64.00 C 64.33 67.33 60.00 70.33 54.00 72.00 C 48.00 73.67 36.33 75.00 30.00 74.00 C 23.67 73.00 17.67 69.67 16.00 66.00 Z M 29.00 32.00 a 13.00 13.00 0 1 0 0.01 0 Z M 37.00 32.00 a 5.00 5.00 0 1 0 0.01 0 Z M 25.80 58.00 a 2.20 2.20 0 1 0 0.01 0 Z M 16.00 64.00 L 2.00 68.00 L 16.00 72.00 Z M 66.00 64.00 C 64.00 67.00 76.00 64.00 80.00 62.00 C 84.00 60.00 88.00 55.00 90.00 52.00 C 92.00 49.00 96.00 42.00 92.00 44.00 C 88.00 46.00 68.00 61.00 66.00 64.00 Z","bb":[2,19,92,74],"id":11},{"n":"دولفين","c":"حيوانات","lv":"h","d":"M 8.00 64.00 C 8.00 59.33 14.67 49.67 20.00 44.00 C 25.33 38.33 33.00 33.00 40.00 30.00 C 47.00 27.00 55.33 25.33 62.00 26.00 C 68.67 26.67 75.33 30.67 80.00 34.00 C 84.67 37.33 91.00 43.00 90.00 46.00 C 89.00 49.00 79.33 49.67 74.00 52.00 C 68.67 54.33 63.67 57.33 58.00 60.00 C 52.33 62.67 46.33 66.00 40.00 68.00 C 33.67 70.00 25.33 72.67 20.00 72.00 C 14.67 71.33 8.00 68.67 8.00 64.00 Z M 44.00 34.00 L 46.00 14.00 L 58.00 30.00 Z M 8.00 64.00 L 0.00 76.00 L 16.00 74.00 Z M 25.80 44.00 a 2.20 2.20 0 1 0 0.01 0 Z M 40.00 46.00 C 41.67 44.00 50.67 41.00 54.00 42.00 C 57.33 43.00 61.67 50.00 60.00 52.00 C 58.33 54.00 47.33 55.00 44.00 54.00 C 40.67 53.00 38.33 48.00 40.00 46.00 Z","bb":[0,14,90,76],"id":12},{"n":"ضفدع","c":"حيوانات","lv":"h","d":"M 28.00 46.00 C 25.00 49.33 21.00 55.00 20.00 60.00 C 19.00 65.00 19.33 71.67 22.00 76.00 C 24.67 80.33 31.33 83.83 36.00 86.00 C 40.67 88.17 45.33 89.00 50.00 89.00 C 54.67 89.00 59.33 88.17 64.00 86.00 C 68.67 83.83 75.33 80.33 78.00 76.00 C 80.67 71.67 81.00 65.00 80.00 60.00 C 79.00 55.00 75.00 49.33 72.00 46.00 C 69.00 42.67 67.67 41.00 62.00 40.00 C 56.33 39.00 43.67 39.00 38.00 40.00 C 32.33 41.00 31.00 42.67 28.00 46.00 Z M 22.00 28.00 a 12.00 12.00 0 1 0 0.01 0 Z M 54.00 28.00 a 12.00 12.00 0 1 0 0.01 0 Z M 29.50 28.00 a 4.50 4.50 0 1 0 0.01 0 Z M 61.50 28.00 a 4.50 4.50 0 1 0 0.01 0 Z M 30.00 62.00 C 26.67 63.33 43.33 70.00 50.00 70.00 C 56.67 70.00 73.33 63.33 70.00 62.00 C 66.67 60.67 33.33 60.67 30.00 62.00 Z M 26.00 80.00 C 23.33 79.00 12.67 82.00 10.00 84.00 C 7.33 86.00 7.33 91.00 10.00 92.00 C 12.67 93.00 23.33 92.00 26.00 90.00 C 28.67 88.00 28.67 81.00 26.00 80.00 Z M 74.00 80.00 C 76.67 79.00 87.33 82.00 90.00 84.00 C 92.67 86.00 92.67 91.00 90.00 92.00 C 87.33 93.00 76.67 92.00 74.00 90.00 C 71.33 88.00 71.33 81.00 74.00 80.00 Z","bb":[10,16,90,92],"id":13},{"n":"قنفد","c":"حيوانات","lv":"h","d":"M 21.16 47.73 C 12.02 46.37 22.95 42.77 24.28 40.55 C 25.62 38.33 27.30 36.22 29.16 34.42 C 31.02 32.62 33.19 31.02 35.46 29.76 C 37.72 28.51 40.23 27.52 42.74 26.89 C 45.25 26.26 47.94 25.96 50.52 26.00 C 53.11 26.05 55.78 26.45 58.27 27.16 C 60.76 27.88 63.23 28.95 65.45 30.28 C 67.67 31.62 69.78 33.30 71.58 35.16 C 73.38 37.02 74.98 39.19 76.24 41.46 C 77.49 43.72 88.29 47.70 79.11 48.74 C 69.93 49.79 30.30 49.10 21.16 47.73 Z M 19.04 43.85 L 22.04 33.85 L 27.04 43.85 Z M 24.06 36.54 L 27.06 26.54 L 32.06 36.54 Z M 31.00 31.02 L 34.00 21.02 L 39.00 31.02 Z M 39.25 27.77 L 42.25 17.77 L 47.25 27.77 Z M 48.09 27.07 L 51.09 17.07 L 56.09 27.07 Z M 56.75 28.99 L 59.75 18.99 L 64.75 28.99 Z M 64.47 33.36 L 67.47 23.36 L 72.47 33.36 Z M 70.57 39.79 L 73.57 29.79 L 78.57 39.79 Z M 74.53 47.73 L 77.53 37.73 L 82.53 47.73 Z M 78.00 52.00 C 81.33 51.67 88.33 55.00 90.00 58.00 C 91.67 61.00 90.67 68.00 88.00 70.00 C 85.33 72.00 77.00 71.67 74.00 70.00 C 71.00 68.33 69.33 63.00 70.00 60.00 C 70.67 57.00 74.67 52.33 78.00 52.00 Z M 82.20 60.00 a 1.80 1.80 0 1 0 0.01 0 Z M 30.00 74.00 L 30.00 88.00 M 46.00 78.00 L 46.00 90.00 M 62.00 74.00 L 62.00 88.00","bb":[19.04,17.07,90,90],"id":14},{"n":"لمبة","c":"حاجات","lv":"e","d":"M 50.00 10.00 C 56.00 10.00 64.33 15.33 68.00 20.00 C 71.67 24.67 72.67 32.33 72.00 38.00 C 71.33 43.67 65.33 49.33 64.00 54.00 C 62.67 58.67 68.67 64.00 64.00 66.00 C 59.33 68.00 40.67 68.00 36.00 66.00 C 31.33 64.00 37.33 58.67 36.00 54.00 C 34.67 49.33 28.67 43.67 28.00 38.00 C 27.33 32.33 28.33 24.67 32.00 20.00 C 35.67 15.33 44.00 10.00 50.00 10.00 Z M 39.00 66.00 H 58.00 a 3.00 3.00 0 0 1 3.00 3.00 V 70.00 a 3.00 3.00 0 0 1 -3.00 3.00 H 39.00 a 3.00 3.00 0 0 1 -3.00 3.00 V 72.00 a 3.00 3.00 0 0 1 3.00 -3.00 Z M 43.00 78.00 H 54.00 a 3.00 3.00 0 0 1 3.00 3.00 V 80.00 a 3.00 3.00 0 0 1 -3.00 3.00 H 43.00 a 3.00 3.00 0 0 1 -3.00 3.00 V 84.00 a 3.00 3.00 0 0 1 3.00 -3.00 Z M 44.00 86.00 L 44.00 94.00 M 56.00 86.00 L 56.00 94.00","bb":[28,10,72,94],"id":15},{"n":"علم","c":"مناسبات","lv":"e","d":"M 21.00 6.00 H 20.00 a 3.00 3.00 0 0 1 3.00 3.00 V 88.00 a 3.00 3.00 0 0 1 -3.00 3.00 H 21.00 a 3.00 3.00 0 0 1 -3.00 3.00 V 12.00 a 3.00 3.00 0 0 1 3.00 -3.00 Z M 26.00 10.00 C 31.00 3.00 46.33 3.33 56.00 4.00 C 65.67 4.67 79.33 7.00 84.00 14.00 C 88.67 21.00 88.67 42.00 84.00 46.00 C 79.33 50.00 65.67 38.00 56.00 38.00 C 46.33 38.00 31.00 50.67 26.00 46.00 C 21.00 41.33 21.00 17.00 26.00 10.00 Z","bb":[18,4,84,94],"id":16},{"n":"جبل","c":"فضاء","lv":"e","d":"M 4.00 88.00 L 34.00 24.00 L 52.00 54.00 L 66.00 30.00 L 96.00 88.00 Z M 28.00 36.00 L 34.00 24.00 L 41.00 36.00 Z M 60.00 40.00 L 66.00 30.00 L 72.00 40.00 Z","bb":[4,24,96,88],"id":17},{"n":"خيمة","c":"حاجات","lv":"m","d":"M 50.00 8.00 L 90.00 88.00 L 10.00 88.00 Z M 50.00 34.00 L 64.00 88.00 L 36.00 88.00 Z","bb":[10,8,90,88],"id":18},{"n":"تلفزيون","c":"حاجات","lv":"m","d":"M 16.00 24.00 H 76.00 a 8.00 8.00 0 0 1 8.00 8.00 V 64.00 a 8.00 8.00 0 0 1 -8.00 8.00 H 16.00 a 8.00 8.00 0 0 1 -8.00 8.00 V 40.00 a 8.00 8.00 0 0 1 8.00 -8.00 Z M 20.00 32.00 H 76.00 a 4.00 4.00 0 0 1 4.00 4.00 V 64.00 a 4.00 4.00 0 0 1 -4.00 4.00 H 20.00 a 4.00 4.00 0 0 1 -4.00 4.00 V 40.00 a 4.00 4.00 0 0 1 4.00 -4.00 Z M 30.00 88.00 L 70.00 88.00 M 36.00 80.00 L 30.00 88.00 M 64.00 80.00 L 70.00 88.00 M 75.00 34.00 a 3.00 3.00 0 1 0 0.01 0 Z M 83.00 34.00 a 3.00 3.00 0 1 0 0.01 0 Z","bb":[8,24,92,88],"id":19},{"n":"كاميرا","c":"حاجات","lv":"m","d":"M 16.00 30.00 H 76.00 a 8.00 8.00 0 0 1 8.00 8.00 V 66.00 a 8.00 8.00 0 0 1 -8.00 8.00 H 16.00 a 8.00 8.00 0 0 1 -8.00 8.00 V 46.00 a 8.00 8.00 0 0 1 8.00 -8.00 Z M 34.00 18.00 H 46.00 a 4.00 4.00 0 0 1 4.00 4.00 V 24.00 a 4.00 4.00 0 0 1 -4.00 4.00 H 34.00 a 4.00 4.00 0 0 1 -4.00 4.00 V 26.00 a 4.00 4.00 0 0 1 4.00 -4.00 Z M 32.00 56.00 a 18.00 18.00 0 1 0 0.01 0 Z M 42.00 56.00 a 8.00 8.00 0 1 0 0.01 0 Z M 76.00 40.00 a 4.00 4.00 0 1 0 0.01 0 Z","bb":[8,18,92,82],"id":20},{"n":"لابتوب","c":"حاجات","lv":"m","d":"M 23.00 20.00 H 72.00 a 5.00 5.00 0 0 1 5.00 5.00 V 52.00 a 5.00 5.00 0 0 1 -5.00 5.00 H 23.00 a 5.00 5.00 0 0 1 -5.00 5.00 V 30.00 a 5.00 5.00 0 0 1 5.00 -5.00 Z M 27.00 26.00 H 70.00 a 3.00 3.00 0 0 1 3.00 3.00 V 50.00 a 3.00 3.00 0 0 1 -3.00 3.00 H 27.00 a 3.00 3.00 0 0 1 -3.00 3.00 V 32.00 a 3.00 3.00 0 0 1 3.00 -3.00 Z M 8.00 66.00 L 92.00 66.00 L 96.00 80.00 L 4.00 80.00 Z","bb":[4,20,96,80],"id":21},{"n":"مقص","c":"حاجات","lv":"m","d":"M 20.00 30.00 a 10.00 10.00 0 1 0 0.01 0 Z M 20.00 70.00 a 10.00 10.00 0 1 0 0.01 0 Z M 37.00 36.00 L 88.00 72.00 L 84.00 80.00 L 33.00 44.00 Z M 37.00 64.00 L 88.00 28.00 L 84.00 20.00 L 33.00 56.00 Z","bb":[20,20,88,80],"id":22},{"n":"دلو","c":"حاجات","lv":"m","d":"M 24.00 34.00 L 76.00 34.00 L 68.00 90.00 L 32.00 90.00 Z M 25.57 25.11 A 26.00 26.00 0 0 1 74.43 25.11 M 24.00 48.00 L 76.00 48.00","bb":[24,8,76,90],"id":23},{"n":"سلم","c":"حاجات","lv":"m","d":"M 29.00 6.00 H 28.00 a 3.00 3.00 0 0 1 3.00 3.00 V 88.00 a 3.00 3.00 0 0 1 -3.00 3.00 H 29.00 a 3.00 3.00 0 0 1 -3.00 3.00 V 12.00 a 3.00 3.00 0 0 1 3.00 -3.00 Z M 69.00 6.00 H 68.00 a 3.00 3.00 0 0 1 3.00 3.00 V 88.00 a 3.00 3.00 0 0 1 -3.00 3.00 H 69.00 a 3.00 3.00 0 0 1 -3.00 3.00 V 12.00 a 3.00 3.00 0 0 1 3.00 -3.00 Z M 37.00 24.00 H 60.00 a 3.00 3.00 0 0 1 3.00 3.00 V 24.00 a 3.00 3.00 0 0 1 -3.00 3.00 H 37.00 a 3.00 3.00 0 0 1 -3.00 3.00 V 30.00 a 3.00 3.00 0 0 1 3.00 -3.00 Z M 37.00 42.00 H 60.00 a 3.00 3.00 0 0 1 3.00 3.00 V 42.00 a 3.00 3.00 0 0 1 -3.00 3.00 H 37.00 a 3.00 3.00 0 0 1 -3.00 3.00 V 48.00 a 3.00 3.00 0 0 1 3.00 -3.00 Z M 37.00 60.00 H 60.00 a 3.00 3.00 0 0 1 3.00 3.00 V 60.00 a 3.00 3.00 0 0 1 -3.00 3.00 H 37.00 a 3.00 3.00 0 0 1 -3.00 3.00 V 66.00 a 3.00 3.00 0 0 1 3.00 -3.00 Z M 37.00 78.00 H 60.00 a 3.00 3.00 0 0 1 3.00 3.00 V 78.00 a 3.00 3.00 0 0 1 -3.00 3.00 H 37.00 a 3.00 3.00 0 0 1 -3.00 3.00 V 84.00 a 3.00 3.00 0 0 1 3.00 -3.00 Z","bb":[26,6,74,94],"id":24},{"n":"كرسي","c":"حاجات","lv":"m","d":"M 32.00 8.00 H 62.00 a 6.00 6.00 0 0 1 6.00 6.00 V 36.00 a 6.00 6.00 0 0 1 -6.00 6.00 H 32.00 a 6.00 6.00 0 0 1 -6.00 6.00 V 20.00 a 6.00 6.00 0 0 1 6.00 -6.00 Z M 25.00 48.00 H 70.00 a 5.00 5.00 0 0 1 5.00 5.00 V 50.00 a 5.00 5.00 0 0 1 -5.00 5.00 H 25.00 a 5.00 5.00 0 0 1 -5.00 5.00 V 58.00 a 5.00 5.00 0 0 1 5.00 -5.00 Z M 27.00 60.00 H 26.00 a 3.00 3.00 0 0 1 3.00 3.00 V 86.00 a 3.00 3.00 0 0 1 -3.00 3.00 H 27.00 a 3.00 3.00 0 0 1 -3.00 3.00 V 66.00 a 3.00 3.00 0 0 1 3.00 -3.00 Z M 71.00 60.00 H 70.00 a 3.00 3.00 0 0 1 3.00 3.00 V 86.00 a 3.00 3.00 0 0 1 -3.00 3.00 H 71.00 a 3.00 3.00 0 0 1 -3.00 3.00 V 66.00 a 3.00 3.00 0 0 1 3.00 -3.00 Z","bb":[20,8,80,92],"id":25},{"n":"كرز","c":"أكل","lv":"e","d":"M 12.00 70.00 a 18.00 18.00 0 1 0 0.01 0 Z M 52.00 76.00 a 16.00 16.00 0 1 0 0.01 0 Z M 30.00 52.00 L 34.00 26.00 L 52.00 14.00 L 50.00 18.00 L 34.00 32.00 L 34.00 52.00 M 68.00 60.00 L 60.00 30.00 L 52.00 14.00 M 52.00 14.00 C 51.33 11.33 60.67 5.00 66.00 4.00 C 71.33 3.00 83.33 5.33 84.00 8.00 C 84.67 10.67 75.33 19.00 70.00 20.00 C 64.67 21.00 52.67 16.67 52.00 14.00 Z","bb":[12,4,84,92],"id":26},{"n":"برتقالة","c":"أكل","lv":"e","d":"M 16.00 56.00 a 34.00 34.00 0 1 0 0.01 0 Z M 50.00 56.00 L 50.00 22.00 M 50.00 56.00 L 78.00 40.00 M 50.00 56.00 L 22.00 40.00 M 50.00 56.00 L 76.00 74.00 M 50.00 56.00 L 24.00 74.00 M 50.00 22.00 C 49.67 20.00 54.67 12.33 58.00 10.00 C 61.33 7.67 69.67 6.00 70.00 8.00 C 70.33 10.00 63.33 19.67 60.00 22.00 C 56.67 24.33 50.33 24.00 50.00 22.00 Z","bb":[16,8,84,90],"id":27},{"n":"بيضة","c":"أكل","lv":"e","d":"M 50.00 8.00 C 56.67 8.00 65.67 18.33 70.00 26.00 C 74.33 33.67 76.33 45.00 76.00 54.00 C 75.67 63.00 72.33 73.67 68.00 80.00 C 63.67 86.33 56.00 92.00 50.00 92.00 C 44.00 92.00 36.33 86.33 32.00 80.00 C 27.67 73.67 24.33 63.00 24.00 54.00 C 23.67 45.00 25.67 33.67 30.00 26.00 C 34.33 18.33 43.33 8.00 50.00 8.00 Z","bb":[24,8,76,92],"id":28},{"n":"بركان","c":"فضاء","lv":"m","d":"M 8.00 90.00 L 34.00 34.00 L 66.00 34.00 L 92.00 90.00 Z M 34.00 34.00 L 44.00 16.00 L 56.00 16.00 L 66.00 34.00 Z M 44.00 16.00 C 41.33 14.00 39.00 5.00 40.00 4.00 C 41.00 3.00 47.33 10.00 50.00 10.00 C 52.67 10.00 55.00 3.00 56.00 4.00 C 57.00 5.00 58.00 14.00 56.00 16.00 C 54.00 18.00 46.67 18.00 44.00 16.00 Z","bb":[8,4,92,90],"id":29},{"n":"حوت","c":"حيوانات","lv":"m","d":"M 6.00 58.00 C 7.00 52.67 16.33 42.33 24.00 38.00 C 31.67 33.67 43.67 31.33 52.00 32.00 C 60.33 32.67 68.67 37.67 74.00 42.00 C 79.33 46.33 84.33 53.00 84.00 58.00 C 83.67 63.00 78.67 69.00 72.00 72.00 C 65.33 75.00 53.00 76.33 44.00 76.00 C 35.00 75.67 24.33 73.00 18.00 70.00 C 11.67 67.00 5.00 63.33 6.00 58.00 Z M 6.00 58.00 L 0.00 40.00 L 16.00 52.00 Z M 27.40 52.00 a 2.60 2.60 0 1 0 0.01 0 Z M 44.00 58.00 C 46.33 56.00 56.67 52.67 60.00 54.00 C 63.33 55.33 66.33 64.00 64.00 66.00 C 61.67 68.00 49.33 67.33 46.00 66.00 C 42.67 64.67 41.67 60.00 44.00 58.00 Z M 56.00 32.00 C 57.33 32.67 59.00 22.67 58.00 20.00 C 57.00 17.33 50.33 14.00 50.00 16.00 C 49.67 18.00 54.67 31.33 56.00 32.00 Z","bb":[0,16,84,76],"id":30},{"n":"أخطبوط","c":"حيوانات","lv":"h","d":"M 50.00 10.00 C 56.67 10.00 65.67 14.67 70.00 20.00 C 74.33 25.33 76.00 35.67 76.00 42.00 C 76.00 48.33 77.67 55.33 70.00 58.00 C 62.33 60.67 37.67 60.67 30.00 58.00 C 22.33 55.33 24.00 48.33 24.00 42.00 C 24.00 35.67 25.67 25.33 30.00 20.00 C 34.33 14.67 43.33 10.00 50.00 10.00 Z M 37.00 36.00 a 3.00 3.00 0 1 0 0.01 0 Z M 57.00 36.00 a 3.00 3.00 0 1 0 0.01 0 Z M 30.00 58.00 C 27.33 58.33 20.67 61.67 18.00 66.00 C 15.33 70.33 13.00 80.00 14.00 84.00 C 15.00 88.00 21.67 91.67 24.00 90.00 C 26.33 88.33 26.33 78.33 28.00 74.00 C 29.67 69.67 33.67 66.67 34.00 64.00 C 34.33 61.33 32.67 57.67 30.00 58.00 Z M 42.00 58.00 C 40.00 59.67 37.33 66.67 36.00 72.00 C 34.67 77.33 32.67 86.67 34.00 90.00 C 35.33 93.33 42.00 94.67 44.00 92.00 C 46.00 89.33 45.33 79.00 46.00 74.00 C 46.67 69.00 48.67 64.67 48.00 62.00 C 47.33 59.33 44.00 56.33 42.00 58.00 Z M 58.00 58.00 C 56.67 60.33 56.00 68.33 56.00 74.00 C 56.00 79.67 56.00 89.33 58.00 92.00 C 60.00 94.67 66.67 93.33 68.00 90.00 C 69.33 86.67 66.67 77.00 66.00 72.00 C 65.33 67.00 65.33 62.33 64.00 60.00 C 62.67 57.67 59.33 55.67 58.00 58.00 Z M 70.00 58.00 C 72.33 58.67 77.67 61.67 80.00 66.00 C 82.33 70.33 85.00 80.00 84.00 84.00 C 83.00 88.00 76.33 91.67 74.00 90.00 C 71.67 88.33 71.33 78.67 70.00 74.00 C 68.67 69.33 66.00 64.67 66.00 62.00 C 66.00 59.33 67.67 57.33 70.00 58.00 Z","bb":[14,10,84,92],"id":31},{"n":"حلزون","c":"حيوانات","lv":"h","d":"M 8.00 84.00 C -2.67 81.00 10.67 70.00 16.00 66.00 C 21.33 62.00 32.67 61.00 40.00 60.00 C 47.33 59.00 54.33 58.33 60.00 60.00 C 65.67 61.67 70.67 66.00 74.00 70.00 C 77.33 74.00 91.00 81.67 80.00 84.00 C 69.00 86.33 18.67 87.00 8.00 84.00 Z M 24.00 42.00 a 22.00 22.00 0 1 0 0.01 0 Z M 33.00 42.00 a 13.00 13.00 0 1 0 0.01 0 Z M 41.00 42.00 a 5.00 5.00 0 1 0 0.01 0 Z M 24.00 84.00 L 24.00 66.00 M 30.00 84.00 L 30.00 64.00 M 20.00 62.00 a 2.00 2.00 0 1 0 0.01 0 Z","bb":[8,20,80,84],"id":32},{"n":"سرطان","c":"حيوانات","lv":"h","d":"M 24.00 44.00 C 29.67 39.67 41.33 36.00 50.00 36.00 C 58.67 36.00 70.33 39.67 76.00 44.00 C 81.67 48.33 88.33 56.67 84.00 62.00 C 79.67 67.33 61.33 76.00 50.00 76.00 C 38.67 76.00 20.33 67.33 16.00 62.00 C 11.67 56.67 18.33 48.33 24.00 44.00 Z M 34.00 42.00 a 4.00 4.00 0 1 0 0.01 0 Z M 58.00 42.00 a 4.00 4.00 0 1 0 0.01 0 Z M 18.00 50.00 C 15.00 49.00 6.67 44.00 4.00 40.00 C 1.33 36.00 0.67 28.67 2.00 26.00 C 3.33 23.33 10.00 22.00 12.00 24.00 C 14.00 26.00 12.33 34.33 14.00 38.00 C 15.67 41.67 21.33 44.00 22.00 46.00 C 22.67 48.00 21.00 51.00 18.00 50.00 Z M 82.00 50.00 C 85.00 49.00 93.33 44.00 96.00 40.00 C 98.67 36.00 99.33 28.67 98.00 26.00 C 96.67 23.33 90.00 22.00 88.00 24.00 C 86.00 26.00 87.67 34.33 86.00 38.00 C 84.33 41.67 78.67 44.00 78.00 46.00 C 77.33 48.00 79.00 51.00 82.00 50.00 Z M 34.00 74.00 L 30.00 88.00 M 44.00 76.00 L 42.00 90.00 M 56.00 76.00 L 58.00 90.00 M 66.00 74.00 L 70.00 88.00","bb":[2,24,98,90],"id":33},{"n":"ساندوتش","c":"أكل","lv":"e","d":"M 10.00 74.00 L 50.00 18.00 L 90.00 74.00 Z M 24.00 64.00 L 76.00 64.00 L 70.00 54.00 L 30.00 54.00 Z M 30.00 50.00 L 70.00 50.00 L 64.00 42.00 L 36.00 42.00 Z","bb":[10,18,90,74],"id":34},{"n":"عصير","c":"أكل","lv":"m","d":"M 28.00 32.00 L 72.00 32.00 L 64.00 90.00 L 36.00 90.00 Z M 61.00 6.00 H 58.00 a 3.00 3.00 0 0 1 3.00 3.00 V 28.00 a 3.00 3.00 0 0 1 -3.00 3.00 H 61.00 a 3.00 3.00 0 0 1 -3.00 3.00 V 12.00 a 3.00 3.00 0 0 1 3.00 -3.00 Z M 28.00 44.00 L 72.00 44.00","bb":[28,6,72,90],"id":35},{"n":"شوكولاتة","c":"أكل","lv":"m","d":"M 24.00 20.00 H 70.00 a 6.00 6.00 0 0 1 6.00 6.00 V 68.00 a 6.00 6.00 0 0 1 -6.00 6.00 H 24.00 a 6.00 6.00 0 0 1 -6.00 6.00 V 32.00 a 6.00 6.00 0 0 1 6.00 -6.00 Z M 18.00 40.00 L 82.00 40.00 M 18.00 60.00 L 82.00 60.00 M 39.00 20.00 L 39.00 80.00 M 61.00 20.00 L 61.00 80.00","bb":[18,20,82,80],"id":36},{"n":"مصاصة","c":"أكل","lv":"e","d":"M 24.00 34.00 a 26.00 26.00 0 1 0 0.01 0 Z M 40.00 34.00 a 10.00 10.00 0 1 0 0.01 0 Z M 49.00 58.00 H 48.00 a 3.00 3.00 0 0 1 3.00 3.00 V 90.00 a 3.00 3.00 0 0 1 -3.00 3.00 H 49.00 a 3.00 3.00 0 0 1 -3.00 3.00 V 64.00 a 3.00 3.00 0 0 1 3.00 -3.00 Z","bb":[24,8,76,96],"id":37},{"n":"ساعة رملية","c":"حاجات","lv":"m","d":"M 20.00 8.00 L 80.00 8.00 L 50.00 50.00 L 80.00 92.00 L 20.00 92.00 L 50.00 50.00 Z M 16.00 8.00 L 84.00 8.00 M 16.00 92.00 L 84.00 92.00","bb":[16,8,84,92],"id":38},{"n":"سهم","c":"حاجات","lv":"e","d":"M 6.00 42.00 L 62.00 42.00 L 62.00 26.00 L 96.00 50.00 L 62.00 74.00 L 62.00 58.00 L 6.00 58.00 Z","bb":[6,26,96,74],"id":39},{"n":"ظرف","c":"حاجات","lv":"e","d":"M 14.00 26.00 H 80.00 a 6.00 6.00 0 0 1 6.00 6.00 V 62.00 a 6.00 6.00 0 0 1 -6.00 6.00 H 14.00 a 6.00 6.00 0 0 1 -6.00 6.00 V 38.00 a 6.00 6.00 0 0 1 6.00 -6.00 Z M 8.00 26.00 L 50.00 58.00 L 92.00 26.00","bb":[8,26,92,74],"id":40},{"n":"طيارة ورق","c":"حاجات","lv":"m","d":"M 6.00 52.00 L 94.00 20.00 L 52.00 88.00 L 44.00 58.00 Z M 44.00 58.00 L 94.00 20.00","bb":[6,20,94,88],"id":41},{"n":"عظمة","c":"حاجات","lv":"m","d":"M 42.00 42.00 H 50.00 a 8.00 8.00 0 0 1 8.00 8.00 V 42.00 a 8.00 8.00 0 0 1 -8.00 8.00 H 42.00 a 8.00 8.00 0 0 1 -8.00 8.00 V 58.00 a 8.00 8.00 0 0 1 8.00 -8.00 Z M 19.00 36.00 a 11.00 11.00 0 1 0 0.01 0 Z M 19.00 64.00 a 11.00 11.00 0 1 0 0.01 0 Z M 59.00 36.00 a 11.00 11.00 0 1 0 0.01 0 Z M 59.00 64.00 a 11.00 11.00 0 1 0 0.01 0 Z","bb":[19,25,81,75],"id":42},{"n":"فيونكة","c":"حاجات","lv":"m","d":"M 50.00 50.00 C 49.00 44.67 34.67 28.67 28.00 26.00 C 21.33 23.33 12.33 28.67 10.00 34.00 C 7.67 39.33 10.00 54.00 14.00 58.00 C 18.00 62.00 28.00 59.33 34.00 58.00 C 40.00 56.67 51.00 55.33 50.00 50.00 Z M 50.00 50.00 C 51.00 44.67 65.33 28.67 72.00 26.00 C 78.67 23.33 87.67 28.67 90.00 34.00 C 92.33 39.33 90.00 54.00 86.00 58.00 C 82.00 62.00 72.00 59.33 66.00 58.00 C 60.00 56.67 49.00 55.33 50.00 50.00 Z M 41.00 50.00 a 9.00 9.00 0 1 0 0.01 0 Z","bb":[10,26,90,59],"id":43},{"n":"مسطرة","c":"حاجات","lv":"m","d":"M 10.00 36.00 H 86.00 a 4.00 4.00 0 0 1 4.00 4.00 V 56.00 a 4.00 4.00 0 0 1 -4.00 4.00 H 10.00 a 4.00 4.00 0 0 1 -4.00 4.00 V 44.00 a 4.00 4.00 0 0 1 4.00 -4.00 Z M 20.00 36.00 L 20.00 48.00 M 32.00 36.00 L 32.00 48.00 M 44.00 36.00 L 44.00 48.00 M 56.00 36.00 L 56.00 48.00 M 68.00 36.00 L 68.00 48.00 M 80.00 36.00 L 80.00 48.00 M 26.00 36.00 L 26.00 42.00 M 38.00 36.00 L 38.00 42.00 M 50.00 36.00 L 50.00 42.00 M 62.00 36.00 L 62.00 42.00 M 74.00 36.00 L 74.00 42.00","bb":[6,36,94,64],"id":44},{"n":"شوكة وسكينة","c":"حاجات","lv":"m","d":"M 29.00 10.00 H 26.00 a 3.00 3.00 0 0 1 3.00 3.00 V 38.00 a 3.00 3.00 0 0 1 -3.00 3.00 H 29.00 a 3.00 3.00 0 0 1 -3.00 3.00 V 16.00 a 3.00 3.00 0 0 1 3.00 -3.00 Z M 18.00 10.00 L 40.00 10.00 L 38.00 44.00 L 20.00 44.00 Z M 26.00 44.00 L 32.00 44.00 L 32.00 92.00 L 26.00 92.00 Z M 62.00 10.00 L 76.00 10.00 L 78.00 44.00 L 70.00 52.00 L 70.00 92.00 L 64.00 92.00 L 64.00 52.00 L 60.00 44.00 Z","bb":[18,10,78,92],"id":45},{"n":"فراولة","c":"أكل","lv":"m","d":"M 30.00 22.00 L 44.00 26.00 L 56.00 24.00 L 70.00 22.00 L 72.00 44.00 L 58.00 74.00 L 50.00 90.00 L 42.00 74.00 L 28.00 44.00 Z M 32.00 22.00 L 42.00 8.00 L 50.00 22.00 Z M 50.00 22.00 L 58.00 8.00 L 68.00 22.00 Z M 38.00 42.00 a 2.00 2.00 0 1 0 0.01 0 Z M 52.00 40.00 a 2.00 2.00 0 1 0 0.01 0 Z M 46.00 54.00 a 2.00 2.00 0 1 0 0.01 0 Z M 58.00 54.00 a 2.00 2.00 0 1 0 0.01 0 Z M 42.00 66.00 a 2.00 2.00 0 1 0 0.01 0 Z","bb":[28,8,72,90],"id":46},{"n":"جزرة","c":"أكل","lv":"m","d":"M 32.00 30.00 L 64.00 34.00 L 52.00 92.00 L 38.00 44.00 Z M 36.00 26.00 L 32.00 8.00 L 46.00 22.00 Z M 46.00 26.00 L 48.00 6.00 L 58.00 22.00 Z M 38.00 48.00 L 46.00 50.00 M 42.00 62.00 L 50.00 64.00","bb":[32,6,64,92],"id":47},{"n":"كوب ماء","c":"أكل","lv":"e","d":"M 26.00 26.00 L 74.00 26.00 L 68.00 90.00 L 32.00 90.00 Z M 26.00 26.00 a 24.00 6.00 0 1 0 48.00 0 a 24.00 6.00 0 1 0 -48.00 0 Z M 30.00 50.00 L 70.00 50.00","bb":[26,20,74,90],"id":48},{"n":"ملعقة","c":"حاجات","lv":"e","d":"M 34.00 28.00 a 16.00 22.00 0 1 0 32.00 0 a 16.00 22.00 0 1 0 -32.00 0 Z M 50.00 48.00 H 45.00 a 5.00 5.00 0 0 1 5.00 5.00 V 82.00 a 5.00 5.00 0 0 1 -5.00 5.00 H 50.00 a 5.00 5.00 0 0 1 -5.00 5.00 V 58.00 a 5.00 5.00 0 0 1 5.00 -5.00 Z","bb":[34,6,66,92],"id":49},{"n":"شجرة","c":"نباتات","lv":"e","d":"M 50.00 6.00 C 59.33 6.00 72.33 15.33 78.00 22.00 C 83.67 28.67 86.33 39.67 84.00 46.00 C 81.67 52.33 72.00 57.67 64.00 60.00 C 56.00 62.33 44.00 62.33 36.00 60.00 C 28.00 57.67 18.33 52.33 16.00 46.00 C 13.67 39.67 16.33 28.67 22.00 22.00 C 27.67 15.33 40.67 6.00 50.00 6.00 Z M 47.00 58.00 H 50.00 a 3.00 3.00 0 0 1 3.00 3.00 V 88.00 a 3.00 3.00 0 0 1 -3.00 3.00 H 47.00 a 3.00 3.00 0 0 1 -3.00 3.00 V 64.00 a 3.00 3.00 0 0 1 3.00 -3.00 Z M 50.00 70.00 L 38.00 80.00 M 50.00 78.00 L 62.00 88.00","bb":[16,6,84,94],"id":50},{"n":"وردة","c":"نباتات","lv":"m","d":"M 40.00 36.00 a 10.00 10.00 0 1 0 0.01 0 Z M 55.00 36.00 a 12.00 10.00 0 1 0 24.00 0 a 12.00 10.00 0 1 0 -24.00 0 Z M 46.50 50.72 a 12.00 10.00 0 1 0 24.00 0 a 12.00 10.00 0 1 0 -24.00 0 Z M 29.50 50.72 a 12.00 10.00 0 1 0 24.00 0 a 12.00 10.00 0 1 0 -24.00 0 Z M 21.00 36.00 a 12.00 10.00 0 1 0 24.00 0 a 12.00 10.00 0 1 0 -24.00 0 Z M 29.50 21.28 a 12.00 10.00 0 1 0 24.00 0 a 12.00 10.00 0 1 0 -24.00 0 Z M 46.50 21.28 a 12.00 10.00 0 1 0 24.00 0 a 12.00 10.00 0 1 0 -24.00 0 Z M 49.00 50.00 H 48.00 a 3.00 3.00 0 0 1 3.00 3.00 V 84.00 a 3.00 3.00 0 0 1 -3.00 3.00 H 49.00 a 3.00 3.00 0 0 1 -3.00 3.00 V 56.00 a 3.00 3.00 0 0 1 3.00 -3.00 Z M 50.00 74.00 C 46.33 71.33 29.33 65.00 24.00 66.00 C 18.67 67.00 14.33 77.33 18.00 80.00 C 21.67 82.67 40.67 83.00 46.00 82.00 C 51.33 81.00 53.67 76.67 50.00 74.00 Z M 50.00 66.00 C 53.67 63.00 70.67 57.00 76.00 58.00 C 81.33 59.00 85.67 69.00 82.00 72.00 C 78.33 75.00 59.33 77.00 54.00 76.00 C 48.67 75.00 46.33 69.00 50.00 66.00 Z","bb":[18,11.28,82,90],"id":51},{"n":"زهرة","c":"نباتات","lv":"m","d":"M 38.00 15.00 a 12.00 12.00 0 1 0 24.00 0 a 12.00 12.00 0 1 0 -24.00 0 Z M 56.07 28.13 a 12.00 12.00 0 1 0 24.00 0 a 12.00 12.00 0 1 0 -24.00 0 Z M 49.17 49.37 a 12.00 12.00 0 1 0 24.00 0 a 12.00 12.00 0 1 0 -24.00 0 Z M 26.83 49.37 a 12.00 12.00 0 1 0 24.00 0 a 12.00 12.00 0 1 0 -24.00 0 Z M 19.93 28.13 a 12.00 12.00 0 1 0 24.00 0 a 12.00 12.00 0 1 0 -24.00 0 Z M 39.00 34.00 a 11.00 11.00 0 1 0 0.01 0 Z M 49.00 50.00 H 48.00 a 3.00 3.00 0 0 1 3.00 3.00 V 88.00 a 3.00 3.00 0 0 1 -3.00 3.00 H 49.00 a 3.00 3.00 0 0 1 -3.00 3.00 V 56.00 a 3.00 3.00 0 0 1 3.00 -3.00 Z M 50.00 78.00 C 46.67 75.33 30.67 69.00 26.00 70.00 C 21.33 71.00 18.67 81.33 22.00 84.00 C 25.33 86.67 41.33 87.00 46.00 86.00 C 50.67 85.00 53.33 80.67 50.00 78.00 Z","bb":[19.93,3.0,80.07,94],"id":52},{"n":"صبار","c":"نباتات","lv":"m","d":"M 38.00 92.00 C 34.00 81.67 37.33 41.67 38.00 30.00 C 38.67 18.33 40.00 24.00 42.00 22.00 C 44.00 20.00 47.33 18.00 50.00 18.00 C 52.67 18.00 56.00 20.00 58.00 22.00 C 60.00 24.00 61.33 27.00 62.00 30.00 C 62.67 33.00 60.00 38.33 62.00 40.00 C 64.00 41.67 71.00 39.00 74.00 40.00 C 77.00 41.00 79.00 42.33 80.00 46.00 C 81.00 49.67 81.00 58.33 80.00 62.00 C 79.00 65.67 77.00 67.00 74.00 68.00 C 71.00 69.00 64.00 64.00 62.00 68.00 C 60.00 72.00 66.00 88.00 62.00 92.00 C 58.00 96.00 42.00 102.33 38.00 92.00 Z M 38.00 52.00 C 36.00 47.33 29.00 51.00 26.00 52.00 C 23.00 53.00 21.00 54.33 20.00 58.00 C 19.00 61.67 19.00 70.33 20.00 74.00 C 21.00 77.67 23.00 79.00 26.00 80.00 C 29.00 81.00 36.00 84.67 38.00 80.00 C 40.00 75.33 40.00 56.67 38.00 52.00 Z M 50.00 34.00 L 50.00 84.00 M 44.00 44.00 L 44.00 60.00 M 56.00 50.00 L 56.00 66.00","bb":[20,18,80,92],"id":53},{"n":"مشروم","c":"نباتات","lv":"e","d":"M 16.00 46.00 A 34.00 34.00 0 0 1 84.00 46.00 L 50.00 46.00 A 0.00 0.00 0 0 0 50.00 46.00 Z M 40.00 46.00 L 60.00 46.00 L 64.00 88.00 L 36.00 88.00 Z M 34.00 32.00 a 4.00 4.00 0 1 0 0.01 0 Z M 54.50 28.00 a 3.50 3.50 0 1 0 0.01 0 Z M 63.00 38.00 a 3.00 3.00 0 1 0 0.01 0 Z","bb":[16,12,84,88],"id":54},{"n":"ورقة","c":"نباتات","lv":"m","d":"M 50.00 92.00 C 38.00 92.00 19.67 73.00 14.00 62.00 C 8.33 51.00 10.00 35.00 16.00 26.00 C 22.00 17.00 38.67 8.00 50.00 8.00 C 61.33 8.00 78.00 17.00 84.00 26.00 C 90.00 35.00 91.67 51.00 86.00 62.00 C 80.33 73.00 62.00 92.00 50.00 92.00 Z M 50.00 90.00 L 50.00 16.00","bb":[14,8,86,92],"id":55},{"n":"نخلة","c":"نباتات","lv":"h","d":"M 42.00 92.00 C 39.33 86.67 42.67 68.67 44.00 60.00 C 45.33 51.33 47.67 40.00 50.00 40.00 C 52.33 40.00 56.33 51.33 58.00 60.00 C 59.67 68.67 62.67 86.67 60.00 92.00 C 57.33 97.33 44.67 97.33 42.00 92.00 Z M 50.00 40.00 C 46.33 36.67 31.67 22.67 24.00 20.00 C 16.33 17.33 3.67 21.67 4.00 24.00 C 4.33 26.33 19.00 31.33 26.00 34.00 C 33.00 36.67 42.00 39.00 46.00 40.00 C 50.00 41.00 53.67 43.33 50.00 40.00 Z M 50.00 40.00 C 53.67 36.67 68.33 22.67 76.00 20.00 C 83.67 17.33 96.33 21.67 96.00 24.00 C 95.67 26.33 81.00 31.33 74.00 34.00 C 67.00 36.67 58.00 39.00 54.00 40.00 C 50.00 41.00 46.33 43.33 50.00 40.00 Z M 50.00 40.00 C 48.00 35.33 40.67 18.33 40.00 12.00 C 39.33 5.67 43.67 1.00 46.00 2.00 C 48.33 3.00 53.00 11.67 54.00 18.00 C 55.00 24.33 52.67 36.33 52.00 40.00 C 51.33 43.67 52.00 44.67 50.00 40.00 Z M 45.00 44.00 a 5.00 5.00 0 1 0 0.01 0 Z","bb":[4,2,96,92],"id":56},{"n":"تفاحة","c":"أكل","lv":"e","d":"M 50.00 26.00 C 41.33 26.00 30.33 18.67 24.00 22.00 C 17.67 25.33 12.67 37.33 12.00 46.00 C 11.33 54.67 15.33 67.00 20.00 74.00 C 24.67 81.00 35.00 86.33 40.00 88.00 C 45.00 89.67 46.67 84.00 50.00 84.00 C 53.33 84.00 55.00 89.67 60.00 88.00 C 65.00 86.33 75.33 81.00 80.00 74.00 C 84.67 67.00 88.67 54.67 88.00 46.00 C 87.33 37.33 82.33 25.33 76.00 22.00 C 69.67 18.67 58.67 26.00 50.00 26.00 Z M 50.00 24.00 L 50.00 8.00 M 50.00 16.00 C 49.67 13.67 59.33 5.67 64.00 4.00 C 68.67 2.33 77.67 3.67 78.00 6.00 C 78.33 8.33 70.67 16.33 66.00 18.00 C 61.33 19.67 50.33 18.33 50.00 16.00 Z","bb":[12,4,88,88],"id":57},{"n":"آيس كريم","c":"أكل","lv":"e","d":"M 26.00 44.00 L 74.00 44.00 L 50.00 96.00 Z M 22.00 32.00 a 16.00 16.00 0 1 0 0.01 0 Z M 46.00 32.00 a 16.00 16.00 0 1 0 0.01 0 Z M 35.00 18.00 a 15.00 15.00 0 1 0 0.01 0 Z M 38.00 58.00 L 50.00 92.00 M 62.00 58.00 L 50.00 92.00","bb":[22,3,78,96],"id":58},{"n":"كب كيك","c":"أكل","lv":"e","d":"M 24.00 46.00 L 76.00 46.00 L 66.00 90.00 L 34.00 90.00 Z M 22.00 44.00 A 28.00 28.00 0 0 1 78.00 44.00 L 50.00 44.00 A 0.00 0.00 0 0 0 50.00 44.00 Z M 45.00 16.00 a 5.00 5.00 0 1 0 0.01 0 Z M 34.00 58.00 L 37.00 82.00 M 50.00 56.00 L 50.00 84.00 M 66.00 58.00 L 63.00 82.00","bb":[22,11,78,90],"id":59},{"n":"دونات","c":"أكل","lv":"e","d":"M 12.00 50.00 a 38.00 30.00 0 1 0 76.00 0 a 38.00 30.00 0 1 0 -76.00 0 Z M 36.00 50.00 a 14.00 11.00 0 1 0 28.00 0 a 14.00 11.00 0 1 0 -28.00 0 Z M 30.00 40.00 L 36.00 34.00 M 64.00 38.00 L 70.00 32.00 M 60.00 62.00 L 66.00 68.00","bb":[12,20,88,80],"id":60},{"n":"بيتزا","c":"أكل","lv":"m","d":"M 50.00 6.00 L 90.00 88.00 L 10.00 88.00 Z M 10.61 81.05 A 40.00 40.00 0 0 1 89.39 81.05 L 83.48 82.10 A 34.00 34.00 0 0 0 16.52 82.10 Z M 35.00 60.00 a 5.00 5.00 0 1 0 0.01 0 Z M 57.00 64.00 a 5.00 5.00 0 1 0 0.01 0 Z M 46.00 78.00 a 4.00 4.00 0 1 0 0.01 0 Z M 30.00 78.00 a 4.00 4.00 0 1 0 0.01 0 Z","bb":[10,6,90,128],"id":61},{"n":"قهوة","c":"أكل","lv":"m","d":"M 20.00 32.00 L 74.00 32.00 L 68.00 90.00 L 26.00 90.00 Z M 78.00 36.00 A 20.00 20.00 0 0 1 78.00 76.00 L 78.00 66.00 A 10.00 10.00 0 0 0 78.00 46.00 Z M 20.00 32.00 a 27.00 6.00 0 1 0 54.00 0 a 27.00 6.00 0 1 0 -54.00 0 Z M 34.00 20.00 L 30.00 8.00 M 48.00 20.00 L 44.00 8.00 M 62.00 20.00 L 58.00 8.00","bb":[20,8,98,90],"id":62},{"n":"بطيخ","c":"أكل","lv":"m","d":"M 94.00 26.00 A 44.00 44.00 0 0 1 6.00 26.00 L 50.00 26.00 A 0.00 0.00 0 0 0 50.00 26.00 Z M 86.00 26.00 A 36.00 36.00 0 0 1 14.00 26.00 L 50.00 26.00 A 0.00 0.00 0 0 0 50.00 26.00 Z M 33.00 46.00 a 3.00 3.00 0 1 0 0.01 0 Z M 47.00 54.00 a 3.00 3.00 0 1 0 0.01 0 Z M 61.00 46.00 a 3.00 3.00 0 1 0 0.01 0 Z","bb":[6,-18,94,70],"id":63},{"n":"موز","c":"أكل","lv":"m","d":"M 18.00 30.00 C 19.33 30.33 17.67 53.00 22.00 62.00 C 26.33 71.00 35.00 80.33 44.00 84.00 C 53.00 87.67 73.33 82.67 76.00 84.00 C 78.67 85.33 67.00 92.00 60.00 92.00 C 53.00 92.00 41.67 89.33 34.00 84.00 C 26.33 78.67 16.67 69.00 14.00 60.00 C 11.33 51.00 16.67 29.67 18.00 30.00 Z M 26.00 34.00 C 27.33 35.00 29.33 51.33 34.00 58.00 C 38.67 64.67 47.33 70.67 54.00 74.00 C 60.67 77.33 72.00 76.33 74.00 78.00 C 76.00 79.67 71.00 84.67 66.00 84.00 C 61.00 83.33 50.67 79.33 44.00 74.00 C 37.33 68.67 29.00 58.67 26.00 52.00 C 23.00 45.33 24.67 33.00 26.00 34.00 Z M 16.00 28.00 L 26.00 22.00 L 28.00 34.00 Z","bb":[14,22,76,92],"id":64},{"n":"عنب","c":"أكل","lv":"m","d":"M 25.00 30.00 a 11.00 11.00 0 1 0 0.01 0 Z M 43.00 30.00 a 11.00 11.00 0 1 0 0.01 0 Z M 61.00 34.00 a 11.00 11.00 0 1 0 0.01 0 Z M 19.00 48.00 a 11.00 11.00 0 1 0 0.01 0 Z M 37.00 48.00 a 11.00 11.00 0 1 0 0.01 0 Z M 55.00 50.00 a 11.00 11.00 0 1 0 0.01 0 Z M 27.00 66.00 a 11.00 11.00 0 1 0 0.01 0 Z M 45.00 66.00 a 11.00 11.00 0 1 0 0.01 0 Z M 37.00 82.00 a 11.00 11.00 0 1 0 0.01 0 Z M 50.00 20.00 L 50.00 8.00 M 50.00 12.00 C 50.33 9.67 59.67 3.00 64.00 2.00 C 68.33 1.00 76.33 3.67 76.00 6.00 C 75.67 8.33 66.33 15.00 62.00 16.00 C 57.67 17.00 49.67 14.33 50.00 12.00 Z","bb":[19,2,83,93],"id":65},{"n":"كيكة","c":"أكل","lv":"m","d":"M 14.00 52.00 H 82.00 a 4.00 4.00 0 0 1 4.00 4.00 V 82.00 a 4.00 4.00 0 0 1 -4.00 4.00 H 14.00 a 4.00 4.00 0 0 1 -4.00 4.00 V 60.00 a 4.00 4.00 0 0 1 4.00 -4.00 Z M 14.00 46.00 H 82.00 a 4.00 4.00 0 0 1 4.00 4.00 V 46.00 a 4.00 4.00 0 0 1 -4.00 4.00 H 14.00 a 4.00 4.00 0 0 1 -4.00 4.00 V 54.00 a 4.00 4.00 0 0 1 4.00 -4.00 Z M 13.00 84.00 H 84.00 a 3.00 3.00 0 0 1 3.00 3.00 V 86.00 a 3.00 3.00 0 0 1 -3.00 3.00 H 13.00 a 3.00 3.00 0 0 1 -3.00 3.00 V 90.00 a 3.00 3.00 0 0 1 3.00 -3.00 Z M 30.00 46.00 L 30.00 34.00 M 50.00 46.00 L 50.00 30.00 M 70.00 46.00 L 70.00 34.00 M 27.00 32.00 a 3.00 3.00 0 1 0 0.01 0 Z M 47.00 28.00 a 3.00 3.00 0 1 0 0.01 0 Z M 67.00 32.00 a 3.00 3.00 0 1 0 0.01 0 Z M 26.00 62.00 L 26.00 80.00 M 46.00 62.00 L 46.00 80.00 M 66.00 62.00 L 66.00 80.00","bb":[10,25,90,92],"id":66},{"n":"عربية","c":"عربيات","lv":"m","d":"M 8.00 66.00 C -5.33 63.67 7.67 55.67 12.00 52.00 C 16.33 48.33 28.00 47.67 34.00 44.00 C 40.00 40.33 41.33 32.00 48.00 30.00 C 54.67 28.00 67.67 28.67 74.00 32.00 C 80.33 35.33 83.00 44.33 86.00 50.00 C 89.00 55.67 105.00 63.33 92.00 66.00 C 79.00 68.67 21.33 68.33 8.00 66.00 Z M 8.00 66.00 L 92.00 66.00 M 16.00 70.00 a 12.00 12.00 0 1 0 0.01 0 Z M 60.00 70.00 a 12.00 12.00 0 1 0 0.01 0 Z M 24.00 70.00 a 4.00 4.00 0 1 0 0.01 0 Z M 68.00 70.00 a 4.00 4.00 0 1 0 0.01 0 Z M 40.00 46.00 L 50.00 34.00 L 66.00 35.00 L 68.00 46.00 Z","bb":[8,30,92,82],"id":67},{"n":"أوتوبيس","c":"عربيات","lv":"m","d":"M 16.00 22.00 H 76.00 a 8.00 8.00 0 0 1 8.00 8.00 V 58.00 a 8.00 8.00 0 0 1 -8.00 8.00 H 16.00 a 8.00 8.00 0 0 1 -8.00 8.00 V 38.00 a 8.00 8.00 0 0 1 8.00 -8.00 Z M 19.00 30.00 H 32.00 a 3.00 3.00 0 0 1 3.00 3.00 V 42.00 a 3.00 3.00 0 0 1 -3.00 3.00 H 19.00 a 3.00 3.00 0 0 1 -3.00 3.00 V 36.00 a 3.00 3.00 0 0 1 3.00 -3.00 Z M 47.00 30.00 H 60.00 a 3.00 3.00 0 0 1 3.00 3.00 V 42.00 a 3.00 3.00 0 0 1 -3.00 3.00 H 47.00 a 3.00 3.00 0 0 1 -3.00 3.00 V 36.00 a 3.00 3.00 0 0 1 3.00 -3.00 Z M 75.00 30.00 H 80.00 a 3.00 3.00 0 0 1 3.00 3.00 V 42.00 a 3.00 3.00 0 0 1 -3.00 3.00 H 75.00 a 3.00 3.00 0 0 1 -3.00 3.00 V 36.00 a 3.00 3.00 0 0 1 3.00 -3.00 Z M 18.00 78.00 a 10.00 10.00 0 1 0 0.01 0 Z M 60.00 78.00 a 10.00 10.00 0 1 0 0.01 0 Z M 8.00 56.00 L 92.00 56.00","bb":[8,22,92,88],"id":68},{"n":"عجلة","c":"عربيات","lv":"m","d":"M 14.00 50.00 a 36.00 36.00 0 1 0 0.01 0 Z M 41.00 50.00 a 9.00 9.00 0 1 0 0.01 0 Z M 59.00 50.00 L 86.00 50.00 M 54.50 57.79 L 68.00 81.18 M 45.50 57.79 L 32.00 81.18 M 41.00 50.00 L 14.00 50.00 M 45.50 42.21 L 32.00 18.82 M 54.50 42.21 L 68.00 18.82 M 27.00 4.00 H 70.00 a 3.00 3.00 0 0 1 3.00 3.00 V 4.00 a 3.00 3.00 0 0 1 -3.00 3.00 H 27.00 a 3.00 3.00 0 0 1 -3.00 3.00 V 10.00 a 3.00 3.00 0 0 1 3.00 -3.00 Z","bb":[14,4,86,86],"id":69},{"n":"طيارة","c":"عربيات","lv":"h","d":"M 6.00 54.00 C 5.33 50.67 20.00 46.33 30.00 44.00 C 40.00 41.67 56.33 40.00 66.00 40.00 C 75.67 40.00 83.33 42.00 88.00 44.00 C 92.67 46.00 95.67 49.33 94.00 52.00 C 92.33 54.67 88.00 58.00 78.00 60.00 C 68.00 62.00 46.00 65.00 34.00 64.00 C 22.00 63.00 6.67 57.33 6.00 54.00 Z M 40.00 46.00 L 30.00 14.00 L 48.00 18.00 L 56.00 44.00 Z M 40.00 62.00 L 30.00 90.00 L 48.00 86.00 L 56.00 62.00 Z M 8.00 52.00 L 2.00 34.00 L 16.00 44.00 Z M 73.00 48.00 a 3.00 3.00 0 1 0 0.01 0 Z","bb":[2,14,94,90],"id":70},{"n":"صاروخ","c":"عربيات","lv":"m","d":"M 50.00 4.00 C 55.33 4.00 63.00 20.33 66.00 30.00 C 69.00 39.67 70.67 54.67 68.00 62.00 C 65.33 69.33 56.00 74.00 50.00 74.00 C 44.00 74.00 34.67 69.33 32.00 62.00 C 29.33 54.67 31.00 39.67 34.00 30.00 C 37.00 20.33 44.67 4.00 50.00 4.00 Z M 34.00 54.00 L 18.00 76.00 L 34.00 72.00 Z M 66.00 54.00 L 82.00 76.00 L 66.00 72.00 Z M 42.00 34.00 a 8.00 8.00 0 1 0 0.01 0 Z M 42.00 74.00 L 50.00 96.00 L 58.00 74.00 Z","bb":[18,4,82,96],"id":71},{"n":"مركب","c":"عربيات","lv":"m","d":"M 8.00 58.00 C 19.33 53.67 80.67 53.67 92.00 58.00 C 103.33 62.33 87.33 79.67 76.00 84.00 C 64.67 88.33 35.33 88.33 24.00 84.00 C 12.67 79.67 -3.33 62.33 8.00 58.00 Z M 50.00 8.00 L 50.00 58.00 M 50.00 12.00 L 84.00 50.00 L 50.00 50.00 Z M 46.00 20.00 L 16.00 50.00 L 46.00 50.00 Z","bb":[8,8,92,84],"id":72},{"n":"قطر","c":"عربيات","lv":"h","d":"M 16.00 34.00 H 58.00 a 6.00 6.00 0 0 1 6.00 6.00 V 62.00 a 6.00 6.00 0 0 1 -6.00 6.00 H 16.00 a 6.00 6.00 0 0 1 -6.00 6.00 V 46.00 a 6.00 6.00 0 0 1 6.00 -6.00 Z M 21.00 42.00 H 30.00 a 3.00 3.00 0 0 1 3.00 3.00 V 52.00 a 3.00 3.00 0 0 1 -3.00 3.00 H 21.00 a 3.00 3.00 0 0 1 -3.00 3.00 V 48.00 a 3.00 3.00 0 0 1 3.00 -3.00 Z M 47.00 42.00 H 56.00 a 3.00 3.00 0 0 1 3.00 3.00 V 52.00 a 3.00 3.00 0 0 1 -3.00 3.00 H 47.00 a 3.00 3.00 0 0 1 -3.00 3.00 V 48.00 a 3.00 3.00 0 0 1 3.00 -3.00 Z M 70.00 74.00 L 94.00 60.00 L 94.00 74.00 Z M 16.00 80.00 a 8.00 8.00 0 1 0 0.01 0 Z M 42.00 80.00 a 8.00 8.00 0 1 0 0.01 0 Z M 67.00 80.00 a 7.00 7.00 0 1 0 0.01 0 Z M 18.00 26.00 H 22.00 a 2.00 2.00 0 0 1 2.00 2.00 V 32.00 a 2.00 2.00 0 0 1 -2.00 2.00 H 18.00 a 2.00 2.00 0 0 1 -2.00 2.00 V 30.00 a 2.00 2.00 0 0 1 2.00 -2.00 Z","bb":[10,26,94,88],"id":73},{"n":"بيت","c":"مدينة","lv":"e","d":"M 50.00 8.00 L 94.00 42.00 L 6.00 42.00 Z M 16.00 42.00 H 84.00 V 88.00 H 16.00 Z M 43.00 60.00 H 54.00 a 3.00 3.00 0 0 1 3.00 3.00 V 82.00 a 3.00 3.00 0 0 1 -3.00 3.00 H 43.00 a 3.00 3.00 0 0 1 -3.00 3.00 V 66.00 a 3.00 3.00 0 0 1 3.00 -3.00 Z M 26.00 50.00 H 32.00 a 2.00 2.00 0 0 1 2.00 2.00 V 58.00 a 2.00 2.00 0 0 1 -2.00 2.00 H 26.00 a 2.00 2.00 0 0 1 -2.00 2.00 V 54.00 a 2.00 2.00 0 0 1 2.00 -2.00 Z M 66.00 50.00 H 72.00 a 2.00 2.00 0 0 1 2.00 2.00 V 58.00 a 2.00 2.00 0 0 1 -2.00 2.00 H 66.00 a 2.00 2.00 0 0 1 -2.00 2.00 V 54.00 a 2.00 2.00 0 0 1 2.00 -2.00 Z","bb":[6,8,94,88],"id":74},{"n":"عمارة","c":"مدينة","lv":"m","d":"M 20.00 8.00 H 76.00 a 4.00 4.00 0 0 1 4.00 4.00 V 84.00 a 4.00 4.00 0 0 1 -4.00 4.00 H 20.00 a 4.00 4.00 0 0 1 -4.00 4.00 V 16.00 a 4.00 4.00 0 0 1 4.00 -4.00 Z M 26.00 16.00 H 33.00 a 2.00 2.00 0 0 1 2.00 2.00 V 24.00 a 2.00 2.00 0 0 1 -2.00 2.00 H 26.00 a 2.00 2.00 0 0 1 -2.00 2.00 V 20.00 a 2.00 2.00 0 0 1 2.00 -2.00 Z M 46.00 16.00 H 53.00 a 2.00 2.00 0 0 1 2.00 2.00 V 24.00 a 2.00 2.00 0 0 1 -2.00 2.00 H 46.00 a 2.00 2.00 0 0 1 -2.00 2.00 V 20.00 a 2.00 2.00 0 0 1 2.00 -2.00 Z M 66.00 16.00 H 73.00 a 2.00 2.00 0 0 1 2.00 2.00 V 24.00 a 2.00 2.00 0 0 1 -2.00 2.00 H 66.00 a 2.00 2.00 0 0 1 -2.00 2.00 V 20.00 a 2.00 2.00 0 0 1 2.00 -2.00 Z M 26.00 36.00 H 33.00 a 2.00 2.00 0 0 1 2.00 2.00 V 44.00 a 2.00 2.00 0 0 1 -2.00 2.00 H 26.00 a 2.00 2.00 0 0 1 -2.00 2.00 V 40.00 a 2.00 2.00 0 0 1 2.00 -2.00 Z M 46.00 36.00 H 53.00 a 2.00 2.00 0 0 1 2.00 2.00 V 44.00 a 2.00 2.00 0 0 1 -2.00 2.00 H 46.00 a 2.00 2.00 0 0 1 -2.00 2.00 V 40.00 a 2.00 2.00 0 0 1 2.00 -2.00 Z M 66.00 36.00 H 73.00 a 2.00 2.00 0 0 1 2.00 2.00 V 44.00 a 2.00 2.00 0 0 1 -2.00 2.00 H 66.00 a 2.00 2.00 0 0 1 -2.00 2.00 V 40.00 a 2.00 2.00 0 0 1 2.00 -2.00 Z M 26.00 56.00 H 33.00 a 2.00 2.00 0 0 1 2.00 2.00 V 64.00 a 2.00 2.00 0 0 1 -2.00 2.00 H 26.00 a 2.00 2.00 0 0 1 -2.00 2.00 V 60.00 a 2.00 2.00 0 0 1 2.00 -2.00 Z M 46.00 56.00 H 53.00 a 2.00 2.00 0 0 1 2.00 2.00 V 64.00 a 2.00 2.00 0 0 1 -2.00 2.00 H 46.00 a 2.00 2.00 0 0 1 -2.00 2.00 V 60.00 a 2.00 2.00 0 0 1 2.00 -2.00 Z M 66.00 56.00 H 73.00 a 2.00 2.00 0 0 1 2.00 2.00 V 64.00 a 2.00 2.00 0 0 1 -2.00 2.00 H 66.00 a 2.00 2.00 0 0 1 -2.00 2.00 V 60.00 a 2.00 2.00 0 0 1 2.00 -2.00 Z M 26.00 76.00 H 33.00 a 2.00 2.00 0 0 1 2.00 2.00 V 84.00 a 2.00 2.00 0 0 1 -2.00 2.00 H 26.00 a 2.00 2.00 0 0 1 -2.00 2.00 V 80.00 a 2.00 2.00 0 0 1 2.00 -2.00 Z M 46.00 76.00 H 53.00 a 2.00 2.00 0 0 1 2.00 2.00 V 84.00 a 2.00 2.00 0 0 1 -2.00 2.00 H 46.00 a 2.00 2.00 0 0 1 -2.00 2.00 V 80.00 a 2.00 2.00 0 0 1 2.00 -2.00 Z M 66.00 76.00 H 73.00 a 2.00 2.00 0 0 1 2.00 2.00 V 84.00 a 2.00 2.00 0 0 1 -2.00 2.00 H 66.00 a 2.00 2.00 0 0 1 -2.00 2.00 V 80.00 a 2.00 2.00 0 0 1 2.00 -2.00 Z","bb":[16,8,84,92],"id":75},{"n":"برج","c":"مدينة","lv":"h","d":"M 50.00 2.00 L 64.00 26.00 L 62.00 94.00 L 38.00 94.00 L 36.00 26.00 Z M 36.00 40.00 L 20.00 30.00 L 20.00 94.00 L 38.00 94.00 Z M 64.00 34.00 L 80.00 24.00 L 80.00 94.00 L 62.00 94.00 Z M 20.00 62.00 L 36.00 62.00 M 64.00 56.00 L 80.00 56.00 M 50.00 26.00 L 50.00 94.00","bb":[20,2,80,94],"id":76},{"n":"إشارة","c":"مدينة","lv":"m","d":"M 46.00 46.00 H 50.00 a 4.00 4.00 0 0 1 4.00 4.00 V 82.00 a 4.00 4.00 0 0 1 -4.00 4.00 H 46.00 a 4.00 4.00 0 0 1 -4.00 4.00 V 54.00 a 4.00 4.00 0 0 1 4.00 -4.00 Z M 38.00 4.00 H 52.00 a 10.00 10.00 0 0 1 10.00 10.00 V 26.00 a 10.00 10.00 0 0 1 -10.00 10.00 H 38.00 a 10.00 10.00 0 0 1 -10.00 10.00 V 24.00 a 10.00 10.00 0 0 1 10.00 -10.00 Z M 44.00 14.00 a 6.00 6.00 0 1 0 0.01 0 Z M 44.00 25.00 a 6.00 6.00 0 1 0 0.01 0 Z M 44.00 36.00 a 6.00 6.00 0 1 0 0.01 0 Z M 30.00 88.00 H 66.00 a 4.00 4.00 0 0 1 4.00 4.00 V 88.00 a 4.00 4.00 0 0 1 -4.00 4.00 H 30.00 a 4.00 4.00 0 0 1 -4.00 4.00 V 96.00 a 4.00 4.00 0 0 1 4.00 -4.00 Z","bb":[26,4,74,96],"id":77},{"n":"برج ماء","c":"مدينة","lv":"h","d":"M 22.00 40.00 C 26.67 33.67 40.67 20.00 50.00 20.00 C 59.33 20.00 73.33 33.67 78.00 40.00 C 82.67 46.33 82.67 53.67 78.00 58.00 C 73.33 62.33 59.33 66.00 50.00 66.00 C 40.67 66.00 26.67 62.33 22.00 58.00 C 17.33 53.67 17.33 46.33 22.00 40.00 Z M 47.00 66.00 H 50.00 a 3.00 3.00 0 0 1 3.00 3.00 V 90.00 a 3.00 3.00 0 0 1 -3.00 3.00 H 47.00 a 3.00 3.00 0 0 1 -3.00 3.00 V 72.00 a 3.00 3.00 0 0 1 3.00 -3.00 Z M 30.00 62.00 L 22.00 96.00 M 70.00 62.00 L 78.00 96.00 M 50.00 20.00 L 50.00 6.00 M 46.00 6.00 a 4.00 4.00 0 1 0 0.01 0 Z","bb":[22,2,78,96],"id":78},{"n":"شمس","c":"فضاء","lv":"e","d":"M 24.00 50.00 a 26.00 26.00 0 1 0 0.01 0 Z M 82.00 50.00 L 94.00 50.00 M 72.63 72.63 L 81.11 81.11 M 50.00 82.00 L 50.00 94.00 M 27.37 72.63 L 18.89 81.11 M 18.00 50.00 L 6.00 50.00 M 27.37 27.37 L 18.89 18.89 M 50.00 18.00 L 50.00 6.00 M 72.63 27.37 L 81.11 18.89","bb":[6.0,6.0,94.0,94.0],"id":79},{"n":"قمر","c":"فضاء","lv":"e","d":"M 62.00 8.00 C 59.33 7.33 36.67 13.00 30.00 20.00 C 23.33 27.00 20.33 39.67 22.00 50.00 C 23.67 60.33 32.67 75.00 40.00 82.00 C 47.33 89.00 65.33 93.33 66.00 92.00 C 66.67 90.67 49.33 81.00 44.00 74.00 C 38.67 67.00 33.67 58.33 34.00 50.00 C 34.33 41.67 41.33 31.00 46.00 24.00 C 50.67 17.00 64.67 8.67 62.00 8.00 Z","bb":[22,8,66,92],"id":80},{"n":"نجمة","c":"فضاء","lv":"e","d":"M 50.00 6.00 L 60.58 35.44 L 91.85 36.40 L 67.12 55.56 L 75.86 85.60 L 50.00 68.00 L 24.14 85.60 L 32.88 55.56 L 8.15 36.40 L 39.42 35.44 Z","bb":[8.15,6.0,91.85,85.6],"id":81},{"n":"سحابة","c":"فضاء","lv":"e","d":"M 12.00 56.00 a 18.00 18.00 0 1 0 0.01 0 Z M 26.00 44.00 a 24.00 24.00 0 1 0 0.01 0 Z M 55.00 56.00 a 17.00 17.00 0 1 0 0.01 0 Z M 23.00 56.00 H 68.00 a 9.00 9.00 0 0 1 9.00 9.00 V 56.00 a 9.00 9.00 0 0 1 -9.00 9.00 H 23.00 a 9.00 9.00 0 0 1 -9.00 9.00 V 74.00 a 9.00 9.00 0 0 1 9.00 -9.00 Z","bb":[12,20,89,74],"id":82},{"n":"مذنب","c":"فضاء","lv":"m","d":"M 52.00 30.00 a 18.00 18.00 0 1 0 0.01 0 Z M 58.00 40.00 L 4.00 90.00 L 34.00 46.00 Z M 62.00 46.00 L 16.00 96.00 L 44.00 50.00 Z","bb":[4,12,88,96],"id":83},{"n":"قلم","c":"حاجات","lv":"e","d":"M 44.00 8.00 H 52.00 a 4.00 4.00 0 0 1 4.00 4.00 V 62.00 a 4.00 4.00 0 0 1 -4.00 4.00 H 44.00 a 4.00 4.00 0 0 1 -4.00 4.00 V 16.00 a 4.00 4.00 0 0 1 4.00 -4.00 Z M 40.00 70.00 L 60.00 70.00 L 50.00 94.00 Z M 43.00 8.00 H 54.00 a 3.00 3.00 0 0 1 3.00 3.00 V 12.00 a 3.00 3.00 0 0 1 -3.00 3.00 H 43.00 a 3.00 3.00 0 0 1 -3.00 3.00 V 14.00 a 3.00 3.00 0 0 1 3.00 -3.00 Z","bb":[40,8,60,94],"id":84},{"n":"كتاب","c":"حاجات","lv":"m","d":"M 17.00 16.00 H 78.00 a 5.00 5.00 0 0 1 5.00 5.00 V 74.00 a 5.00 5.00 0 0 1 -5.00 5.00 H 17.00 a 5.00 5.00 0 0 1 -5.00 5.00 V 26.00 a 5.00 5.00 0 0 1 5.00 -5.00 Z M 50.00 16.00 L 50.00 84.00 M 20.00 30.00 L 44.00 30.00 M 20.00 42.00 L 44.00 42.00 M 20.00 54.00 L 40.00 54.00 M 56.00 30.00 L 80.00 30.00 M 56.00 42.00 L 80.00 42.00","bb":[12,16,88,84],"id":85},{"n":"ساعة","c":"حاجات","lv":"m","d":"M 18.00 54.00 a 32.00 32.00 0 1 0 0.01 0 Z M 46.00 54.00 a 4.00 4.00 0 1 0 0.01 0 Z M 50.00 54.00 L 50.00 32.00 M 50.00 54.00 L 70.00 62.00 M 42.00 14.00 H 54.00 a 4.00 4.00 0 0 1 4.00 4.00 V 16.00 a 4.00 4.00 0 0 1 -4.00 4.00 H 42.00 a 4.00 4.00 0 0 1 -4.00 4.00 V 22.00 a 4.00 4.00 0 0 1 4.00 -4.00 Z M 23.00 18.00 H 22.00 a 3.00 3.00 0 0 1 3.00 3.00 V 30.00 a 3.00 3.00 0 0 1 -3.00 3.00 H 23.00 a 3.00 3.00 0 0 1 -3.00 3.00 V 24.00 a 3.00 3.00 0 0 1 3.00 -3.00 Z M 75.00 18.00 H 74.00 a 3.00 3.00 0 0 1 3.00 3.00 V 30.00 a 3.00 3.00 0 0 1 -3.00 3.00 H 75.00 a 3.00 3.00 0 0 1 -3.00 3.00 V 24.00 a 3.00 3.00 0 0 1 3.00 -3.00 Z","bb":[18,14,82,86],"id":86},{"n":"كورة","c":"حاجات","lv":"m","d":"M 16.00 50.00 a 34.00 34.00 0 1 0 0.01 0 Z M 50.00 35.00 L 64.27 45.36 L 58.82 62.14 L 41.18 62.14 L 35.73 45.36 Z M 50.00 35.00 L 50.00 16.00 M 64.27 45.36 L 82.34 39.49 M 58.82 62.14 L 69.98 77.51 M 41.18 62.14 L 30.02 77.51 M 35.73 45.36 L 17.66 39.49","bb":[16,16,84,84],"id":87},{"n":"بالونة","c":"حاجات","lv":"e","d":"M 50.00 30.00 C 42.00 30.00 31.33 29.33 26.00 34.00 C 20.67 38.67 16.33 51.00 18.00 58.00 C 19.67 65.00 30.67 72.67 36.00 76.00 C 41.33 79.33 45.33 78.00 50.00 78.00 C 54.67 78.00 58.67 79.33 64.00 76.00 C 69.33 72.67 80.33 65.00 82.00 58.00 C 83.67 51.00 79.33 38.67 74.00 34.00 C 68.67 29.33 58.00 30.00 50.00 30.00 Z M 46.00 78.00 L 54.00 78.00 L 50.00 86.00 Z M 50.00 86.00 C 48.67 85.17 39.33 92.33 40.00 94.00 C 40.67 95.67 52.67 95.17 54.00 96.00 C 55.33 96.83 48.67 100.67 48.00 99.00 C 47.33 97.33 51.33 86.83 50.00 86.00 Z","bb":[18,30,82,99],"id":88},{"n":"هدية","c":"حاجات","lv":"e","d":"M 18.00 40.00 H 78.00 a 4.00 4.00 0 0 1 4.00 4.00 V 80.00 a 4.00 4.00 0 0 1 -4.00 4.00 H 18.00 a 4.00 4.00 0 0 1 -4.00 4.00 V 48.00 a 4.00 4.00 0 0 1 4.00 -4.00 Z M 10.00 26.00 H 86.00 a 4.00 4.00 0 0 1 4.00 4.00 V 34.00 a 4.00 4.00 0 0 1 -4.00 4.00 H 10.00 a 4.00 4.00 0 0 1 -4.00 4.00 V 34.00 a 4.00 4.00 0 0 1 4.00 -4.00 Z M 42.00 26.00 H 58.00 V 88.00 H 42.00 Z M 50.00 26.00 C 48.33 22.67 39.00 8.33 34.00 6.00 C 29.00 3.67 18.33 8.67 20.00 12.00 C 21.67 15.33 39.00 23.67 44.00 26.00 C 49.00 28.33 51.67 29.33 50.00 26.00 Z M 50.00 26.00 C 51.67 22.67 61.00 8.33 66.00 6.00 C 71.00 3.67 81.67 8.67 80.00 12.00 C 78.33 15.33 61.00 23.67 56.00 26.00 C 51.00 28.33 48.33 29.33 50.00 26.00 Z","bb":[6,6,94,88],"id":89},{"n":"مفتاح","c":"حاجات","lv":"m","d":"M 12.00 30.00 a 18.00 18.00 0 1 0 0.01 0 Z M 23.00 30.00 a 7.00 7.00 0 1 0 0.01 0 Z M 42.00 42.00 L 86.00 86.00 L 94.00 78.00 L 86.00 70.00 L 78.00 78.00 L 70.00 70.00 L 78.00 62.00 L 54.00 38.00 Z","bb":[12,12,94,86],"id":90},{"n":"نظارة","c":"حاجات","lv":"m","d":"M 8.00 56.00 a 20.00 20.00 0 1 0 0.01 0 Z M 52.00 56.00 a 20.00 20.00 0 1 0 0.01 0 Z M 48.00 52.00 L 52.00 52.00 M 8.00 50.00 L 0.00 40.00 M 92.00 50.00 L 100.00 40.00 M 8.00 50.00 L 8.00 56.00 M 92.00 50.00 L 92.00 56.00","bb":[0,36,100,76],"id":91},{"n":"شمعة","c":"حاجات","lv":"m","d":"M 41.00 34.00 H 54.00 a 5.00 5.00 0 0 1 5.00 5.00 V 82.00 a 5.00 5.00 0 0 1 -5.00 5.00 H 41.00 a 5.00 5.00 0 0 1 -5.00 5.00 V 44.00 a 5.00 5.00 0 0 1 5.00 -5.00 Z M 36.00 34.00 a 14.00 5.00 0 1 0 28.00 0 a 14.00 5.00 0 1 0 -28.00 0 Z M 50.00 26.00 C 47.33 26.00 42.00 20.00 42.00 16.00 C 42.00 12.00 47.33 2.00 50.00 2.00 C 52.67 2.00 58.00 12.00 58.00 16.00 C 58.00 20.00 52.67 26.00 50.00 26.00 Z","bb":[36,2,64,92],"id":92},{"n":"مظلة","c":"حاجات","lv":"h","d":"M 6.00 46.00 A 44.00 44.00 0 0 1 94.00 46.00 L 50.00 46.00 A 0.00 0.00 0 0 0 50.00 46.00 Z M 50.00 46.00 L 50.00 84.00 M 50.00 84.00 C 52.67 85.33 52.67 92.33 50.00 94.00 C 47.33 95.67 36.67 95.33 34.00 94.00 C 31.33 92.67 31.33 87.67 34.00 86.00 C 36.67 84.33 47.33 82.67 50.00 84.00 Z M 6.00 46.00 L 94.00 46.00","bb":[6,2,94,94],"id":93},{"n":"موبايل","c":"حاجات","lv":"m","d":"M 36.00 6.00 H 56.00 a 8.00 8.00 0 0 1 8.00 8.00 V 78.00 a 8.00 8.00 0 0 1 -8.00 8.00 H 36.00 a 8.00 8.00 0 0 1 -8.00 8.00 V 22.00 a 8.00 8.00 0 0 1 8.00 -8.00 Z M 37.00 18.00 H 60.00 a 3.00 3.00 0 0 1 3.00 3.00 V 72.00 a 3.00 3.00 0 0 1 -3.00 3.00 H 37.00 a 3.00 3.00 0 0 1 -3.00 3.00 V 24.00 a 3.00 3.00 0 0 1 3.00 -3.00 Z M 46.00 86.00 a 4.00 4.00 0 1 0 0.01 0 Z M 46.00 10.00 H 52.00 a 2.00 2.00 0 0 1 2.00 2.00 V 10.00 a 2.00 2.00 0 0 1 -2.00 2.00 H 46.00 a 2.00 2.00 0 0 1 -2.00 2.00 V 14.00 a 2.00 2.00 0 0 1 2.00 -2.00 Z","bb":[28,6,72,94],"id":94},{"n":"شنطة","c":"حاجات","lv":"m","d":"M 22.00 34.00 H 70.00 a 8.00 8.00 0 0 1 8.00 8.00 V 74.00 a 8.00 8.00 0 0 1 -8.00 8.00 H 22.00 a 8.00 8.00 0 0 1 -8.00 8.00 V 50.00 a 8.00 8.00 0 0 1 8.00 -8.00 Z M 33.09 27.84 A 18.00 18.00 0 0 1 66.91 27.84 M 14.00 56.00 H 86.00 V 62.00 H 14.00 Z M 44.00 62.00 a 6.00 6.00 0 1 0 0.01 0 Z","bb":[14,16,86,90],"id":95},{"n":"قلب","c":"حاجات","lv":"e","d":"M 50.00 88.00 C 38.67 88.00 22.33 69.00 16.00 60.00 C 9.67 51.00 9.67 40.33 12.00 34.00 C 14.33 27.67 23.67 22.00 30.00 22.00 C 36.33 22.00 43.33 34.00 50.00 34.00 C 56.67 34.00 63.67 22.00 70.00 22.00 C 76.33 22.00 85.67 27.67 88.00 34.00 C 90.33 40.33 90.33 51.00 84.00 60.00 C 77.67 69.00 61.33 88.00 50.00 88.00 Z","bb":[12,22,88,88],"id":96},{"n":"تاج","c":"حاجات","lv":"m","d":"M 12.00 78.00 L 16.00 26.00 L 34.00 48.00 L 50.00 18.00 L 66.00 48.00 L 84.00 26.00 L 88.00 78.00 Z M 12.00 66.00 L 88.00 66.00","bb":[12,18,88,78],"id":97},{"n":"كيكة عيد","c":"مناسبات","lv":"h","d":"M 19.00 48.00 H 76.00 a 5.00 5.00 0 0 1 5.00 5.00 V 78.00 a 5.00 5.00 0 0 1 -5.00 5.00 H 19.00 a 5.00 5.00 0 0 1 -5.00 5.00 V 58.00 a 5.00 5.00 0 0 1 5.00 -5.00 Z M 28.00 30.00 H 68.00 a 4.00 4.00 0 0 1 4.00 4.00 V 42.00 a 4.00 4.00 0 0 1 -4.00 4.00 H 28.00 a 4.00 4.00 0 0 1 -4.00 4.00 V 38.00 a 4.00 4.00 0 0 1 4.00 -4.00 Z M 14.00 48.00 A 36.00 36.00 0 0 1 86.00 48.00 L 50.00 48.00 A 0.00 0.00 0 0 0 50.00 48.00 Z M 49.00 12.00 H 48.00 a 3.00 3.00 0 0 1 3.00 3.00 V 24.00 a 3.00 3.00 0 0 1 -3.00 3.00 H 49.00 a 3.00 3.00 0 0 1 -3.00 3.00 V 18.00 a 3.00 3.00 0 0 1 3.00 -3.00 Z M 50.00 12.00 C 48.00 12.00 44.00 6.00 44.00 4.00 C 44.00 2.00 48.00 0.00 50.00 0.00 C 52.00 0.00 56.00 2.00 56.00 4.00 C 56.00 6.00 52.00 12.00 50.00 12.00 Z M 14.00 62.00 L 86.00 62.00","bb":[14,0,86,88],"id":98},{"n":"هلال","c":"مناسبات","lv":"m","d":"M 64.00 6.00 C 61.00 5.33 33.67 10.67 26.00 18.00 C 18.33 25.33 16.67 39.00 18.00 50.00 C 19.33 61.00 26.33 76.67 34.00 84.00 C 41.67 91.33 63.00 96.00 64.00 94.00 C 65.00 92.00 45.00 79.33 40.00 72.00 C 35.00 64.67 33.33 58.33 34.00 50.00 C 34.67 41.67 39.00 29.33 44.00 22.00 C 49.00 14.67 67.00 6.67 64.00 6.00 Z M 74.00 17.00 L 76.35 22.76 L 82.56 23.22 L 77.80 27.24 L 79.29 33.28 L 74.00 30.00 L 68.71 33.28 L 70.20 27.24 L 65.44 23.22 L 71.65 22.76 Z","bb":[18,6,82.56,94],"id":99},{"n":"قوس قزح","c":"فضاء","lv":"m","d":"M 2.00 84.00 A 48.00 48.00 0 0 1 98.00 84.00 L 90.00 84.00 A 40.00 40.00 0 0 0 10.00 84.00 Z M 12.00 84.00 A 38.00 38.00 0 0 1 88.00 84.00 L 80.00 84.00 A 30.00 30.00 0 0 0 20.00 84.00 Z M 22.00 84.00 A 28.00 28.00 0 0 1 78.00 84.00 L 70.00 84.00 A 20.00 20.00 0 0 0 30.00 84.00 Z M -2.00 84.00 a 12.00 12.00 0 1 0 0.01 0 Z M 78.00 84.00 a 12.00 12.00 0 1 0 0.01 0 Z","bb":[-2,36,102,132],"id":100},{"n":"قبعة","c":"حاجات","lv":"m","d":"M 16.00 62.00 A 34.00 34.00 0 0 1 84.00 62.00 L 50.00 62.00 A 0.00 0.00 0 0 0 50.00 62.00 Z M 4.00 62.00 a 46.00 10.00 0 1 0 92.00 0 a 46.00 10.00 0 1 0 -92.00 0 Z M 20.00 58.00 H 76.00 a 4.00 4.00 0 0 1 4.00 4.00 V 60.00 a 4.00 4.00 0 0 1 -4.00 4.00 H 20.00 a 4.00 4.00 0 0 1 -4.00 4.00 V 66.00 a 4.00 4.00 0 0 1 4.00 -4.00 Z M 34.00 40.00 L 66.00 40.00","bb":[4,28,96,96],"id":101}];
+var COLOR_CATS = ['الكل','حيوانات','نباتات','أكل','عربيات','مدينة','فضاء','حاجات','مناسبات'];
+var colorTool = 'brush', colorPick = '#FF4D6D', gradA = '#FFD60A', gradB = '#3A86FF';
+var colorCat = 'الكل', colorSel = null, colorReadyMe = false, colorReadyThem = false;
+var gradStart = null, lastPointerX = 0, lastPointerY = 0;
+
+function isColor(){ return !!(session && session.mode === 'color'); }
+function shapeById(id){ for (var i=0;i<SHAPES.length;i++) if (SHAPES[i].id === id) return SHAPES[i]; return null; }
+function myHalfRect(){ return { x: cw/2, y: 0, w: cw/2, h: ch }; }
+function themHalfRect(){ return { x: 0, y: 0, w: cw/2, h: ch }; }
+function shapeGeom(sh, rect){
+  var pad = 0.07;
+  var size = Math.min(rect.w, rect.h) * (1 - pad*2);
+  var k = size / 100;
+  var ox = rect.x + (rect.w - size)/2, oy = rect.y + (rect.h - size)/2;
+  return { ox: ox, oy: oy, k: k, size: size };
+}
+function shapePath(sh){
+  if (!sh) return null;
+  var p;
+  try { p = new Path2D(sh.d); } catch(e){ return null; }
+  var bb = sh.bb;
+  if (!bb || !isFinite(bb[0]) || !isFinite(bb[2])) return p;
+  var w = bb[2]-bb[0], h = bb[3]-bb[1];
+  if (w <= 0 || h <= 0) return p;
+  var m = Math.max(w, h), sc = 100 / m;
+  var tx = (100 - w*sc)/2 - bb[0]*sc, ty = (100 - h*sc)/2 - bb[1]*sc;
+  var out = new Path2D();
+  try { out.addPath(p, new DOMMatrix([sc, 0, 0, sc, tx, ty])); } catch(e){ return p; }
+  return out;
+}
+function shapeSpace(c2, g, mirror){
+  if (mirror){ c2.translate(g.ox + g.size, g.oy); c2.scale(-g.k, g.k); }
+  else { c2.translate(g.ox, g.oy); c2.scale(g.k, g.k); }
+}
+function drawShapeOutlineOnly(c2, sh, rect, mirror){
+  if (!sh) return;
+  var g = shapeGeom(sh, rect), p;
+  p = shapePath(sh); if (!p) return;
+  c2.save(); shapeSpace(c2, g, mirror);
+  c2.lineWidth = 2.6 / g.k;
+  c2.strokeStyle = '#111318'; c2.lineJoin = 'round';
+  c2.stroke(p);
+  c2.restore();
+}
+function paintColorStrokeTo(c2, s){
+  if (!s || !s.pts || !s.pts.length || !session) return;
+  var mine = (s.uid === session.uid);
+  var sh = mine ? session.shapeMe : session.shapeThem;
+  if (!sh) return;
+  var rect = mine ? myHalfRect() : themHalfRect();
+  var g = shapeGeom(sh, rect), p;
+  p = shapePath(sh); if (!p) return;
+  var toS = function(pt){
+    var X = pt[0]*cw, Y = pt[1]*ch;
+    var sx = mine ? (X - g.ox)/g.k : (g.ox + g.size - X)/g.k;
+    return [sx, (Y - g.oy)/g.k];
+  };
+  c2.save(); shapeSpace(c2, g, !mine);
+  c2.clip(p);
+  c2.strokeStyle = strokeColor(s); c2.fillStyle = strokeColor(s);
+  c2.lineWidth = Math.max(0.6, baseWidth(s, cw, ch) / g.k);
+  c2.lineCap = 'round'; c2.lineJoin = 'round';
+  var a0 = toS(s.pts[0]);
+  if (s.pts.length === 1){
+    c2.beginPath(); c2.arc(a0[0], a0[1], Math.max(0.4, c2.lineWidth/2), 0, Math.PI*2); c2.fill();
+  } else {
+    c2.beginPath(); c2.moveTo(a0[0], a0[1]);
+    for (var i=1;i<s.pts.length;i++){ var q = toS(s.pts[i]); c2.lineTo(q[0], q[1]); }
+    c2.stroke();
+  }
+  c2.restore();
+}
+function paintColorStroke(s){ paintColorStrokeTo(ctx, s); }
+function applyShapeFill(st){
+  var mine = (st.uid === session.uid);
+  var sh = mine ? session.shapeMe : session.shapeThem;
+  if (!sh) return;
+  var rect = mine ? myHalfRect() : themHalfRect();
+  var g = shapeGeom(sh, rect), p;
+  p = shapePath(sh); if (!p) return;
+  ctx.save(); shapeSpace(ctx, g, !mine);
+  ctx.fillStyle = strokeColor(st);
+  ctx.fill(p);
+  ctx.restore();
+}
+function applyGradStroke(st){
+  var mine = (st.uid === session.uid);
+  var sh = mine ? session.shapeMe : session.shapeThem;
+  if (!sh || !st.pts || st.pts.length < 2) return;
+  var rect = mine ? myHalfRect() : themHalfRect();
+  var g = shapeGeom(sh, rect), p;
+  p = shapePath(sh); if (!p) return;
+  var toS = function(pt){
+    var X = pt[0]*cw, Y = pt[1]*ch;
+    var sx = mine ? (X - g.ox)/g.k : (g.ox + g.size - X)/g.k;
+    return [sx, (Y - g.oy)/g.k];
+  };
+  var a = toS(st.pts[0]), b = toS(st.pts[1]);
+  ctx.save(); shapeSpace(ctx, g, !mine);
+  ctx.clip(p);
+  var grd = ctx.createLinearGradient(a[0], a[1], b[0], b[1]);
+  grd.addColorStop(0, st.color); grd.addColorStop(1, st.color2 || '#FFFFFF');
+  ctx.fillStyle = grd;
+  ctx.fillRect(0, 0, 100, 100);
+  ctx.restore();
+}
+function colorRenderAll(){
+  if (!ctx) return;
+  var hasMe = !!(session && session.shapeMe);
+  var hasThem = !!(session && session.shapeThem);
+  ctx.save();
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fillRect(0, 0, cw, ch);
+  if (hasThem) drawShapeOutlineOnly(ctx, session.shapeThem, themHalfRect(), true);
+  if (hasMe) drawShapeOutlineOnly(ctx, session.shapeMe, myHalfRect(), false);
+  for (var i=0;i<strokes.length;i++){
+    var st = strokes[i];
+    if (st.tool === 'fill') applyShapeFill(st);
+    else if (st.tool === 'grad') applyGradStroke(st);
+    else paintColorStrokeTo(ctx, st);
+  }
+  if (hasThem) drawShapeOutlineOnly(ctx, session.shapeThem, themHalfRect(), true);
+  if (hasMe) drawShapeOutlineOnly(ctx, session.shapeMe, myHalfRect(), false);
+  ctx.restore();
+  applyView();
+}
+function inMyShape(x, y){
+  if (!session || !session.shapeMe) return false;
+  var g = shapeGeom(session.shapeMe, myHalfRect());
+  var sx = (x*cw - g.ox) / g.k, sy = (y*ch - g.oy) / g.k;
+  var p;
+  p = shapePath(session.shapeMe); if (!p) return false;
+  var hit = false;
+  try {
+    var probe = document.createElement('canvas').getContext('2d');
+    hit = probe.isPointInPath(p, sx, sy);
+  } catch(e){ hit = false; }
+  return hit;
+}
+function colorFillAt(x, y, hex, remote){
+  if (!session || !session.shapeMe) return;
+  if (!remote && !inMyShape(x, y)) return;
+  var st = { id: rnd(8), uid: remote ? (session.partner ? session.partner.id : 'P') : session.uid,
+             tool: 'fill', color: hex, size: 10, pts: [[x, y]] };
+  strokes.push(st);
+  if (!remote && session.partner) rt.broadcast(session.topic, 'cfill', { to: session.partner.id, x: x, y: y, c: hex });
+  colorRenderAll();
+}
+function colorGradAt(x0, y0, x1, y1, a, b, remote){
+  if (!session || !session.shapeMe) return;
+  var st = { id: rnd(8), uid: remote ? (session.partner ? session.partner.id : 'P') : session.uid,
+             tool: 'grad', color: a, color2: b, size: 10, pts: [[x0, y0], [x1, y1]] };
+  strokes.push(st);
+  if (!remote && session.partner) rt.broadcast(session.topic, 'cgrad', { to: session.partner.id, x0: x0, y0: y0, x1: x1, y1: y1, a: a, b: b });
+  colorRenderAll();
+}
+var colorLive = null;
+function colorSize(){ return (typeof curSize === 'number' ? curSize : 8); }
+function colorPointerDown(e){
+  if (!session || !session.shapeMe) return;
+  var p = rawPos(e); if (!p) return;
+  if (colorTool === 'fill'){ colorFillAt(p[0], p[1], colorPick); return; }
+  if (colorTool === 'grad'){ colorGradAt(p[0], p[1], p[0], p[1], gradA, gradB); colorLive = { grad: true, st: strokes[strokes.length-1] }; return; }
+  var col = (colorTool === 'erase') ? '#FFFFFF' : colorPick;
+  var st = { id: rnd(8), uid: session.uid, tool: 'brush', color: col, size: colorSize(), pts: [p] };
+  strokes.push(st);
+  colorLive = { st: st };
+  paintColorStrokeTo(ctx, st);
+}
+function colorPointerMove(e){
+  if (!colorLive || !colorLive.st) return;
+  var p = rawPos(e); if (!p) return;
+  var st = colorLive.st;
+  if (colorLive.grad){
+    st.pts[1] = p; colorRenderAll(); return;
+  }
+  var last = st.pts[st.pts.length - 1];
+  if (Math.abs(p[0]-last[0])*cw < 0.8 && Math.abs(p[1]-last[1])*ch < 0.8) return;
+  st.pts.push(p);
+  paintColorStrokeTo(ctx, { uid: st.uid, tool: st.tool, color: st.color, size: st.size, pts: [last, p] });
+  if (session.partner) rt.broadcast(session.topic, 's', { to: session.partner.id, id: st.id, uid: st.uid, tool: st.tool, color: st.color, size: st.size, p: p });
+}
+function colorPointerUp(){
+  if (!colorLive) return;
+  var st = colorLive.st, wasGrad = colorLive.grad;
+  colorLive = null;
+  if (wasGrad && session.partner && st && st.pts.length > 1){
+    rt.broadcast(session.topic, 'cgrad', { to: session.partner.id, x0: st.pts[0][0], y0: st.pts[0][1], x1: st.pts[1][0], y1: st.pts[1][1], a: st.color, b: st.color2 });
+  }
+  colorRenderAll();
+}
+/* ---------- اختيار الشكل ---------- */
+function openShapePicker(){
+  var picker = document.getElementById('shape-picker');
+  if (!picker) return;
+  picker.classList.add('on');
+  var cats = document.getElementById('sp-cats');
+  if (cats && !cats.dataset.built){
+    cats.dataset.built = '1';
+    cats.innerHTML = '';
+    COLOR_CATS.forEach(function(c){
+      var b = document.createElement('button');
+      b.type = 'button'; b.textContent = c; b.dataset.cat = c;
+      if (c === colorCat) b.className = 'on';
+      b.onclick = function(){
+        colorCat = c;
+        Array.prototype.forEach.call(cats.children, function(x){ x.classList.toggle('on', x.dataset.cat === c); });
+        renderShapeGrid();
+      };
+      cats.appendChild(b);
+    });
+  }
+  renderShapeGrid();
+}
+function renderShapeGrid(){
+  var grid = document.getElementById('sp-grid');
+  if (!grid) return;
+  var list = SHAPES.filter(function(s){ return colorCat === 'الكل' || s.c === colorCat; });
+  var html = '';
+  for (var i=0;i<list.length;i++){
+    var s = list[i];
+    html += '<button type="button" class="sp-item' + (colorSel === s.id ? ' on' : '') + '" data-id="' + s.id + '">' +
+      '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="' + s.d + '" fill="#FFFFFF" stroke="#111318" stroke-width="2.4" stroke-linejoin="round"/></svg>' +
+      '<b>' + s.n + '</b></button>';
+  }
+  grid.innerHTML = html;
+  Array.prototype.forEach.call(grid.children, function(el){
+    el.onclick = function(){
+      colorSel = parseInt(el.dataset.id, 10);
+      Array.prototype.forEach.call(grid.children, function(x){ x.classList.toggle('on', x === el); });
+      var sel = document.getElementById('sp-sel');
+      var sh = shapeById(colorSel) || {};
+      if (sel) sel.textContent = 'اختارت: ' + (sh.n || '');
+      var ok = document.getElementById('sp-ok');
+      if (ok) ok.disabled = false;
+    };
+  });
+  var cnt = document.getElementById('sp-count');
+  if (cnt) cnt.textContent = list.length + ' / ' + SHAPES.length;
+}
+function confirmShape(){
+  if (!colorSel || !session) return;
+  session.shapeMe = shapeById(colorSel);
+  colorReadyMe = true;
+  try { rt.broadcast(session.topic, 'cshape', { to: session.partner ? session.partner.id : '', id: colorSel }); } catch(e){}
+  var picker = document.getElementById('shape-picker');
+  if (picker) picker.classList.remove('on');
+  colorCheckBoth();
+  colorRenderAll();
+}
+function colorCheckBoth(){
+  var room = document.getElementById('scr-room');
+  if (colorReadyMe && colorReadyThem){
+    if (room) room.classList.remove('color-waiting');
+    colorRenderAll();
+  } else {
+    if (room) room.classList.add('color-waiting');
+    var w = document.getElementById('color-wait');
+    if (w) w.textContent = colorReadyMe ? 'مستني صاحبك يختار شكله…' : 'اختار شكل الأول';
+  }
+}
+function colorEnterRoom(){
+  var room = document.getElementById('scr-room');
+  if (room) room.classList.add('color-mode');
+  var t = document.getElementById('room-timer');
+  if (t) t.style.display = 'none';
+  var pb = document.getElementById('perm-btn');
+  if (pb) pb.style.display = 'none';
+  colorReadyMe = false; colorReadyThem = false;
+  if (session.shapeMe){ colorReadyMe = true; colorSel = session.shapeMe.id; }
+  if (session.shapeThem) colorReadyThem = true;
+  buildColorBar();
+  setTimeout(function(){ resizeCanvas(); resetView(); colorRenderAll(); }, 40);
+  if (!colorReadyMe) openShapePicker();
+  colorCheckBoth();
+  startPing();
+}
+function buildColorBar(){
+  var bar = document.getElementById('color-bar');
+  if (!bar || bar.dataset.built) return;
+  bar.dataset.built = '1';
+  var sw = ['#FF4D6D','#FF8A3D','#FFD60A','#2ED47A','#10B5A6','#3A86FF','#7C5CFF','#FF6BC1','#8B5E3C','#111318','#FFFFFF'];
+  bar.innerHTML = '<button type="button" class="cbtn on" data-tool="brush">قلم</button>' +
+    '<button type="button" class="cbtn" data-tool="fill">ملء</button>' +
+    '<button type="button" class="cbtn" data-tool="grad">تدرّج</button>' +
+    '<button type="button" class="cbtn" data-tool="eraser">مسح</button>' +
+    '<div id="color-swatches">' + sw.map(function(c,i){ return '<button type="button" data-c="' + c + '" style="background:' + c + '"' + (i===0?' class="on"':'') + '></button>'; }).join('') + '</div>';
+  Array.prototype.forEach.call(bar.querySelectorAll('[data-tool]'), function(b){
+    b.onclick = function(){
+      colorTool = b.dataset.tool;
+      Array.prototype.forEach.call(bar.querySelectorAll('[data-tool]'), function(x){ x.classList.toggle('on', x === b); });
+    };
+  });
+  Array.prototype.forEach.call(bar.querySelectorAll('#color-swatches button'), function(b){
+    b.onclick = function(){
+      colorPick = b.dataset.c;
+      Array.prototype.forEach.call(bar.querySelectorAll('#color-swatches button'), function(x){ x.classList.toggle('on', x === b); });
+    };
+  });
+}
+
+/* ---------- بدء غرف التلوين ---------- */
+function startColorFlow(){
+  if (!me){ show('scr-auth'); return; }
+  toast('تلوين', 'تلوّن مع حد عشوائي ولا تبعت لينك لصاحبك؟', [
+    { label: 'عشوائي', primary: true, onClick: function(){ closeModal(); startColorMatch(); } },
+    { label: 'لينك لصاحبي', primary: false, onClick: function(){
+        closeModal(); newRoomCode(function(code){ joinPrivateRoom(code, false, false, 'color'); }, 'color');
+      } },
+    { label: 'بعدين', primary: false }
+  ]);
+}
+function startColorMatch(){
+  if (!me){ show('scr-auth'); return; }
+  fillSearchMe();
+  session = { uid: rnd(10), at: Date.now(), topic: null, partner: null, prompt: '', started: 0,
+              saved: false, searching: true, host: null, mode: 'color' };
+  strokes = []; redoStack = []; myUndone = [];
+  var scr = document.getElementById('scr-search');
+  if (scr){ scr.classList.remove('found'); scr.classList.remove('invited'); }
+  var lbl = document.getElementById('sf-label'); if (lbl) lbl.textContent = 'بندور لك على حد يلوّن معاك';
+  var sh = document.getElementById('sf-share'); if (sh) sh.hidden = true;
+  show('scr-search');
+  document.getElementById('search-status').textContent = 'بندور على حد يلوّن معاك…';
+  joinColorLobby();
+}
+function joinColorLobby(){
+  if (!session || !me) return;
+  session.searching = true; session.partner = null;
+  stopSeek(); stopPoll();
+  var my = ++matchToken;
+  rpc('queue_join', { p_token: me.token, p_mode: 'color', p_diff: cIsChallenge() ? cDiff : null }).then(function(res){
+    if (my !== matchToken || !session || !session.searching) return;
+    if (res && res.status === 'matched'){ onMatched(res); return; }
+    startPoll(my);
+  }).catch(function(){ startPoll(my); });
+}
+
+/* ===== v43: مود التحدي والتقييم ===== */
+var cMode = 'free', cDiff = null, cDoneMe = false, cDoneThem = false;
+var DIFF_NAME = { easy: 'سهل', medium: 'متوسط', hard: 'صعب', expert: 'صعب جدًا' };
+var DIFF_LEVEL = { easy: 'e', medium: 'm', hard: 'h', expert: 'h' };
+function cIsChallenge(){ return cMode === 'challenge' && !!cDiff; }
+
+function closeModal(){ var m=document.getElementById('modal'); if(m) m.classList.remove('on'); }
+function openColorMode(){
+  closeModal();
+  if (!me){ show('scr-auth'); return; }
+  cMode = 'free'; cDiff = null;
+  pickCMode('free');
+  show('scr-cmode');
+}
+function pickCMode(m){
+  cMode = m; if (m === 'free') cDiff = null;
+  var a = document.getElementById('mp-free'), b = document.getElementById('mp-chal');
+  if (a) a.classList.toggle('on', m === 'free');
+  if (b) b.classList.toggle('on', m === 'challenge');
+}
+function cmodeNext(){
+  if (cMode === 'free') colorFlowStart('free', null);
+  else { closeModal(); show('scr-clevel'); }
+}
+function pickLevel(d){
+  cDiff = d;
+  ['easy','medium','hard','expert'].forEach(function(k){
+    var el = document.getElementById('lv-' + k);
+    if (el) el.classList.toggle('on', k === d);
+  });
+  var nx = document.getElementById('cl-next');
+  if (nx) nx.disabled = false;
+}
+function clevelNext(){
+  if (!cDiff){ toast('اختار مستوى', 'اختار مستوى الصعوبة الأول'); return; }
+  colorFlowStart('challenge', cDiff);
+}
+function colorFlowStart(mode, diff){
+  cMode = mode; cDiff = diff || null;
+  if (!me){ show('scr-auth'); return; }
+  var sub = (mode === 'challenge')
+    ? ('تحدي ' + DIFF_NAME[diff] + ' — هتتلاقى مع حد بنفس المستوى، والشكل واحد للاتنين')
+    : 'تلوّن مع حد عشوائي ولا تبعت لينك لصاحبك؟';
+  toast('تلوين', sub, [
+    { label: 'عشوائي', primary: true, onClick: function(){ startColorMatch(); } },
+    { label: 'لينك لصاحبي', primary: false, onClick: function(){
+        newRoomCode(function(code){ joinPrivateRoom(code, false, false, 'color'); }, 'color');
+      } },
+    { label: 'بعدين', primary: false }
+  ]);
+}
+function startColorMatch(){
+  if (!me){ show('scr-auth'); return; }
+  fillSearchMe();
+  cDoneMe = false; cDoneThem = false;
+  session = { uid: rnd(10), at: Date.now(), topic: null, partner: null, prompt: '', started: 0,
+              saved: false, searching: true, host: null, mode: 'color' };
+  strokes = []; redoStack = []; myUndone = [];
+  var scr = document.getElementById('scr-search');
+  if (scr){ scr.classList.remove('found'); scr.classList.remove('invited'); }
+  var lbl = document.getElementById('sf-label'); if (lbl) lbl.textContent = 'بندور لك على حد يلوّن معاك';
+  var sh = document.getElementById('sf-share'); if (sh) sh.hidden = true;
+  show('scr-search');
+  var st = document.getElementById('search-status');
+  if (st) st.textContent = 'بندور على حد يلوّن معاك…';
+  joinColorLobby();
+}
+function joinColorLobby(){
+  if (!session || !me) return;
+  session.searching = true; session.partner = null;
+  stopSeek(); stopPoll();
+  var my = ++matchToken;
+  rpc('queue_join', { p_token: me.token, p_mode: 'color', p_diff: cIsChallenge() ? cDiff : null }).then(function(res){
+    if (my !== matchToken || !session || !session.searching) return;
+    if (res && res.status === 'matched'){
+      if (res.difficulty){ cMode = 'challenge'; cDiff = res.difficulty; }
+      onMatched(res); return;
+    }
+    startPoll(my);
+  }).catch(function(){ startPoll(my); });
+}
+function newRoomCode(cb, mode){
+  if (!me) return;
+  var diff = (mode === 'color' && cIsChallenge()) ? cDiff : null;
+  rpc('room_new', { p_token: me.token, p_mode: (mode === 'color' ? 'color' : 'draw'), p_diff: diff }).then(function(r){
+    if (r && r.ok) cb(r.code);
+    else toast('مش عارف أعمل لينك', 'جرّب تاني بعد شوية');
+  }).catch(function(){ toast('الإنترنت قطع', 'جرّب تاني'); });
+}
+var _joinPrivateRoom = joinPrivateRoom;
+joinPrivateRoom = function(code, quiet, asGuest, mode){
+  if (mode === 'color'){
+    rpc('room_info', { p_code: String(code || '').toLowerCase() }).then(function(r){
+      if (r && r.ok){ cMode = r.difficulty ? 'challenge' : 'free'; cDiff = r.difficulty || null; }
+      _joinPrivateRoom(code, quiet, asGuest, mode);
+    }).catch(function(){ _joinPrivateRoom(code, quiet, asGuest, mode); });
+    return;
+  }
+  return _joinPrivateRoom(code, quiet, asGuest, mode);
+};
+function challengeShape(key, diff){
+  var lv = DIFF_LEVEL[diff] || 'm';
+  var pool = SHAPES.filter(function(s){ return (s.lv || 'm') === lv; });
+  if (!pool.length) pool = SHAPES.slice();
+  var h = 0, str = String(key || 'x');
+  for (var i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) % 100000;
+  return pool[h % pool.length];
+}
+var _colorEnterRoom = colorEnterRoom;
+colorEnterRoom = function(){
+  _colorEnterRoom();
+  cDoneMe = false; cDoneThem = false;
+  if (!cIsChallenge()) return;
+  var key = (session && (session.topic || session.room || session.code)) || 'x';
+  var sh = challengeShape(key, cDiff);
+  session.shapeMe = sh; session.shapeThem = sh;
+  colorReadyMe = true; colorReadyThem = true;
+  var pk = document.getElementById('shape-picker'); if (pk) pk.classList.remove('on');
+  var bar = document.getElementById('color-bar');
+  if (bar && !document.getElementById('cb-done')){
+    var b = document.createElement('button');
+    b.id = 'cb-done'; b.className = 'cb-tool cb-done'; b.type = 'button';
+    b.textContent = 'خلصت';
+    b.addEventListener('click', function(e){ e.preventDefault(); colorFinishTap(); });
+    bar.insertBefore(b, bar.firstChild);
+  }
+  colorCheckBoth();
+  colorRenderAll();
+};
+function colorFinishTap(){
+  if (!cIsChallenge()) return;
+  if (cDoneMe) return;
+  toast('خلصت التلوين؟', 'لو دُست «موافق» مش هتقدر تكمّل.', [
+    { label: 'موافق', primary: true, onClick: function(){ colorDone(); } },
+    { label: 'لسه', primary: false }
+  ]);
+}
+function colorDone(){
+  cDoneMe = true;
+  if (session && session.partner){
+    try { rt.broadcast(session.topic, 'cdone', { to: session.partner.id }); } catch(e){}
+  }
+  var w = document.getElementById('color-wait');
+  if (w){
+    var t = document.getElementById('cw-title'); if (t) t.textContent = 'خلصت!';
+    var s = document.getElementById('cw-sub'); if (s) s.textContent = 'مستنيين اللي معاك يخلّص…';
+    w.classList.add('on');
+  }
+  maybeColorFinish();
+}
+function maybeColorFinish(){
+  if (!cDoneMe || !cDoneThem) return;
+  var w = document.getElementById('color-wait');
+  if (w){
+    var t = document.getElementById('cw-title'); if (t) t.textContent = 'جاري تقييم الرسومات…';
+    var s = document.getElementById('cw-sub'); if (s) s.textContent = 'لحظات';
+    w.classList.add('on');
+  }
+  setTimeout(function(){
+    var ww = document.getElementById('color-wait'); if (ww) ww.classList.remove('on');
+    showColorResult();
+  }, 1600);
+}
+function cToShape(pt, g, mine){
+  var X = pt[0] * cw, Y = pt[1] * ch;
+  var sx = mine ? (X - g.ox) / g.k : (g.ox + g.size - X) / g.k;
+  return [sx, (Y - g.oy) / g.k];
+}
+function cScore(uid){
+  if (!session) return null;
+  var mine = (uid === session.uid);
+  var sh = mine ? session.shapeMe : session.shapeThem;
+  var rect = mine ? myHalfRect() : themHalfRect();
+  if (!sh) return null;
+  var S = 200, g = shapeGeom(sh, rect), p = shapePath(sh);
+  if (!p) return null;
+  var cv = document.createElement('canvas'); cv.width = S; cv.height = S;
+  var x = cv.getContext('2d'), sc = S / 100;
+  x.save(); x.scale(sc, sc); x.fillStyle = '#fff'; x.fill(p); x.restore();
+  var mask = x.getImageData(0, 0, S, S).data, inside = 0;
+  for (var i = 3; i < mask.length; i += 4) if (mask[i] > 10) inside++;
+  var cv2 = document.createElement('canvas'); cv2.width = S; cv2.height = S;
+  var y2 = cv2.getContext('2d');
+  y2.save(); y2.scale(sc, sc); y2.clip(p);
+  var cols = {}, fills = 0, grads = 0, brush = 0;
+  for (var k = 0; k < strokes.length; k++){
+    var st = strokes[k];
+    if (st.uid !== uid) continue;
+    if (st.tool === 'fill'){ fills++; cols[st.color] = 1; y2.fillStyle = st.color; y2.fill(p); continue; }
+    if (st.tool === 'grad'){ grads++; cols[st.color] = 1; cols[st.color2 || '#fff'] = 1; y2.fillStyle = st.color; y2.fill(p); continue; }
+    brush++;
+    var q = st.pts || []; if (!q.length) continue;
+    cols[st.color] = 1;
+    y2.strokeStyle = st.color; y2.lineWidth = Math.max(1, (st.size || 8) / g.k);
+    y2.lineCap = 'round'; y2.lineJoin = 'round';
+    var f0 = cToShape(q[0], g, mine);
+    y2.beginPath(); y2.moveTo(f0[0], f0[1]);
+    if (q.length === 1){ y2.lineTo(f0[0] + 0.1, f0[1]); }
+    else { for (var j = 1; j < q.length; j++){ var fj = cToShape(q[j], g, mine); y2.lineTo(fj[0], fj[1]); } }
+    y2.stroke();
+  }
+  y2.restore();
+  var px = y2.getImageData(0, 0, S, S).data, painted = 0;
+  for (var m = 0; m < px.length; m += 4){
+    if (px[m+3] > 10 && !(px[m] > 245 && px[m+1] > 245 && px[m+2] > 245)) painted++;
+  }
+  var cov = inside ? Math.min(1, painted / inside) : 0;
+  var nc = Object.keys(cols).length;
+  var acc  = Math.round(cov * 100);
+  var col  = Math.min(100, Math.round(nc * 17));
+  var det  = Math.min(100, Math.round(20 + fills * 12 + brush * 4 + grads * 10));
+  var flex = Math.min(100, Math.round(nc * 12 + grads * 25));
+  var clar = Math.min(100, Math.round(35 + cov * 65));
+  var total = Math.round(acc * 0.30 + det * 0.20 + col * 0.20 + flex * 0.15 + clar * 0.15);
+  return { img: cv2.toDataURL(), acc: acc, det: det, col: col, flex: flex, clar: clar, total: total };
+}
+function showColorResult(){
+  var a = cScore(session.uid);
+  var b = cScore(session.partner ? session.partner.id : 'P');
+  if (!a || !b) return;
+  var themName = (session.partner && session.partner.name) ? session.partner.name : 'الخصم';
+  var win = a.total > b.total, tie = a.total === b.total;
+  session.colorResult = tie ? 'color:tie' : (win ? 'color:win' : 'color:lose');
+  var rows = [['الدقة','acc'],['التفاصيل','det'],['الألوان','col'],['المرونة','flex'],['الوضوح','clar']];
+  function half(sc, name, cls){
+    var h = '<div class="cr-half ' + cls + '"><div class="cr-name">' + name + '</div>' +
+            '<img class="cr-img" src="' + sc.img + '" alt="">' +
+            '<div class="cr-side"><div class="cr-total">' + sc.total + '%</div><div class="cr-rows">';
+    for (var i = 0; i < rows.length; i++){
+      h += '<div class="cr-row"><span>' + rows[i][0] + '</span><b>' + sc[rows[i][1]] + '%</b></div>';
+    }
+    return h + '</div></div></div>';
+  }
+  var body = document.getElementById('cr-body');
+  if (!body) return;
+  body.innerHTML =
+    '<div class="cr-head">النتيجة</div>' +
+    '<div class="cr-split">' + half(a, 'أنت', 'me') + '<div class="cr-line"></div>' + half(b, themName, 'them') + '</div>' +
+    '<div class="cr-win">' + (tie ? 'تعادل — نفس الدرجات' : ('الفائز هو ' + (win ? 'أنت' : themName))) + '</div>' +
+    '<div class="cr-foot"><button class="btn primary" id="cr-done">تم</button></div>';
+  var d = document.getElementById('cr-done');
+  if (d) d.addEventListener('click', function(){
+    saveCurrent(true).then(function(){ show('scr-lobby'); });
+  });
+  closeModal();
+  show('scr-cresult');
+}
+
+(function(){
+  var on=function(id,fn){ var el=document.getElementById(id); if(el) el.addEventListener('click',fn); };
+  on('mp-free',function(){ pickCMode('free'); });
+  on('mp-chal',function(){ pickCMode('challenge'); });
+  on('cm-next',function(){ cmodeNext(); });
+  on('cm-back',function(){ show('scr-lobby'); });
+  ['easy','medium','hard','expert'].forEach(function(k){ on('lv-'+k,function(){ pickLevel(k); }); });
+  on('cl-next',function(){ clevelNext(); });
+  on('cl-back',function(){ show('scr-cmode'); });
+  var bc=document.getElementById('btn-color');
+  if(bc){ var clone=bc.cloneNode(true); bc.parentNode.replaceChild(clone,bc); clone.addEventListener('click',function(e){ e.preventDefault(); openColorMode(); }); }
+})();
 })();
 </script>
+
+<section class="screen" id="scr-cmode">
+  <div class="cw">
+    <div class="cw-title">تلوين مع حد</div>
+    <div class="cw-sub">اختار نوع التلوين</div>
+    <div class="cmode-grid">
+      <button type="button" class="cmode" id="mp-free"><svg class="cm-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3a9 9 0 1 0 0 18h1.5a2.5 2.5 0 0 0 0-5H13a2 2 0 0 1 0-4h3a5 5 0 0 0 0-9h-4Z"/><circle cx="7.5" cy="10.5" r="1.2" fill="currentColor"/><circle cx="10.5" cy="6.8" r="1.2" fill="currentColor"/><circle cx="15" cy="7.2" r="1.2" fill="currentColor"/></svg><b>حر</b><small>تلوّن براحتك — مفيش تقييم</small></button>
+      <button type="button" class="cmode" id="mp-chal"><svg class="cm-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 4h8v5a4 4 0 0 1-8 0V4Z"/><path d="M8 5H5v2a3 3 0 0 0 3 3M16 5h3v2a3 3 0 0 1-3 3"/><path d="M12 13v4M9 20h6"/></svg><b>تحدي</b><small>نفس الشكل — والفايز واحد</small></button>
+    </div>
+    <div class="cw-foot"><button type="button" class="btn" id="cm-back">رجوع</button><button type="button" class="btn primary" id="cm-next">التالي</button></div>
+  </div>
+</section>
+<section class="screen" id="scr-clevel">
+  <div class="cw">
+    <div class="cw-title">مستوى الصعوبة</div>
+    <div class="cw-sub">هتتلاقى مع حد بنفس المستوى بس</div>
+    <div class="lvl-grid">
+      <button type="button" class="lvl" id="lv-easy"><b>سهل</b><small>أشكال بسيطة</small></button>
+      <button type="button" class="lvl" id="lv-medium"><b>متوسط</b><small>تفاصيل أكتر</small></button>
+      <button type="button" class="lvl" id="lv-hard"><b>صعب</b><small>تفاصيل كتير</small></button>
+      <button type="button" class="lvl" id="lv-expert"><b>صعب جدًا</b><small>للمحترفين</small></button>
+    </div>
+    <div class="cw-foot"><button type="button" class="btn" id="cl-back">رجوع</button><button type="button" class="btn primary" id="cl-next" disabled>التالي</button></div>
+  </div>
+</section>
+<section class="screen" id="scr-cresult">
+  <div class="cr-wrap" id="cr-body"></div>
+</section>
 </body>
 </html>
