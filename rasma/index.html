@@ -1198,7 +1198,7 @@ html[data-theme="light"] .mi-wrap .mi-card b{color:#0E3B38}
       <div class="who"><b>خروج من الحساب</b><span style="direction:rtl">تقدر تدخل تاني بنفس اليوزرنيم</span></div>
       <button id="set-logout" type="button">خروج</button>
     </div>
-    <div id="ver-foot" style="text-align:center;color:var(--muted2);font-size:12px;margin-top:20px;line-height:1.9">v24</div>
+    <div id="ver-foot" style="text-align:center;color:var(--muted2);font-size:12px;margin-top:20px;line-height:1.9">v25</div>
   </div>
 </section>
 
@@ -1548,7 +1548,7 @@ var NAV_SCREENS = { 'scr-lobby':'home', 'scr-friends':'friends', 'scr-gallery':'
 function updateVerFoot(){
   var f = $('#ver-foot'); if (!f) return;
   var app = (typeof window.RASMA_APP === 'string' && window.RASMA_APP) ? window.RASMA_APP : '';
-  f.textContent = app ? ('الأبلكيشن ' + app + ' · الموقع v24') : 'v24';
+  f.textContent = app ? ('الأبلكيشن ' + app + ' · الموقع v25') : 'v25';
 }
 window.addEventListener('rasmaapp', updateVerFoot);
 updateVerFoot();
@@ -1831,14 +1831,30 @@ function copyInvite(){
     } else { var i=$('#invite-link'); i.select(); }
   } catch(e){}
 }
+var SHARE_HEAD = 'تعالى نرسم سوا على «رسمة» — افتح اللينك ده وهندخل نفس الغرفة:';
+function nativeShare(full){
+  try {
+    if (window.AndroidShare && typeof window.AndroidShare.share === 'function'){
+      window.AndroidShare.share(full);
+      return true;
+    }
+  } catch(e){}
+  return false;
+}
+function shareText(v){
+  if (!v) return true;
+  var full = SHARE_HEAD + '\n' + v;
+  if (nativeShare(full)) return true;
+  if (navigator.share){
+    try { navigator.share({ title: 'رسمة', text: SHARE_HEAD, url: v }).catch(function(){}); return true; } catch(e){}
+  }
+  return false;
+}
 function shareInvite(){
   var v = $('#invite-link').value || '';
   if (!v) return;
-  var text = 'تعالى نرسم سوا على «رسمة» — افتح اللينك ده وهندخل نفس الغرفة:';
-  if (navigator.share){
-    navigator.share({ title: 'رسمة', text: text, url: v }).catch(function(){});
-    return;
-  }
+  if (shareText(v)) return;
+  var text = SHARE_HEAD;
   var full = text + '\n' + v;
   if (navigator.clipboard && navigator.clipboard.writeText){
     navigator.clipboard.writeText(full).then(function(){
@@ -3108,7 +3124,7 @@ function initUI(){
   on('#sheet-suggest', 'click', function(){ closeSheet(); openSettings(); setTimeout(function(){ suggestForm(); }, 200); });
   on('#sheet-about', 'click', function(){
     closeSheet();
-    toast('رسمة', 'تطبيق رسم لايف لاتنين. v24.<br>ارسم مع حد عشوائي أو مع صاحبك بلينك، وكل رسمة بتتحفظ في «رسوماتي».');
+    toast('رسمة', 'تطبيق رسم لايف لاتنين. v25.<br>ارسم مع حد عشوائي أو مع صاحبك بلينك، وكل رسمة بتتحفظ في «رسوماتي».');
   });
   on('#tile-friends', 'click', openFriends);
   on('#tile-gallery', 'click', openGallery);
@@ -3122,8 +3138,9 @@ function initUI(){
   });
   on('#wait-share', 'click', function(){
     var v = $('#wait-link').value || '';
-    if (navigator.share) navigator.share({ title: 'رسمة', text: 'تعالى نرسم سوا', url: v }).catch(function(){});
-    else { try { if (navigator.clipboard) navigator.clipboard.writeText(v); } catch(e){} toast('اتنسخ', 'ابعت اللينك لصاحبك.'); }
+    if (shareText(v)) return;
+    try { if (navigator.clipboard) navigator.clipboard.writeText(SHARE_HEAD + '\n' + v); } catch(e){}
+    toast('اتنسخ', 'ابعت اللينك لصاحبك.');
   });
   /* profile */
   on('#prof-edit', 'click', function(){ $('#prof-form').style.display = ''; });
