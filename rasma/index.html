@@ -3600,7 +3600,10 @@ function onRoom(evt, p){
   } else if (evt === 'cgrad'){
     colorGradAt(p.x0, p.y0, p.x1, p.y1, p.a, p.b, true);
   } else if (evt === 'cdone'){
+    if (p && p.img) { try { clApplySync(p.img); } catch(e){} }
     cDoneThem = true; maybeColorFinish();
+  } else if (evt === 'cres'){
+    cResReceive(p);
   } else if (evt === 'bye'){
     partnerLeft();
   }
@@ -6315,21 +6318,67 @@ function colorFinishTap(){
 function colorDone(){
   cDoneMe = true;
   if (session && session.partner){
-    try { rt.broadcast(session.topic, 'cdone', { to: session.partner.id }); } catch(e){}
+    try { clSendSync(); } catch(e){}
+    try { rt.broadcast(session.topic, 'cdone', { to: session.partner.id, img: (clRaster.me ? clRaster.me.toDataURL('image/png') : null) }); } catch(e){}
   }
   var room = document.getElementById('scr-room'); if (room) room.classList.add('color-waiting');
   var w = document.getElementById('color-wait');
   if (w) w.textContent = 'خلصت! مستنيين اللي معاك يخلّص…';
   maybeColorFinish();
 }
+var cResGot = null, cResWait = null;
+function cResScorer(){
+  if (!session || !session.partner) return true;
+  return String(session.uid) < String(session.partner.id);
+}
+function cResHideWait(){
+  var rr = document.getElementById('scr-room'); if (rr) rr.classList.remove('color-waiting');
+}
+function cResShowWait(msg){
+  var room = document.getElementById('scr-room'); if (room) room.classList.add('color-waiting');
+  var w = document.getElementById('color-wait'); if (w) w.textContent = msg || 'جاري تقييم الرسومات…';
+}
+/* v68: حساب واحد بس — الطرف صاحب uid الأصغر يحسب ويبعت النتيجة للطرفين */
+function cResComputeAndShare(tries){
+  if (!session) return;
+  var a = cScore(session.uid);
+  var b = cScore(session.partner ? session.partner.id : 'P');
+  if ((!a || !b) && (tries || 0) < 4){
+    setTimeout(function(){ cResComputeAndShare((tries || 0) + 1); }, 400);
+    return;
+  }
+  if (!a || !b){ cResShowWait('مش قادر أحسب النتيجة — جرّب تاني'); return; }
+  var payload = { to: session.partner ? session.partner.id : null,
+                  a: { uid: session.uid, acc:a.acc, det:a.det, col:a.col, flex:a.flex, clar:a.clar, total:a.total, img:a.img },
+                  b: { uid: (session.partner ? session.partner.id : 'P'), acc:b.acc, det:b.det, col:b.col, flex:b.flex, clar:b.clar, total:b.total, img:b.img } };
+  try { rt.broadcast(session.topic, 'cres', payload); } catch(e){}
+  cResHideWait();
+  showColorResultData(a, b);
+}
+function cResReceive(p){
+  if (!p || !p.a || !p.b) return;
+  cResGot = p;
+  if (cResWait){ clearTimeout(cResWait); cResWait = null; }
+  cResHideWait();
+  var myId = (session && session.uid) || '';
+  var mine = (String(p.a.uid) === String(myId)) ? p.a : p.b;
+  var theirs = (mine === p.a) ? p.b : p.a;
+  showColorResultData(mine, theirs);
+}
 function maybeColorFinish(){
   if (!cDoneMe || !cDoneThem) return;
-  var room = document.getElementById('scr-room'); if (room) room.classList.add('color-waiting');
-  var w = document.getElementById('color-wait');
-  if (w) w.textContent = 'جاري تقييم الرسومات…';
+  cResShowWait('جاري تقييم الرسومات…');
+  var scorer = cResScorer();
   setTimeout(function(){
-    var rr = document.getElementById('scr-room'); if (rr) rr.classList.remove('color-waiting');
-    showColorResult();
+    if (scorer){ cResComputeAndShare(0); return; }
+    if (cResGot){ cResReceive(cResGot); return; }
+    /* مش الحسّاب: استنى النتيجة من الطرف التاني */
+    if (cResWait) clearTimeout(cResWait);
+    cResWait = setTimeout(function(){
+      if (cResGot) { cResReceive(cResGot); return; }
+      cResHideWait();
+      showColorResult();
+    }, 7000);
   }, 1600);
 }
 function cToShape(pt, g, mine){
@@ -6390,8 +6439,9 @@ function cScore(uid){
   return { img: cv2.toDataURL(), acc: acc, det: det, col: col, flex: flex, clar: clar, total: total };
 }
 function showColorResult(){
-  var a = cScore(session.uid);
-  var b = cScore(session.partner ? session.partner.id : 'P');
+  showColorResultData(cScore(session.uid), cScore(session.partner ? session.partner.id : 'P'));
+}
+function showColorResultData(a, b){
   if (!a || !b) return;
   var themName = (session.partner && session.partner.name) ? session.partner.name : 'الخصم';
   var win = a.total > b.total, tie = a.total === b.total;
