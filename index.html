@@ -1351,10 +1351,10 @@ const AI_KB = [
     more:[function(){ return 'أقصى حاجة ' + (AIF().limits && AIF().limits.statusMax ? AIF().limits.statusMax : 20) + ' ستوري في نفس الوقت.'; },'تحت كل ستوري بتشوف مين شافها (رقم بس، من غير أسماء) وفاضل كام ساعة وتختفي.','تقدر تمسح أي ستوري بنفسك في أي وقت.'],
     chips:['إزاي أقرا رسايلي؟','الحائط إيه؟'] },
 
-  { id:'wall', t:'حائط همسة', r:{l:'افتح الحائط',u:'#/wall'},
+  { id:'wall', t:'حائط همسة',
     k:['حائط','الحائط','wall','رسايل الكل','الرسايل العامه','حائط همسه'],
     intro:'«حائط همسة» بيجمع الرسايل اللي أصحابها وافقوا تظهر للكل، من غير أسماء.',
-    steps:['دوس «الحائط» من «حسابي» أو من اللينك اللي تحت.','بتشوف الرسالة ومكتوب «لـ فلان» والوقت — من غير اسم اللي بعت.','لو حد بعتلك رسالة ووافق تظهر، تقدر تنشرها انت من «رسايلي» بزرار «انشرها في صفحتك».'],
+    steps:['الحائط لسه مش متاح — هييجي قريب.','بتشوف الرسالة ومكتوب «لـ فلان» والوقت — من غير اسم اللي بعت.','لو حد بعتلك رسالة ووافق تظهر، تقدر تنشرها انت من «رسايلي» بزرار «انشرها في صفحتك».'],
     more:['الرسالة مش بتظهر على الحائط غير لو صاحبها علّم على «اوافق تظهر رسالتي في حائط همسة» وقت الإرسال.'],
     chips:['إزاي أنشر رسالة على صفحتي؟','المجهولية إزاي؟'] },
 
@@ -2803,7 +2803,12 @@ class SupabaseAPI {
     headers.Authorization = 'Bearer ' + tok;
     if (prefer) headers.Prefer = prefer;
     else if (method === 'POST' && !raw) headers.Prefer = 'return=representation';
-    const res = await fetch((base || this.url) + path, { method, headers, body: body ? JSON.stringify(body) : undefined });
+    let res;
+    try {
+      res = await fetch((base || this.url) + path, { method, headers, body: body ? JSON.stringify(body) : undefined });
+    } catch(netErr){
+      const err = new Error('النت وقع، جرّب تاني'); err.status = 0; err.network = true; throw err;
+    }
     const text = await res.text();
     let data = null; try { data = text ? JSON.parse(text) : null; } catch(e){ data = text; }
     if (!res.ok) {
@@ -4387,11 +4392,13 @@ async function render(){
   window.__me = S.me;
   const activeTheme = (r.name === 'public') ? (S.viewTheme || '') : (S.me ? themeClass(S.me) : '');
   applyTheme(activeTheme);
+  try { const _t = document.getElementById('toast'); if (_t) { _t.classList.remove('show'); clearTimeout(_t._h); } } catch(e){}
   app.innerHTML = html + (NAV_ROUTES.includes(r.name) && S.me ? nav(r.name) : '');
   hydrateImgs(app);
   window.scrollTo(0, 0);
   chatPoll(r);
   if (r.name === 'chatThread') setTimeout(function(){ STREAK.load(r.id); }, 60);
+  if (r.name === 'chatThread' || r.name === 'groupThread') setTimeout(function(){ try { A.draftLoad(); } catch(e){} }, 90);
   if (S.me) setTimeout(maybeAchievements, 700);
   if (S.me && !S.waDone) { const _wk = S.me.id + ':' + r.name; if (S.waRoute !== _wk) { S.waRoute = _wk; setTimeout(checkWaInvite, 600); } }
 }
@@ -4505,12 +4512,12 @@ async function viewLanding(){
     '<div class="row"><div class="avatar sm g2">' + IC.star + '</div><div class="grow"><div class="title">اختبارات لكل حد</div><div class="sub">صداقة، أخوات، أهل، شلة، زمايل، واللي بتحبه — جاوب وابعت اللينك</div></div></div>' +
     '<div class="row"><div class="avatar sm g3">' + IC.heart + '</div><div class="grow"><div class="title">المرتبطين</div><div class="sub">اختبار للاتنين اللي بينهم حاجة، من غير حساب</div></div></div>' +
     '<div class="row soon-row"><div class="avatar sm g3">🏆</div><div class="grow"><div class="title">التصنيفات ' + soonBadge() + '</div><div class="sub">هنفتحها قريب — لسه بنجهز الأرقام</div></div></div>' +
-    '<div class="section-title"><h2>حائط همسة</h2></div>' +
+    '<div class="section-title"><h2>حائط همسة ' + soonBadge() + '</h2></div>' +
     (wallItems.length
       ? wallItems.map(w =>
           '<div class="card wall-card"><div class="wall-name">' + esc(w.author || APP.name) + '</div>' +
           '<div class="wall-body">' + esc(w.body) + '</div></div>').join('')
-      : '<div class="card flat empty"><div class="muted">الحائط فاضي دلوقتي.</div></div>') +
+      : '<div class="card flat empty"><div class="muted">قريبًا — لسه بنجهز الحائط.</div></div>') +
     '<p class="footer-note">' + esc(APP.name) + ' · النسخة ' + APP.version + (DEMO ? ' · نسخة تجريبية' : '') + '</p>' +
     '</div>';
 }
@@ -5141,7 +5148,7 @@ async function viewGroupThread(id){
       ? '<div class="chat-input" style="justify-content:center"><span class="muted" style="font-size:13px">📢 جروب إعلانات رسمي — تقدر تقرأ وتتفاعل، والكتابة لفريق همسة بس.</span></div>'
       : '<form class="chat-input" onsubmit="return A.gSend(event)">' +
         '<button type="button" class="icon-btn g-pic" onclick="A.gPickImage()" aria-label="صورة">📷</button>' +
-        '<textarea class="input composer" name="body" rows="1" placeholder="اكتب في الجروب…" autocomplete="off" maxlength="2000" oninput="A.grow(this)" onkeydown="return A.compKey(event)"></textarea>' +
+        '<textarea class="input composer" name="body" rows="1" placeholder="اكتب في الجروب…" autocomplete="off" maxlength="2000" oninput="A.grow(this);A.draftSave(this)" onkeydown="return A.compKey(event)"></textarea>' +
         '<button class="btn" type="submit">ابعت</button></form>' +
         '<input type="file" id="gImgInput" accept="image/*" style="display:none" onchange="A.gImgPicked(this)">') +
     '</div>';
@@ -5240,7 +5247,7 @@ async function viewChatThread(id){
     '<div id="chatBody" class="chat-body">' + (body || '<p class="muted center" style="margin-top:30px">ابدأ الكلام…</p>') + '</div>' +
     '<div id="streakLayer" class="streak-layer"></div>' +
     '<form class="chat-input" onsubmit="return A.chatSend(event)">' +
-      '<textarea class="input composer" name="body" rows="1" placeholder="اكتب رسالة…" autocomplete="off" maxlength="2000" oninput="A.grow(this)" onkeydown="return A.compKey(event)"></textarea>' +
+      '<textarea class="input composer" name="body" rows="1" placeholder="اكتب رسالة…" autocomplete="off" maxlength="2000" oninput="A.grow(this);A.draftSave(this)" onkeydown="return A.compKey(event)"></textarea>' +
       '<button class="btn" type="submit">ابعت</button></form>' +
     '</div>';
 }
@@ -6416,7 +6423,7 @@ const A = {
 
   count(el){
     const c = document.getElementById('counter');
-    if (c) c.textContent = ((el.maxLength > 0 ? el.maxLength : 500) - el.value.length) + ' حرف فاضل';
+    if (c) c.textContent = Math.max(0, (el.maxLength > 0 ? el.maxLength : 500) - el.value.length) + ' حرف فاضل';
   },
   emojiToggle(){
     const w = document.getElementById('emojiWrap');
@@ -7856,6 +7863,24 @@ const A = {
     try { const id = await api.chatOpen(u); A.go('#/chat/' + id); }
     catch(e){ toast(e.message || 'مش عارفين نفتح الشات'); }
   },
+  draftSave(el){
+    try {
+      const k = 'hamsa_draft_v1', key = location.hash, v = (el && el.value) || '';
+      const cur = JSON.parse(localStorage.getItem(k) || 'null');
+      if (!v) { if (cur && cur.k === key) localStorage.removeItem(k); return; }
+      localStorage.setItem(k, JSON.stringify({ k: key, v: v, t: Date.now() }));
+    } catch(e){}
+  },
+  draftLoad(){
+    try {
+      const k = 'hamsa_draft_v1';
+      const d = JSON.parse(localStorage.getItem(k) || 'null');
+      if (!d || d.k !== location.hash || !d.v) return;
+      if (Date.now() - (d.t || 0) > 1800000) { localStorage.removeItem(k); return; }
+      const ta = document.querySelector('textarea[name=body]');
+      if (ta && !ta.value) { ta.value = d.v; A.grow(ta); }
+    } catch(e){}
+  },
   async chatSend(ev){
     ev.preventDefault();
     const f = ev.target, input = f.querySelector('[name=body]');
@@ -7865,6 +7890,7 @@ const A = {
     try {
       const m = await api.chatSend(S.chat.id, body);
       S.chat.messages.push(m); S.chat.lastId = m.id;
+      try { localStorage.removeItem('hamsa_draft_v1'); } catch(e){}
       A.chatAppend([m]);
     } catch(e){ toast(e.message || 'مش عارفين نبعت'); input.value = body; A.grow(input); }
     return false;
@@ -8211,7 +8237,7 @@ async function boot(){
   window.addEventListener('hashchange', render);
   document.addEventListener('input', (e) => {
     if (e.target.name === 'body' && e.target.maxLength > 0) {
-      const c = el('counter'); if (c) c.textContent = (e.target.maxLength - e.target.value.length) + ' حرف فاضل';
+      const c = el('counter'); if (c) c.textContent = Math.max(0, e.target.maxLength - e.target.value.length) + ' حرف فاضل';
     }
   });
   if (!location.hash) location.hash = '#/';
