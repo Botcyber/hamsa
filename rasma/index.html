@@ -2340,8 +2340,9 @@ function downloadImage(){
 function saveCurrent(force){
   if (!session || !me) return Promise.resolve(false);
   if (!strokes.length && !boardBase) return Promise.resolve(false);
-  if (session.saved && !force) return Promise.resolve(false);
-  session.saved = true;
+  if (session.saved || session.saving) return Promise.resolve(false);
+  session.saving = true;
+  session.savedStrokes = strokes.length;
   var met = drawMetrics();
   var rec = {
     id: 'd-' + Date.now() + '-' + rnd(4),
@@ -2367,10 +2368,12 @@ function saveCurrent(force){
     p_coverage: met.coverage,
     p_quality: met.quality
   }).then(function(res){
-    if (res && res.ok){ refreshGalleryCount(); celebrate(); return true; }
-    return dbPut(rec).then(function(){ refreshGalleryCount(); celebrate(); return true; }).catch(function(){ return false; });
+    session.saving = false;
+    if (res && res.ok){ session.saved = true; refreshGalleryCount(); celebrate(); return true; }
+    return dbPut(rec).then(function(){ session.saved = true; refreshGalleryCount(); celebrate(); return true; }).catch(function(){ return false; });
   }).catch(function(){
-    return dbPut(rec).then(function(){ celebrate(); return true; }).catch(function(){ return false; });
+    session.saving = false;
+    return dbPut(rec).then(function(){ session.saved = true; celebrate(); return true; }).catch(function(){ return false; });
   });
 }
 function partnerLeft(){
@@ -2640,6 +2643,11 @@ function frRow(u, actions){
   row.className = 'fr-row';
   row.innerHTML = '<img src="' + frAvatar(u) + '" alt="" />' +
     '<div class="who"><b>' + esc(u.name || u.username) + '</b><span>@' + esc(u.username) + '</span></div>';
+  var av = row.querySelector('img');
+  if (av){
+    av.style.cursor = 'pointer';
+    av.addEventListener("click", function(ev){ ev.stopPropagation(); openUser(u.username); });
+  }
   (actions || []).forEach(function(a){
     var b = document.createElement('button');
     b.className = a.kind || '';
@@ -3333,7 +3341,6 @@ function loadThreads(){
         dot.textContent = t.unread;
         row.appendChild(dot);
       }
-      row.querySelector('img').onclick = function(ev){ ev.stopPropagation(); openUser(t.username); };
       box.appendChild(row);
     });
   });
