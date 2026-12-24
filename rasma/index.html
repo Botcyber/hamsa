@@ -782,7 +782,7 @@ html[data-theme="light"] .mi-wrap .mi-card b{color:#0E3B38}
   </div>
 </section>
 <section class="screen" id="scr-auth">
-  <div class="invite-note" id="invite-note">🎨 حد بعتلك دعوة رسم — أنشئ حساب (أو ادخل) وهتدخل الغرفة على طول.</div>
+  <div class="invite-note" id="invite-note">حد بعتلك دعوة رسم — أنشئ حساب (أو ادخل) وهتدخل الغرفة على طول.</div>
   <div class="auth-wrap">
     <div class="brand-side">
       <div class="logo"><span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L20 8l-4-4L4 16v4z"/><path d="M14 6l4 4"/></svg></span> رسمة</div>
@@ -1085,7 +1085,7 @@ html[data-theme="light"] .mi-wrap .mi-card b{color:#0E3B38}
       </div>
       <h4 style="margin:10px 0 4px;font-size:14px;color:var(--muted)">الرسومات المميزة (اللي بتظهر للناس)</h4>
       <div class="featured-grid" id="prof-featured"></div>
-      <div class="tiny" id="prof-feat-hint" style="text-align:start;margin:4px 0 0">اختار رسمة من «رسوماتي» ودوس ⭐ عشان تظهر في بروفايلك.</div>
+      <div class="tiny" id="prof-feat-hint" style="text-align:start;margin:4px 0 0">اختار رسمة من «رسوماتي» ودوس ★ عشان تظهر في بروفايلك.</div>
       <div class="profile-actions">
         <button class="btn ghost" id="prof-gallery" type="button">رسوماتي</button>
         <button class="btn ghost" id="prof-settings" type="button">الإعدادات</button>
@@ -2521,7 +2521,7 @@ function openGallery(){
         esc(when) + '</div>' +
         '<div class="acts"><button data-act="open" class="primary">افتح</button>' +
         '<button data-act="dl">تحميل</button>' +
-        '<button data-act="star" class="star">' + (d.featured ? '★ مميز' : '⭐ تمييز') + '</button>' +
+        '<button data-act="star" class="star">' + (d.featured ? '★ مميز' : '★ تمييز') + '</button>' +
         '<button data-act="rep">بلّغ</button></div>';
       card.querySelector('[data-act="dl"]').onclick = function(){
         var a = document.createElement('a'); a.href = d.image; a.download = 'rasma-' + d.id + '.png';
@@ -2578,7 +2578,7 @@ function openProfile(){
       img.onclick = function(){ openGallery(); };
       box.appendChild(img);
     });
-    $('#prof-feat-hint').textContent = feat.length >= 6 ? 'وصلت الحد (٦ رسومات). شيل واحدة عشان تضيف غيرها.' : 'اختار رسمة من «رسوماتي» ودوس ⭐ عشان تظهر في بروفايلك.';
+    $('#prof-feat-hint').textContent = feat.length >= 6 ? 'وصلت الحد (٦ رسومات). شيل واحدة عشان تضيف غيرها.' : 'اختار رسمة من «رسوماتي» ودوس ★ عشان تظهر في بروفايلك.';
   }).catch(function(){});
 }
 function saveProfile(){
