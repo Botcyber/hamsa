@@ -260,6 +260,27 @@ input{font-family:inherit}
 #invite-link{width:100%;padding:11px 12px;border-radius:11px;background:rgba(0,0,0,.35);
   border:1px solid var(--line);color:var(--text);font-size:13px;outline:none}
 .invite-actions{display:flex;gap:8px;margin-top:10px;justify-content:center;flex-wrap:wrap}
+/* friends */
+.fr-tabs{display:flex;gap:6px;background:rgba(0,0,0,.25);padding:4px;border-radius:12px}
+.fr-tab{padding:8px 14px;border-radius:9px;font-size:13px;font-weight:700;color:var(--muted)}
+.fr-tab.on{background:var(--ink3);color:var(--text)}
+#fr-badge{background:var(--brand2);color:#fff;border-radius:999px;padding:0 6px;font-size:11px}
+#fr-badge:empty{display:none}
+.friends-body{flex:1;overflow:auto;padding:20px}
+.fr-pane{display:none}
+.fr-pane.on{display:block}
+.fr-row{display:flex;align-items:center;gap:12px;background:rgba(22,27,54,.9);border:1px solid var(--line);
+  border-radius:16px;padding:12px 14px;margin-bottom:10px}
+.fr-row img{width:44px;height:44px;border-radius:14px;object-fit:cover;background:var(--ink3)}
+.fr-row .who{flex:1;min-width:0}
+.fr-row .who b{display:block;font-size:15px}
+.fr-row .who span{font-size:12px;color:var(--muted);direction:ltr;display:block}
+.fr-row button{font-size:12px;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.08);border:1px solid var(--line)}
+.fr-row button.primary{background:linear-gradient(135deg,var(--brand),var(--brand2));border:0;color:#fff}
+.fr-row button.ok{background:rgba(46,212,122,.18);border-color:rgba(46,212,122,.4)}
+.fr-search{display:flex;gap:10px;margin-bottom:16px}
+.fr-search input{flex:1;padding:12px 14px;border-radius:12px;background:rgba(0,0,0,.3);border:1px solid var(--line);color:var(--text);font-size:15px;outline:none}
+.fr-empty{color:var(--muted);text-align:center;padding:40px 10px;font-size:14px;line-height:1.9}
 </style>
 </head>
 <body>
@@ -317,6 +338,7 @@ input{font-family:inherit}
       <div class="lobby-actions">
         <button class="btn primary big" id="btn-match" type="button">ارسم مع حد دلوقتي</button>
         <button class="btn ghost" id="btn-gallery" type="button">رسوماتي (<span id="gal-count">0</span>)</button>
+        <button class="btn ghost" id="btn-friends" type="button">أصدقائي</button>
         <button class="btn ghost" id="btn-invite" type="button">ارسم مع صاحبك بلينك</button>
         <button class="btn ghost" id="btn-profile" type="button">بروفايلي</button>
       </div>
@@ -423,6 +445,31 @@ input{font-family:inherit}
   <div class="gallery-grid" id="gallery-grid"></div>
 </section>
 
+<!-- ============ FRIENDS ============ -->
+<section class="screen" id="scr-friends">
+  <div class="page-head">
+    <button class="ic" id="fr-back" type="button">→</button>
+    <h2>أصدقائي</h2>
+    <div class="spacer"></div>
+    <div class="fr-tabs">
+      <button class="fr-tab on" data-tab="friends" type="button">أصدقائي</button>
+      <button class="fr-tab" data-tab="requests" type="button">طلبات <span id="fr-badge"></span></button>
+      <button class="fr-tab" data-tab="search" type="button">بحث</button>
+    </div>
+  </div>
+  <div class="friends-body">
+    <div class="fr-pane on" id="fr-pane-friends"></div>
+    <div class="fr-pane" id="fr-pane-requests"></div>
+    <div class="fr-pane" id="fr-pane-search">
+      <div class="fr-search">
+        <input id="fr-q" placeholder="اكتب اسم المستخدم…" dir="ltr" maxlength="20" />
+        <button class="btn primary" id="fr-go" type="button">بحث</button>
+      </div>
+      <div id="fr-results"></div>
+    </div>
+  </div>
+</section>
+
 <!-- ============ PROFILE ============ -->
 <section class="screen" id="scr-profile">
   <div class="page-head">
@@ -504,21 +551,45 @@ function initialsAvatar(name){
   return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
 }
 
-/* ================= local accounts ================= */
-var LS_USERS = 'rasma:users', LS_LAST = 'rasma:last', SS_SESSION = 'rasma:session';
-function usersAll(){ try { return JSON.parse(localStorage.getItem(LS_USERS) || '{}'); } catch(e){ return {}; } }
-function usersSave(u){ try { localStorage.setItem(LS_USERS, JSON.stringify(u)); } catch(e){} }
-function sessionGet(){ try { return sessionStorage.getItem(SS_SESSION); } catch(e){ return null; } }
-function sessionSet(v){ try { if (v) sessionStorage.setItem(SS_SESSION, v); else sessionStorage.removeItem(SS_SESSION); } catch(e){} }
+/* ================= backend (Supabase project: rasma) ================= */
+var SB_BASE = 'https://nhwxyyqwpvpimobqpmaa.supabase.co';
+var SB_PUB = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5od3h5eXF3cHZwaW1vYnFwbWFhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc4NDc5ODEsImV4cCI6MjExMzQyMzk4MX0.7obvjLdZFkYWq8rVYxVwHcmKUBK0SV6-_paiDKZwwpM';
+
+function rpc(fn, body){
+  return fetch(SB_BASE + '/rest/v1/rpc/' + fn, {
+    method: 'POST',
+    headers: {
+      'apikey': SB_PUB,
+      'Authorization': 'Bearer ' + SB_PUB,
+      'Content-Type': 'application/json',
+      'Content-Profile': 'rasma'
+    },
+    body: JSON.stringify(body || {})
+  }).then(function(r){
+    if (!r.ok) return { error: 'http_' + r.status };
+    return r.json();
+  }).catch(function(){ return { error: 'offline' }; });
+}
+
+var LS_LAST = 'rasma:last', SS_TOKEN = 'rasma:token';
+var IS_APP = /RasmaApp/.test(navigator.userAgent || '');
+function sessionGet(){
+  try {
+    var v = sessionStorage.getItem(SS_TOKEN);
+    if (!v && IS_APP) v = localStorage.getItem(SS_TOKEN);
+    return v || null;
+  } catch(e){ return null; }
+}
+function sessionSet(v){
+  try {
+    if (v){ sessionStorage.setItem(SS_TOKEN, v); if (IS_APP) localStorage.setItem(SS_TOKEN, v); }
+    else { sessionStorage.removeItem(SS_TOKEN); localStorage.removeItem(SS_TOKEN); }
+  } catch(e){}
+}
 function lastUser(){ try { return localStorage.getItem(LS_LAST); } catch(e){ return null; } }
 function setLastUser(v){ try { localStorage.setItem(LS_LAST, v); } catch(e){} }
-function currentUser(){
-  var s = sessionGet(); if (!s) return null;
-  var u = usersAll()[s]; return u || null;
-}
-function saveUser(user){
-  var all = usersAll(); all[user.username] = user; usersSave(all);
-}
+var me = null;
+function currentUser(){ return me; }
 
 /* ================= drawings store ================= */
 var dbPromise = null;
@@ -629,7 +700,6 @@ RT.prototype.heartbeat = function(){
 };
 
 /* ================= app state ================= */
-var me = null;                 // {username,name,avatar,hash}
 var rt = new RT();
 var session = null;            // room session
 var strokes = [];              // [{id,uid,tool,color,size,pts:[[x,y]]}]
@@ -695,6 +765,15 @@ function readAvatarFile(file){
     fr.readAsDataURL(file);
   });
 }
+function authError(code){
+  if (code === 'taken') return 'اسم المستخدم ده محجوز، جرّب غيره';
+  if (code === 'no_user') return 'مفيش حساب بالاسم ده';
+  if (code === 'bad_pass') return 'كلمة السر غلط';
+  if (code === 'bad_username') return 'اسم المستخدم: حروف إنجليزي وأرقام و_ من ٣ لـ ٢٠';
+  if (code === 'bad_name') return 'اكتب اسمك';
+  if (code === 'offline') return 'مفيش اتصال بالسيرفر — جرّب تاني';
+  return 'حصلت مشكلة، جرّب تاني';
+}
 async function doAuth(e){
   if (e) e.preventDefault();
   var err = $('#auth-err');
@@ -702,36 +781,34 @@ async function doAuth(e){
   var uname = ($('#f-user').value || '').trim().toLowerCase();
   var name = ($('#f-name').value || '').trim();
   var pass = $('#f-pass').value || '';
-  if (!/^[a-z0-9_]{3,20}$/.test(uname)) { err.textContent = 'اسم المستخدم: حروف إنجليزي وأرقام و_ من ٣ لـ ٢٠'; return; }
+  if (!/^[a-z0-9_]{3,20}$/.test(uname)) { err.textContent = authError('bad_username'); return; }
   if (pass.length < 4) { err.textContent = 'كلمة السر ٤ حروف على الأقل'; return; }
-  var all = usersAll();
-  var hash = await sha256('rasma::' + uname + '::' + pass);
+  if (authMode === 'signup' && !name) { err.textContent = authError('bad_name'); return; }
+  var btn = $('#auth-submit');
+  btn.disabled = true;
+  var res;
   if (authMode === 'signup'){
-    if (all[uname]) { err.textContent = 'اسم المستخدم ده محجوز، جرّب غيره'; return; }
-    if (!name) { err.textContent = 'اكتب اسمك'; return; }
-    var user = {
-      username: uname, name: name, hash: hash,
-      avatar: pendingAvatar || initialsAvatar(name),
-      created: Date.now()
-    };
-    saveUser(user);
-    enterApp(user);
+    res = await rpc('signup', {
+      p_username: uname, p_name: name, p_pass: pass,
+      p_avatar: pendingAvatar || initialsAvatar(name)
+    });
   } else {
-    var u = all[uname];
-    if (!u) { err.textContent = 'مفيش حساب بالاسم ده على الجهاز'; return; }
-    if (u.hash !== hash) { err.textContent = 'كلمة السر غلط'; return; }
-    enterApp(u);
+    res = await rpc('login', { p_username: uname, p_pass: pass });
   }
+  btn.disabled = false;
+  if (!res || res.error){ err.textContent = authError(res && res.error); return; }
+  enterApp({ username: res.user.username, name: res.user.name, avatar: res.user.avatar, token: res.token });
 }
 function enterApp(user){
   me = user;
-  sessionSet(user.username);
+  sessionSet(user.token || null);
   setLastUser(user.username);
   $('#me-name').textContent = user.name;
   $('#me-avatar').src = user.avatar;
   refreshGalleryCount();
   show('scr-lobby');
   rt.connect();
+  joinUserChannel();
   var code = pendingRoomCode();
   if (code){ setTimeout(function(){ if (!session) joinPrivateRoom(code); }, 400); }
 }
@@ -1345,7 +1422,7 @@ function downloadImage(){
 }
 function saveCurrent(force){
   if (!session || !me) return Promise.resolve(false);
-  if (!strokes.length) return Promise.resolve(false);
+  if (!strokes.length && !boardBase) return Promise.resolve(false);
   if (session.saved && !force) return Promise.resolve(false);
   session.saved = true;
   var rec = {
@@ -1358,10 +1435,17 @@ function saveCurrent(force){
     date: Date.now(),
     strokeCount: strokes.length
   };
-  return dbPut(rec).then(function(){
-    refreshGalleryCount();
-    return true;
-  }).catch(function(){ return false; });
+  return rpc('save_drawing', {
+    p_token: me.token,
+    p_partner: rec.partnerName,
+    p_prompt: rec.prompt || '',
+    p_image: rec.png
+  }).then(function(res){
+    if (res && res.ok){ refreshGalleryCount(); return true; }
+    return dbPut(rec).then(function(){ refreshGalleryCount(); return true; }).catch(function(){ return false; });
+  }).catch(function(){
+    return dbPut(rec).then(function(){ return true; }).catch(function(){ return false; });
+  });
 }
 function partnerLeft(){
   if (!session || session.leaving) return;
@@ -1405,44 +1489,49 @@ function openGallery(){
   show('scr-gallery');
   var grid = $('#gallery-grid');
   grid.innerHTML = '<div class="empty">بنجيب رسوماتك…</div>';
-  dbAll().then(function(all){
-    var mine = all.filter(function(d){ return d.owner === (me && me.username); })
-                  .sort(function(a,b){ return b.date - a.date; });
-    $('#gal-sub').textContent = mine.length ? mine.length + ' رسمة' : '';
-    if (!mine.length){
+  if (!me) { grid.innerHTML = '<div class="empty">لازم تدخل الأول.</div>'; return; }
+  rpc('list_drawings', { p_token: me.token }).then(function(rows){
+    if (!rows || rows.error || !Array.isArray(rows)){
+      grid.innerHTML = '<div class="empty">مش قادر أجيب الرسومات دلوقتي.<br>جرّب تاني بعد شوية.</div>';
+      return;
+    }
+    $('#gal-sub').textContent = rows.length ? rows.length + ' رسمة' : '';
+    if (!rows.length){
       grid.innerHTML = '<div class="empty">لسه مفيش رسومات.<br>ارسم مع حد وكل رسمة هتتحفظ هنا لوحدها.</div>';
       return;
     }
     grid.innerHTML = '';
-    mine.forEach(function(d){
+    rows.forEach(function(d){
       var card = document.createElement('div');
       card.className = 'draw-card';
+      var when = '';
+      try { when = new Date(d.date).toLocaleString('ar-EG', { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' }); } catch(e){}
       card.innerHTML =
-        '<img src="' + d.png + '" alt="رسمة" />' +
-        '<div class="meta"><b>مع ' + esc(d.partnerName) + '</b>' +
-        esc(d.prompt || '') + '<br>' + new Date(d.date).toLocaleString('ar-EG', { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' }) + '</div>' +
+        '<img src="' + d.image + '" alt="رسمة" />' +
+        '<div class="meta"><b>مع ' + esc(d.partner || '—') + '</b>' +
+        esc(d.prompt || '') + '<br>' + esc(when) + '</div>' +
         '<div class="acts"><button data-act="dl">تحميل</button><button data-act="del">حذف</button></div>';
       card.querySelector('[data-act="dl"]').onclick = function(){
-        var a = document.createElement('a'); a.href = d.png; a.download = 'rasma-' + d.id + '.png';
+        var a = document.createElement('a'); a.href = d.image; a.download = 'rasma-' + d.id + '.png';
         document.body.appendChild(a); a.click(); a.remove();
       };
       card.querySelector('[data-act="del"]').onclick = function(){
         toast('تحذف الرسمة؟', 'مش هترجع تاني.', [
-          { label: 'احذف', primary: true, onClick: function(){ dbDel(d.id).then(openGallery); } },
+          { label: 'احذف', primary: true, onClick: function(){
+              rpc('delete_drawing', { p_token: me.token, p_id: d.id }).then(openGallery);
+            } },
           { label: 'لا', primary: false }
         ]);
       };
       grid.appendChild(card);
     });
-  }).catch(function(){
-    grid.innerHTML = '<div class="empty">مش قادر أقرأ الرسومات على المتصفح ده.</div>';
   });
 }
 function refreshGalleryCount(){
   if (!me) return;
-  dbAll().then(function(all){
-    var n = all.filter(function(d){ return d.owner === me.username; }).length;
-    var el = $('#gal-count'); if (el) el.textContent = n;
+  rpc('list_drawings', { p_token: me.token }).then(function(rows){
+    var el = $('#gal-count');
+    if (el && Array.isArray(rows)) el.textContent = rows.length;
   }).catch(function(){});
 }
 
@@ -1453,11 +1542,11 @@ function openProfile(){
   $('#prof-avatar').innerHTML = '<img src="' + me.avatar + '" alt="" />';
   $('#prof-name').value = me.name;
   $('#prof-user').value = me.username;
-  dbAll().then(function(all){
-    var mine = all.filter(function(d){ return d.owner === me.username; });
+  rpc('list_drawings', { p_token: me.token }).then(function(rows){
+    rows = Array.isArray(rows) ? rows : [];
     var partners = {};
-    mine.forEach(function(d){ if (d.partnerName) partners[d.partnerName] = 1; });
-    $('#prof-draws').textContent = mine.length;
+    rows.forEach(function(d){ if (d.partner) partners[d.partner] = 1; });
+    $('#prof-draws').textContent = rows.length;
     $('#prof-partners').textContent = Object.keys(partners).length;
   }).catch(function(){});
 }
@@ -1465,10 +1554,15 @@ function saveProfile(){
   if (!me) return;
   var nm = ($('#prof-name').value || '').trim();
   if (!nm) return;
-  me.name = nm;
-  saveUser(me);
-  $('#me-name').textContent = nm;
-  toast('اتحفظ', 'اسمك اتغير.');
+  rpc('update_profile', { p_token: me.token, p_name: nm, p_avatar: null }).then(function(res){
+    if (res && res.ok){
+      me.name = nm;
+      $('#me-name').textContent = nm;
+      toast('اتحفظ', 'اسمك اتغير.');
+    } else {
+      toast('مش قادر أحفظ', 'جرّب تاني.');
+    }
+  });
 }
 
 /* ================= orientation ================= */
@@ -1482,6 +1576,149 @@ function requestOrientationLock(){
       screen.orientation.lock('landscape').catch(function(){});
     }
   } catch(e){}
+}
+
+/* ================= friends ================= */
+var frState = { friends: [], incoming: [], outgoing: [] };
+
+function frAvatar(u){ return u.avatar || initialsAvatar(u.name || u.username); }
+function frRow(u, actions){
+  var row = document.createElement('div');
+  row.className = 'fr-row';
+  row.innerHTML = '<img src="' + frAvatar(u) + '" alt="" />' +
+    '<div class="who"><b>' + esc(u.name || u.username) + '</b><span>@' + esc(u.username) + '</span></div>';
+  (actions || []).forEach(function(a){
+    var b = document.createElement('button');
+    b.className = a.kind || '';
+    b.textContent = a.label;
+    b.onclick = a.onClick;
+    row.appendChild(b);
+  });
+  return row;
+}
+function openFriends(){
+  if (!me){ show('scr-auth'); return; }
+  show('scr-friends');
+  setFrTab('friends');
+  loadFriends();
+}
+function setFrTab(tab){
+  $$('.fr-tab').forEach(function(t){ t.classList.toggle('on', t.dataset.tab === tab); });
+  ['friends','requests','search'].forEach(function(t){
+    var el = $('#fr-pane-' + t);
+    if (el) el.classList.toggle('on', t === tab);
+  });
+}
+function loadFriends(){
+  if (!me) return;
+  var pf = $('#fr-pane-friends'), pr = $('#fr-pane-requests');
+  pf.innerHTML = '<div class="fr-empty">بنجيب أصدقائك…</div>';
+  rpc('friends_list', { p_token: me.token }).then(function(res){
+    if (!res || res.error){ pf.innerHTML = '<div class="fr-empty">مش قادر أجيب القايمة دلوقتي.</div>'; return; }
+    frState.friends = res.friends || [];
+    frState.incoming = res.incoming || [];
+    frState.outgoing = res.outgoing || [];
+    $('#fr-badge').textContent = frState.incoming.length ? String(frState.incoming.length) : '';
+    pf.innerHTML = '';
+    if (!frState.friends.length){
+      pf.innerHTML = '<div class="fr-empty">لسه مفيش أصدقاء.<br>روح تاب «بحث» وابحث باسم المستخدم وابعت طلب صداقة.</div>';
+    } else {
+      frState.friends.forEach(function(u){
+        pf.appendChild(frRow(u, [
+          { label: 'ارسم معاه', kind: 'primary', onClick: function(){ startFriendDraw(u); } },
+          { label: 'حذف', onClick: function(){ removeFriend(u); } }
+        ]));
+      });
+    }
+    pr.innerHTML = '';
+    if (!frState.incoming.length && !frState.outgoing.length){
+      pr.innerHTML = '<div class="fr-empty">مفيش طلبات.</div>';
+    } else {
+      frState.incoming.forEach(function(u){
+        pr.appendChild(frRow(u, [
+          { label: 'قبول', kind: 'ok', onClick: function(){ answerFriend(u, true); } },
+          { label: 'رفض', onClick: function(){ answerFriend(u, false); } }
+        ]));
+      });
+      frState.outgoing.forEach(function(u){
+        var row = frRow(u, [{ label: 'إلغاء', onClick: function(){ removeFriend(u); } }]);
+        var tag = document.createElement('span');
+        tag.className = 'who';
+        row.insertBefore(tag, row.querySelector('button'));
+        pr.appendChild(row);
+      });
+    }
+  });
+}
+function searchUsers(){
+  var q = ($('#fr-q').value || '').trim().toLowerCase();
+  var box = $('#fr-results');
+  if (q.length < 2){ box.innerHTML = '<div class="fr-empty">اكتب حرفين على الأقل.</div>'; return; }
+  box.innerHTML = '<div class="fr-empty">بندور…</div>';
+  rpc('search_users', { p_token: me.token, p_q: q }).then(function(rows){
+    rows = Array.isArray(rows) ? rows : [];
+    box.innerHTML = '';
+    if (!rows.length){ box.innerHTML = '<div class="fr-empty">مفيش حد بالاسم ده.</div>'; return; }
+    rows.forEach(function(u){
+      var actions = [];
+      if (u.relation === 'accepted') actions.push({ label: 'ارسم معاه', kind: 'primary', onClick: function(){ startFriendDraw(u); } });
+      else if (u.incoming) actions.push({ label: 'قبول', kind: 'ok', onClick: function(){ answerFriend(u, true); } });
+      else if (u.outgoing) actions.push({ label: 'طلب مرسل', onClick: function(){} });
+      else actions.push({ label: 'إضافة صديق', kind: 'primary', onClick: function(){ requestFriend(u); } });
+      box.appendChild(frRow(u, actions));
+    });
+  });
+}
+function requestFriend(u){
+  rpc('friend_request', { p_token: me.token, p_username: u.username }).then(function(res){
+    if (res && res.ok){
+      toast(res.status === 'accepted' ? 'بقيتوا أصدقاء' : 'الطلب اتبعت', res.status === 'accepted'
+        ? 'تقدر ترسموا سوا دلوقتي.' : 'مستني ' + (u.name || u.username) + ' يقبل.');
+      loadFriends(); searchUsers();
+    } else toast('مش قادر أبعت الطلب', 'جرّب تاني.');
+  });
+}
+function answerFriend(u, accept){
+  rpc('friend_answer', { p_token: me.token, p_username: u.username, p_accept: accept }).then(function(){
+    loadFriends(); searchUsers();
+  });
+}
+function removeFriend(u){
+  toast('تحذف ' + (u.name || u.username) + '؟', 'هيخرج من قايمة أصدقائك.', [
+    { label: 'احذف', primary: true, onClick: function(){
+        rpc('friend_remove', { p_token: me.token, p_username: u.username }).then(loadFriends);
+      } },
+    { label: 'لا', primary: false }
+  ]);
+}
+function startFriendDraw(u){
+  if (!session && !me) return;
+  var code = rnd(8).toLowerCase();
+  joinPrivateRoom(code);
+  ringFriend(u.username, code);
+  setTimeout(function(){
+    var st = $('#search-status');
+    if (st) st.textContent = 'بعتنا دعوة لـ' + (u.name || u.username) + ' — أو ابعتله اللينك تحت';
+  }, 60);
+}
+function ringFriend(username, code){
+  var topic = 'realtime:rasma:u:' + username;
+  rt.join(topic, function(){});
+  setTimeout(function(){
+    rt.broadcast(topic, 'ring', { from: me.username, name: me.name, code: code });
+  }, 400);
+  setTimeout(function(){ rt.leave(topic); }, 4000);
+}
+function joinUserChannel(){
+  if (!me) return;
+  rt.join('realtime:rasma:u:' + me.username, function(evt, p){
+    if (evt === 'ring' && p && p.code){
+      toast('دعوة رسم', esc(p.name || p.from) + ' عايز يرسم معاك.', [
+        { label: 'ادخل الغرفة', primary: true, onClick: function(){ joinPrivateRoom(p.code); } },
+        { label: 'بعدين', primary: false }
+      ]);
+    }
+  });
 }
 
 /* ================= wiring ================= */
@@ -1501,6 +1738,17 @@ function initUI(){
   $('#btn-profile').addEventListener('click', openProfile);
   $('#btn-cancel').addEventListener('click', function(){ $('#invite-box').classList.remove('on'); leaveRoom(true); });
   $('#btn-invite').addEventListener('click', startInvite);
+  $('#btn-friends').addEventListener('click', openFriends);
+  $('#fr-back').addEventListener('click', function(){ show('scr-lobby'); refreshGalleryCount(); });
+  $$('.fr-tab').forEach(function(t){
+    t.addEventListener('click', function(){
+      setFrTab(t.dataset.tab);
+      if (t.dataset.tab === 'search') $('#fr-q').focus();
+      else loadFriends();
+    });
+  });
+  $('#fr-go').addEventListener('click', searchUsers);
+  $('#fr-q').addEventListener('keydown', function(e){ if (e.key === 'Enter'){ e.preventDefault(); searchUsers(); } });
   $('#btn-copy-link').addEventListener('click', copyInvite);
   $('#btn-share-link').addEventListener('click', shareInvite);
   $('#gal-back').addEventListener('click', function(){ show('scr-lobby'); });
@@ -1593,9 +1841,19 @@ function boot(){
   setAuthMode('signup');
   var last = lastUser();
   if (last){ $('#f-user').value = last; setAuthMode('login'); }
-  var cu = currentUser();
-  if (cu){ enterApp(cu); }
-  else { show('scr-auth'); }
+  var tok = sessionGet();
+  if (tok){
+    rpc('me', { p_token: tok }).then(function(res){
+      if (res && res.username){
+        enterApp({ username: res.username, name: res.name, avatar: res.avatar, token: tok });
+      } else {
+        sessionSet(null);
+        show('scr-auth');
+      }
+    }).catch(function(){ show('scr-auth'); });
+  } else {
+    show('scr-auth');
+  }
   resizeCanvas();
   checkOrientation();
   setInterval(checkOrientation, 800);
