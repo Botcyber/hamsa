@@ -4900,7 +4900,7 @@ function msgRow(m, who, scope, canAll, noMenu, purgeOnly){
     (one ? '' : '<div class="csender">' + chatName(who) +
       '<span class="cuname" dir="ltr">@' + esc(who.username || '') + '</span>' + menuBtn + '</div>') +
     (del ? '<div class="ctext gone-txt">اتمسحت الرسالة</div>'
-      : ((m.image_path || m.image_url) ? '<div class="msg-img g-img" onclick="event.stopPropagation();A.imgOpen(this.querySelector(\'img\').src)">' + imgTag(m.image_path || m.image_url, ' draggable="false" oncontextmenu="return false"') + '</div>' : '') +
+      : (((m.image_path || m.image_url) ? '<div class="msg-img g-img" onclick="event.stopPropagation();A.imgOpen(this.querySelector(\'img\').src)">' + imgTag(m.image_path || m.image_url, ' draggable="false" oncontextmenu="return false"') + '</div>' : '') +
          (m.body ? '<div class="ctext">' + esc(m.body) + '</div>' : ''))) +
     '<div class="cfoot">' + (one ? menuBtn : '') + '<div class="ctime">' + chatTime(m.created_at) +
       (m.mine ? (m.read ? ' · اتقرت' : ' · اتبعتت') : '') + '</div>' +
@@ -8459,6 +8459,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='my1ymr7n';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='my1yp1pd';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
 </body>
 </html>
