@@ -1943,14 +1943,21 @@
     var mini = el("sb-open");
     if (!mini) return;
     var top = b.top || [];
-    if (!top.length) { mini.hidden = true; return; }
     mini.hidden = false;
-    el("sbb-top").innerHTML = top.slice(0, 3).map(function (r) { return boardRow(r, "sbb-row"); }).join("");
-    var me = null;
-    for (var i = 0; i < top.length; i++) if (top[i].me) me = top[i];
-    el("sbb-me").innerHTML = me
-      ? ("إنت في المركز <b>" + ar(me.rank) + "</b> بـ<b>" + ar(me.points) + "</b> نقطة")
-      : ("إنت في المركز <b>" + ar(b.my_rank || 0) + "</b> بـ<b>" + ar(b.my_points || 0) + "</b> نقطة");
+    if (!top.length) {
+      // مفيش نقاط لسه: الكارت يفضل ظاهر برسالة تشجّع، مش فراغ
+      mini.classList.add("is-empty");
+      el("sbb-top").innerHTML = "";
+      el("sbb-me").textContent = "لسه محدش جمع نقاط في الموسم ده — العب أول مباراة وكن الأول";
+    } else {
+      mini.classList.remove("is-empty");
+      el("sbb-top").innerHTML = top.slice(0, 3).map(function (r) { return boardRow(r, "sbb-row"); }).join("");
+      var me = null;
+      for (var i = 0; i < top.length; i++) if (top[i].me) me = top[i];
+      el("sbb-me").innerHTML = me
+        ? ("إنت في المركز <b>" + ar(me.rank) + "</b> بـ<b>" + ar(me.points) + "</b> نقطة")
+        : ("إنت في المركز <b>" + ar(b.my_rank || 0) + "</b> بـ<b>" + ar(b.my_points || 0) + "</b> نقطة");
+    }
     var list = el("board-list");
     if (list) {
       list.innerHTML = top.map(function (r) { return boardRow(r, "board-row"); }).join("") ||
