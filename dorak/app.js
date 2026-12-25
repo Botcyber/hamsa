@@ -150,13 +150,15 @@
 
   function busy(btn, on, label) {
     if (!btn) return;
+    var isCtl = (btn.tagName === "BUTTON" || btn.tagName === "INPUT");
     if (on) {
       if (!btn.dataset.label) btn.dataset.label = btn.textContent;
       btn.textContent = label || "لحظة...";
-      btn.disabled = true;
+      if (isCtl) btn.disabled = true; else btn.classList.add("is-busy");
     } else {
       if (btn.dataset.label) btn.textContent = btn.dataset.label;
-      btn.disabled = false;
+      if (isCtl) btn.disabled = false;
+      btn.classList.remove("is-busy");
     }
   }
 
@@ -2240,7 +2242,10 @@
           busy(btn, false);
         }
       };
-      img.onerror = function () { setErr("pf-err", "الملف ده مش صورة"); busy(btn, false); };
+      img.onerror = function () {
+        setErr("pf-err", "الصورة دي بصيغة المتصفح مش قادر يفتحها (زي HEIC من آيفون). جرّب صورة JPG أو PNG، أو صوّر من الكاميرا.");
+        busy(btn, false);
+      };
       img.src = String(fr.result || "");
     };
     fr.onerror = function () { setErr("pf-err", "مقدرناش نقرا الملف"); busy(btn, false); };
@@ -2266,7 +2271,11 @@
     toast("البحث اتلغى");
   });
 
-  el("pf-photo-btn").addEventListener("click", function () { el("pf-photo").click(); });
+  // الزرار بقى <label for="pf-photo"> فبيفتح اختيار الصورة بنفسه على كل المتصفحات
+  // (الضغط البرمجي على input مخفي كان بيترفض على سفاري الآيفون)
+  el("pf-photo-btn").addEventListener("click", function (e) {
+    if (el("pf-photo").disabled) e.preventDefault();
+  });
   el("pf-photo").addEventListener("change", onPickPhoto);
   el("pf-photo-clear").addEventListener("click", function () {
     busy(el("pf-photo-btn"), true, "بنشيل...");
