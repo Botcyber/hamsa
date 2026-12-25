@@ -170,6 +170,7 @@
         </div>
       </div>
       <div class="board" id="board"></div>
+      <div class="ch-moves" id="chess-moves" hidden></div>
       <div class="dice-row" id="dice-row">
         <button class="dice" id="dice-btn" type="button" aria-label="ارم الزهر"><span class="dice3d" id="dice3d"></span></button>
         <div class="play-msg" id="play-msg">استنى دورك</div>
@@ -177,8 +178,9 @@
     </div>
 
     <div class="room-mid" id="room-mid">
+      <button class="btn btn-big btn-start" id="room-start" type="button" hidden>ابدأ اللعبة</button>
       <button class="btn btn-big" id="room-ready" type="button">أنا جاهز</button>
-      <p class="note" id="room-note">الغرفة والشات شغالين. البورد نفسه هيشتغل مع محرك الليدّو في التحديث اللي بعده.</p>
+      <p class="note" id="room-note">الغرفة والشات شغالين. الهوست يبدأ اللعبة لما كل اللاعبين يبقوا جاهزين.</p>
     </div>
 
     <div class="chat" id="chat"></div>
@@ -188,6 +190,14 @@
       <button class="btn btn-send" id="chat-btn" type="submit">ابعت</button>
     </form>
     <p class="err" id="chat-err" hidden></p>
+
+    <div class="promo" id="promo" hidden>
+      <div class="promo-card">
+        <p class="promo-title">ترقّي البيدق لـ</p>
+        <div class="promo-row" id="promo-row"></div>
+        <button class="btn btn-ghost" id="promo-cancel" type="button">إلغاء</button>
+      </div>
+    </div>
   </section>
 
   <!-- بروفايلي -->
