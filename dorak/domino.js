@@ -99,7 +99,8 @@
   function drawTable(state) {
     var board = state.board || [];
     var L = layout(board);
-    var Wd = L.w, H = L.h;
+    var Wd = board.length ? L.w : W;
+    var H = board.length ? L.h : 104;
     var s = '<svg viewBox="0 0 ' + Wd + ' ' + H + '" width="' + Wd + '" height="' + H +
             '" class="domino-svg" xmlns="http://www.w3.org/2000/svg">';
     s += '<defs><linearGradient id="felt" x1="0" y1="0" x2="0.4" y2="1">' +
@@ -108,7 +109,8 @@
     s += '<rect x="1.5" y="1.5" width="' + (Wd - 3) + '" height="' + (H - 3) + '" rx="13" fill="none" stroke="#ffffff" stroke-opacity="0.09" stroke-width="2"/>';
 
     if (!board.length) {
-      s += '<text x="' + (Wd / 2) + '" y="' + (H / 2 + 4) + '" text-anchor="middle" font-size="13" font-weight="700" fill="#9fc4b3" font-family="sans-serif">نزّل أول ورقة</text>';
+      s += '<rect x="' + (Wd / 2 - 46) + '" y="' + (H / 2 - 17) + '" width="92" height="34" rx="8" fill="#0b3323" stroke="#ffffff" stroke-opacity="0.18" stroke-dasharray="4 4"/>';
+      s += '<text x="' + (Wd / 2) + '" y="' + (H / 2 + 4) + '" text-anchor="middle" font-size="12" font-weight="700" fill="#9fc4b3" font-family="sans-serif">نزّل أول ورقة</text>';
       return s + '</svg>';
     }
 
