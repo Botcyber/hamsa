@@ -162,8 +162,13 @@
     <h2 class="h-title">اختار لعبة</h2>
     <div class="games" id="games"></div>
 
+    <button class="btn btn-big btn-match" id="match-btn" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M16.4 16.4L21 21" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+      دور على خصم
+    </button>
+
     <div class="row2">
-      <button class="btn" id="create-btn" type="button">اعمل غرفة</button>
+      <button class="btn btn-ghost" id="create-btn" type="button">اعمل غرفة</button>
       <button class="btn btn-ghost" id="join-toggle" type="button">انضم بكود</button>
     </div>
 
@@ -189,7 +194,8 @@
         </div>
       </div>
       <p class="err" id="create-err" hidden></p>
-      <button class="btn" id="create-go" type="button">افتح الغرفة</button>
+      <button class="btn" id="match-go" type="button">دور على خصم</button>
+      <button class="btn btn-ghost btn-open" id="create-go" type="button">افتح الغرفة وابعت الكود</button>
     </div>
 
     <h2 class="h-title">غرف مفتوحة</h2>
@@ -328,6 +334,15 @@
     <span>أنا</span>
   </button>
 </nav>
+
+<div class="match" id="match-overlay" hidden>
+  <div class="match-card">
+    <div class="radar" aria-hidden="true"><span class="radar-ring"></span><span class="radar-ring r2"></span><i class="radar-dot"></i></div>
+    <p class="match-title" id="match-title">بندور على خصم…</p>
+    <p class="match-sub" id="match-sub">شطرنج · لاعبين اتنين</p>
+    <button class="btn btn-ghost" id="match-cancel" type="button">إلغاء البحث</button>
+  </div>
+</div>
 
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
