@@ -495,7 +495,7 @@
     var pct = nxt ? Math.max(4, Math.min(100, Math.round(((pts - cur) / (nxt - cur)) * 100))) : 100;
     if (el("season-fill")) el("season-fill").style.width = pct + "%";
     if (el("season-tier")) el("season-tier").textContent = "المستوى: " + TIERS[ti][1];
-    if (el("season-next")) el("season-next").textContent = nxt ? ("فاضل " + ar(nxt - pts) + " نقطة لللي بعده") : "أعلى مستوى";
+    if (el("season-next")) el("season-next").textContent = nxt ? ("فاضل " + ar(nxt - pts) + " نقطة للي بعده") : "أعلى مستوى";
 
     var resume = el("resume-btn");
     if (res.my_room) {
