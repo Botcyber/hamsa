@@ -2166,3 +2166,4 @@ body.is-sheet { overflow: hidden; }
   padding-bottom: 6px;
   background: linear-gradient(180deg, rgba(10, 16, 28, 0), rgba(10, 16, 28, 0.92) 40%);
 }
+.photo-note { margin: 6px 2px 0; font-size: 11.5px; color: var(--gold); }
