@@ -84,7 +84,7 @@ a { color: var(--gold); text-decoration: none; }
 }
 
 body.has-nav .app {
-  padding-bottom: calc(96px + var(--safe-b));
+  padding-bottom: calc(112px + var(--safe-b));
 }
 
 .muted { color: var(--muted); }
