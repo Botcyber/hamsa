@@ -2186,3 +2186,185 @@ body.is-sheet { overflow: hidden; }
 }
 .photo-av-wrap.is-xl { border-radius: 50%; overflow: hidden; }
 .pf-photo-hint, .btn-photo { cursor: pointer; }
+
+/* ================= اللوبي — شكل حديث ================= */
+
+/* كارت الموسم */
+.season-banner {
+  position: relative;
+  padding: 16px 16px 14px;
+  border-radius: 26px;
+  border: 1px solid rgba(255, 197, 61, 0.22);
+  background:
+    radial-gradient(130% 90% at 85% -20%, rgba(255, 197, 61, 0.28), transparent 60%),
+    linear-gradient(180deg, #1d2b46, #121b2c);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+  overflow: hidden;
+}
+.season-banner::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(60% 50% at 10% 110%, rgba(77, 141, 255, 0.16), transparent 70%);
+  pointer-events: none;
+}
+.sb-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.sb-name {
+  font-size: 13px;
+  font-weight: 800;
+  color: #ffe6a8;
+  letter-spacing: 0.2px;
+}
+.sb-left {
+  font-size: 11px;
+  font-weight: 800;
+  color: #241a06;
+  background: linear-gradient(180deg, #ffd76a, #ffab1f);
+  padding: 4px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.sb-bottom { margin-top: 12px; align-items: flex-end; }
+.sb-label { font-size: 11.5px; color: var(--muted); }
+.sb-points {
+  font-size: 34px;
+  line-height: 1;
+  font-weight: 900;
+  color: var(--gold);
+  text-shadow: 0 6px 22px rgba(255, 171, 31, 0.35);
+}
+.sb-bar {
+  margin-top: 12px;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+.sb-bar i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #ff8a00, #ffd76a);
+  box-shadow: 0 0 14px rgba(255, 171, 31, 0.6);
+  transition: width 0.5s ease;
+}
+.sb-tier {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 8px;
+  font-size: 11px;
+  color: var(--muted);
+}
+.sb-tier span:first-child { color: var(--ink); font-weight: 800; }
+
+/* كارت الترتيب الصغير جوه الموسم */
+.sb-board {
+  margin-top: 14px;
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(6, 12, 24, 0.42);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  text-align: right;
+}
+.sbb-top { display: flex; flex-direction: column; gap: 4px; }
+.sbb-row, .board-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+}
+.sbb-row .rk, .board-row .rk {
+  width: 22px; height: 22px;
+  flex: 0 0 22px;
+  border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 900;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--ink);
+}
+.sbb-row .nm, .board-row .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sbb-row .pt, .board-row .pt { color: var(--gold); font-weight: 900; }
+.sbb-me { font-size: 11.5px; color: var(--muted); }
+.sbb-me b { color: var(--gold); }
+.sbb-more { font-size: 11px; color: var(--gold); opacity: 0.9; }
+
+/* كروت الألعاب */
+.games { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.game {
+  position: relative;
+  padding: 0 0 12px;
+  border-radius: 22px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: linear-gradient(180deg, #1a2337, #131a29);
+  overflow: hidden;
+  text-align: center;
+  transition: transform 0.14s ease, border-color 0.14s ease;
+}
+.game:not(:disabled):active { transform: scale(0.975); border-color: rgba(255, 197, 61, 0.45); }
+.game .art { display: block; margin: 0; border-radius: 0; overflow: hidden; }
+.game .art svg { display: block; width: 100%; height: auto; }
+.game b { display: block; margin: 10px 0 2px; font-size: 15px; font-weight: 900; }
+.g-sub { display: block; font-size: 11px; color: var(--muted); }
+.game .g-go {
+  position: absolute;
+  top: 8px; left: 8px;
+  width: 26px; height: 26px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(255, 197, 61, 0.9);
+  color: #241a06;
+  font-size: 16px;
+  font-weight: 900;
+  line-height: 1;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.3);
+}
+.game.is-locked { opacity: 0.62; }
+.game .tag {
+  position: absolute;
+  top: 8px; left: 8px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 900;
+  color: #241a06;
+  background: linear-gradient(180deg, #ffd76a, #ffab1f);
+}
+
+/* الغرف */
+.room-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  background: rgba(255, 255, 255, 0.035);
+}
+.room-row .av {
+  width: 34px; height: 34px;
+  flex: 0 0 34px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 900;
+  color: #241a06;
+  background: linear-gradient(180deg, #ffd76a, #ffab1f);
+  overflow: hidden;
+}
+.room-row .av img { width: 100%; height: 100%; object-fit: cover; }
+.room-row .who2 { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.room-row .who2 b { font-size: 13px; }
+.room-row .who2 small { font-size: 11px; color: var(--muted); }
+.room-row button {
+  padding: 8px 16px;
+  border-radius: 12px;
+  border: 0;
+  font-weight: 900;
+  font-size: 12.5px;
+  color: #241a06;
+  background: linear-gradient(180deg, #ffd76a, #ffab1f);
+}
