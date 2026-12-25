@@ -715,8 +715,17 @@
     if (!st) return;
 
     var seat = mySeat();
-    var turnSeat = st.turn_seat;
+    var isChess = (state.room.room.game === "chess");
     var host = el("board");
+
+    if (isChess) {
+      renderChess(g, st, host);
+      return;
+    }
+
+    var turnSeat = st.turn_seat;
+    el("dice-row").hidden = false;
+    el("timer-ring").hidden = false;
 
     if (host.getAttribute("data-match") !== String(g.match_id)) {
       host.setAttribute("data-match", String(g.match_id));
@@ -799,6 +808,112 @@
     btn.innerHTML = "";
     btn.appendChild(box);
     return box;
+  }
+
+  function chessColor() {
+    var seats = state.room.game.state.seats || {};
+    if (seats.w === (state.account && state.account.id)) return "w";
+    if (seats.b === (state.account && state.account.id)) return "b";
+    return null;
+  }
+
+  function renderChess(g, st, host) {
+    el("dice-row").hidden = true;
+    el("timer-ring").hidden = true;
+
+    var color = chessColor();
+    var turn = st.turn;
+    var nameOf = { w: "الأبيض", b: "الأسود" };
+
+    el("turn-name").textContent = (turn === color) ? "دورك" : ("دور " + (nameOf[turn] || ""));
+    el("turn-dot").style.background = (turn === "w") ? "#f7fafd" : "#2b3448";
+    el("turn-chip").classList.toggle("is-mine", turn === color);
+
+    if (host.getAttribute("data-match") !== String(g.match_id)) {
+      host.setAttribute("data-match", String(g.match_id));
+      host.innerHTML = "";
+      ChessBoard.mount(host, st, color, onChessPick, onChessDrop);
+    } else {
+      ChessBoard.sync(st, true);
+    }
+
+    var msg = el("play-msg");
+    msg.classList.toggle("is-mine", turn === color);
+
+    if (st.status === "mate") {
+      msg.textContent = "كش مات — " + (st.winner === color ? "كسبت!" : "خسرت");
+      if (!state.resultShown) {
+        state.resultShown = true;
+        showChessResult(st.winner === color);
+      }
+    } else if (st.status === "stale") {
+      msg.textContent = "تعادل — الملك مش عنده نقلات";
+    } else if (turn !== color) {
+      msg.textContent = "استنى دور الخصم";
+    } else {
+      msg.textContent = "دوس على قطعة تنقلها";
+    }
+  }
+
+  function onChessPick(idx) {
+    if (!state.room || !state.room.game) return;
+    var st = state.room.game.state;
+    if (st.turn !== chessColor()) return;
+    var code = st.board[idx];
+    if (!code || (code === code.toUpperCase() ? "w" : "b") !== chessColor()) {
+      ChessBoard.setSelection(-1, []);
+      return;
+    }
+    rpc("dorak_chess_moves", { p_token: state.token, p_room_id: state.room.room.id, p_from: idx })
+      .then(function (r) {
+        ChessBoard.setSelection(idx, r.moves || []);
+        Sound.play("tap");
+      })
+      .catch(function (e) { toast(e.message); });
+  }
+
+  function onChessDrop(from, to, move) {
+    var promo = "q";
+    if (move && move.promo) {
+      promo = "q";
+    }
+    rpc("dorak_chess_move", {
+      p_token: state.token,
+      p_room_id: state.room.room.id,
+      p_from: from,
+      p_to: to,
+      p_promo: promo,
+      p_version: state.room.game.version
+    })
+      .then(function (r) {
+        state.room.game.state = r.state;
+        state.room.game.version = (state.room.game.version || 0) + 1;
+        ChessBoard.setSelection(-1, []);
+        ChessBoard.sync(r.state, true);
+        Sound.play(r.mate ? "win" : (st2Capture(from, to) ? "capture" : "move"));
+        renderPlay();
+        if (r.mate) { Sound.play("win"); }
+      })
+      .catch(function (e) { toast(e.message); });
+  }
+
+  function st2Capture(from, to) {
+    return false;
+  }
+
+  function showChessResult(won) {
+    var wrap = document.createElement("div");
+    wrap.className = "result";
+    wrap.innerHTML =
+      '<div class="result-card">' +
+        '<div style="width:56px;height:56px;margin:0 auto 10px;border-radius:18px;background:linear-gradient(160deg,#ffd76a,#ffab1f);display:flex;align-items:center;justify-content:center;font-size:26px">♚</div>' +
+        "<h2>" + (won ? "كش مات — كسبت!" : "كش مات — خسرت") + "</h2>" +
+        "<p>" + (won ? "+٢٥ كوين و+١٠ نقاط" : "+٥ كوينز و+٣ نقاط") + "</p>" +
+        '<button class="btn" type="button">تمام</button>' +
+      "</div>";
+    wrap.querySelector("button").addEventListener("click", function () { wrap.remove(); exitRoom(); });
+    document.body.appendChild(wrap);
+    if (won) confetti();
   }
 
   function drawDice(n, spin) {
@@ -948,6 +1063,7 @@
 
   function tickTimer() {
     if (state.screen !== "room" || !state.room || !state.room.game) { stopTimer(); return; }
+    if (state.room.room.game === "chess") { stopTimer(); return; }
     var st = state.room.game.state;
     if (!st || st.winner_seat != null) {
       el("ring-fg").style.strokeDashoffset = 0;
