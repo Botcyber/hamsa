@@ -411,7 +411,11 @@
         store.set(res.token);
         applyMe(res);
         el("login-pass").value = "";
+        if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
         renderHome();
+        var myId = state.account && state.account.id;
+        if (myId) fetchPhotos([myId]).then(function () { renderHome(); });
+        loadBag();
         goLobby();
       })
       .catch(function (e) { setErr("login-err", e.message); })
@@ -1079,7 +1083,7 @@
     if (host.getAttribute("data-match") !== String(g.match_id)) {
       host.setAttribute("data-match", String(g.match_id));
       host.innerHTML = "";
-      ChessBoard.mount(host, st, color, onChessPick, onChessDrop);
+      ChessBoard.mount(host, st, color, onChessPick, onChessDrop, equippedSkin("chess"));
     } else {
       ChessBoard.sync(st, true);
     }
@@ -1293,7 +1297,7 @@
       b.type = "button";
       b.className = "promo-btn";
       b.setAttribute("aria-label", PROMO_NAME[t]);
-      b.innerHTML = ChessBoard.pieceSvg(t, white, 46) +
+      b.innerHTML = ChessBoard.pieceSvg(t, white, 46, equippedSkin("chess")) +
                     '<span class="promo-lbl">' + PROMO_NAME[t] + "</span>";
       b.addEventListener("click", function () {
         wrap.hidden = true;
@@ -1352,7 +1356,8 @@
   function drawDice(n, spin) {
     var box = diceHost();
     if (!box) return;
-    box.innerHTML = diceSvg(n || 6);
+    var skin = equippedSkin("dice");
+    box.innerHTML = (skin && window.DorakArt) ? DorakArt.diceSvg(n || 6, skin) : diceSvg(n || 6);
     if (spin) {
       box.classList.remove("is-roll");
       void box.offsetWidth;
@@ -1836,7 +1841,7 @@
     toast(m ? "الصوت مقفول" : "الصوت شغال");
   });
 
-  el("nav").addEventListener("click", function (e) {
+  document.addEventListener("click", function (e) {
     var b = e.target.closest ? e.target.closest(".nav-btn") : null;
     if (!b) return;
     var go = b.getAttribute("data-go");
