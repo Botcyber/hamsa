@@ -784,8 +784,25 @@
       '</svg>';
   }
 
+  function diceHost() {
+    var box = el("dice3d") || el("dice-face");
+    if (box) {
+      box.className = "dice3d";
+      box.id = "dice3d";
+      return box;
+    }
+    var btn = el("dice-btn");
+    if (!btn) return null;
+    box = document.createElement("span");
+    box.className = "dice3d";
+    box.id = "dice3d";
+    btn.innerHTML = "";
+    btn.appendChild(box);
+    return box;
+  }
+
   function drawDice(n, spin) {
-    var box = el("dice3d");
+    var box = diceHost();
     if (!box) return;
     box.innerHTML = diceSvg(n || 6);
     if (spin) {
