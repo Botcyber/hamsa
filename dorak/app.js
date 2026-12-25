@@ -516,11 +516,13 @@
   }
 
   function syncMaxChips() {
+    var fourOk = (state.createGame === "ludo" || state.createGame === "domino");
+    if (!fourOk && state.createMax === 4) state.createMax = 2;
     var chips = el("create-max").querySelectorAll(".chip");
     for (var i = 0; i < chips.length; i++) {
       var v = Number(chips[i].getAttribute("data-max"));
       chips[i].classList.toggle("is-on", v === state.createMax);
-      chips[i].disabled = (state.createGame !== "ludo" && v === 4);
+      chips[i].disabled = (!fourOk && v === 4);
     }
   }
 
@@ -651,6 +653,10 @@
   function seatColor(p) {
     var room = state.room && state.room.room;
     var g = state.room && state.room.game;
+    if (room && room.game === "domino") {
+      var turnSeat = (g && g.state) ? g.state.turn_seat : null;
+      return (turnSeat === p.seat) ? "#ffc53d" : "#5b677d";
+    }
     if (room && room.game === "chess") {
       if (g && g.state && g.state.seats) {
         if (g.state.seats.w === p.id) return "#f2f6fc";
@@ -704,6 +710,7 @@
     var readyAll = total > 0;
     for (var q = 0; q < players.length; q++) if (!players[q].is_ready) readyAll = false;
     var startBtn = el("room-start");
+    var maxSeats = r.max_players || 2;
     if (isHost && r.status === "waiting") {
       startBtn.hidden = false;
       var canStart = (total >= 2) && readyAll;
@@ -716,12 +723,24 @@
       startBtn.disabled = true;
     }
 
+    // سطر توضيحي: الغرفة بتاخد كام، وتقدر تبدأ بأقل من كده
+    if (r.status === "waiting") {
+      if (total < maxSeats) {
+        var left = maxSeats - total;
+        el("room-note").textContent = "فاضل " + left + (left === 1 ? " كرسي" : " كراسي") +
+          " — مش لازم تكمّل العدد، تقدر تبدأ بـ٢";
+      } else {
+        el("room-note").textContent = "الغرفة كاملة — الهوست يبدأ لما الكل يبقى جاهز";
+      }
+    }
+
     var playing = (r.status === "playing" || r.status === "finished") && snap.game && snap.game.state;
     el("play-area").hidden = !playing;
     el("room-mid").hidden = !!playing;
     el("room-note").hidden = !!playing;
 
     el("chat").classList.toggle("is-compact", !!playing);
+    el("chat").classList.toggle("is-waiting", !playing);
 
     if (playing) {
       renderPlay();
@@ -757,12 +776,23 @@
       renderChess(g, st, host);
       return;
     }
+    if (state.room.room.game === "domino") {
+      renderDomino(g, st, host);
+      return;
+    }
 
     var turnSeat = st.turn_seat;
     el("dice-row").hidden = false;
     el("timer-ring").hidden = false;
     var cmv = el("chess-moves");
     if (cmv) cmv.hidden = true;
+    var dhd = el("domino-hand");
+    if (dhd) dhd.hidden = true;
+    var dsd = el("domino-side");
+    if (dsd) dsd.hidden = true;
+    var ddb = el("domino-draw");
+    if (ddb) ddb.hidden = true;
+    el("dice-btn").hidden = false;
 
     if (host.getAttribute("data-match") !== String(g.match_id)) {
       host.setAttribute("data-match", String(g.match_id));
@@ -856,6 +886,10 @@
 
   function renderChess(g, st, host) {
     el("dice-row").hidden = true;
+    var dhd0 = el("domino-hand");
+    if (dhd0) dhd0.hidden = true;
+    var dsd0 = el("domino-side");
+    if (dsd0) dsd0.hidden = true;
     el("timer-ring").hidden = false;
     startTimer();
 
@@ -917,6 +951,131 @@
     }
     box.innerHTML = html.join("");
     box.scrollTop = box.scrollHeight;
+  }
+
+  var dominoSel = -1;
+
+  function renderDomino(g, st, host) {
+    el("dice-row").hidden = false;
+    el("dice-btn").hidden = true;
+    el("timer-ring").hidden = false;
+    startTimer();
+    var cmv = el("chess-moves");
+    if (cmv) cmv.hidden = true;
+
+    var seat = mySeat();
+    var turn = st.turn_seat;
+    el("turn-name").textContent = (turn === seat) ? "دورك" : ("دور " + nameOfSeat(turn));
+    el("turn-dot").style.background = "#ffc53d";
+    el("turn-chip").classList.toggle("is-mine", turn === seat);
+
+    host.classList.add("is-domino");
+    if (host.getAttribute("data-match") !== String(g.match_id)) {
+      host.setAttribute("data-match", String(g.match_id));
+      host.innerHTML = "";
+      Domino.mount(host, st, seat, onDominoPick);
+    } else {
+      Domino.sync(st);
+    }
+
+    var handBox = el("domino-hand");
+    handBox.hidden = false;
+    Domino.hand(handBox, st, seat, onDominoPick);
+
+    var msg = el("play-msg");
+    msg.classList.toggle("is-mine", turn === seat);
+    var drawBtn = el("domino-draw");
+    var can = Domino.hasMove(st, seat);
+    var boney = (st.boneyard || []).length;
+
+    if (st.winner_seat != null) {
+      msg.textContent = "الجولة خلصت";
+      drawBtn.hidden = true;
+      if (!state.resultShown) {
+        state.resultShown = true;
+        showDominoResult(st, seat);
+      }
+    } else if (turn !== seat) {
+      msg.textContent = "استنى دور الخصم";
+      drawBtn.hidden = true;
+    } else if (can) {
+      msg.textContent = "نزّل ورقة من إيدك";
+      drawBtn.hidden = true;
+    } else {
+      msg.textContent = boney ? "مفيش ورقة تنزل — اسحب من البوني" : "مفيش ورقة تنزل — عدّي";
+      drawBtn.hidden = false;
+      drawBtn.textContent = boney ? "اسحب ورقة" : "عدّي الدور";
+    }
+    el("domino-side").hidden = true;
+  }
+
+  function onDominoPick(idx, sides) {
+    if (!state.room || !state.room.game) return;
+    var st = state.room.game.state;
+    if (st.turn_seat !== mySeat()) return;
+    if (!sides || !sides.length) { toast("الورقة دي مش بتنزل"); return; }
+    if (sides.length === 1) { playDomino(idx, sides[0]); return; }
+
+    dominoSel = idx;
+    var box = el("domino-side");
+    box.hidden = false;
+    el("domino-left").onclick = function () { box.hidden = true; playDomino(idx, "l"); };
+    el("domino-right").onclick = function () { box.hidden = true; playDomino(idx, "r"); };
+    el("domino-cancel").onclick = function () { box.hidden = true; renderDomino(state.room.game, st, el("board")); };
+    Sound.play("tap");
+  }
+
+  function playDomino(idx, side) {
+    var st = state.room.game.state;
+    var t = (st.hands[String(mySeat())] || [])[idx];
+    rpc("dorak_domino_play", {
+      p_token: state.token,
+      p_room_id: state.room.room.id,
+      p_i: idx,
+      p_side: side,
+      p_version: state.room.game.version
+    })
+      .then(function (r) {
+        state.room.game.state = r.state;
+        state.room.game.version = (state.room.game.version || 0) + 1;
+        Domino.sync(r.state);
+        Sound.play(r.winner != null ? "win" : "move");
+        renderPlay();
+      })
+      .catch(function (e) { toast(e.message); renderPlay(); });
+  }
+
+  function drawDomino() {
+    rpc("dorak_domino_draw", {
+      p_token: state.token,
+      p_room_id: state.room.room.id,
+      p_version: state.room.game.version
+    })
+      .then(function (r) {
+        state.room.game.state = r.state;
+        state.room.game.version = (state.room.game.version || 0) + 1;
+        Domino.sync(r.state);
+        Sound.play("tap");
+        renderPlay();
+      })
+      .catch(function (e) { toast(e.message); renderPlay(); });
+  }
+
+  function showDominoResult(st, seat) {
+    var won = st.winner_seat === seat;
+    var pts = (st.result && st.result.points) || 0;
+    var wrap = document.createElement("div");
+    wrap.className = "result";
+    wrap.innerHTML =
+      '<div class="result-card">' +
+        '<div style="width:56px;height:56px;margin:0 auto 10px;border-radius:18px;background:linear-gradient(160deg,#ffd76a,#ffab1f);display:flex;align-items:center;justify-content:center;font-size:26px">🁣</div>' +
+        "<h2>" + (won ? "كسبت الجولة!" : "خسرت الجولة") + "</h2>" +
+        "<p>" + (won ? "+" + pts + " نقطة و+٢٥ كوين" : "الخصم كسب") + "</p>" +
+        '<button class="btn" type="button">تمام</button>' +
+      "</div>";
+    wrap.querySelector("button").addEventListener("click", function () { wrap.remove(); exitRoom(); });
+    document.body.appendChild(wrap);
+    if (won) confetti();
   }
 
   function onChessPick(idx) {
@@ -1156,6 +1315,39 @@
     if (timerInt) { clearInterval(timerInt); timerInt = null; }
   }
 
+  function tickDominoTimer() {
+    var st = state.room.game.state;
+    if (!st || st.winner_seat != null) {
+      el("ring-fg").style.strokeDashoffset = 0;
+      el("timer-num").textContent = "—";
+      el("timer-ring").classList.remove("is-low");
+      return;
+    }
+    var started = Date.parse(st.turn_started || "");
+    if (!started) started = Date.now();
+    var left = 45 - (Date.now() - started) / 1000;
+    if (left < 0) left = 0;
+    el("ring-fg").style.strokeDashoffset = RING_C * (1 - left / 45);
+    el("timer-num").textContent = Math.ceil(left);
+    el("timer-ring").classList.toggle("is-low", left <= 10);
+
+    if (left <= 0) {
+      var key = "d" + String(st.turn_started);
+      if (!timeoutSent[key]) {
+        timeoutSent[key] = true;
+        rpc("dorak_domino_timeout", { p_token: state.token, p_room_id: state.room.room.id, p_seconds: 45 })
+          .then(function (r) {
+            if (r.passed && state.room && state.room.game) {
+              state.room.game.state = r.state;
+              state.room.game.version = (state.room.game.version || 0) + 1;
+              renderPlay();
+            }
+          })
+          .catch(function () {});
+      }
+    }
+  }
+
   var CH_TURN = 90;   // ثانية لكل نقلة في الشطرنج
 
   function tickChessTimer() {
@@ -1195,6 +1387,7 @@
   function tickTimer() {
     if (state.screen !== "room" || !state.room || !state.room.game) { stopTimer(); return; }
     if (state.room.room.game === "chess") { tickChessTimer(); return; }
+    if (state.room.room.game === "domino") { tickDominoTimer(); return; }
     var st = state.room.game.state;
     if (!st || st.winner_seat != null) {
       el("ring-fg").style.strokeDashoffset = 0;
@@ -1535,6 +1728,7 @@
   el("room-code").addEventListener("click", copyCode);
   el("room-ready").addEventListener("click", toggleReady);
   el("room-start").addEventListener("click", startGame);
+  el("domino-draw").addEventListener("click", drawDomino);
   el("form-profile").addEventListener("submit", onSaveProfile);
   el("chat-form").addEventListener("submit", sendChat);
 
