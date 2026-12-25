@@ -2451,7 +2451,33 @@
         toast(data ? "صورتك اتظبطت" : "الصورة اتشالت");
       })
       .catch(function (e) { setErr("pf-err", e && e.message ? e.message : "مش عارفين نحفظ الصورة"); })
-      .then(function () { busy(btn, false); });
+      .then(function () { photoNote(""); busy(btn, false); });
+  }
+
+  function photoNote(msg) {
+    var n = el("pf-photo-note");
+    if (!n) return;
+    if (!msg) { n.hidden = true; n.textContent = ""; return; }
+    n.hidden = false;
+    n.textContent = msg;
+  }
+
+  // بنصغّر الصورة بالتدريج لحد ما تدخل في حد السيرفر (60 ألف حرف)
+  function encodePhoto(img) {
+    var sizes = [[192, 0.72], [192, 0.55], [160, 0.55], [160, 0.45], [128, 0.45], [128, 0.35]];
+    for (var i = 0; i < sizes.length; i++) {
+      var S = sizes[i][0], q = sizes[i][1];
+      var cv = document.createElement("canvas");
+      cv.width = S; cv.height = S;
+      var c2 = cv.getContext("2d");
+      var side = Math.min(img.width || S, img.height || S);
+      var sx = ((img.width || S) - side) / 2;
+      var sy = ((img.height || S) - side) / 2;
+      c2.drawImage(img, sx, sy, side, side, 0, 0, S, S);
+      var data = cv.toDataURL("image/jpeg", q);
+      if (String(data).length <= 58000) return data;
+    }
+    return null;
   }
 
   function onPickPhoto(ev) {
@@ -2459,38 +2485,47 @@
     ev.target.value = "";
     if (!f) return;
     if (!/^image\//.test(String(f.type || ""))) { setErr("pf-err", "اختار ملف صورة"); return; }
-    if (f.size > 12 * 1024 * 1024) { setErr("pf-err", "الصورة كبيرة أوي"); return; }
+    if (f.size > 25 * 1024 * 1024) { setErr("pf-err", "الصورة كبيرة أوي (أكبر من ٢٥ ميجا)"); return; }
     setErr("pf-err", "");
     var btn = el("pf-photo-btn");
     busy(btn, true, "بنجهز...");
+    photoNote("بنجهز الصورة…");
+
+    var done = function (data) {
+      if (!data) {
+        setErr("pf-err", "مقدرناش نجهز الصورة — جرّب صورة تانية، أو صوّر من الكاميرا مباشرة");
+        photoNote("");
+        busy(btn, false);
+        return;
+      }
+      photoNote("بنرفع الصورة…");
+      savePhoto(data, btn);
+    };
+
     var fr = new FileReader();
     fr.onload = function () {
+      var raw = String(fr.result || "");
       var img = new Image();
       img.onload = function () {
-        try {
-          var S = 192;
-          var cv = document.createElement("canvas");
-          cv.width = S; cv.height = S;
-          var c2 = cv.getContext("2d");
-          var side = Math.min(img.width || S, img.height || S);
-          var sx = ((img.width || S) - side) / 2;
-          var sy = ((img.height || S) - side) / 2;
-          c2.drawImage(img, sx, sy, side, side, 0, 0, S, S);
-          var data = cv.toDataURL("image/jpeg", 0.72);
-          if (String(data).length > 58000) data = cv.toDataURL("image/jpeg", 0.55);
-          savePhoto(data, btn);
-        } catch (e) {
-          setErr("pf-err", "مقدرناش نجهز الصورة");
-          busy(btn, false);
-        }
+        var data = null;
+        try { data = encodePhoto(img); } catch (e) { data = null; }
+        if (!data && /^data:image\/(jpeg|jpg|png|webp);base64,/i.test(raw) && raw.length <= 58000) data = raw;
+        done(data);
       };
       img.onerror = function () {
+        // بعض المتصفحات مش بترسم HEIC — لو الملف نفسه مقبول الحجم بنبعته زي ما هو
+        if (/^data:image\/(jpeg|jpg|png|webp);base64,/i.test(raw) && raw.length <= 58000) { done(raw); return; }
         setErr("pf-err", "الصورة دي بصيغة المتصفح مش قادر يفتحها (زي HEIC من آيفون). جرّب صورة JPG أو PNG، أو صوّر من الكاميرا.");
+        photoNote("");
         busy(btn, false);
       };
-      img.src = String(fr.result || "");
+      img.src = raw;
     };
-    fr.onerror = function () { setErr("pf-err", "مقدرناش نقرا الملف"); busy(btn, false); };
+    fr.onerror = function () {
+      setErr("pf-err", "مقدرناش نقرا الملف من الجهاز — جرّب تختار الصورة تاني");
+      photoNote("");
+      busy(btn, false);
+    };
     fr.readAsDataURL(f);
   }
 
