@@ -414,7 +414,14 @@ html[data-theme="light"] .conn-badge{background:rgba(255,176,32,.16);color:#6E45
 .modal{position:fixed;inset:0;background:rgba(4,6,16,.72);backdrop-filter:blur(4px);display:none;place-items:center;z-index:200;padding:20px}
 .modal.on{display:grid}
 .modal-card{background:var(--ink2);border:1px solid var(--line);border-radius:26px;padding:26px;width:min(460px,92vw);
-  text-align:center;box-shadow:var(--shadow);animation:pop .2s ease both}
+  text-align:center;box-shadow:var(--shadow);animation:pop .2s ease both;position:relative}
+.ov-x{position:absolute;top:10px;inset-inline-start:10px;width:34px;height:34px;border-radius:12px;
+  border:1px solid var(--line);background:transparent;color:var(--muted);font-size:16px;font-weight:900;
+  line-height:1;display:grid;place-items:center;cursor:pointer;z-index:3}
+.ov-x:hover{color:var(--txt);border-color:var(--txt)}
+.sp-head{position:relative}
+.sp-x{position:static;margin-inline-end:auto;top:auto;inset-inline-start:auto}
+.pal-x{top:8px;inset-inline-start:8px;width:28px;height:28px;border-radius:9px;font-size:13px}
 .modal-card h3{margin:0 0 8px;font-size:20px}
 .modal-card p{color:var(--muted);font-size:14px;line-height:1.7;margin:0 0 18px}
 .modal-card .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
@@ -1010,10 +1017,10 @@ html[data-theme="light"] .post-card{background:rgba(11,14,28,.035);border-color:
 .sheet-card{width:min(680px,100%);max-height:88vh;display:flex;flex-direction:column;gap:10px;
   background:var(--ink2);border:1px solid var(--line);border-radius:22px;padding:14px;box-shadow:var(--shadow)}
 html[data-theme="light"] .sheet-card{background:#fff}
-.sheet-head{display:flex;align-items:center;gap:10px;font-size:14px}
+.sheet-head{display:flex;align-items:center;gap:10px;font-size:14px;position:relative;padding-inline-start:42px}
 .sheet-head b{font-weight:900;font-size:15px}
 .sheet-head span{font-size:12px;color:var(--muted);font-weight:700}
-.sheet-x{margin-inline-start:auto;width:32px;height:32px;border-radius:10px;border:1px solid var(--line);
+.sheet-x{position:absolute;inset-inline-start:0;top:50%;transform:translateY(-50%);width:32px;height:32px;border-radius:10px;border:1px solid var(--line);
   background:transparent;color:var(--muted);display:grid;place-items:center}
 .sheet-x svg{width:16px;height:16px}
 .sheet-body{overflow:auto;min-height:80px;max-height:52vh;display:flex;flex-direction:column;gap:10px;padding:2px}
@@ -1336,7 +1343,8 @@ html[data-theme="light"] .rc-code{color:#0B6B54}
 #dl-sheet{position:fixed;inset:0;z-index:80;display:none;align-items:center;justify-content:center;background:rgba(6,9,20,.6);padding:16px}
 #dl-sheet.on{display:flex}
 .dl-card{width:min(420px,100%);background:var(--ink2);border:1px solid var(--line);border-radius:20px;padding:18px;
-  display:flex;flex-direction:column;gap:14px;box-shadow:var(--shadow);text-align:center}
+  display:flex;flex-direction:column;gap:14px;box-shadow:var(--shadow);text-align:center;position:relative}
+.dl-card .ov-x{top:8px;inset-inline-start:8px}
 html[data-theme="light"] .dl-card{background:#fff}
 .dl-card b{font-size:15px;font-weight:900}
 .dl-bar{height:10px;border-radius:999px;background:rgba(255,255,255,.12);overflow:hidden}
@@ -1617,6 +1625,7 @@ html[data-theme="light"] .fr-row button.neutral{background:rgba(11,14,28,.04);bo
   </div>
   <div id="color-bar"></div>
   <div class="palette-drawer" id="palette-drawer">
+    <button class="ov-x pal-x" id="pal-x" type="button" aria-label="إغلاق">✕</button>
     <div class="sw-grid" id="sw-grid"></div>
     <div class="picker">
       <div class="sv" id="sv-box"><span class="sv-dot" id="sv-dot"></span></div>
@@ -1895,6 +1904,7 @@ html[data-theme="light"] .fr-row button.neutral{background:rgba(11,14,28,.04);bo
   <div class="sp-head">
     <b>اختار الشكل اللي هتلوّنه</b>
     <span id="sp-count">…</span>
+    <button class="ov-x sp-x" id="sp-x" type="button" aria-label="إغلاق">✕</button>
   </div>
   <div class="sp-tools">
     <input id="sp-q" type="search" placeholder="دوّر على شكل بالاسم…" autocomplete="off" />
@@ -2057,6 +2067,7 @@ html[data-theme="light"] .fr-row button.neutral{background:rgba(11,14,28,.04);bo
 
 <div id="dl-sheet">
   <div class="dl-card">
+    <button class="ov-x" id="dl-x" type="button" aria-label="إغلاق">✕</button>
     <b id="dl-title">بنحضّر الصورة…</b>
     <div class="dl-bar"><i id="dl-fill"></i></div>
     <div class="dl-acts" id="dl-acts"></div>
@@ -2184,6 +2195,7 @@ html[data-theme="light"] .fr-row button.neutral{background:rgba(11,14,28,.04);bo
 <!-- ============ MODAL ============ -->
 <div class="modal" id="modal">
   <div class="modal-card">
+    <button class="ov-x" id="modal-x" type="button" aria-label="إغلاق">✕</button>
     <h3 id="modal-title">—</h3>
     <p id="modal-text">—</p>
     <div class="row" id="modal-actions"></div>
@@ -4199,7 +4211,8 @@ function logoSvgURL(){
 function cardCanvas(src, cb){
   var im = new Image();
   var lg = new Image();
-  var done = 0;
+  var done = 0, fired = false, guard = null;
+  var emit = function(c){ if (fired) return; fired = true; if (guard){ clearTimeout(guard); guard = null; } cb(c); };
   var go = function(){
     if (++done < 2) return;
     try {
@@ -4231,11 +4244,13 @@ function cardCanvas(src, cb){
       g.textAlign = 'right';
       g.font = '900 62px system-ui, -apple-system, "Segoe UI", sans-serif';
       g.fillText('Rasma', W - 90, 248);
-      cb(c);
-    } catch(e){ cb(null); }
+      emit(c);
+    } catch(e){ emit(null); }
   };
   im.onload = go; im.onerror = go; lg.onload = go; lg.onerror = go;
   im.src = src; lg.src = logoSvgURL();
+  /* v81: لو صورة اللوجو ما اتحمّلتش ولا رمت خطأ، الشيت كان بيفضل معلّق للأبد */
+  guard = setTimeout(function(){ if (!fired){ done = 2; go(); } }, 3000);
 }
 function cardDataURL(src, cb){
   cardCanvas(src, function(c){
@@ -4270,6 +4285,7 @@ function startDownload(src, name){
   $('#dl-fill').style.width = '0%';
   $('#dl-acts').innerHTML = '';
   cardDataURL(src, function(url){
+    if (!url){ url = src; }
     var p = 0;
     if (dlTimer) clearInterval(dlTimer);
     dlTimer = setInterval(function(){
@@ -5789,7 +5805,7 @@ function boot(){
       openUser: openUser, openSettings: openSettings, openGallery: openGallery, openProfile: openProfile };
   };
 }
-document.addEventListener('DOMContentLoaded', boot);
+document.addEventListener('DOMContentLoaded', function(){ boot(); try { ovWire(); } catch(e){} });
 /* ================= v42: مود التلوين ================= */
 /* ================= v47: مولّد أشكال التلوين (ماندالا / لوتس / هندسي / أرابيسك / نجوم / موج) ================= */
 var SHAPE_ICONS=[];            /* بتتحمّل من shapes.js أول ما نحتاجها */
@@ -6725,6 +6741,56 @@ var DIFF_LEVEL = { easy: 'e', medium: 'm', hard: 'h', expert: 'h' };
 function cIsChallenge(){ return cMode === 'challenge' && !!cDiff; }
 
 function closeModal(){ var m=document.getElementById('modal'); if(m) m.classList.remove('on'); }
+
+/* ===== v81: مخرج لكل نافذة — × + Esc + زرار الرجوع ===== */
+var OV_IDS = ['modal','dl-sheet','shape-picker','palette-drawer','chat-panel','room-sheet',
+  'post-sheet','mine-sheet','join-sheet','frames-sheet','prime-sheet','padmin-sheet',
+  'ann-sheet','annadmin-sheet','rc-sheet','fg-sheet','uprof-sheet','prep-sheet','pick-sheet','compose-sheet'];
+function ovTop(){
+  for (var i = 0; i < OV_IDS.length; i++){
+    var e = document.getElementById(OV_IDS[i]);
+    if (e && e.classList.contains('on')) return e;
+  }
+  return null;
+}
+function closeOverlay(el){
+  if (!el) return false;
+  if (el.id === 'dl-sheet' && typeof dlTimer !== 'undefined' && dlTimer){ clearInterval(dlTimer); dlTimer = null; }
+  if (el.id === 'room-sheet'){ try { closeRoomSheet(); } catch(e){} return true; }
+  el.classList.remove('on');
+  if (el.id === 'modal'){ var b = document.getElementById('modal-backdrop'); }
+  return true;
+}
+function closeTopOverlay(){ return closeOverlay(ovTop()); }
+var ovPushed = false;
+function ovSync(){
+  var any = !!ovTop();
+  if (any && !ovPushed){ ovPushed = true; try { history.pushState({ rasmaOv: 1 }, ''); } catch(e){} }
+  else if (!any && ovPushed){ ovPushed = false; }
+}
+function ovWire(){
+  on('#modal-x', 'click', function(){ closeModal(); ovSync(); });
+  on('#dl-x', 'click', function(){ closeOverlay(document.getElementById('dl-sheet')); ovSync(); });
+  on('#sp-x', 'click', function(){ closeOverlay(document.getElementById('shape-picker')); ovSync(); });
+  on('#pal-x', 'click', function(){ closeOverlay(document.getElementById('palette-drawer')); ovSync(); });
+  var md = document.getElementById('modal');
+  if (md && !md.__bk) { md.__bk = 1; md.addEventListener('click', function(e){ if (e.target === md){ closeModal(); ovSync(); } }); }
+  var ds = document.getElementById('dl-sheet');
+  if (ds && !ds.__bk) { ds.__bk = 1; ds.addEventListener('click', function(e){ if (e.target === ds){ closeOverlay(ds); ovSync(); } }); }
+  try {
+    var ob = new MutationObserver(function(){ ovSync(); });
+    OV_IDS.forEach(function(id){ var e = document.getElementById(id); if (e) ob.observe(e, { attributes: true, attributeFilter: ['class'] }); });
+  } catch(e){}
+}
+document.addEventListener('keydown', function(ev){
+  if (ev.key === 'Escape' || ev.key === 'Esc'){
+    if (closeTopOverlay()){ ev.preventDefault(); ovSync(); }
+  }
+});
+window.addEventListener('popstate', function(){
+  var t = ovTop();
+  if (t){ ovPushed = false; closeOverlay(t); }
+});
 function openColorMode(intent){
   closeModal();
   wireColorScreens();
