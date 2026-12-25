@@ -701,7 +701,12 @@ async function sendBroadcast(){
 
 /* ---------- ستريك: ملابس ---------- */
 function loadStreakAdmin(){
-  $('t-streak').innerHTML='<div class="card"><h2>ملابس الستريك</h2>'+
+  $('t-streak').innerHTML='<div class="card"><h2>الاستريكات</h2>'+
+    '<p class="muted">كل ستريك معمول: مين فعّله، ومع مين، وعدد الأيام، والمستوى (كل ٧ أيام متصلة = مستوى، من غير سقف). الملابس بتتفتح عند المستوى 5.</p>'+
+    '<label>دوّر باسم المستخدم أو اسم الستريك</label><input id="stkQ" placeholder="username" oninput="renderStreaks()">'+
+    '<label>فلتر بالمستوى</label><select id="stkLv" onchange="renderStreaks()"><option value="">كل المستويات</option></select>'+
+    '<div id="stkList" class="muted" style="margin-top:10px">بيتحمّل…</div></div>'+
+    '<div class="card"><h2>ملابس الستريك</h2>'+
     '<p class="muted">من غير اسم مستخدم = اللبسة تظهر لكل الحسابات. لو كتبت اسم مستخدم، تبقى لحسابه لوحده. أي لبسة بتتلبس لازم الطرف التاني يوافق عليها في الشات.</p>'+
     '<label>اسم اللبسة</label><input id="skLabel" placeholder="مثال: طاقية صوف">'+
     '<label>لحساب معين (اتركه فاضي = الكل)</label><input id="skOwner" dir="ltr" placeholder="username">'+
@@ -729,6 +734,36 @@ function loadStreakAdmin(){
     }catch(e){ $('skPrev').textContent='مش عارفين نقرا الصورة: '+e.message; }
   };
   loadStreakList();
+  loadStreaksList();
+}
+let _stkRows=[];
+async function loadStreaksList(){
+  const box=$('stkList'); if(!box) return;
+  try{ _stkRows=await rpc('admin_streaks',{p_token:token})||[]; }
+  catch(e){ box.textContent='مش عارفين نحمّل: '+e.message; return; }
+  const sel=$('stkLv');
+  if(sel){
+    const maxLv=_stkRows.reduce((m,r)=>Math.max(m,Number(r.level)||1),1);
+    let o='<option value="">كل المستويات</option>';
+    for(let i=1;i<=maxLv;i++) o+='<option value="'+i+'">المستوى '+i+'</option>';
+    sel.innerHTML=o;
+  }
+  renderStreaks();
+}
+function renderStreaks(){
+  const box=$('stkList'); if(!box) return;
+  const q=(($('stkQ')&&$('stkQ').value)||'').trim().toLowerCase();
+  const lv=(($('stkLv')&&$('stkLv').value)||'');
+  const rows=(_stkRows||[]).filter(function(r){
+    if(lv && String(r.level)!==lv) return false;
+    if(!q) return true;
+    return (((r.created_by_name||'')+' '+(r.partner_name||'')+' '+(r.name||'')).toLowerCase().indexOf(q)>=0);
+  });
+  if(!rows.length){ box.innerHTML='<p class="muted">مفيش استريكات مطابقة.</p>'; return; }
+  box.innerHTML='<div class="muted" style="margin-bottom:6px">'+rows.length+' ستريك</div>'+rows.map(function(r){
+    return '<div class="user"><div class="grow"><div class="u-name">'+esc(r.name||'بدون اسم')+' · المستوى '+r.level+'</div>'+
+      '<div class="u-sub">فعّله @'+esc(r.created_by_name||'؟')+' مع @'+esc(r.partner_name||'؟')+' · '+r.days+' يوم · '+(r.active?'شغّال':'واقف')+' · ابتدى '+String(r.created_at||'').slice(0,10)+'</div></div></div>';
+  }).join('');
 }
 async function fileToDataURL(file){
   if(/svg/i.test(file.type)){
