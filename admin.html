@@ -763,7 +763,7 @@ function renderStreaks(){
   box.innerHTML='<div class="muted" style="margin-bottom:6px">'+rows.length+' ستريك</div>'+rows.map(function(r){
     return '<div class="user"><div class="grow"><div class="u-name">'+esc(r.name||'بدون اسم')+' · المستوى '+r.level+'</div>'+
       '<div class="u-sub">فعّله @'+esc(r.created_by_name||'؟')+' مع '+(r.orphan?'<b style="color:#e11d48">شات متمسوح</b>':'@'+esc(r.partner_name||'؟'))+' · '+r.days+' يوم · '+
-        (r.frozen ? '<b style="color:#6b7280">متجمّد — فاضل '+r.window_left+' أيام</b>' : '<b style="color:#16a34a">نشط</b>')+
+        (r.frozen ? '<b style="color:#6b7280">متجمّد — فاضل '+r.window_left+' أيام</b>' : (r.days>0 ? '<b style="color:#16a34a">نشط</b>' : '<b style="color:#b45309">مصفّر</b>'))+
         ' · ابتدى '+String(r.created_at||'').slice(0,10)+'</div></div></div>';
   }).join('');
 }
