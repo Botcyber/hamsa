@@ -2506,6 +2506,7 @@ var sizes = { pen: 8, brush: 16, marker: 22, eraser: 30, line: 6, rect: 6, ellip
 var blocked = {};              // {id:true}
 var replaying = false;
 var lastPartnerAt = 0;
+var netMiss = 0, sockDownAt = 0, netShownAt = 0;   /* v82: الشارة تظهر بعد فشل حقيقي متكرر بس */
 var resyncAsk = {};   /* v79: عدّاد طلبات إعادة إرسال stroke */
 var renderQueued = false;
 var partnerHidden = false;   // v34: الطرف التاني شاشته مقفولة / بيفتح تطبيق تاني — مش خروج
@@ -2991,6 +2992,7 @@ function onMatched(res){
   if (res.self) session.uid = res.self;
   if (res.mode) session.mode = res.mode;
   if (res.trace_shape) session.traceShape = res.trace_shape;
+  if (session.mode === 'trace'){ traceDots.cache = null; try { ensureShapes().then(function(){ try { renderAll(); } catch(e){} }).catch(function(){}); } catch(e){} }
   joinRoomChannel(res.room, true);
   setPartner(res.partner);
   matchIntro();
@@ -3272,6 +3274,7 @@ function onRoomChannel(evt, p){
     rt.broadcast(session.topic, 'here', { to: p.id, me: publicMe() });
     sendSync(p.id);
     matchIntro();
+    if (session.mode === 'trace' && session.traceShape){ traceDots.cache = null; try { renderAll(); } catch(e){} }
   } else if (evt === 'here'){
     if (p.to !== session.uid || !p.me || session.partner) return;
     setPartner(p.me);
@@ -3288,15 +3291,19 @@ function onRoomChannel(evt, p){
     onRoom(evt, p);
   }
 }
-function publicMe(){ return { id: session.uid, name: me.name, avatar: me.avatar, username: me.username, frame: (typeof MYPRIME !== 'undefined' && MYPRIME.frame) || null, verified: me.verified === true }; }
+function publicMe(){ return { id: session.uid, name: me.name, avatar: me.avatar, username: me.username, frame: (typeof MYPRIME !== 'undefined' && MYPRIME.frame) || null, verified: me.verified === true, mode: session.mode || 'draw', trace: (session.mode === 'trace' ? (session.traceShape || 0) : 0) }; }
 function setPartner(p){
   partnerHidden = false;
+  /* v82: المود وشكل التخطيط بيوصلوا جوّه نفس رسالة الماتش/الهالو */
+  if (p && p.mode && !session.mode) session.mode = p.mode;
+  if (p && p.trace && !session.traceShape) session.traceShape = p.trace;
   session.partner = { id: p.id, name: p.name || 'حد', avatar: p.avatar || initialsAvatar(p.name || 'ح'), username: p.username || null, frame: p.frame || null, verified: p.verified === true };
   lastPartnerAt = Date.now();
 }
 function sendSync(to){
   if (!session) return;
-  rt.broadcast(session.topic, 'sync', { to: to, strokes: strokes, prompt: session.prompt, started: session.started, base: boardBase ? boardBase.src : null });
+  rt.broadcast(session.topic, 'sync', { to: to, strokes: strokes, prompt: session.prompt, started: session.started, base: boardBase ? boardBase.src : null,
+    mode: session.mode || 'draw', trace: (session.mode === 'trace' ? (session.traceShape || 0) : 0) });
 }
 
 /* ================= room ================= */
@@ -3405,6 +3412,13 @@ function endRoomByTime(){
     ]);
 }
 var lastRtt = null;
+/* v82: التاب في الخلفية بيوقف التايمرز — أول ما يرجع مش معنى كده إن النت وحش */
+document.addEventListener('visibilitychange', function(){
+  if (document.visibilityState === 'visible'){
+    netMiss = 0; sockDownAt = 0; lastPartnerAt = Date.now();
+    hideConnBadge();
+  }
+});
 function setNetBars(){
   var meB = $('#net-me'), themB = $('#net-them');
   var myLv = 1;
@@ -3440,8 +3454,13 @@ function startPing(){
       rpc('room_touch', { p_code: session.roomCode }).catch(function(){});
     }
     var gap = Date.now() - lastPartnerAt;
-    if (partnerHidden){ hideConnBadge(); setNetBars(); return; }
-    if (gap > 12000) showConnBadge(); else hideConnBadge();
+    if (partnerHidden){ netMiss = 0; sockDownAt = 0; hideConnBadge(); setNetBars(); return; }
+    if (!rt.ready){ if (!sockDownAt) sockDownAt = Date.now(); }
+    else { sockDownAt = 0; }
+    if (rt.ready && gap > 6000) netMiss++; else if (rt.ready) netMiss = 0;
+    /* v82: مش بنقول «الاتصال ضعيف» غير بعد ٣ دورات فاشلة ورا بعض أو ٨ ثواني والسوكت قافل */
+    var bad = (netMiss >= 3) || (sockDownAt && (Date.now() - sockDownAt) > 8000);
+    if (bad){ showConnBadge(); } else { hideConnBadge(); }
     setNetBars();
     if (gap > 60000 && !session.over && !session.leaving){
       session.over = true;
@@ -3910,6 +3929,7 @@ function onRoom(evt, p){
   if (!session) return;
   if (p && p.to && p.to !== session.uid) return;
   lastPartnerAt = Date.now();
+  netMiss = 0; sockDownAt = 0;
   hideConnBadge();
   if (evt === 'rq'){
     /* الطرف التاني بيطلب stroke كامل (ضاع منه أو وصل ناقص) */
@@ -3971,6 +3991,8 @@ function onRoom(evt, p){
   } else if (evt === 'clear'){
     strokes = []; redoStack = []; myUndone = []; renderAll();
   } else if (evt === 'sync'){
+    if (p.mode && !session.mode) session.mode = p.mode;
+    if (p.trace && !session.traceShape){ session.traceShape = p.trace; traceDots.cache = null; try { renderAll(); } catch(e){} }
     if (p.strokes && p.strokes.length){
       var have = {}, added = 0;
       for (var si = 0; si < strokes.length; si++) have[strokes[si].id] = 1;
@@ -5371,6 +5393,7 @@ function initUI(){
   });
 
   rt.onReconnect = function(){
+    netMiss = 0; sockDownAt = 0; lastPartnerAt = Date.now(); hideConnBadge();
     if (session && session.topic && !session.searching){
       sendSync(session.partner ? session.partner.id : '');
     }
@@ -5770,6 +5793,8 @@ function boot(){
     if (note) note.classList.add('on');
   }
   if (tok){
+    /* v82: نحمّل الأشكال بدري عشان شكل التخطيط ما يتأخرش وقت الماتش */
+    try { setTimeout(function(){ ensureShapes().catch(function(){}); }, 900); } catch(e){}
     /* keep the splash until we know the session is good */
     show('scr-splash');
     var settled = false;
