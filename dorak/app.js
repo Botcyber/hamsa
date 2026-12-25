@@ -133,6 +133,7 @@
     room: "screen-room",
     home: "screen-home",
     bag: "screen-bag",
+    chat: "screen-chat",
     fatal: "screen-fatal"
   };
 
@@ -156,7 +157,7 @@
     var node = el(SCREENS[name]);
     if (node) node.hidden = false;
 
-    var withNav = (name === "lobby" || name === "home" || name === "bag");
+    var withNav = (name === "lobby" || name === "home" || name === "bag" || name === "chat");
     var nav = el("nav");
     if (nav) nav.hidden = !withNav;
     document.body.classList.toggle("has-nav", withNav);
@@ -566,6 +567,7 @@
 
   function goLobby() {
     showScreen("lobby");
+    boardData = null;          // الترتيب بيتحمّل من جديد بعد أي مباراة
     refreshLobby();
     startPoll(refreshLobby, 3000);
   }
@@ -605,6 +607,7 @@
     if (el("season-next")) el("season-next").textContent = nxt ? ("فاضل " + ar(nxt - pts) + " نقطة للي بعده") : "أعلى مستوى";
 
     if (!boardData) loadBoard();
+    else if (res.my_points != null && Number(boardData.my_points || 0) !== Number(res.my_points)) loadBoard();
 
     var resume = el("resume-btn");
     if (res.my_room) {
@@ -728,6 +731,7 @@
     state.coinsAtStart = (state.lobby && state.lobby.coins != null) ? Number(state.lobby.coins) : null;
     setRoom(snap);
     if (first) { try { history.pushState({ dorak: "room" }, ""); } catch (e) {} }
+    stopChatPoll();
     showScreen("room");
     renderRoom();
     keepAwake(true);
@@ -1760,14 +1764,14 @@
     var btn = el("chat-btn");
     if (!v) return;
 
-    setErr("chat-err", "");
+    setErr("gchat-err", "");
     busy(btn, true, "...");
     rpc("dorak_room_send", { p_token: state.token, p_room_id: state.room.room.id, p_body: v })
       .then(function () {
         input.value = "";
         return roomTick();
       })
-      .catch(function (e) { setErr("chat-err", e.message); })
+      .catch(function (e) { setErr("gchat-err", e.message); })
       .then(function () { busy(btn, false); });
   }
 
@@ -1939,7 +1943,8 @@
     var go = b.getAttribute("data-go");
     if (go === "lobby") goLobby();
     else if (go === "home") { stopPoll(); showScreen("home"); renderHome(); }
-    else if (go === "bag") { stopPoll(); showScreen("bag"); loadBag(); }
+    else if (go === "bag") { stopPoll(); stopChatPoll(); showScreen("bag"); loadBag(); }
+    else if (go === "chat") { stopPoll(); showScreen("chat"); openChat(); }
   });
 
   el("games").addEventListener("click", function (e) {
@@ -2160,6 +2165,146 @@
     pollMatch(game, max);
   }
 
+  /* ---------------------------------------------------------- الشات */
+
+  var chatState = { lastId: 0, timer: null, started: false };
+
+  function chatMsgHtml(m) {
+    var mine = !!m.mine;
+    var av = avHtml(m.account_id, m.avatar, m.name);
+    var t = "";
+    try {
+      var d = new Date(m.at);
+      t = ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2);
+    } catch (e) {}
+    return '<div class="chat-msg' + (mine ? " is-mine" : "") + '" data-msg="' + esc(m.id) + '" data-acc="' + esc(m.account_id) + '">' +
+             '<span class="chat-av">' + av + "</span>" +
+             '<div class="chat-bub">' +
+               '<span class="chat-who" dir="ltr">@' + esc(m.user || "") + "</span>" +
+               '<span class="chat-txt">' + esc(m.body) + "</span>" +
+               '<span class="chat-time">' + esc(t) + "</span>" +
+             "</div>" +
+             (mine ? "" : '<button class="chat-report" type="button" data-report="' + esc(m.id) + '" aria-label="إبلاغ">!</button>') +
+           "</div>";
+  }
+
+  function chatAppend(list) {
+    var box = el("gchat-list");
+    if (!box) return;
+    var empty = el("gchat-empty");
+    if (list && list.length && empty) empty.hidden = true;
+    var nearBottom = (box.scrollHeight - box.scrollTop - box.clientHeight) < 90;
+    for (var i = 0; i < list.length; i++) {
+      box.insertAdjacentHTML("beforeend", chatMsgHtml(list[i]));
+      var id = Number(list[i].id) || 0;
+      if (id > chatState.lastId) chatState.lastId = id;
+    }
+    if (nearBottom) box.scrollTop = box.scrollHeight;
+  }
+
+  function loadChat() {
+    if (!state.token) return Promise.resolve();
+    return rpc("dorak_chat_list", { p_token: state.token, p_after_id: chatState.lastId, p_limit: 40 })
+      .then(function (res) {
+        var list = (res && res.messages) || [];
+        if (!chatState.started) {
+          chatState.started = true;
+          var box = el("gchat-list");
+          if (box) box.innerHTML = "";
+          if (!list.length && el("gchat-empty")) el("gchat-empty").hidden = false;
+          if (list.length && el("gchat-empty")) el("gchat-empty").hidden = true;
+          var box2 = el("gchat-list");
+          if (box2 && !list.length) box2.appendChild(el("gchat-empty"));
+        }
+        if (list.length) chatAppend(list);
+        setErr("gchat-err", "");
+      })
+      .catch(function (e) {
+        setErr("gchat-err", (e && e.message) || "مش عارفين نحمّل الشات");
+      });
+  }
+
+  function stopChatPoll() {
+    if (chatState.timer) { clearTimeout(chatState.timer); chatState.timer = null; }
+  }
+
+  function startChatPoll() {
+    stopChatPoll();
+    var tick = function () {
+      if (state.screen !== "chat") { chatState.timer = null; return; }
+      loadChat().then(function () {
+        if (state.screen === "chat") chatState.timer = setTimeout(tick, 4000);
+      });
+    };
+    chatState.timer = setTimeout(tick, 4000);
+  }
+
+  function openChat() {
+    if (!chatState.started) loadChat();
+    else loadChat();
+    startChatPoll();
+  }
+
+  function sendChatMsg(ev) {
+    if (ev) ev.preventDefault();
+    var input = el("gchat-body");
+    var body = String(input.value || "").trim();
+    if (!body) return;
+    var btn = el("gchat-send");
+    if (btn.disabled) return;
+    btn.disabled = true;
+    setErr("gchat-err", "");
+    rpc("dorak_chat_send", { p_token: state.token, p_body: body, p_key: "global" })
+      .then(function (res) {
+        input.value = "";
+        if (res && res.masked) toast("في كلام اتشال من رسالتك");
+        return loadChat();
+      })
+      .catch(function (e) { setErr("gchat-err", (e && e.message) || "الرسالة مبعتتش"); })
+      .then(function () { btn.disabled = false; });
+  }
+
+  function chatListClick(e) {
+    var rep = e.target.closest ? e.target.closest("[data-report]") : null;
+    if (rep) {
+      var mid = rep.getAttribute("data-report");
+      rep.disabled = true;
+      rpc("dorak_chat_report", { p_token: state.token, p_msg_id: Number(mid), p_reason: "user" })
+        .then(function () { toast("تم الإبلاغ — شكرًا"); })
+        .catch(function (err) { toast((err && err.message) || "مش عارفين نبلّغ"); rep.disabled = false; });
+      return;
+    }
+    var msg = e.target.closest ? e.target.closest(".chat-msg") : null;
+    if (msg) {
+      var acc = msg.getAttribute("data-acc");
+      if (!acc || msg.classList.contains("is-mine")) return;
+      chatMsgTap(acc, msg);
+    }
+  }
+
+  var chatTapTimer = null;
+  function chatMsgTap(acc, node) {
+    // ضغطة مطوّلة = بلوك
+    if (chatTapTimer) clearTimeout(chatTapTimer);
+    var start = Date.now();
+    var up = function () {
+      var held = Date.now() - start;
+      document.removeEventListener("pointerup", up);
+      if (held >= 550) {
+        if (window.confirm("تعمل بلوك للحساب ده؟ رسايله هتختفي منك.")) {
+          rpc("dorak_chat_block", { p_token: state.token, p_account_id: acc })
+            .then(function () {
+              toast("اتعمل بلوك");
+              chatState.lastId = 0; chatState.started = false;
+              loadChat();
+            })
+            .catch(function (e) { toast((e && e.message) || "مش عارفين نعمل بلوك"); });
+        }
+      }
+    };
+    document.addEventListener("pointerup", up);
+  }
+
   /* ------------------------------------------------------ الحقيبة */
 
   var bagState = { items: [], equipped: {}, coins: 0, loaded: false };
@@ -2359,6 +2504,8 @@
   });
 
   el("screen-bag").addEventListener("click", onBagClick);
+  el("gchat-form").addEventListener("submit", sendChatMsg);
+  el("gchat-list").addEventListener("click", chatListClick);
 
   el("match-go").addEventListener("click", startMatch);
   el("match-cancel").addEventListener("click", function () {
