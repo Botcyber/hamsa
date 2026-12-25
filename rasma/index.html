@@ -2370,6 +2370,10 @@ RT.prototype.connect = function(){
   ws.onopen = function(){
     self.ready = true; self.retry = 0;
     Object.keys(self.topics).forEach(function(t){ self._join(t); });
+    if (self.out && self.out.length){
+      var q = self.out; self.out = [];
+      for (var oi = 0; oi < q.length; oi++){ try { ws.send(JSON.stringify(q[oi])); } catch(e){} }
+    }
     if (self.onReconnect) self.onReconnect();
   };
   ws.onmessage = function(e){
@@ -2390,7 +2394,11 @@ RT.prototype.connect = function(){
   };
   ws.onerror = function(){};
 };
-RT.prototype._send = function(obj){ if (this.ws && this.ws.readyState === 1){ this.ws.send(JSON.stringify(obj)); return true; } return false; };
+RT.prototype._send = function(obj){
+  if (this.ws && this.ws.readyState === 1){ try { this.ws.send(JSON.stringify(obj)); } catch(e){} return true; }
+  /* v79: لو السوكت مقفول، الطلبات بتتحفظ وتتبعت أول ما يرجع — مش بتضيع */
+  if (obj && obj.event !== 'phx_join'){ this.out = this.out || []; if (this.out.length < 600) this.out.push(obj); }
+  return false; };
 RT.prototype._join = function(topic){
   var jr = String(++this.ref);
   this._send({ topic: topic, event: 'phx_join',
@@ -2486,6 +2494,8 @@ var sizes = { pen: 8, brush: 16, marker: 22, eraser: 30, line: 6, rect: 6, ellip
 var blocked = {};              // {id:true}
 var replaying = false;
 var lastPartnerAt = 0;
+var resyncAsk = {};   /* v79: عدّاد طلبات إعادة إرسال stroke */
+var renderQueued = false;
 var partnerHidden = false;   // v34: الطرف التاني شاشته مقفولة / بيفتح تطبيق تاني — مش خروج
 function goneNow(){
   if (!session) return;
@@ -2905,6 +2915,20 @@ function fillSearchMe(){
   var tav0 = $('#sf-them-av'); if (tav0) applyAvatarFrame(tav0.parentElement, (session && session.partner && session.partner.frame) || null);
 }
 var pollTimer = null;
+var matchMode = 'draw';   /* v80: draw | trace */
+function pickMatchMode(){
+  if (!me){ show('scr-auth'); return; }
+  toast('تحدي الرسم', 'اختار نوع التحدي — لازم الطرفين يختاروا نفس النوع عشان يتقابلوا.', [
+    { label: '✏️ رسم حر', primary: true, onClick: function(){ matchMode = 'draw'; startMatch(); } },
+    { label: '🎯 رسم بتخطيط', primary: false, onClick: function(){ matchMode = 'trace'; startMatch(); } },
+    { label: 'إلغاء', primary: false }
+  ]);
+  setTimeout(function(){
+    var bs = document.querySelectorAll('#modal-actions button');
+    if (bs[0]){ bs[0].style.background = 'linear-gradient(135deg,#10B5A6,#2ED47A)'; bs[0].style.color = '#06231f'; }
+    if (bs[1]){ bs[1].style.background = 'linear-gradient(135deg,#7C5CFF,#B5179E)'; bs[1].style.color = '#fff'; }
+  }, 30);
+}
 function startMatch(){
   showRoomCode(null);
   fillSearchMe();
@@ -2931,7 +2955,7 @@ function joinLobby(){
   session.partner = null;
   stopSeek(); stopPoll();
   var my = ++matchToken;
-  rpc('queue_join', { p_token: me.token, p_mode: 'draw', p_diff: null }).then(function(res){
+  rpc('queue_join', { p_token: me.token, p_mode: matchMode, p_diff: null }).then(function(res){
     if (my !== matchToken || !session || !session.searching) return;
     if (res && res.status === 'matched'){ onMatched(res); return; }
     startPoll(my);
@@ -2954,6 +2978,7 @@ function onMatched(res){
   session.searching = false;
   if (res.self) session.uid = res.self;
   if (res.mode) session.mode = res.mode;
+  if (res.trace_shape) session.traceShape = res.trace_shape;
   joinRoomChannel(res.room, true);
   setPartner(res.partner);
   matchIntro();
@@ -3291,7 +3316,7 @@ function enterRoom(){
   applyFrameImg($('#room-me-avatar'), (typeof MYPRIME !== 'undefined' && MYPRIME.frame) || null);
   $('#partner-name').style.cursor = 'pointer';
   $('#partner-avatar').style.cursor = 'pointer';
-  $('#room-timer').textContent = fmtTime(ROOM_MS);
+  $('#room-timer').textContent = fmtTime(roundMs());
   $('#room-timer').classList.remove('over','warn');
   $('#chat-list').innerHTML = '';
   if (!session.training) addChat('system', 'system', 'دخلتوا الغرفة — ارسموا سوا');
@@ -3308,6 +3333,7 @@ function enterRoom(){
   requestOrientationLock();
 }
 var ROOM_MS = 10 * 60 * 1000;
+function roundMs(){ return (session && session.mode === 'trace') ? 4 * 60 * 1000 : ROOM_MS; }
 function startTimer(){
   if (session && session.mode === 'color') return;
   if (session.timer) clearInterval(session.timer);
@@ -3318,16 +3344,38 @@ function tickTimer(){
   if (!session || !session.started) return;
   var el = $('#room-timer');
   if (!el) return;
-  var left = ROOM_MS - (Date.now() - session.started);
+  var left = roundMs() - (Date.now() - session.started);
   if (left <= 0){
     el.textContent = '0:00';
     el.classList.remove('warn'); el.classList.add('over');
-    if (!session.over) endRoomByTime();
+    if (!session.over) endRound();
     return;
   }
   el.textContent = fmtTime(left);
   el.classList.toggle('warn', left < 60000);
   el.classList.remove('over');
+}
+function endRound(){
+  if (!session || session.over) return;
+  if (session.mode === 'trace' && session.traceShape){
+    var so = traceShapeObj();
+    if (so){
+      session.over = true;
+      session.shapeMe = so; session.shapeThem = so;
+      cResShowWait('جاري تقييم الرسومات…');
+      var scorer = cResScorer();
+      setTimeout(function(){
+        if (scorer){ cResComputeAndShare(0); return; }
+        if (cResGot){ cResReceive(cResGot); return; }
+        cResWait = setTimeout(function(){
+          if (cResGot) { cResReceive(cResGot); return; }
+          cResHideWait(); showColorResult();
+        }, 6000);
+      }, 900);
+      return;
+    }
+  }
+  endRoomByTime();
 }
 function endRoomByTime(){
   if (!session || session.over) return;
@@ -3443,6 +3491,79 @@ function paintStroke(c, s, W, H){
   c.restore();
 }
 function drawWholeStroke(s){ paintStroke(ctx, s, cw, ch); }
+function traceShapeObj(){
+  var ic = traceShapeData();
+  if (!ic) return null;
+  return { d: ic.d, bb: null };
+}
+function traceShapeData(){
+  if (!session || session.mode !== 'trace' || !session.traceShape) return null;
+  var id = parseInt(session.traceShape, 10);
+  if (!(id > 0)) return null;
+  var ic = null;
+  try { ic = shapeAt(id - 1); } catch(e){ ic = null; }
+  if (!ic || !ic.d) return null;
+  return ic;
+}
+function traceDots(){
+  var ic = traceShapeData();
+  if (!ic) return [];
+  if (traceDots.cache && traceDots.cache.id === session.traceShape) return traceDots.cache.pts;
+  var NS = 'http://www.w3.org/2000/svg';
+  var svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('width', '0'); svg.setAttribute('height', '0');
+  svg.style.position = 'absolute'; svg.style.opacity = '0'; svg.style.pointerEvents = 'none';
+  var path = document.createElementNS(NS, 'path');
+  path.setAttribute('d', ic.d);
+  svg.appendChild(path);
+  document.body.appendChild(svg);
+  var out = [];
+  try {
+    var len = path.getTotalLength() || 0;
+    var step = Math.max(2.2, len / 420);
+    for (var t = 0; t <= len; t += step){
+      var pt = path.getPointAtLength(t);
+      out.push([pt.x / 72, pt.y / 72]);
+    }
+  } catch(e){ out = []; }
+  document.body.removeChild(svg);
+  traceDots.cache = { id: session.traceShape, pts: out };
+  return out;
+}
+function drawTraceLayer(){
+  if (!session || session.mode !== 'trace' || !ctx) return;
+  if (!shapesLoaded()){
+    ensureShapes().then(function(){ traceDots.cache = null; renderAll(); }).catch(function(){});
+    return;
+  }
+  var pts = traceDots();
+  if (!pts || !pts.length) return;
+  var r = myHalfRect();
+  var size = Math.min(r.w, r.h) * 0.86;
+  var ox = r.x + (r.w - size) / 2, oy = r.y + (r.h - size) / 2;
+  ctx.save();
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  /* خط خفيف متقطّع للشكل كله + نقط أوضح */
+  try {
+    var p2 = new Path2D();
+    var k = size / 100;
+    var m = new DOMMatrix();
+    m.a = k; m.d = k; m.e = ox; m.f = oy;
+    p2.addPath(new Path2D(traceShapeData().d), m);
+    ctx.strokeStyle = 'rgba(20,23,38,.16)';
+    ctx.lineWidth = 1.4; ctx.setLineDash([4, 5]);
+    ctx.stroke(p2);
+    ctx.setLineDash([]);
+  } catch(e){}
+  ctx.fillStyle = 'rgba(20,23,38,.42)';
+  for (var i = 0; i < pts.length; i++){
+    var x = ox + pts[i][0] * size, y = oy + pts[i][1] * size;
+    ctx.beginPath();
+    ctx.arc(x, y, 1.5, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+}
 function renderAll(){
   if (!ctx) return;
   if (session && session.mode === 'color' && typeof colorRenderAll === 'function'){ colorRenderAll(); return; }
@@ -3453,6 +3574,7 @@ function renderAll(){
   if (boardBase) { try { ctx.drawImage(boardBase, 0, 0, cw, ch); } catch(e){} }
   ctx.restore();
   for (var i=0;i<strokes.length;i++) paintStroke(ctx, strokes[i], cw, ch);
+  drawTraceLayer();
 }
 function drawSegment(s, from, to){
   var flip = !!(session && session.uid && s.uid && String(s.uid) !== String(session.uid));
@@ -3656,7 +3778,7 @@ function endLive(){
     rt.broadcast(session.topic, 'pt', { to: session.partner.id, id: s2.id, pts: pendingPts });
     pendingPts = [];
   }
-  if (session && session.partner) rt.broadcast(session.topic, 'e', { to: session.partner.id, id: s2.id });
+  if (session && session.partner) rt.broadcast(session.topic, 'e', { to: session.partner.id, id: s2.id, n: s2.pts.length });
   myUndone.push(s2);
   if (s2.pts && s2.pts.length > 1) redoStack = [];
 }
@@ -3711,24 +3833,51 @@ function onMove(e){
   if (gesture){ e.preventDefault(); moveGesture(); return; }
   if (!live) return;
   e.preventDefault();
-  var p = posOf(e);
+  var evs = null;
+  try { evs = e.getCoalescedEvents ? e.getCoalescedEvents() : null; } catch(err){ evs = null; }
+  if (!evs || !evs.length) evs = [e];
   var last = live.pts[live.pts.length - 1];
-  if (Math.abs(p[0]-last[0]) < 0.0012 && Math.abs(p[1]-last[1]) < 0.0012) return;
-  live.pts.push(p);
-  pendingPts.push(p);
+  var added = [];
+  for (var ei = 0; ei < evs.length; ei++){
+    var pe = posOf(evs[ei]);
+    if (Math.abs(pe[0]-last[0]) < 0.0006 && Math.abs(pe[1]-last[1]) < 0.0006) continue;
+    live.pts.push(pe);
+    pendingPts.push(pe);
+    added.push(pe);
+    last = pe;
+  }
+  if (!added.length) return;
   if (live.tool === 'rect' || live.tool === 'ellipse' || live.tool === 'line'){
-    renderAll(); drawWholeStroke(live);
+    scheduleRender();
   } else {
-    drawSegment(live, last, p);
+    var prev = live.pts[live.pts.length - 1 - added.length];
+    for (var ai = 0; ai < added.length; ai++){
+      drawSegment(live, ai === 0 ? prev : added[ai-1], added[ai]);
+    }
   }
   if (!flushTimer){
     flushTimer = setTimeout(function(){
       flushTimer = null;
       if (!session || (!session.partner && !session.training) || !live) return;
       var pts = pendingPts; pendingPts = [];
-      if (pts.length && session.partner) rt.broadcast(session.topic, 'pt', { to: session.partner.id, id: live.id, pts: pts });
-    }, 55);
+      if (!pts.length || !session.partner) return;
+      for (var off = 0; off < pts.length; off += 80){
+        rt.broadcast(session.topic, 'pt', { to: session.partner.id, id: live.id, pts: pts.slice(off, off + 80) });
+      }
+    }, 40);
   }
+}
+function scheduleRender(){
+  if (renderQueued) return;
+  renderQueued = true;
+  requestAnimationFrame(function(){
+    renderQueued = false;
+    if (live && (live.tool === 'rect' || live.tool === 'ellipse' || live.tool === 'line')){
+      renderAll(); drawWholeStroke(live);
+    } else {
+      renderAll();
+    }
+  });
 }
 function onUp(e){
   if (session && session.mode === 'color' && typeof colorPointerUp === 'function'){
@@ -3750,22 +3899,47 @@ function onRoom(evt, p){
   if (p && p.to && p.to !== session.uid) return;
   lastPartnerAt = Date.now();
   hideConnBadge();
+  if (evt === 'rq'){
+    /* الطرف التاني بيطلب stroke كامل (ضاع منه أو وصل ناقص) */
+    var mineS = findStroke(p.id);
+    if (mineS && session.partner) rt.broadcast(session.topic, 'rs', { to: session.partner.id, stroke: mineS });
+    return;
+  }
+  if (evt === 'rs'){
+    if (!p.stroke || !p.stroke.id) return;
+    var ex = findStroke(p.stroke.id);
+    if (ex){ var xi = strokes.indexOf(ex); if (xi >= 0) strokes[xi] = p.stroke; }
+    else strokes.push(p.stroke);
+    if (session && session.mode === 'color'){ if (typeof colorRenderAll === 'function') colorRenderAll(); }
+    else { renderAll(); }
+    return;
+  }
   if (evt === 's'){
     var s = { id: p.id, uid: p.uid, tool: p.tool, color: p.color, size: p.size, pts: [p.p] };
     strokes.push(s);
     if (session && session.mode === 'color') colorRenderAll(); else drawWholeStroke(s);
   } else if (evt === 'pt'){
     var st = findStroke(p.id);
+    if (!st && p.id){
+      resyncAsk[p.id] = (resyncAsk[p.id] || 0) + 1;
+      if (resyncAsk[p.id] <= 3 && session.partner) rt.broadcast(session.topic, 'rq', { to: session.partner.id, id: p.id });
+      return;
+    }
     if (st && p.pts){
       for (var i=0;i<p.pts.length;i++){
         var last = st.pts[st.pts.length-1];
         st.pts.push(p.pts[i]);
         if (session && session.mode === 'color'){ continue; }
-        if (st.tool === 'rect' || st.tool === 'ellipse' || st.tool === 'line'){ renderAll(); drawWholeStroke(st); }
+        if (st.tool === 'rect' || st.tool === 'ellipse' || st.tool === 'line'){ scheduleRender(); }
         else drawSegment(st, last, p.pts[i]);
       }
     }
   } else if (evt === 'e'){
+    var stE = findStroke(p.id);
+    if (stE && p.n && stE.pts.length < p.n - 1){
+      resyncAsk[p.id] = (resyncAsk[p.id] || 0) + 1;
+      if (resyncAsk[p.id] <= 3 && session.partner) rt.broadcast(session.topic, 'rq', { to: session.partner.id, id: p.id });
+    }
   } else if (evt === 'undo'){
     if (p.ids && p.ids.length){
       var any = false;
@@ -4377,15 +4551,33 @@ function syncPhotoLabel(){
   if (!b) return;
   b.textContent = (me && me.avatar) ? 'غيّر الصورة' : 'أضف صورة';
 }
+function myVerified(){
+  return (me && me.verified === true) || (typeof MYPRIME !== 'undefined' && !!MYPRIME.prime);
+}
+function renderMyProfileHead(){
+  if (!me) return;
+  var box = $('#prof-avatar');
+  if (box){
+    var img = document.createElement('img');
+    img.src = me.avatar || initialsAvatar(me.name);
+    img.alt = '';
+    box.className = 'avatar-big';
+    box.innerHTML = '';
+    box.appendChild(img);
+    applyFrameImg(img, (typeof MYPRIME !== 'undefined' && MYPRIME.frame) || null);
+  }
+  var t = $('#prof-title');
+  if (t) t.innerHTML = nameHTML(me.name, myVerified(), me.username);
+}
 function openProfile(){
   if (!me) return;
   show('scr-profile');
   syncPhotoLabel();
-  $('#prof-avatar').innerHTML = '<img src="' + imgSrc(me.avatar, me.name) + '" alt="" />';
-  $('#prof-title').innerHTML = nameHTML(me.name, me.verified, me.username);
+  renderMyProfileHead();
   loadPrime().then(function(){
-    var t = $('#prof-title'); if (t) t.innerHTML = nameHTML(me.name, me.verified, me.username);
+    renderMyProfileHead();
     var pf = $('#prof-frames'); if (pf) pf.textContent = MYPRIME.prime ? 'الإطارات' : 'الإطارات 🔒';
+    renderMyProfileHead();
   });
   $('#prof-handle').textContent = '@' + me.username;
   $('#prof-name').value = me.name;
@@ -4902,7 +5094,7 @@ function initUI(){
   });
   on('#auth-form', 'submit', doAuth);
   on('#user-chip', 'click', openProfile);
-  on('#btn-match', 'click', startMatch);
+  on('#btn-match', 'click', pickMatchMode);
   on('#btn-gallery', 'click', openGallery);
   on('#btn-profile', 'click', openProfile);
   on('#btn-cancel', 'click', function(){ $('#invite-box').classList.remove('on'); leaveRoom(true); });
@@ -5179,8 +5371,8 @@ function matchIntro(){
   var scr = $('#scr-search');
   if (!scr || !scr.classList.contains('on')) show('scr-search');
   var av = $('#sf-them-av'), nm = $('#sf-them-name'), cnt = $('#sf-count');
-  if (av) av.src = p.avatar || initialsAvatar(p.name || '');
-  if (nm) nm.textContent = p.name || '—';
+  if (av){ av.src = p.avatar || initialsAvatar(p.name || ''); applyFrameImg(av, p.frame || null); }
+  if (nm) nm.innerHTML = nameHTML(p.name || '—', p.verified === true, p.username);
   if (cnt){ cnt.textContent = '5'; cnt.classList.remove('tick'); }
   if (scr) scr.classList.add('found');
   if (session && session.private){
@@ -5910,6 +6102,15 @@ function genWaves(seed){
   return { d: d.replace(/\s+$/, ''), lv: rows >= 5 ? 'm' : 'e' };
 }
 
+/* v79: أشكال بستايل 3D — مرسومة بمسارات، بتتحمّل مع الصفحة (مش من shapes.js) */
+var SHAPES_3D = [
+  { n: "شخص 3D", e: "3D", d: "M40.0 18.0 a10.0 11.0 0 1 0 20.0 0 a10.0 11.0 0 1 0 -20.0 0 Z M43 24 Q50 29 57 24 M47 29 L47 34 M53 29 L53 34 M38.0 64.0 L62.0 64.0 L62.0 38.0 L38.0 38.0 Z M62.0 64.0 L70.7 59.0 L70.7 33.0 L62.0 38.0 Z M38.0 38.0 L62.0 38.0 L70.7 33.0 L46.7 33.0 Z M40 46 L44 60 M28.0 70.0 L34.0 70.0 L34.0 44.0 L28.0 44.0 Z M34.0 70.0 L39.2 67.0 L39.2 41.0 L34.0 44.0 Z M28.0 44.0 L34.0 44.0 L39.2 41.0 L33.2 41.0 Z M66.0 70.0 L72.0 70.0 L72.0 44.0 L66.0 44.0 Z M72.0 70.0 L77.2 67.0 L77.2 41.0 L72.0 44.0 Z M66.0 44.0 L72.0 44.0 L77.2 41.0 L71.2 41.0 Z M37.5 90.0 L46.5 90.0 L46.5 64.0 L37.5 64.0 Z M46.5 90.0 L53.4 86.0 L53.4 60.0 L46.5 64.0 Z M37.5 64.0 L46.5 64.0 L53.4 60.0 L44.4 60.0 Z M53.5 90.0 L62.5 90.0 L62.5 64.0 L53.5 64.0 Z M62.5 90.0 L69.4 86.0 L69.4 60.0 L62.5 64.0 Z M53.5 64.0 L62.5 64.0 L69.4 60.0 L60.4 60.0 Z M34 96 L34 100 M66 96 L66 100" },
+  { n: "مدينة كاملة", e: "3D", d: "M6 86 L94 86 M15.0 84.0 L33.0 84.0 L33.0 50.0 L15.0 50.0 Z M33.0 84.0 L41.7 79.0 L41.7 45.0 L33.0 50.0 Z M15.0 50.0 L33.0 50.0 L41.7 45.0 L23.7 45.0 Z M37.0 84.0 L51.0 84.0 L51.0 32.0 L37.0 32.0 Z M51.0 84.0 L58.8 79.5 L58.8 27.5 L51.0 32.0 Z M37.0 32.0 L51.0 32.0 L58.8 27.5 L44.8 27.5 Z M54.0 84.0 L70.0 84.0 L70.0 42.0 L54.0 42.0 Z M70.0 84.0 L78.7 79.0 L78.7 37.0 L70.0 42.0 Z M54.0 42.0 L70.0 42.0 L78.7 37.0 L62.7 37.0 Z M74.0 84.0 L86.0 84.0 L86.0 58.0 L74.0 58.0 Z M86.0 84.0 L92.9 80.0 L92.9 54.0 L86.0 58.0 Z M74.0 58.0 L86.0 58.0 L92.9 54.0 L80.9 54.0 Z M40 48 L48 48 M40 52 L48 52 M40 56 L48 56 M40 60 L48 60 M40 64 L48 64 M40 68 L48 68 M10 88 L30 88 M50 88 L70 88" },
+  { n: "وحوش", e: "3D", d: "M13.0 56.0 a17.0 17.0 0 1 0 34.0 0 a17.0 17.0 0 1 0 -34.0 0 Z M18 44 L13 31 L25 40 M42 44 L47 31 L35 40 M20.8 54.0 a3.2 3.2 0 1 0 6.4 0 a3.2 3.2 0 1 0 -6.4 0 Z M32.8 54.0 a3.2 3.2 0 1 0 6.4 0 a3.2 3.2 0 1 0 -6.4 0 Z M23 64 Q30 70 37 64 M22 72 L20 82 M38 72 L40 82 M13 60 Q6 64 12 70 M61.0 80.0 L83.0 80.0 L83.0 58.0 L61.0 58.0 Z M83.0 80.0 L93.4 74.0 L93.4 52.0 L83.0 58.0 Z M61.0 58.0 L83.0 58.0 L93.4 52.0 L71.4 52.0 Z M64 58 L60 46 L70 54 M80 58 L84 46 L74 54 M64.4 68.0 a2.6 2.6 0 1 0 5.2 0 a2.6 2.6 0 1 0 -5.2 0 Z M74.4 68.0 a2.6 2.6 0 1 0 5.2 0 a2.6 2.6 0 1 0 -5.2 0 Z M66 74 Q72 78 78 74" },
+  { n: "كوب 3D", e: "3D", d: "M30 34 L70 34 L66 84 Q50 92 34 84 Z M30.0 34.0 a20.0 6.0 0 1 0 40.0 0 a20.0 6.0 0 1 0 -40.0 0 Z M70 46 Q86 48 84 60 Q82 72 66 72 M44 44 Q42 62 44 78" },
+  { n: "شجرة 3D", e: "3D", d: "M43.5 94.0 L56.5 94.0 L56.5 64.0 L43.5 64.0 Z M56.5 94.0 L62.6 90.5 L62.6 60.5 L56.5 64.0 Z M43.5 64.0 L56.5 64.0 L62.6 60.5 L49.6 60.5 Z M31.0 36.0 a19.0 19.0 0 1 0 38.0 0 a19.0 19.0 0 1 0 -38.0 0 Z M21.0 48.0 a13.0 13.0 0 1 0 26.0 0 a13.0 13.0 0 1 0 -26.0 0 Z M53.0 48.0 a13.0 13.0 0 1 0 26.0 0 a13.0 13.0 0 1 0 -26.0 0 Z M35.0 50.0 a15.0 15.0 0 1 0 30.0 0 a15.0 15.0 0 1 0 -30.0 0 Z M50 26 Q44 32 46 38" },
+  { n: "عربية 3D", e: "3D", d: "M21.0 72.0 L79.0 72.0 L79.0 56.0 L21.0 56.0 Z M79.0 72.0 L89.4 66.0 L89.4 50.0 L79.0 56.0 Z M21.0 56.0 L79.0 56.0 L89.4 50.0 L31.4 50.0 Z M34.0 56.0 L62.0 56.0 L62.0 42.0 L34.0 42.0 Z M62.0 56.0 L70.7 51.0 L70.7 37.0 L62.0 42.0 Z M34.0 42.0 L62.0 42.0 L70.7 37.0 L42.7 37.0 Z M36 56 L44 56 M54 56 L62 56 M23.0 80.0 a9.0 9.0 0 1 0 18.0 0 a9.0 9.0 0 1 0 -18.0 0 Z M59.0 80.0 a9.0 9.0 0 1 0 18.0 0 a9.0 9.0 0 1 0 -18.0 0 Z M29.0 80.0 a3.0 3.0 0 1 0 6.0 0 a3.0 3.0 0 1 0 -6.0 0 Z M65.0 80.0 a3.0 3.0 0 1 0 6.0 0 a3.0 3.0 0 1 0 -6.0 0 Z" }
+];
 var SHAPE_FN = [genMandala, genLotus, genSacred, genGeometric, genWaves];
 var __shapeCache = {};
 function shapeAt(i){
@@ -5917,6 +6118,11 @@ function shapeAt(i){
     var ic = SHAPE_ICONS[i];
     if (!ic) return null;
     return { id: i + 1, n: ic.n, c: ic.c, e: ic.e, lv: 'e', d: ic.d, bb: [0,0,72,72] };
+  }
+  if (i >= SHAPE_ICON_N + SHAPE_META.length){
+    var x3 = SHAPES_3D[i - SHAPE_ICON_N - SHAPE_META.length];
+    if (!x3) return null;
+    return { id: i + 1, n: x3.n, c: 'ثلاثي الأبعاد', e: x3.e, lv: 'm', d: x3.d, bb: [0,0,100,100] };
   }
   var m = SHAPE_META[i - SHAPE_ICON_N];
   if (!m) return null;
@@ -5928,7 +6134,7 @@ function shapeAt(i){
   }
   return __shapeCache[key];
 }
-function shapeAll(){ return SHAPE_ICON_N + SHAPE_META.length; }
+function shapeAll(){ return SHAPE_ICON_N + SHAPE_META.length + SHAPES_3D.length; }
 function shapesOfCat(cat){
   var out = [];
   for (var i = 0; i < shapeAll(); i++){
@@ -5948,7 +6154,7 @@ function shapesByLevel(lv){
 function shapeTotal(){ return shapeAll(); }
 
 var SHAPE_ICON_CATS = ['حيوانات','طبيعة','فواكه وأكل','مركبات','أماكن','مناسبات وأعياد','رياضة ولعب','حاجات بسيطة'];
-var COLOR_CATS = ['الكل'].concat(SHAPE_ICON_CATS).concat(SHAPE_CATS);
+var COLOR_CATS = ['الكل'].concat(SHAPE_ICON_CATS).concat(SHAPE_CATS).concat(['ثلاثي الأبعاد']);
 var colorTool = 'brush', colorPick = '#FF4D6D', gradA = '#FFD60A', gradB = '#3A86FF';
 var colorCat = 'الكل', colorSel = null, colorReadyMe = false, colorReadyThem = false;
 var spQuery = '', spSort = 'def';
@@ -6689,8 +6895,8 @@ function cResComputeAndShare(tries){
   }
   if (!a || !b){ cResShowWait('مش قادر أحسب النتيجة — جرّب تاني'); return; }
   var payload = { to: session.partner ? session.partner.id : null,
-                  a: { uid: session.uid, drew: !!a.drew, acc:a.acc, det:a.det, col:a.col, flex:a.flex, clar:a.clar, total:a.total, img:a.img },
-                  b: { uid: (session.partner ? session.partner.id : 'P'), drew: !!b.drew, acc:b.acc, det:b.det, col:b.col, flex:b.flex, clar:b.clar, total:b.total, img:b.img } };
+                  a: { uid: session.uid, drew: !!a.drew, outside: !!a.outside, acc:a.acc, det:a.det, col:a.col, flex:a.flex, clar:a.clar, total:a.total, img:a.img },
+                  b: { uid: (session.partner ? session.partner.id : 'P'), drew: !!b.drew, outside: !!b.outside, acc:b.acc, det:b.det, col:b.col, flex:b.flex, clar:b.clar, total:b.total, img:b.img } };
   try { rt.broadcast(session.topic, 'cres', payload); } catch(e){}
   cResHideWait();
   showColorResultData(a, b);
@@ -6778,7 +6984,7 @@ function cScore(uid){
   var total = Math.round(acc * 0.30 + det * 0.20 + col * 0.20 + flex * 0.15 + clar * 0.15);
   var drew = false;
   for (var di = 0; di < strokes.length; di++){ if (strokes[di].uid === uid){ drew = true; break; } }
-  return { img: cv2.toDataURL(), drew: drew, acc: acc, det: det, col: col, flex: flex, clar: clar, total: total };
+  return { img: cv2.toDataURL(), drew: drew, outside: (drew && painted === 0), acc: acc, det: det, col: col, flex: flex, clar: clar, total: total };
 }
 function showColorResult(){
   showColorResultData(cScore(session.uid), cScore(session.partner ? session.partner.id : 'P'));
@@ -6794,7 +7000,8 @@ function showColorResultData(a, b){
       ? '<div class="cr-img cr-empty" style="background:rgba(255,255,255,.07)!important;border:1px dashed rgba(255,255,255,.32)!important;color:#eef2ff!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;box-sizing:border-box">'
         + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="width:26px;height:26px;opacity:.85"><path d="M4 20l4-1 10-10a2.8 2.8 0 0 0-4-4L4 15l0 5Z"/><path d="M13 6l4 4"/></svg>'
         + '<span style="font-size:11px;font-weight:800;color:#eef2ff">ما رسمش حاجة</span></div>'
-      : '<img class="cr-img" src="' + esc(sc.img) + '" alt="">';
+      : ('<img class="cr-img" src="' + esc(sc.img) + '" alt="">' +
+         (sc.outside ? '<div style="font-size:11px;font-weight:800;color:#ffd9a3;margin-top:6px;text-align:center">رسم بس مش جوه الشكل</div>' : ''));
     var h = '<div class="cr-half ' + cls + '"><div class="cr-name">' + esc(name) + '</div>' +
             pic +
             '<div class="cr-side"><div class="cr-total">' + sc.total + '%</div><div class="cr-rows">';
