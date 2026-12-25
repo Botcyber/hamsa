@@ -1085,6 +1085,22 @@ body.has-nav .app {
   box-shadow: 0 26px 60px rgba(0, 0, 0, 0.6);
 }
 
+.result-ico {
+  width: 58px; height: 58px; margin: 0 auto 12px;
+  border-radius: 19px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 28px; line-height: 1;
+  color: #241a06;
+  background: linear-gradient(160deg, #ffd76a, #ffab1f);
+  box-shadow: 0 10px 24px rgba(255, 171, 31, 0.32);
+}
+
+.result-ico.is-loss {
+  background: linear-gradient(160deg, #8b96ab, #4b5568);
+  color: #eef2fb;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+}
+
 .result-card h2 { margin: 0 0 6px; font-size: 24px; font-weight: 900; }
 .result-card p { margin: 0 0 16px; color: var(--muted); font-size: 13.5px; }
 
