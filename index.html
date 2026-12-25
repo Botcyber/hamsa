@@ -6944,13 +6944,21 @@ const A = {
     const b = document.getElementById('pickmodal');
     const btn = b ? [...b.querySelectorAll('button')].find(x => x.textContent.trim().startsWith('انشر')) : null;
     if (btn) { btn.disabled = true; btn.textContent = 'بينزل…'; }
-    let ok = 0, err = '';
+    let ids = [], err = '';
     for (const m of chosen) {
-      try { await api.statusCreate(m.body || '', (m.image_path || m.image_url) || null, S.statusAudience || 'all', m.id); ok++; }
-      catch(e){ err = e.message || 'مش عارفين ننشر'; break; }
+      try {
+        const b0 = String(m.body || '').trim();
+        const i0 = (m.image_path || m.image_url) || null;
+        if (!b0 && !i0) { err = 'في رسالة مفيهاش حاجة تنزل ستوري'; continue; }
+        const r = await api.statusCreate(b0, i0, S.statusAudience || 'all', m.id);
+        if (r && r.id) ids.push(r.id);
+      } catch(e){ err = e.message || 'مش عارفين ننشر'; break; }
     }
+    let ok = ids.length;
+    if (ok) { try { const mine = await api.statusMine(); const have = new Set((mine || []).map(s => s.id)); ok = ids.filter(id => have.has(id)).length; } catch(e){} }
     A.pickCancel();
     if (ok) toast('نزلت ' + ok + ' ستوري 💜');
+    if (!ok && !err) err = 'الستوري مانزلتش، جرب تاني';
     if (err) toast(err);
   },
   statusOpen(id){
@@ -7011,8 +7019,10 @@ const A = {
   viewerNext(){ const v = S.viewer; if (!v) return; if (v.i + 1 >= v.list.length) { A.viewerClose(); return; } v.i++; A.viewerRender(); },
   viewerPrev(){ const v = S.viewer; if (!v) return; if (v.i > 0) v.i--; A.viewerRender(); },
   viewerClose(){ const b = document.getElementById('sv'); if (b) b.remove(); const m = document.getElementById('svmenu'); if (m) m.remove(); S.viewer = null; render(); },
-  statusFrom(id){
-    const m = (S.msgs || []).find(x => x.id === id) || {};
+  async statusFrom(id){
+    let m = (S.msgs || []).find(x => x.id === id) || null;
+    if (!m) { try { const all = await api.listMessages(); m = (all || []).find(x => x.id === id) || null; } catch(e){} }
+    if (!m) { toast('مش لاقيين الرسالة دي، اعمل تحديث للصفحة وجرب تاني'); return; }
     S.statusSrc = { id: id, body: m.body || '', image: (m.image_path || m.image_url) || null };
     S.statusAudience = 'all';
     A.statusSheet();
@@ -7050,7 +7060,15 @@ const A = {
     if (btn) { btn.disabled = true; btn.textContent = 'بينزل…'; }
     try {
       const cap = (document.getElementById('statusCap') || {}).value || S.statusCap || '';
-      await api.statusCreate(src.body || '', src.image || null, S.statusAudience || 'all', src.id || null, cap);
+      const sbody = String(src.body || '').trim();
+      const simg = src.image || null;
+      if (!sbody && !simg) throw new Error('الرسالة دي مفيهاش حاجة تنزل ستوري');
+      const r = await api.statusCreate(sbody, simg, S.statusAudience || 'all', src.id || null, cap);
+      const sid = r && r.id;
+      let saved = false;
+      try { const mine = await api.statusMine(); saved = (mine || []).some(s => (sid && s.id === sid) || (!sid && !s.expired && String(s.body || '') === sbody)); }
+      catch(e){ saved = !!sid; }
+      if (!saved) throw new Error('الستوري مانزلتش، جرب تاني');
       A.statusCancel(); toast('نزلت الستوري 💜 هتفضل 24 ساعة');
     } catch(e){
       if (btn) { btn.disabled = false; btn.textContent = 'انشر ستوري'; }
@@ -8539,6 +8557,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='my336sm6';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='my3mimlb';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
 </body>
 </html>
