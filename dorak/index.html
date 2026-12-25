@@ -285,6 +285,30 @@
   </section>
 
   <!-- الحقيبة -->
+  <!-- الشات -->
+  <section id="screen-chat" class="screen" hidden>
+    <div class="chat-head">
+      <div class="chat-tabs">
+        <button class="chat-tab is-on" type="button">العالمي</button>
+        <button class="chat-tab" type="button" disabled>المحلي <small>قريبًا</small></button>
+        <button class="chat-tab" type="button" disabled>الأصدقاء <small>قريبًا</small></button>
+      </div>
+      <p class="chat-sub">قناة عامة لكل اللاعبين — الكلام المسيء بيتشال، واللينكات والأرقام ممنوعة.</p>
+    </div>
+
+    <div class="chat-list" id="gchat-list">
+      <p class="chat-empty" id="gchat-empty">لسه مفيش كلام هنا — ابدأ انت.</p>
+    </div>
+
+    <form class="chat-send" id="gchat-form">
+      <input id="gchat-body" type="text" maxlength="300" placeholder="اكتب رسالة…" autocomplete="off">
+      <button class="chat-send-btn" id="gchat-send" type="submit" aria-label="ابعت">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.4 20.4l17.2-8.4L3.4 3.6l2.6 7.2 9 1.2-9 1.2-2.6 7.2Z" fill="currentColor"/></svg>
+      </button>
+    </form>
+    <p class="err chat-err" id="gchat-err" hidden></p>
+  </section>
+
   <section id="screen-bag" class="screen" hidden>
     <div class="bag-head">
       <div class="avatar" id="bag-av">د</div>
@@ -403,6 +427,10 @@
   <button class="nav-btn" data-go="bag" type="button">
     <svg viewBox="0 0 24 24"><path d="M4 8h16l-1.2 11.2A2 2 0 0116.8 21H7.2a2 2 0 01-2-1.8L4 8z" fill="currentColor" opacity=".9"/><path d="M9 8V6.5A3 3 0 0112 4a3 3 0 013 2.5V8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
     <span>الحقيبة</span>
+  </button>
+  <button class="nav-btn" data-go="chat" type="button">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4V5Z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg>
+    <span>الشات</span>
   </button>
   <button class="nav-btn" data-go="home" type="button">
     <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" fill="currentColor"/><path d="M4 21c0-4 3.6-6.5 8-6.5S20 17 20 21z" fill="currentColor"/></svg>
