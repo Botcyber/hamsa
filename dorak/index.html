@@ -298,6 +298,8 @@
       </div>
     </div>
 
+    <p class="bag-hint">كل حاجة هنا بتتشرى بالكوينز اللي بتكسبها من المباريات — دوس على الحاجة تشتريها، ودوس تاني تجهّزها.</p>
+
     <h2 class="h-title">الإطارات</h2>
     <div class="items" id="bag-frame"></div>
 
@@ -313,28 +315,34 @@
   <!-- بروفايلي -->
   <section id="screen-home" class="screen" hidden>
 
-    <div class="card profile">
-      <div class="avatar" id="avatar">د</div>
-      <div class="who">
+    <div class="pf-hero">
+      <div class="pf-hero-glow"></div>
+      <label class="avatar avatar-xl photo-tap" id="avatar" for="pf-photo" aria-label="تغيير الصورة">د</label>
+      <div class="pf-id">
         <b id="disp-name">لاعب</b>
         <span class="muted small" id="disp-user" dir="ltr">@</span>
       </div>
+      <span class="pf-tier" id="pf-tier">مبتدئ</span>
+      <label class="pf-photo-hint" for="pf-photo">دوس على الصورة تغيّرها</label>
     </div>
 
-    <div class="card">
-      <h2 class="card-title">إحصائياتك</h2>
-      <div class="stats">
-        <div class="stat"><b id="st-played">0</b><span>مباريات</span></div>
-        <div class="stat"><b id="st-wins">0</b><span>فوز</span></div>
-        <div class="stat"><b id="st-losses">0</b><span>خسارة</span></div>
-        <div class="stat"><b id="st-draws">0</b><span>تعادل</span></div>
-        <div class="stat"><b id="st-points">0</b><span>نقاط</span></div>
-        <div class="stat"><b id="st-best">0</b><span>أطول سلسلة</span></div>
-      </div>
+    <div class="pf-stats">
+      <div class="pf-stat"><b id="st-points">0</b><span>نقاط الموسم</span></div>
+      <div class="pf-stat"><b id="st-coins">0</b><span>كوينز</span></div>
+      <div class="pf-stat"><b id="st-played">0</b><span>مباريات</span></div>
+      <div class="pf-stat"><b id="st-winrate">0%</b><span>نسبة الفوز</span></div>
     </div>
 
+    <div class="pf-line">
+      <span><b id="st-wins">0</b> فوز</span>
+      <span><b id="st-losses">0</b> خسارة</span>
+      <span><b id="st-draws">0</b> تعادل</span>
+      <span><b id="st-best">0</b> أطول سلسلة</span>
+      <span><b id="st-rank">—</b> مركزك</span>
+    </div>
+
+    <h2 class="h-title">بياناتي</h2>
     <form id="form-profile" class="card form" novalidate>
-      <h2 class="card-title">تعديل بروفايلك</h2>
       <div class="field">
         <span class="field-label">صورتك</span>
         <div class="photo-row">
@@ -355,10 +363,29 @@
         <input id="pf-avatar" type="text" maxlength="8" placeholder="حرف أو رمز">
       </label>
       <p class="err" id="pf-err" role="alert" hidden></p>
-      <button class="btn btn-ghost" id="pf-btn" type="submit">حفظ</button>
+      <button class="btn" id="pf-btn" type="submit">حفظ التعديلات</button>
     </form>
 
-    <button id="logout-btn" class="link-btn wide" type="button">خروج من الحساب</button>
+    <h2 class="h-title">الإعدادات</h2>
+    <div class="card pf-list">
+      <button class="pf-row" id="pf-go-bag" type="button">
+        <span class="pf-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9h12l-1 11H7L6 9Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 9V7a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
+        <span class="pf-row-txt"><b>الحقيبة والمتجر</b><small>إطارات، زهر، أشكال شطرنج</small></span>
+        <span class="pf-arrow">‹</span>
+      </button>
+      <button class="pf-row" id="pf-sound" type="button">
+        <span class="pf-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h3l4 3V7L7 10H4Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M15.5 9.5a4 4 0 0 1 0 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
+        <span class="pf-row-txt"><b>الصوت</b><small id="pf-sound-state">شغال</small></span>
+        <span class="pf-switch" id="pf-sound-sw"><i></i></span>
+      </button>
+      <div class="pf-row is-static">
+        <span class="pf-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0V4Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 14v4M9 20h6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
+        <span class="pf-row-txt"><b>الموسم</b><small id="pf-season">—</small></span>
+      </div>
+    </div>
+
+    <button class="btn btn-ghost btn-danger" id="logout-btn" type="button">تسجيل الخروج</button>
+    <div class="pf-ver">دورك · نسخة ١٫٠</div>
   </section>
 
   <!-- إعدادات ناقصة -->
