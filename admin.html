@@ -238,7 +238,7 @@ function toggleMode(){
 function paintMode(){
   const dark = document.documentElement.dataset.mode === 'dark';
   const b=$('modeBtn');
-  if(b){ b.textContent = dark ? '☀️' : '🌙'; b.setAttribute('aria-label', dark ? 'الوضع الفاتح' : 'الوضع الليلي'); }
+  if(b){ b.textContent = dark ? 'نهاري' : 'ليلي'; b.setAttribute('aria-label', dark ? 'الوضع الفاتح' : 'الوضع الليلي'); }
 }
 
 function tab(t){
