@@ -29,7 +29,14 @@
   };
 
   /* مكعب isometric: وش أمامي بالنقط + وش فوق أفتح + وش جنب أغمق */
-  function diceSvg(v) {
+  var diceSeq = 0;
+
+  function diceSvg(v, skin) {
+    diceSeq++;
+    var U = "dz" + diceSeq;
+    var sk = skin || {};
+    var cTop = sk.top || "#ffffff", cFront = sk.front || "#fdfefe", cSide = sk.side || "#c9d5ea";
+    var cTop2 = sk.top || "#eef4fc", cFront2 = sk.side || "#dbe4f5", cSide2 = sk.side || "#a7b7d6";
     var on = DICE_FACES[v] || DICE_FACES[6];
     var pips = "";
     for (var i = 0; i < 9; i++) {
@@ -41,13 +48,13 @@
     }
     return '<svg viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg">' +
       '<defs>' +
-        '<linearGradient id="dTop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#eef4fc"/></linearGradient>' +
-        '<linearGradient id="dSide" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9d5ea"/><stop offset="1" stop-color="#a7b7d6"/></linearGradient>' +
-        '<linearGradient id="dFront" x1="0" y1="0" x2="0.2" y2="1"><stop offset="0" stop-color="#fdfefe"/><stop offset="1" stop-color="#dbe4f5"/></linearGradient>' +
+        '<linearGradient id="' + U + 'Top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + cTop + '"/><stop offset="1" stop-color="' + cTop2 + '"/></linearGradient>' +
+        '<linearGradient id="' + U + 'Side" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + cSide + '"/><stop offset="1" stop-color="' + cSide2 + '"/></linearGradient>' +
+        '<linearGradient id="' + U + 'Front" x1="0" y1="0" x2="0.2" y2="1"><stop offset="0" stop-color="' + cFront + '"/><stop offset="1" stop-color="' + cFront2 + '"/></linearGradient>' +
       '</defs>' +
-      '<path d="M7 15 L19 4 L54 4 L42 15 Z" fill="url(#dTop)"/>' +
-      '<path d="M42 15 L54 4 L54 39 L42 50 Z" fill="url(#dSide)"/>' +
-      '<rect x="7" y="15" width="35" height="35" rx="8" fill="url(#dFront)"/>' +
+      '<path d="M7 15 L19 4 L54 4 L42 15 Z" fill="url(#' + U + 'Top)"/>' +
+      '<path d="M42 15 L54 4 L54 39 L42 50 Z" fill="url(#' + U + 'Side)"/>' +
+      '<rect x="7" y="15" width="35" height="35" rx="8" fill="url(#' + U + 'Front)"/>' +
       pips +
       '<rect x="7" y="15" width="35" height="35" rx="8" fill="none" stroke="#0b1224" stroke-opacity="0.12"/>' +
       '</svg>';
