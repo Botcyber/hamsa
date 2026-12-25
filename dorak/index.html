@@ -341,7 +341,10 @@
 
     <div class="pf-hero">
       <div class="pf-hero-glow"></div>
-      <label class="avatar avatar-xl photo-tap" id="avatar" for="pf-photo" aria-label="تغيير الصورة">د</label>
+      <div class="photo-av-wrap is-xl">
+        <span class="avatar avatar-xl" id="avatar">د</span>
+        <input class="photo-input" id="pf-photo-av2" type="file" accept="image/*" aria-label="تغيير الصورة">
+      </div>
       <div class="pf-id">
         <b id="disp-name">لاعب</b>
         <span class="muted small" id="disp-user" dir="ltr">@</span>
@@ -370,14 +373,19 @@
       <div class="field">
         <span class="field-label">صورتك</span>
         <div class="photo-row">
-          <label class="avatar avatar-sm photo-tap" id="pf-photo-prev" for="pf-photo" aria-label="اختار صورة">د</label>
+          <div class="photo-av-wrap">
+            <span class="avatar avatar-sm" id="pf-photo-prev">د</span>
+            <input class="photo-input" id="pf-photo-av" type="file" accept="image/*" aria-label="اختار صورة">
+          </div>
           <div class="photo-actions">
-            <label class="btn btn-ghost btn-photo" id="pf-photo-btn" for="pf-photo">اختار صورة من جهازك</label>
+            <label class="btn btn-ghost btn-photo" id="pf-photo-btn">
+              <input class="photo-input" id="pf-photo" type="file" accept="image/*">
+              <span id="pf-photo-label">اختار صورة من جهازك</span>
+            </label>
             <button class="link-btn link-photo" id="pf-photo-clear" type="button">شيل الصورة</button>
           </div>
         </div>
         <p class="photo-note" id="pf-photo-note" hidden></p>
-        <input id="pf-photo" class="file-input" type="file" accept="image/*">
       </div>
       <label class="field">
         <span class="field-label">الاسم اللي هيظهر</span>
