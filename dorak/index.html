@@ -155,6 +155,12 @@
         <span id="season-tier">مبتدئ</span>
         <span id="season-next">—</span>
       </div>
+
+      <button class="sb-board" id="sb-open" type="button" hidden>
+        <span class="sbb-top" id="sbb-top"></span>
+        <span class="sbb-me" id="sbb-me"></span>
+        <span class="sbb-more">شوف الترتيب الكامل ›</span>
+      </button>
     </div>
 
     <button id="resume-btn" class="resume" type="button" hidden>إنت في غرفة — دوس ترجع ليها</button>
@@ -266,6 +272,32 @@
     </div>
   </section>
 
+  <!-- الحقيبة -->
+  <section id="screen-bag" class="screen" hidden>
+    <div class="bag-head">
+      <div class="avatar" id="bag-av">د</div>
+      <div class="who">
+        <b id="bag-name">لاعب</b>
+        <span class="muted small" id="bag-sub">—</span>
+      </div>
+      <div class="coins">
+        <span class="coin-ico" aria-hidden="true"></span>
+        <b id="bag-coins">0</b>
+      </div>
+    </div>
+
+    <h2 class="h-title">الإطارات</h2>
+    <div class="items" id="bag-frame"></div>
+
+    <h2 class="h-title">أشكال الزهر</h2>
+    <div class="items" id="bag-dice"></div>
+
+    <h2 class="h-title">أشكال الشطرنج</h2>
+    <div class="items" id="bag-chess"></div>
+
+    <p class="note" id="bag-note" hidden></p>
+  </section>
+
   <!-- بروفايلي -->
   <section id="screen-home" class="screen" hidden>
 
@@ -329,11 +361,23 @@
     <svg viewBox="0 0 24 24"><path d="M3 3h8v8H3zM13 3h8v8h-8zM3 13h8v8H3zM13 13h8v8h-8z" fill="currentColor" opacity=".9"/></svg>
     <span>اللعب</span>
   </button>
+  <button class="nav-btn" data-go="bag" type="button">
+    <svg viewBox="0 0 24 24"><path d="M4 8h16l-1.2 11.2A2 2 0 0116.8 21H7.2a2 2 0 01-2-1.8L4 8z" fill="currentColor" opacity=".9"/><path d="M9 8V6.5A3 3 0 0112 4a3 3 0 013 2.5V8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    <span>الحقيبة</span>
+  </button>
   <button class="nav-btn" data-go="home" type="button">
     <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" fill="currentColor"/><path d="M4 21c0-4 3.6-6.5 8-6.5S20 17 20 21z" fill="currentColor"/></svg>
     <span>أنا</span>
   </button>
 </nav>
+
+<div class="board-full" id="board-full" hidden>
+  <div class="board-card">
+    <p class="board-title" id="board-title">ترتيب الموسم</p>
+    <div class="board-list" id="board-list"></div>
+    <button class="btn btn-ghost" id="board-close" type="button">قفل</button>
+  </div>
+</div>
 
 <div class="match" id="match-overlay" hidden>
   <div class="match-card">
