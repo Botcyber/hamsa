@@ -84,7 +84,7 @@ a { color: var(--gold); text-decoration: none; }
 }
 
 body.has-nav .app {
-  padding-bottom: calc(112px + var(--safe-b));
+  padding-bottom: calc(124px + var(--safe-b));
 }
 
 .muted { color: var(--muted); }
@@ -1116,8 +1116,8 @@ body.has-nav .app {
 }
 
 .chat::-webkit-scrollbar { display: none; }
-.chat.is-compact { max-height: 26vh; min-height: 96px; }
-.chat.is-waiting { min-height: 190px; max-height: 40vh; }
+.chat.is-compact { max-height: 22vh; min-height: 84px; }
+.chat.is-waiting { min-height: 128px; max-height: 32vh; }
 
 .msg {
   max-width: 84%;
@@ -1485,3 +1485,18 @@ body.has-nav .app {
 }
 
 .game.is-locked .g-sub { color: var(--dim); }
+
+/* اختيار صورة البروفايل */
+.photo-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.avatar-sm { width: 62px; height: 62px; flex: 0 0 62px; font-size: 22px; }
+
+.photo-actions { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+
+.btn-photo { min-height: 46px; font-size: 14px; }
+
+.link-photo { padding: 4px 2px; text-align: right; font-size: 12.5px; color: var(--dim); }
