@@ -640,8 +640,11 @@
     var first = state.screen !== "room";
     myMoves = [];
     state.resultShown = false;
-    state.room = snap;
-    state.roomVersion = snap.room.version;
+    state.finished = false;
+    state.lastGame = null;
+    state.ptsAtStart = (state.lobby && state.lobby.my_points != null) ? Number(state.lobby.my_points) : null;
+    state.coinsAtStart = (state.lobby && state.lobby.coins != null) ? Number(state.lobby.coins) : null;
+    setRoom(snap);
     if (first) { try { history.pushState({ dorak: "room" }, ""); } catch (e) {} }
     showScreen("room");
     renderRoom();
@@ -656,6 +659,8 @@
     stopTimer();
     myMoves = [];
     state.resultShown = false;
+    state.finished = false;
+    state.lastGame = null;
     keepAwake(false);
     state.room = null;
     state.roomVersion = 0;
@@ -682,8 +687,7 @@
         if (!res.snapshot) return;
 
         var beforeLast = lastMsgId(state.room);
-        state.room = res.snapshot;
-        state.roomVersion = res.snapshot.room.version;
+        setRoom(res.snapshot);
 
         if (res.snapshot.room.status === "closed") {
           stopPoll();
@@ -738,6 +742,74 @@
       return "#d9a43a";   // محايد قبل ما اللعبة تبدأ
     }
     return LudoBoard.colors[p.seat] || "#666";
+  }
+
+  // الغرفة بترجع من السيرفر من غير البورد بعد ما المباراة تخلص،
+  // فبنحتفظ بآخر بورد شافه اللاعب ونعرض عليه شاشة النتيجة
+  function setRoom(snap) {
+    if (!snap || !snap.room) return snap;
+    if (snap.game && snap.game.state) {
+      state.lastGame = snap.game;
+    } else if (snap.room.status === "finished" && state.lastGame && state.lastGame.state) {
+      snap.game = state.lastGame;
+      snap.isFinished = true;
+    }
+    if (snap.room.status === "finished") state.finished = true;
+    state.room = snap;
+    state.roomVersion = snap.room.version;
+    return snap;
+  }
+
+  function winnerFromMessages(snap) {
+    var msgs = (snap && snap.messages) || [];
+    for (var i = msgs.length - 1; i >= 0; i--) {
+      var body = String((msgs[i] && msgs[i].body) || "");
+      var m = body.match(/«([^»]+)»\s*كسب/);
+      if (m) return m[1];
+    }
+    return null;
+  }
+
+  function showFinishResult(snap) {
+    var wname = winnerFromMessages(snap);
+    var mine = nameOfSeat(mySeat());
+    var won = wname ? (!!mine && wname === mine) : null;
+    rpc("dorak_lobby", { p_token: state.token })
+      .then(function (res) {
+        state.lobby = res;
+        var dp = (state.ptsAtStart != null && res.my_points != null)
+          ? Math.max(0, Number(res.my_points) - state.ptsAtStart) : null;
+        var dc = (state.coinsAtStart != null && res.coins != null)
+          ? Math.max(0, Number(res.coins) - state.coinsAtStart) : null;
+        renderFinishCard(won, wname, dp, dc);
+      })
+      .catch(function () { renderFinishCard(won, wname, null, null); });
+  }
+
+  function renderFinishCard(won, wname, dp, dc) {
+    var wrap = document.createElement("div");
+    wrap.className = "result";
+    var title = won === true ? "كسبت!" : (won === false ? "خسرت" : "اللعبة خلصت");
+    var sub;
+    if (won === true) {
+      sub = "+" + ar(dp != null ? dp : 10) + " نقطة و+" + ar(dc != null ? dc : 25) + " كوين";
+    } else if (won === false) {
+      sub = (wname ? ("«" + wname + "» كسب") : "الخصم كسب") +
+            " · +" + ar(dc != null ? dc : 5) + " كوينز و+" + ar(dp != null ? dp : 3) + " نقاط";
+    } else {
+      sub = "المباراة خلصت";
+    }
+    wrap.innerHTML =
+      '<div class="result-card">' +
+        '<div class="result-ico' + (won === false ? " is-loss" : "") + '">' +
+          (won === true ? "\u265b" : (won === false ? "\u265a" : "\u2713")) + "</div>" +
+        "<h2>" + title + "</h2>" +
+        "<p>" + esc(sub) + "</p>" +
+        '<button class="btn" type="button">تمام</button>' +
+      "</div>";
+    wrap.querySelector("button").addEventListener("click", function () { wrap.remove(); exitRoom(); });
+    document.body.appendChild(wrap);
+    if (won === true) confetti();
   }
 
   function renderRoom() {
@@ -841,7 +913,17 @@
       stopTimer();
     }
 
+    if (r.status === "finished") {
+      el("room-note").textContent = "اللعبة خلصت";
+      el("room-note").hidden = false;
+    }
+
     renderChat();
+
+    if (state.finished && !state.resultShown) {
+      state.resultShown = true;
+      showFinishResult(snap);
+    }
   }
 
   /* ------------------------------------------------------------- البورد */
@@ -1005,7 +1087,9 @@
     var msg = el("play-msg");
     msg.classList.toggle("is-mine", turn === color);
 
-    if (st.status === "mate") {
+    if (state.finished) {
+      msg.textContent = "اللعبة خلصت";
+    } else if (st.status === "mate") {
       msg.textContent = "كش مات — " + (st.winner === color ? "كسبت!" : "خسرت");
       if (!state.resultShown) {
         state.resultShown = true;
@@ -1103,7 +1187,7 @@
   }
 
   function onDominoPick(idx, sides) {
-    if (!state.room || !state.room.game) return;
+    if (!state.room || !state.room.game || state.finished) return;
     var st = state.room.game.state;
     if (st.turn_seat !== mySeat()) return;
     if (!sides || !sides.length) { toast("الورقة دي مش بتنزل"); return; }
@@ -1163,7 +1247,7 @@
       '<div class="result-card">' +
         '<div style="width:56px;height:56px;margin:0 auto 10px;border-radius:18px;background:linear-gradient(160deg,#ffd76a,#ffab1f);display:flex;align-items:center;justify-content:center;font-size:26px">🁣</div>' +
         "<h2>" + (won ? "كسبت الجولة!" : "خسرت الجولة") + "</h2>" +
-        "<p>" + (won ? "+" + pts + " نقطة و+٢٥ كوين" : "الخصم كسب") + "</p>" +
+        "<p>" + (won ? "+" + ar(pts) + " نقطة و+25 كوين" : "الخصم كسب") + "</p>" +
         '<button class="btn" type="button">تمام</button>' +
       "</div>";
     wrap.querySelector("button").addEventListener("click", function () { wrap.remove(); exitRoom(); });
@@ -1172,7 +1256,7 @@
   }
 
   function onChessPick(idx) {
-    if (!state.room || !state.room.game) return;
+    if (!state.room || !state.room.game || state.finished) return;
     var st = state.room.game.state;
     if (st.turn !== chessColor()) return;
     var code = st.board[idx];
@@ -1189,6 +1273,7 @@
   }
 
   function onChessDrop(from, to, move) {
+    if (state.finished) return;
     if (move && move.promo) {
       askPromo(function (piece) { sendChessMove(from, to, piece); });
       return;
@@ -1225,6 +1310,7 @@
   }
 
   function sendChessMove(from, to, promo) {
+    if (state.finished) return;
     var st = state.room.game.state;
     var cap = !!(st.board && st.board[to]);
     ChessBoard.setSelection(-1, []);
@@ -1255,7 +1341,7 @@
         '<div style="width:56px;height:56px;margin:0 auto 10px;border-radius:18px;background:linear-gradient(160deg,#ffd76a,#ffab1f);display:flex;align-items:center;justify-content:center;font-size:26px">♚</div>' +
         "<h2>" + (byTime ? (won ? "كسبت — وقت الخصم خلص" : "خسرت — وقتك خلص")
                           : (won ? "كش مات — كسبت!" : "كش مات — خسرت")) + "</h2>" +
-        "<p>" + (won ? "+٢٥ كوين و+١٠ نقاط" : "+٥ كوينز و+٣ نقاط") + "</p>" +
+        "<p>" + (won ? "+25 كوين و+10 نقاط" : "+5 كوينز و+3 نقاط") + "</p>" +
         '<button class="btn" type="button">تمام</button>' +
       "</div>";
     wrap.querySelector("button").addEventListener("click", function () { wrap.remove(); exitRoom(); });
@@ -1275,7 +1361,7 @@
   }
 
   function rollDice() {
-    if (!state.room || !state.room.game) return;
+    if (!state.room || !state.room.game || state.finished) return;
     var st = state.room.game.state;
     if (st.turn_seat !== mySeat() || st.rolled) return;
 
@@ -1346,7 +1432,7 @@
       '<div class="result-card">' +
         '<div class="brand-mark" style="width:56px;height:56px;margin:0 auto 10px;border-radius:18px;background:linear-gradient(160deg,#ffd76a,#ffab1f);display:flex;align-items:center;justify-content:center;font-size:26px">🏆</div>' +
         "<h2>" + (iWon ? "كسبت!" : "خسرت") + "</h2>" +
-        "<p>" + (iWon ? "+٢٥ كوين و+١٠ نقاط" : "«" + esc(nameOfSeat(winnerSeat)) + "» كسب. +٥ كوينز و+٣ نقاط") + "</p>" +
+        "<p>" + (iWon ? "+25 كوين و+10 نقاط" : "«" + esc(nameOfSeat(winnerSeat)) + "» كسب · +5 كوينز و+3 نقاط") + "</p>" +
         '<button class="btn" type="button">تمام</button>' +
       "</div>";
     wrap.querySelector("button").addEventListener("click", function () {
@@ -1540,8 +1626,7 @@
     rpc("dorak_room_start", { p_token: state.token, p_room_id: state.room.room.id })
       .then(function (r) {
         if (r && r.snapshot) {
-          state.room = r.snapshot;
-          state.resultShown = false;
+          setRoom(r.snapshot);
           renderRoom();
         }
         Sound.play("join");
@@ -1563,8 +1648,7 @@
     })
       .then(function (res) {
         if (res.snapshot) {
-          state.room = res.snapshot;
-          state.roomVersion = res.snapshot.room.version;
+          setRoom(res.snapshot);
           renderRoom();
         }
       })
@@ -1921,8 +2005,7 @@
     rpc("dorak_room_start", { p_token: state.token, p_room_id: r.id })
       .then(function (res) {
         if (res && res.snapshot) {
-          state.room = res.snapshot;
-          state.resultShown = false;
+          setRoom(res.snapshot);
           renderRoom();
           Sound.play("join");
         }
