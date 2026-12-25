@@ -1121,6 +1121,13 @@ html[data-mode="dark"] .ss-sec{border-color:rgba(255,255,255,.1)}
 .streak-flame .fl-lv{font-size:9.5px;font-weight:800;color:var(--ink-2);opacity:.92;white-space:nowrap}
 .lv-level{font-size:13.5px;font-weight:900;margin-top:8px;color:var(--brand)}
 .lv-level b{font-size:16px;color:#ff5ea8;margin-inline-start:2px}
+
+/* الستريك المتجمّد: النار رمادي وواضح إنه واقف */
+.streak-flame.frozen .fl{filter:grayscale(1);opacity:.55}
+.streak-flame.frozen .fl-lv{color:#8a8a96;opacity:.95}
+.streak-frozen{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:900;color:#6b7280;
+  background:rgba(107,114,128,.12);padding:3px 9px;border-radius:999px;margin-top:6px}
+.ss-art.off .streak-art{filter:grayscale(.85);opacity:.6}
 </style>
 </head>
 <body>
@@ -7171,6 +7178,8 @@ const A = {
       const days = Math.max(0, Number(d.flame != null ? d.flame : d.days) || 0);
       // كل 7 أيام متصلة = مستوى واحد، من غير سقف
       const level = Math.max(1, Math.ceil(days / 7));
+      const frz = !!d.frozen;
+      const wleft = d.window_left != null ? Math.max(0, Number(d.window_left) || 0) : 0;
       const lvlStart = (level - 1) * 7, lvlEnd = level * 7;
       const pct = Math.max(0, Math.min(100, Math.round((days - lvlStart) / 7 * 100)));
       const worn = (st.clothes || []).filter(function(c){ return c && c.image; });
@@ -7179,9 +7188,9 @@ const A = {
         : '<div class="ss-empty">مفيش ملابس متلبّسة</div>';
       const ticks = [lvlStart, lvlStart + 2, lvlStart + 4, lvlStart + 6, lvlEnd].map(function(n){ return '<span>' + n + '</span>'; }).join('');
       inner = '<div class="row" style="border:0;padding:0;align-items:center"><div class="grow"><h3 style="margin:0">' + esc(st.name || '') + '</h3>' +
-        '<div class="sub">' + (d.active ? 'شغّال' : 'واقف — محتاج يوم فيه كلام من الطرفين') + '</div></div>' +
+        '<div class="sub">' + (frz ? ('متجمّد — فاضل ' + wleft + (wleft === 1 ? ' يوم' : ' أيام') + ' ترجعوا بيهم') : (d.active ? 'شغّال' : 'واقف — محتاج يوم فيه كلام من الطرفين')) + '</div></div>' +
         '<button class="icon-btn" onclick="A.streakClose()" aria-label="اقفل">✕</button></div>' +
-        '<div class="ss-art">' + streakArt(st.kind, days, d.active, st.clothes) + '</div>' +
+        '<div class="ss-art">' + streakArt(st.kind, days, d.active && !frz, st.clothes) + '</div>' +
         '<div class="ss-name">' + esc(st.name || '') + '</div>' +
         '<div class="ss-sec"><div class="ss-h">الملابس</div>' + clothesHtml +
           '<button class="btn ghost small" style="margin-top:8px" onclick="A.streakClothes()">اختار ملابس</button></div>' +
@@ -7189,7 +7198,9 @@ const A = {
           '<div class="lv-bar"><div class="lv-fill" style="width:' + pct + '%"></div></div>' +
           '<div class="lv-ticks">' + ticks + '</div>' +
           '<div class="lv-level">المستوى <b>' + level + '</b></div>' +
-          '<div class="ss-sub">' + (days === 0 ? 'لسه مفيش أيام متواصلة' : (days + ' يوم متواصل · فاضل ' + Math.max(0, lvlEnd - days) + ' يوم للمستوى ' + (level + 1))) + '</div></div>' +
+          '<div class="ss-sub">' + (frz
+            ? ('متجمّد — فاضل ' + wleft + (wleft === 1 ? ' يوم' : ' أيام') + ' · اكتبوا 3 أيام ورا بعض ترجعوا من نفس الرقم')
+            : (days === 0 ? 'لسه مفيش أيام متواصلة' : (days + ' يوم متواصل · فاضل ' + Math.max(0, lvlEnd - days) + ' يوم للمستوى ' + (level + 1)))) + '</div></div>' +
         '<div class="ss-sec"><div class="ss-h">الاسم</div>' +
           '<input class="input" id="streakName" maxlength="20" value="' + esc(st.name || '') + '">' +
           (st.can_rename ? '' : '<p class="muted" style="font-size:12px;margin:6px 0 0">الاسم بيتغير كل ٣٠ يوم بس.</p>') +
@@ -8385,10 +8396,13 @@ const STREAK = {
       if (days > 0) {
         // المستوى: كل 7 أيام متصلة = مستوى، من غير سقف
         const lvl = Math.max(1, Math.ceil(days / 7));
+        const frz = !!(d && d.frozen);
+        const left = (d && d.window_left != null) ? Math.max(0, Number(d.window_left) || 0) : 0;
         flame.innerHTML = '<span class="fl">🔥 ' + days + '</span>' +
-          '<span class="fl-lv">المستوى ' + lvl + '</span>';
+          '<span class="fl-lv">' + (frz ? ('متجمّد — فاضل ' + left + (left === 1 ? ' يوم' : ' أيام')) : ('المستوى ' + lvl)) + '</span>';
         flame.classList.add('on');
-      } else { flame.innerHTML = ''; flame.classList.remove('on'); }
+        flame.classList.toggle('frozen', frz);
+      } else { flame.innerHTML = ''; flame.classList.remove('on'); flame.classList.remove('frozen'); }
     }
     const layer = document.getElementById('streakLayer');
     if (!layer) return;
@@ -8525,6 +8539,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='my32y6va';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='my336sm6';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
 </body>
 </html>
