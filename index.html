@@ -1115,6 +1115,12 @@ html[data-mode="dark"] .ss-sec{border-color:rgba(255,255,255,.1)}
 :root[data-mode="dark"] .ai-msg.me{color:#fff}
 :root[data-mode="dark"] .ai-chip{background:var(--card-2);border-color:var(--line);color:var(--ink)}
 :root[data-mode="dark"] .ai-chips{border-top-color:var(--line)}
+
+/* مستوى الاستريك: رقم الأيام في الشريط والمستوى تحته (كل 7 أيام = مستوى) */
+.streak-flame{flex-direction:column;align-items:flex-start;gap:0;line-height:1.12}
+.streak-flame .fl-lv{font-size:9.5px;font-weight:800;color:var(--ink-2);opacity:.92;white-space:nowrap}
+.lv-level{font-size:13.5px;font-weight:900;margin-top:8px;color:var(--brand)}
+.lv-level b{font-size:16px;color:#ff5ea8;margin-inline-start:2px}
 </style>
 </head>
 <body>
@@ -7163,13 +7169,15 @@ const A = {
       const st = d.streak;
       // عدد الأيام الحقيقي (flame من السيرفر) — من غير أي سقف 20
       const days = Math.max(0, Number(d.flame != null ? d.flame : d.days) || 0);
-      const nextMark = days < 10 ? 10 : (Math.floor(days / 10) + 1) * 10;
-      const pct = Math.max(0, Math.min(100, Math.round(days / nextMark * 100)));
+      // كل 7 أيام متصلة = مستوى واحد، من غير سقف
+      const level = Math.max(1, Math.ceil(days / 7));
+      const lvlStart = (level - 1) * 7, lvlEnd = level * 7;
+      const pct = Math.max(0, Math.min(100, Math.round((days - lvlStart) / 7 * 100)));
       const worn = (st.clothes || []).filter(function(c){ return c && c.image; });
       const clothesHtml = worn.length
         ? '<div class="ss-clothes">' + worn.map(function(c){ return '<img src="' + esc(c.image) + '" alt="">'; }).join('') + '</div>'
         : '<div class="ss-empty">مفيش ملابس متلبّسة</div>';
-      const ticks = [0, Math.round(nextMark / 4), Math.round(nextMark / 2), Math.round(nextMark * 3 / 4), nextMark].map(function(n){ return '<span>' + n + '</span>'; }).join('');
+      const ticks = [lvlStart, lvlStart + 2, lvlStart + 4, lvlStart + 6, lvlEnd].map(function(n){ return '<span>' + n + '</span>'; }).join('');
       inner = '<div class="row" style="border:0;padding:0;align-items:center"><div class="grow"><h3 style="margin:0">' + esc(st.name || '') + '</h3>' +
         '<div class="sub">' + (d.active ? 'شغّال' : 'واقف — محتاج يوم فيه كلام من الطرفين') + '</div></div>' +
         '<button class="icon-btn" onclick="A.streakClose()" aria-label="اقفل">✕</button></div>' +
@@ -7180,7 +7188,8 @@ const A = {
         '<div class="ss-sec"><div class="ss-h">الأيام <b class="max">' + days + '</b></div>' +
           '<div class="lv-bar"><div class="lv-fill" style="width:' + pct + '%"></div></div>' +
           '<div class="lv-ticks">' + ticks + '</div>' +
-          '<div class="ss-sub">' + (days === 0 ? 'لسه مفيش أيام متواصلة' : (days + ' يوم متواصل · فاضل ' + Math.max(0, nextMark - days) + ' يوم للـ' + nextMark)) + '</div></div>' +
+          '<div class="lv-level">المستوى <b>' + level + '</b></div>' +
+          '<div class="ss-sub">' + (days === 0 ? 'لسه مفيش أيام متواصلة' : (days + ' يوم متواصل · فاضل ' + Math.max(0, lvlEnd - days) + ' يوم للمستوى ' + (level + 1))) + '</div></div>' +
         '<div class="ss-sec"><div class="ss-h">الاسم</div>' +
           '<input class="input" id="streakName" maxlength="20" value="' + esc(st.name || '') + '">' +
           (st.can_rename ? '' : '<p class="muted" style="font-size:12px;margin:6px 0 0">الاسم بيتغير كل ٣٠ يوم بس.</p>') +
@@ -8371,10 +8380,13 @@ const STREAK = {
     const d = S.streak;
     const flame = document.getElementById('streakFlame');
     if (flame) {
-      // الرقم = عدد أيام الاستريك بالظبط (flame من السيرفر) — مش level (ده لحجم الرسم بس)
-      const days = (d && d.streak) ? Math.max(0, Number(d.flame != null ? d.flame : d.days) || 0) : 0;
+      // الرقم = عدد أيام الاستريك الحقيقي (flame من السيرفر) — يظهر حتى من غير ستريك مخصص
+      const days = d ? Math.max(0, Number(d.flame != null ? d.flame : d.days) || 0) : 0;
       if (days > 0) {
-        flame.innerHTML = '<span class="fl">🔥 ' + days + '</span>';
+        // المستوى: كل 7 أيام متصلة = مستوى، من غير سقف
+        const lvl = Math.max(1, Math.ceil(days / 7));
+        flame.innerHTML = '<span class="fl">🔥 ' + days + '</span>' +
+          '<span class="fl-lv">المستوى ' + lvl + '</span>';
         flame.classList.add('on');
       } else { flame.innerHTML = ''; flame.classList.remove('on'); }
     }
@@ -8513,6 +8525,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='my32p1rj';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='my32y6va';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
 </body>
 </html>
