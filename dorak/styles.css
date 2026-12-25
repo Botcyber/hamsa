@@ -1748,6 +1748,14 @@ body.has-nav .app {
 
 .sbb-me b { color: var(--ink); }
 
+.sb-board.is-empty .sbb-more { display: none; }
+.sb-board.is-empty .sbb-me {
+  font-size: 12.5px;
+  line-height: 1.65;
+  color: var(--ink);
+  opacity: 0.92;
+}
+
 .sbb-more {
   display: block;
   margin-top: 6px;
