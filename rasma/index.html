@@ -6353,8 +6353,8 @@ function shapeAt(i){
 function shapeAll(){ return SHAPE_ICON_N + SHAPE_META.length + SHAPES_3D.length + SHAPE_EXTRA.length; }
 /* ===== v86: تكرار بصري — الشكل اللي بيتشاف زي التاني بيتشال ===== */
 var __sigCv = null, __sigCtx = null, __sigOut = null, __sigOutCtx = null;
-var SHAPE_MAD = 0.06;           /* أقل من كده في متوسط فرق البكسل = نفس الشكل بالعين */
-var SHAPE_SIG_KEY = 'rasma:shapesuniq:v86c';
+var SHAPE_MAD = 0.065;          /* أقل من كده في متوسط فرق البكسل = نفس الشكل بالعين */
+var SHAPE_SIG_KEY = 'rasma:shapesuniq:v87b';
 var __shapeUniq = null, __sigCache = {};
 function shapeSigInit(){
   if (__sigCv) return;
@@ -6378,7 +6378,7 @@ function shapeSig(i){
     c.translate((100 - w*k)/2 - bb[0]*k, (100 - h*k)/2 - bb[1]*k);
     c.scale(k, k);
   }
-  c.fillStyle = '#fff'; c.strokeStyle = '#111318'; c.lineWidth = 1.8;
+  c.fillStyle = '#fff'; c.strokeStyle = '#111318'; c.lineWidth = 1.6;
   c.lineJoin = 'round'; c.lineCap = 'round';
   c.fill(p); c.stroke(p);
   c.restore();
