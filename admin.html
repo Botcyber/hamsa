@@ -442,15 +442,15 @@ function vmap(){
 function dotHTML(on){ return '<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:'+(on?'#22c55e':'#9ca3af')+';margin-inline-end:5px"></span>'; }
 async function loadVersions(force){
   const box=$('t-versions'); if(!box) return;
-  box.innerHTML='<div class="card"><h2>📱 إصدارات التطبيق</h2><div class="muted">بيتحمّل…</div></div>';
+  box.innerHTML='<div class="card"><h2>إصدارات التطبيق</h2><div class="muted">بيتحمّل…</div></div>';
   if(!VERS || force){
     try{ VERS = await rpcRaw('admin_app_versions',{p_token:token}); }
-    catch(e){ box.innerHTML='<div class="card"><h2>📱 إصدارات التطبيق</h2><div class="err">مش عارفين نحمّل: '+esc(e.message)+'</div></div>'; return; }
+    catch(e){ box.innerHTML='<div class="card"><h2>إصدارات التطبيق</h2><div class="err">مش عارفين نحمّل: '+esc(e.message)+'</div></div>'; return; }
   }
   const s = (VERS && VERS.summary) || {};
   const lv = (VERS && VERS.latest_version) || '';
   box.innerHTML =
-    '<div class="card"><h2>📱 إصدارات التطبيق</h2>'+
+    '<div class="card"><h2>إصدارات التطبيق</h2>'+
       '<div class="muted" style="margin-bottom:8px">آخر إصدار: <b>'+esc(lv||'—')+'</b></div>'+
       '<div class="stats">'+
         [['latest','آخر إصدار'],['old','قديم'],['unknown','غير معروف'],['online','متصل دلوقتي']]
@@ -483,7 +483,7 @@ function renderVers(){
              : '<span class="pill" style="background:#e5e7eb;color:#374151">إصدار غير معروف</span>';
     return '<div class="user"><div class="grow">'+
       '<div class="u-name">'+dotHTML(u.online)+esc(u.display_name||u.username)+(u.system?' <span class="pill">نظام</span>':'')+'</div>'+
-      '<div class="u-sub">@'+esc(u.username)+(u.version?' · '+esc(u.version):'')+(u.app?' · '+esc(u.app):'')+' · '+(u.online?'متصل دلوقتي':'آخر ظهور '+agoAr(u.last_seen_at))+'</div>'+
+      '<div class="u-sub">@'+esc(u.username)+(u.version?' · '+esc(u.version):'')+(u.app?' · '+esc(u.app):'')+' · '+(u.online?'متصل دلوقتي':'آخر ظهور: '+agoAr(u.last_seen_at))+'</div>'+
       '</div>'+st+'</div>';
   }).join('');
 }
@@ -499,7 +499,7 @@ async function loadUsers(q){
     const VM = vmap();
     $('ulist').innerHTML = us.length? us.map(u=>
       '<div class="user"><div class="grow"><div class="u-name">'+dotHTML(VM[u.username]&&VM[u.username].online)+esc(u.name||u.username)+(u.verified?' ✓':'')+'</div>'+
-      '<div class="u-sub">@'+esc(u.username)+' · '+u.messages+' رسالة · '+(VM[u.username]?(VM[u.username].online?'متصل دلوقتي':'آخر ظهور '+agoAr(VM[u.username].last_seen_at)):'لسه مفتحش')+'</div></div>'+
+      '<div class="u-sub">@'+esc(u.username)+' · '+u.messages+' رسالة · '+(VM[u.username]?(VM[u.username].online?'متصل دلوقتي':'آخر ظهور: '+agoAr(VM[u.username].last_seen_at)):'لسه مفتحش')+'</div></div>'+
       '<span class="pill">'+esc(u.tier)+'</span>'+
       '<button class="small" onclick="openUser(\''+esc(u.username)+'\')">افتح</button></div>').join('')
       : '<p class="muted">مفيش نتايج.</p>';
