@@ -1847,3 +1847,82 @@ body.has-nav .app {
 .board-row .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; }
 .board-row .pt { color: var(--gold); font-weight: 800; font-variant-numeric: tabular-nums; }
 .board-empty { text-align: center; color: var(--muted); font-size: 12.5px; padding: 18px 0; }
+
+/* ---------- نافذة اختيار اللعبة ---------- */
+.sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.sheet-back {
+  position: absolute;
+  inset: 0;
+  background: rgba(4, 8, 16, 0.66);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  animation: fadeIn 0.18s ease;
+}
+.sheet-card {
+  position: relative;
+  width: 100%;
+  max-width: 430px;
+  margin: 0 8px calc(8px + env(safe-area-inset-bottom, 0px));
+  padding: 12px 14px 16px;
+  border-radius: 26px;
+  border: 1px solid rgba(255, 197, 61, 0.2);
+  background: radial-gradient(120% 80% at 50% 0%, rgba(255, 197, 61, 0.1), transparent 60%),
+              linear-gradient(180deg, #1b2740, #101828);
+  box-shadow: 0 -20px 60px rgba(0, 0, 0, 0.6);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  animation: sheetUp 0.24s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes sheetUp {
+  from { transform: translateY(22px); opacity: 0.5; }
+  to { transform: none; opacity: 1; }
+}
+.sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px 2px 0;
+}
+.sheet-head b { font-size: 13px; color: var(--muted); font-weight: 700; }
+.sheet-x {
+  width: 34px; height: 34px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1;
+}
+.gm-game {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 10px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+}
+.gm-art {
+  width: 66px; height: 50px;
+  flex: 0 0 auto;
+  border-radius: 12px;
+  overflow: hidden;
+  display: block;
+}
+.gm-art svg { width: 100%; height: 100%; display: block; }
+.gm-meta { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.gm-meta b { font-size: 16px; font-weight: 900; }
+.gm-meta small { color: var(--muted); font-size: 12px; }
+.sheet-card .panel { background: rgba(255, 255, 255, 0.03); border-radius: 16px; padding: 10px; }
+.sheet-card .row2 { margin: 0; }
+body.is-sheet { overflow: hidden; }
+#match-go { display: flex; align-items: center; justify-content: center; gap: 8px; }
+#match-go svg { width: 22px; height: 22px; flex: 0 0 22px; }
