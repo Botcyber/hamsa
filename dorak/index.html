@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d1220">
+<meta name="robots" content="noindex">
+<title>دورك — ألعاب أونلاين مع الصحاب</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23ffc53d'/%3E%3Ctext x='32' y='46' font-size='40' font-weight='bold' text-anchor='middle' fill='%23241a00' font-family='sans-serif'%3E%D8%AF%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<main class="app">
+
+  <div class="brand">
+    <div class="brand-mark" aria-hidden="true">د</div>
+    <h1 class="brand-name">دورك</h1>
+    <p class="brand-sub">ألعابك مع صحابك، أونلاين</p>
+  </div>
+
+  <!-- شاشة التحميل -->
+  <section id="screen-boot" class="screen boot">
+    <div class="spinner" aria-hidden="true"></div>
+    <p class="muted">لحظة...</p>
+  </section>
+
+  <!-- الدخول والتسجيل -->
+  <section id="screen-auth" class="screen" hidden>
+
+    <div class="tabs" role="tablist">
+      <button id="tab-login" class="tab is-on" type="button" role="tab" aria-selected="true">دخول</button>
+      <button id="tab-signup" class="tab" type="button" role="tab" aria-selected="false">حساب جديد</button>
+    </div>
+
+    <form id="form-login" class="card form" novalidate>
+      <label class="field">
+        <span class="field-label">اسم المستخدم أو الإيميل</span>
+        <input id="login-user" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+      </label>
+      <label class="field">
+        <span class="field-label">كلمة السر</span>
+        <input id="login-pass" type="password" autocomplete="current-password" required>
+      </label>
+      <p class="err" id="login-err" role="alert" hidden></p>
+      <button class="btn" id="login-btn" type="submit">يلا ندخل</button>
+    </form>
+
+    <form id="form-signup" class="card form" novalidate hidden>
+      <label class="field">
+        <span class="field-label">اسم المستخدم</span>
+        <input id="su-user" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+        <small class="hint">حروف إنجليزي صغيرة وأرقام و _ (من ٣ لـ ١٦ حرف)</small>
+      </label>
+      <label class="field">
+        <span class="field-label">الإيميل</span>
+        <input id="su-email" type="email" autocomplete="email" autocapitalize="none" spellcheck="false" dir="ltr" required>
+      </label>
+      <label class="field">
+        <span class="field-label">اسمك اللي هيظهر (اختياري)</span>
+        <input id="su-name" type="text" maxlength="24">
+      </label>
+      <label class="field">
+        <span class="field-label">كلمة السر</span>
+        <input id="su-pass" type="password" autocomplete="new-password" required>
+        <small class="hint">٨ حروف على الأقل</small>
+      </label>
+      <p class="err" id="su-err" role="alert" hidden></p>
+      <button class="btn" id="su-btn" type="submit">اعمل حساب</button>
+    </form>
+  </section>
+
+  <!-- الرئيسية -->
+  <section id="screen-home" class="screen" hidden>
+
+    <div class="topbar">
+      <span class="muted small">أهلاً بيك</span>
+      <button id="logout-btn" class="link-btn" type="button">خروج</button>
+    </div>
+
+    <div class="card profile">
+      <div class="avatar" id="avatar">د</div>
+      <div class="who">
+        <b id="disp-name">لاعب</b>
+        <span class="muted small" id="disp-user" dir="ltr">@</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="card-title">إحصائياتك</h2>
+      <div class="stats">
+        <div class="stat"><b id="st-played">0</b><span>مباريات</span></div>
+        <div class="stat"><b id="st-wins">0</b><span>فوز</span></div>
+        <div class="stat"><b id="st-losses">0</b><span>خسارة</span></div>
+        <div class="stat"><b id="st-draws">0</b><span>تعادل</span></div>
+        <div class="stat"><b id="st-points">0</b><span>نقاط</span></div>
+        <div class="stat"><b id="st-best">0</b><span>أطول سلسلة</span></div>
+      </div>
+    </div>
+
+    <form id="form-profile" class="card form" novalidate>
+      <h2 class="card-title">تعديل بروفايلك</h2>
+      <label class="field">
+        <span class="field-label">الاسم اللي هيظهر</span>
+        <input id="pf-name" type="text" maxlength="24" required>
+      </label>
+      <label class="field">
+        <span class="field-label">إيموجي أو حرف للصورة (اختياري)</span>
+        <input id="pf-avatar" type="text" maxlength="8" placeholder="🎲">
+      </label>
+      <p class="err" id="pf-err" role="alert" hidden></p>
+      <button class="btn btn-ghost" id="pf-btn" type="submit">حفظ</button>
+    </form>
+
+    <p class="note">اللوبي والغرف والألعاب جايين في التحديث اللي بعده.</p>
+  </section>
+
+  <!-- شاشة خطأ في الإعدادات -->
+  <section id="screen-fatal" class="screen" hidden>
+    <div class="card">
+      <p class="err" id="fatal-msg"></p>
+    </div>
+  </section>
+
+</main>
+
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
