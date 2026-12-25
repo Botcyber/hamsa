@@ -2436,6 +2436,13 @@
 
   /* ------------------------------------------------- صورة البروفايل */
 
+  function photoBusy(on, label) {
+    var t = el("pf-photo-label");
+    var b = el("pf-photo-btn");
+    if (t) t.textContent = on ? (label || "لحظة...") : "اختار صورة من جهازك";
+    if (b) b.classList.toggle("is-busy", !!on);
+  }
+
   function savePhoto(data, btn) {
     rpc("dorak_photo_set", { p_token: state.token, p_data: data })
       .then(function () {
@@ -2451,7 +2458,7 @@
         toast(data ? "صورتك اتظبطت" : "الصورة اتشالت");
       })
       .catch(function (e) { setErr("pf-err", e && e.message ? e.message : "مش عارفين نحفظ الصورة"); })
-      .then(function () { photoNote(""); busy(btn, false); });
+      .then(function () { photoNote(""); photoBusy(false); });
   }
 
   function photoNote(msg) {
@@ -2487,19 +2494,18 @@
     if (!/^image\//.test(String(f.type || ""))) { setErr("pf-err", "اختار ملف صورة"); return; }
     if (f.size > 25 * 1024 * 1024) { setErr("pf-err", "الصورة كبيرة أوي (أكبر من ٢٥ ميجا)"); return; }
     setErr("pf-err", "");
-    var btn = el("pf-photo-btn");
-    busy(btn, true, "بنجهز...");
+    photoBusy(true, "بنجهز...");
     photoNote("بنجهز الصورة…");
 
     var done = function (data) {
       if (!data) {
         setErr("pf-err", "مقدرناش نجهز الصورة — جرّب صورة تانية، أو صوّر من الكاميرا مباشرة");
         photoNote("");
-        busy(btn, false);
+        photoBusy(false);
         return;
       }
       photoNote("بنرفع الصورة…");
-      savePhoto(data, btn);
+      savePhoto(data, null);
     };
 
     var fr = new FileReader();
@@ -2517,14 +2523,14 @@
         if (/^data:image\/(jpeg|jpg|png|webp);base64,/i.test(raw) && raw.length <= 58000) { done(raw); return; }
         setErr("pf-err", "الصورة دي بصيغة المتصفح مش قادر يفتحها (زي HEIC من آيفون). جرّب صورة JPG أو PNG، أو صوّر من الكاميرا.");
         photoNote("");
-        busy(btn, false);
+        photoBusy(false);
       };
       img.src = raw;
     };
     fr.onerror = function () {
       setErr("pf-err", "مقدرناش نقرا الملف من الجهاز — جرّب تختار الصورة تاني");
       photoNote("");
-      busy(btn, false);
+      photoBusy(false);
     };
     fr.readAsDataURL(f);
   }
@@ -2554,10 +2560,13 @@
   el("pf-photo-btn").addEventListener("click", function (e) {
     if (el("pf-photo").disabled) e.preventDefault();
   });
-  el("pf-photo").addEventListener("change", onPickPhoto);
+  ["pf-photo", "pf-photo-av", "pf-photo-av2"].forEach(function (id) {
+    var n = el(id);
+    if (n) n.addEventListener("change", onPickPhoto);
+  });
   el("pf-photo-clear").addEventListener("click", function () {
-    busy(el("pf-photo-btn"), true, "بنشيل...");
-    savePhoto("", el("pf-photo-btn"));
+    photoBusy(true, "بنشيل...");
+    savePhoto("", null);
   });
 
   boot();
