@@ -23,6 +23,9 @@
 
   var pollTimer = null;
   var wakeLock = null;
+  var timerInt = null;
+  var timeoutSent = {};
+  var myMoves = [];
   var lastRoomsHtml = "";
   var lastGamesHtml = "";
 
@@ -556,6 +559,8 @@
   function enterRoom(snap) {
     if (!snap) return;
     var first = state.screen !== "room";
+    myMoves = [];
+    state.resultShown = false;
     state.room = snap;
     state.roomVersion = snap.room.version;
     if (first) { try { history.pushState({ dorak: "room" }, ""); } catch (e) {} }
@@ -569,6 +574,9 @@
   function exitRoom() {
     var snap = state.room;
     stopPoll();
+    stopTimer();
+    myMoves = [];
+    state.resultShown = false;
     keepAwake(false);
     state.room = null;
     state.roomVersion = 0;
@@ -657,10 +665,12 @@
         if (p.is_host) tags.push("الهوست");
         if (p.is_ready) tags.push("جاهز");
         if (!p.online) tags.push("مش متصل");
-        html += '<div class="seat' + (mine ? " is-me" : "") + '">' +
+        var turnNow = snap.game && snap.game.state && snap.game.state.turn_seat === p.seat;
+        html += '<div class="seat' + (mine ? " is-me" : "") + (turnNow ? " is-turn" : "") + '">' +
+                '<span class="seat-color" style="background:' + (LudoBoard.colors[p.seat] || "#666") + '"></span>' +
                 '<span class="av">' + esc(p.avatar || firstChar(p.name)) + "</span>" +
                 '<span class="info"><b>' + esc(p.name) + "</b><small>" + esc(tags.join(" · ")) + "</small></span>" +
-                (r.is_host && !mine ? '<button class="kick" type="button" data-kick="' + esc(p.id) + '">طرد</button>' : "") +
+                (r.is_host && !mine ? '<button class="kick" type="button" data-kick="' + esc(p.id) + '" aria-label="طرد">✕</button>' : "") +
                 '<span class="dot' + (p.online ? " on" : "") + '"></span>' +
                 "</div>";
       } else {
@@ -671,7 +681,223 @@
 
     el("room-ready").textContent = me.is_ready ? "إلغاء الجاهزية" : "أنا جاهز";
 
+    var playing = (r.status === "playing" || r.status === "finished") && snap.game && snap.game.state;
+    el("play-area").hidden = !playing;
+    el("room-mid").hidden = !!playing;
+    el("room-note").hidden = !!playing;
+
+    el("chat").classList.toggle("is-compact", !!playing);
+
+    if (playing) {
+      renderPlay();
+    } else {
+      stopTimer();
+    }
+
     renderChat();
+  }
+
+  /* ------------------------------------------------------------- البورد */
+
+  function nameOfSeat(seat) {
+    var list = (state.room && state.room.players) || [];
+    for (var i = 0; i < list.length; i++) if (list[i].seat === seat) return list[i].name;
+    return "لاعب";
+  }
+
+  function mySeat() {
+    return state.room && state.room.me ? state.room.me.seat : null;
+  }
+
+  function renderPlay() {
+    var g = state.room && state.room.game;
+    var st = g && g.state;
+    if (!st) return;
+
+    var seat = mySeat();
+    var turnSeat = st.turn_seat;
+    var host = el("board");
+
+    if (host.getAttribute("data-match") !== String(g.match_id)) {
+      host.setAttribute("data-match", String(g.match_id));
+      LudoBoard.mount(host, st, seat, onTokenTap);
+    } else {
+      LudoBoard.sync(st, false);
+    }
+
+    el("turn-name").textContent = (turnSeat === seat) ? "دورك" : ("دور " + nameOfSeat(turnSeat));
+    el("turn-dot").style.background = LudoBoard.colors[turnSeat] || "#fff";
+    el("turn-chip").classList.toggle("is-mine", turnSeat === seat);
+
+    drawDice(st.dice || 0);
+
+    var canRoll = (turnSeat === seat) && !st.rolled && st.winner_seat == null;
+    el("dice-btn").disabled = !canRoll;
+
+    var msg = el("play-msg");
+    msg.classList.toggle("is-mine", turnSeat === seat);
+
+    if (st.winner_seat != null) {
+      msg.textContent = "اللعبة خلصت";
+    } else if (turnSeat !== seat) {
+      msg.textContent = "استنى دورك";
+    } else if (st.rolled) {
+      msg.textContent = myMoves.length ? "اختار توكن" : "مفيش نقلة";
+    } else {
+      msg.textContent = "ارم الزهر";
+    }
+
+    LudoBoard.setLegal((turnSeat === seat && st.rolled) ? myMoves : [], seat);
+
+    if (st.winner_seat != null && !state.resultShown) {
+      state.resultShown = true;
+      showResult(st.winner_seat, seat);
+    }
+
+    startTimer();
+  }
+
+  function drawDice(n) {
+    var face = el("dice-face");
+    var layout = {
+      1: [4],
+      2: [0, 8],
+      3: [0, 4, 8],
+      4: [0, 2, 6, 8],
+      5: [0, 2, 4, 6, 8],
+      6: [0, 2, 3, 5, 6, 8]
+    };
+    var on = n ? (layout[n] || []) : (layout[6] || []);
+    var ghost = !n;
+    var html = "";
+    for (var i = 0; i < 9; i++) {
+      html += "<i" + (on.indexOf(i) >= 0 ? (ghost ? ' class="ghost"' : ' class="on"') : "") + "></i>";
+    }
+    face.innerHTML = html;
+  }
+
+  function rollDice() {
+    if (!state.room || !state.room.game) return;
+    var st = state.room.game.state;
+    if (st.turn_seat !== mySeat() || st.rolled) return;
+
+    var btn = el("dice-btn");
+    btn.classList.add("is-rolling");
+    Sound.play("roll");
+
+    rpc("dorak_ludo_roll", { p_token: state.token, p_room_id: state.room.room.id, p_version: state.room.game.version })
+      .then(function (r) {
+        state.room.game.state = r.state;
+        state.room.game.version = (state.room.game.version || 0) + 1;
+        myMoves = r.moves || [];
+        drawDice(r.dice);
+        renderPlay();
+        if (r.passed) {
+          myMoves = [];
+          toast("مفيش نقلة، الدور عدّى");
+        }
+      })
+      .catch(function (e) { toast(e.message); })
+      .then(function () {
+        setTimeout(function () { btn.classList.remove("is-rolling"); }, 450);
+      });
+  }
+
+  function onTokenTap(idx) {
+    if (!state.room || !state.room.game) return;
+    if (myMoves.indexOf(idx) < 0) return;
+
+    var btn = el("dice-btn");
+    btn.disabled = true;
+
+    rpc("dorak_ludo_move", {
+      p_token: state.token,
+      p_room_id: state.room.room.id,
+      p_token_idx: idx,
+      p_version: state.room.game.version
+    })
+      .then(function (r) {
+        myMoves = [];
+        state.room.game.state = r.state;
+        state.room.game.version = (state.room.game.version || 0) + 1;
+        LudoBoard.sync(r.state, false);
+        Sound.play(r.captures && r.captures.length ? "capture" : "move");
+        renderPlay();
+        if (r.win) {
+          Sound.play("win");
+        }
+      })
+      .catch(function (e) { toast(e.message); });
+  }
+
+  function showResult(winnerSeat, seat) {
+    var iWon = (winnerSeat === seat);
+    var wrap = document.createElement("div");
+    wrap.className = "result";
+    wrap.innerHTML =
+      '<div class="result-card">' +
+        '<div class="brand-mark" style="width:56px;height:56px;margin:0 auto 10px;border-radius:18px;background:linear-gradient(160deg,#ffd76a,#ffab1f);display:flex;align-items:center;justify-content:center;font-size:26px">🏆</div>' +
+        "<h2>" + (iWon ? "كسبت!" : "خسرت") + "</h2>" +
+        "<p>" + (iWon ? "+٢٥ كوين و+١٠ نقاط" : "«" + esc(nameOfSeat(winnerSeat)) + "» كسب. +٥ كوينز و+٣ نقاط") + "</p>" +
+        '<button class="btn" type="button">تمام</button>' +
+      "</div>";
+    wrap.querySelector("button").addEventListener("click", function () {
+      wrap.remove();
+      exitRoom();
+    });
+    document.body.appendChild(wrap);
+    Sound.play("win");
+  }
+
+  /* ------------------------------------------------------------- المؤقت */
+
+  var RING_C = 2 * Math.PI * 19;
+
+  function startTimer() {
+    if (timerInt) return;
+    var fg = el("ring-fg");
+    fg.style.strokeDasharray = RING_C;
+    timerInt = setInterval(tickTimer, 400);
+    tickTimer();
+  }
+
+  function stopTimer() {
+    if (timerInt) { clearInterval(timerInt); timerInt = null; }
+  }
+
+  function tickTimer() {
+    if (state.screen !== "room" || !state.room || !state.room.game) { stopTimer(); return; }
+    var st = state.room.game.state;
+    if (!st || st.winner_seat != null) {
+      el("ring-fg").style.strokeDashoffset = 0;
+      el("timer-num").textContent = "—";
+      return;
+    }
+
+    var started = Date.parse(st.turn_started);
+    var left = 45 - (Date.now() - started) / 1000;
+    if (left < 0) left = 0;
+
+    var frac = left / 45;
+    el("ring-fg").style.strokeDashoffset = RING_C * (1 - frac);
+    el("timer-num").textContent = Math.ceil(left);
+    el("timer-ring").classList.toggle("is-low", left <= 10);
+
+    if (left <= 0) {
+      var key = String(st.turn_started);
+      if (!timeoutSent[key]) {
+        timeoutSent[key] = true;
+        rpc("dorak_ludo_timeout", { p_token: state.token, p_room_id: state.room.room.id, p_seconds: 45 })
+          .then(function (r) {
+            if (r.passed && state.room && state.room.game) {
+              state.room.game.state = r.state;
+              myMoves = [];
+              renderPlay();
+            }
+          })
+          .catch(function () {});
+      }
+    }
   }
 
   function renderChat() {
@@ -956,6 +1182,7 @@
   });
 
   el("room-leave").addEventListener("click", requestExitRoom);
+  el("dice-btn").addEventListener("click", rollDice);
   el("room-code").addEventListener("click", copyCode);
   el("room-ready").addEventListener("click", toggleReady);
   el("form-profile").addEventListener("submit", onSaveProfile);
