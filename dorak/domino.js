@@ -80,26 +80,38 @@
   var hostEl = null, lastState = null, cbPlay = null, cbPick = null, sel = -1;
 
   function layout(board) {
-    var x = PAD, y = PAD, maxW = 0, pos = [];
+    // صفوف ثابتة المقاس: حجم الورقة ما بيتغيّرش مهما كان عدد الورق،
+    // وكل صف بيتوسّط في البورد
+    var rows = [], cur = [], x = PAD;
     for (var i = 0; i < board.length; i++) {
       var t = board[i];
       var vert = (t.a === t.b);
       var w = vert ? 26 : 46, h = vert ? 46 : 24;
-      if (x + w > W - PAD) {
-        if (x - GAP > maxW) maxW = x - GAP;
-        x = PAD; y += ROWH;
-      }
-      pos.push({ x: x, y: y + (ROWH - h) / 2, w: w, h: h, vert: vert, t: t });
+      if (cur.length && x + w > W - PAD) { rows.push(cur); cur = []; x = PAD; }
+      cur.push({ t: t, vert: vert, w: w, h: h });
       x += w + GAP;
     }
-    if (x - GAP > maxW) maxW = x - GAP;
-    return { pos: pos, w: Math.min(W, maxW + PAD), h: y + ROWH };
+    if (cur.length) rows.push(cur);
+    var pos = [];
+    // لو الصف واحد بس، نوسّطه رأسيًا في البورد
+    var y = (rows.length === 1) ? Math.max(PAD, Math.round((104 - ROWH) / 2)) : PAD;
+    for (var r = 0; r < rows.length; r++) {
+      var row = rows[r], cw = 0;
+      for (var k = 0; k < row.length; k++) cw += row[k].w + (k ? GAP : 0);
+      var sx = (W - cw) / 2;
+      for (var j = 0; j < row.length; j++) {
+        pos.push({ x: sx, y: y + (ROWH - row[j].h) / 2, w: row[j].w, h: row[j].h, vert: row[j].vert, t: row[j].t });
+        sx += row[j].w + GAP;
+      }
+      y += ROWH;
+    }
+    return { pos: pos, h: Math.max(104, y + PAD) };
   }
 
   function drawTable(state) {
     var board = state.board || [];
     var L = layout(board);
-    var Wd = board.length ? L.w : W;
+    var Wd = W;                       // العرض ثابت دايمًا — البورد مش بيكبّر على المحتوى
     var H = board.length ? L.h : 104;
     var s = '<svg viewBox="0 0 ' + Wd + ' ' + H + '" width="' + Wd + '" height="' + H +
             '" class="domino-svg" xmlns="http://www.w3.org/2000/svg">';
