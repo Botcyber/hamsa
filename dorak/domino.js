@@ -1,0 +1,180 @@
+/* دورك — بورد الدومينو. الرسم والتفاعل هنا، والقواعد على السيرفر. */
+(function () {
+  "use strict";
+
+  var W = 320, PAD = 7, ROWH = 52, GAP = 4;
+  var uid = 0;
+
+  var PIPS = {
+    0: [],
+    1: [[1, 1]],
+    2: [[0, 0], [2, 2]],
+    3: [[0, 0], [1, 1], [2, 2]],
+    4: [[0, 0], [2, 0], [0, 2], [2, 2]],
+    5: [[0, 0], [2, 0], [1, 1], [0, 2], [2, 2]],
+    6: [[0, 0], [0, 1], [0, 2], [2, 0], [2, 1], [2, 2]]
+  };
+  var GX = [0.27, 0.5, 0.73];
+
+  function pips(cx, cy, w, h, v, r, color) {
+    var out = "", list = PIPS[v] || [];
+    for (var i = 0; i < list.length; i++) {
+      out += '<circle cx="' + (cx + GX[list[i][0]] * w).toFixed(2) + '" cy="' + (cy + GX[list[i][1]] * h).toFixed(2) +
+             '" r="' + r + '" fill="' + color + '"/>';
+    }
+    return out;
+  }
+
+  // ورقة واحدة. vert = طولية (دبل)
+  function tile(x, y, w, h, a, b, vert, opt) {
+    opt = opt || {};
+    uid++;
+    var gid = "dg" + uid, sid = "ds" + uid;
+    var r = Math.min(w, h) * 0.16;
+    var s = "";
+    s += '<defs><linearGradient id="' + gid + '" x1="0.1" y1="0" x2="0.9" y2="1">' +
+         '<stop offset="0" stop-color="#fffdf4"/><stop offset="0.55" stop-color="#f2e8d2"/><stop offset="1" stop-color="#d8c9ab"/></linearGradient>' +
+         '<linearGradient id="' + sid + '" x1="0" y1="0" x2="0" y2="1">' +
+         '<stop offset="0" stop-color="#3a2f1f" stop-opacity="0.42"/><stop offset="1" stop-color="#3a2f1f" stop-opacity="0"/></linearGradient></defs>';
+    s += '<rect x="' + (x + 1) + '" y="' + (y + 2.5) + '" width="' + w + '" height="' + h + '" rx="' + r +
+         '" fill="#05090f" opacity="0.34"/>';
+    s += '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="' + r +
+         '" fill="url(#' + gid + ')" stroke="' + (opt.stroke || "#8d7b57") + '" stroke-width="' + (opt.sw || 1.1) + '"/>';
+    s += '<rect x="' + (x + 1.4) + '" y="' + (y + 1.2) + '" width="' + (w - 2.8) + '" height="' + (h * 0.42) +
+         '" rx="' + (r * 0.8) + '" fill="#ffffff" opacity="0.45"/>';
+    if (vert) {
+      s += '<line x1="' + (x + 3) + '" y1="' + (y + h / 2) + '" x2="' + (x + w - 3) + '" y2="' + (y + h / 2) +
+           '" stroke="#8d7b57" stroke-width="1.3" stroke-linecap="round"/>';
+      s += pips(x, y, w, h / 2 - 1.5, a, Math.max(1.7, w * 0.115), "#2b2114");
+      s += pips(x, y + h / 2 + 1.5, w, h / 2 - 1.5, b, Math.max(1.7, w * 0.115), "#2b2114");
+    } else {
+      s += '<line x1="' + (x + w / 2) + '" y1="' + (y + 3) + '" x2="' + (x + w / 2) + '" y2="' + (y + h - 3) +
+           '" stroke="#8d7b57" stroke-width="1.3" stroke-linecap="round"/>';
+      s += pips(x, y, w / 2 - 1.5, h, a, Math.max(1.7, h * 0.12), "#2b2114");
+      s += pips(x + w / 2 + 1.5, y, w / 2 - 1.5, h, b, Math.max(1.7, h * 0.12), "#2b2114");
+    }
+    return s;
+  }
+
+  function hasMove(state, seat) {
+    var hand = (state.hands && state.hands[String(seat)]) || [];
+    if (!state.board || !state.board.length) return hand.length > 0;
+    for (var i = 0; i < hand.length; i++) {
+      if (hand[i][0] === state.left || hand[i][1] === state.left) return true;
+      if (hand[i][0] === state.right || hand[i][1] === state.right) return true;
+    }
+    return false;
+  }
+
+  function sidesFor(state, seat, i) {
+    var hand = (state.hands && state.hands[String(seat)]) || [];
+    var t = hand[i];
+    if (!t) return [];
+    if (!state.board || !state.board.length) return ["r"];
+    var out = [];
+    if (t[0] === state.left || t[1] === state.left) out.push("l");
+    if (t[0] === state.right || t[1] === state.right) out.push("r");
+    return out;
+  }
+
+  var hostEl = null, lastState = null, cbPlay = null, cbPick = null, sel = -1;
+
+  function layout(board) {
+    var x = PAD, y = PAD, maxW = 0, pos = [];
+    for (var i = 0; i < board.length; i++) {
+      var t = board[i];
+      var vert = (t.a === t.b);
+      var w = vert ? 26 : 46, h = vert ? 46 : 24;
+      if (x + w > W - PAD) {
+        if (x - GAP > maxW) maxW = x - GAP;
+        x = PAD; y += ROWH;
+      }
+      pos.push({ x: x, y: y + (ROWH - h) / 2, w: w, h: h, vert: vert, t: t });
+      x += w + GAP;
+    }
+    if (x - GAP > maxW) maxW = x - GAP;
+    return { pos: pos, w: Math.min(W, maxW + PAD), h: y + ROWH };
+  }
+
+  function drawTable(state) {
+    var board = state.board || [];
+    var L = layout(board);
+    var Wd = L.w, H = L.h;
+    var s = '<svg viewBox="0 0 ' + Wd + ' ' + H + '" width="' + Wd + '" height="' + H +
+            '" class="domino-svg" xmlns="http://www.w3.org/2000/svg">';
+    s += '<defs><linearGradient id="felt" x1="0" y1="0" x2="0.4" y2="1">' +
+         '<stop offset="0" stop-color="#175a3c"/><stop offset="0.55" stop-color="#0f4630"/><stop offset="1" stop-color="#0a3324"/></linearGradient></defs>';
+    s += '<rect x="0" y="0" width="' + Wd + '" height="' + H + '" rx="14" fill="url(#felt)"/>';
+    s += '<rect x="1.5" y="1.5" width="' + (Wd - 3) + '" height="' + (H - 3) + '" rx="13" fill="none" stroke="#ffffff" stroke-opacity="0.09" stroke-width="2"/>';
+
+    if (!board.length) {
+      s += '<text x="' + (Wd / 2) + '" y="' + (H / 2 + 4) + '" text-anchor="middle" font-size="13" font-weight="700" fill="#9fc4b3" font-family="sans-serif">نزّل أول ورقة</text>';
+      return s + '</svg>';
+    }
+
+    for (var i = 0; i < L.pos.length; i++) {
+      var q = L.pos[i];
+      s += tile(q.x, q.y, q.w, q.h, q.t.a, q.t.b, q.vert, {});
+    }
+    return s + '</svg>';
+  }
+
+  function mount(container, state, seat, onPlay) {
+    hostEl = container;
+    cbPlay = onPlay;
+    sel = -1;
+    lastState = state;
+    container.innerHTML = drawTable(state);
+  }
+
+  function sync(state) {
+    if (!hostEl) return;
+    lastState = state;
+    hostEl.innerHTML = drawTable(state);
+  }
+
+  function hand(container, state, seat, onPick) {
+    cbPick = onPick;
+    var list = (state.hands && state.hands[String(seat)]) || [];
+    var can = (state.turn_seat === seat) && state.winner_seat === null;
+    var n = Math.max(list.length, 1);
+    var avail = container.clientWidth || 332;
+    var gap = 6;
+    var tw = Math.floor((avail - (n - 1) * gap - 4 * n) / n);
+    if (tw > 56) tw = 56;
+    if (tw < 28) tw = 28;
+    var th = Math.round(tw * 28 / 52);
+    var html = "";
+    for (var i = 0; i < list.length; i++) {
+      var t = list[i];
+      var ok = can && sidesFor(state, seat, i).length > 0;
+      var isSel = (sel === i);
+      html += '<button type="button" class="dh-tile' + (ok ? " is-ok" : "") + (isSel ? " is-sel" : "") +
+              '" data-i="' + i + '" aria-label="' + t[0] + '-' + t[1] + '" style="width:' + (tw + 4) + 'px">' +
+              '<svg viewBox="0 0 52 28" width="' + tw + '" height="' + th + '">' +
+              tile(1, 1, 50, 26, t[0], t[1], false, {}) +
+              "</svg></button>";
+    }
+    if (!list.length) html = '<span class="dh-empty">إيدك فاضية</span>';
+    container.innerHTML = html;
+    var btns = container.querySelectorAll(".dh-tile");
+    for (var k = 0; k < btns.length; k++) {
+      btns[k].addEventListener("click", function () {
+        var idx = parseInt(this.getAttribute("data-i"), 10);
+        if (!can) return;
+        var sides = sidesFor(state, seat, idx);
+        if (!sides.length) { if (onPick) onPick(idx, []); return; }
+        sel = idx;
+        if (onPick) onPick(idx, sides);
+      });
+    }
+  }
+
+  window.Domino = {
+    mount: mount,
+    sync: sync,
+    hand: hand,
+    hasMove: hasMove,
+    sidesFor: sidesFor
+  };
+})();
