@@ -87,6 +87,7 @@
     lobby: "screen-lobby",
     room: "screen-room",
     home: "screen-home",
+    bag: "screen-bag",
     fatal: "screen-fatal"
   };
 
@@ -110,7 +111,7 @@
     var node = el(SCREENS[name]);
     if (node) node.hidden = false;
 
-    var withNav = (name === "lobby" || name === "home");
+    var withNav = (name === "lobby" || name === "home" || name === "bag");
     var nav = el("nav");
     if (nav) nav.hidden = !withNav;
     document.body.classList.toggle("has-nav", withNav);
@@ -528,6 +529,8 @@
     if (el("season-fill")) el("season-fill").style.width = pct + "%";
     if (el("season-tier")) el("season-tier").textContent = "المستوى: " + TIERS[ti][1];
     if (el("season-next")) el("season-next").textContent = nxt ? ("فاضل " + ar(nxt - pts) + " نقطة للي بعده") : "أعلى مستوى";
+
+    if (!boardData) loadBoard();
 
     var resume = el("resume-btn");
     if (res.my_room) {
@@ -1715,6 +1718,7 @@
         renderHome();
         var myId = state.account && state.account.id;
         if (myId) fetchPhotos([myId]).then(function () { renderHome(); });
+        loadBag();
         goLobby();
       })
       .catch(function () {
@@ -1754,6 +1758,7 @@
     var go = b.getAttribute("data-go");
     if (go === "lobby") goLobby();
     else if (go === "home") { stopPoll(); showScreen("home"); renderHome(); }
+    else if (go === "bag") { stopPoll(); showScreen("bag"); loadBag(); }
   });
 
   el("games").addEventListener("click", function (e) {
@@ -1829,6 +1834,59 @@
     if (!b) return;
     kickPlayer(b.getAttribute("data-kick"));
   });
+
+  /* ------------------------------------------------- ترتيب الموسم */
+
+  var boardData = null;
+
+  function boardRow(r, cls) {
+    var g = r.rank === 1 ? " g1" : (r.rank === 2 ? " g2" : (r.rank === 3 ? " g3" : ""));
+    return '<div class="' + cls + (r.me ? " is-me" : "") + '">' +
+           '<span class="rk' + g + '">' + ar(r.rank) + "</span>" +
+           '<span class="nm">' + esc(r.name || "لاعب") + "</span>" +
+           '<span class="pt">' + ar(r.points || 0) + "</span>" +
+           "</div>";
+  }
+
+  function renderBoard() {
+    var b = boardData;
+    if (!b) return;
+    var mini = el("sb-open");
+    if (!mini) return;
+    var top = b.top || [];
+    if (!top.length) { mini.hidden = true; return; }
+    mini.hidden = false;
+    el("sbb-top").innerHTML = top.slice(0, 3).map(function (r) { return boardRow(r, "sbb-row"); }).join("");
+    var me = null;
+    for (var i = 0; i < top.length; i++) if (top[i].me) me = top[i];
+    el("sbb-me").innerHTML = me
+      ? ("إنت في المركز <b>" + ar(me.rank) + "</b> بـ<b>" + ar(me.points) + "</b> نقطة")
+      : ("إنت في المركز <b>" + ar(b.my_rank || 0) + "</b> بـ<b>" + ar(b.my_points || 0) + "</b> نقطة");
+    var list = el("board-list");
+    if (list) {
+      list.innerHTML = top.map(function (r) { return boardRow(r, "board-row"); }).join("") ||
+        '<p class="board-empty">لسه محدش جمع نقاط في الموسم ده</p>';
+    }
+    if (el("board-title")) {
+      el("board-title").textContent = "ترتيب " + ((b.season && b.season.name) || "الموسم");
+    }
+  }
+
+  function loadBoard() {
+    if (!state.token) return;
+    rpc("dorak_season_board", { p_token: state.token })
+      .then(function (res) {
+        boardData = res;
+        if (res.season && el("season-name")) el("season-name").textContent = res.season.name || "الموسم";
+        if (res.season && res.season.days_left != null && el("season-left")) {
+          el("season-left").textContent = "فاضل " + ar(res.season.days_left) + " يوم";
+        }
+        renderBoard();
+      })
+      .catch(function () {
+        if (el("sb-open")) el("sb-open").hidden = true;
+      });
+  }
 
   /* ------------------------------------------------ المطابقة العشوائية */
 
@@ -1908,6 +1966,135 @@
     pollMatch(game, max);
   }
 
+  /* ------------------------------------------------------ الحقيبة */
+
+  var bagState = { items: [], equipped: {}, coins: 0, loaded: false };
+
+  function equippedSkin(kind) {
+    var code = bagState.equipped && bagState.equipped[kind];
+    if (!code) return null;
+    for (var i = 0; i < bagState.items.length; i++) {
+      if (bagState.items[i].code === code) return bagState.items[i].payload || null;
+    }
+    return null;
+  }
+
+  function frameVars(code) {
+    var list = bagState.items || [];
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].code === code && list[i].payload) return list[i].payload;
+    }
+    return null;
+  }
+
+  function applyFrame() {
+    var p = frameVars(bagState.equipped && bagState.equipped.frame);
+    var nodes = document.querySelectorAll("#hud-av, #avatar, #bag-av");
+    for (var i = 0; i < nodes.length; i++) {
+      var n = nodes[i];
+      if (p && p.c1) {
+        n.classList.add("av-frame");
+        n.style.setProperty("--fr1", p.c2 || p.c1);
+        n.style.setProperty("--fr2", "rgba(0,0,0,0)");
+      } else {
+        n.classList.remove("av-frame");
+        n.style.removeProperty("--fr1");
+        n.style.removeProperty("--fr2");
+      }
+    }
+  }
+
+  function itemPreview(it) {
+    if (it.kind === "dice") {
+      return '<span class="prev prev-dice">' + (window.DorakArt ? window.DorakArt.diceSvg(5, it.payload) : "") + "</span>";
+    }
+    if (it.kind === "chess") {
+      return '<span class="prev prev-chess">' + (window.ChessBoard
+        ? window.ChessBoard.pieceSvg("p", true, 30, it.payload) + window.ChessBoard.pieceSvg("p", false, 30, it.payload)
+        : "") + "</span>";
+    }
+    var p = it.payload || {};
+    return '<span class="prev" style="background:radial-gradient(circle at 50% 35%,' + (p.c1 || "#444") + "," + (p.c3 || "#111") + ');">' +
+           '<span style="width:34px;height:34px;border-radius:50%;background:linear-gradient(180deg,' + (p.c2 || "#888") + ',' + (p.c3 || "#111") + ');box-shadow:0 0 0 2px rgba(255,255,255,.25) inset;"></span></span>';
+  }
+
+  function renderBag() {
+    var eq = bagState.equipped || {};
+    el("bag-coins").textContent = ar(bagState.coins || 0);
+    var a = state.account || {};
+    el("bag-name").textContent = a.display_name || a.username || "لاعب";
+    el("bag-av").innerHTML = avHtml(a.id, (a.avatar && String(a.avatar).trim()) ? String(a.avatar).trim() : firstChar(a.display_name || a.username));
+    el("bag-sub").textContent = (bagState.points != null ? (ar(bagState.points) + " نقطة في الموسم") : "الحقيبة");
+
+    var groups = { frame: "bag-frame", dice: "bag-dice", chess: "bag-chess" };
+    Object.keys(groups).forEach(function (kind) {
+      var box = el(groups[kind]);
+      if (!box) return;
+      var list = (bagState.items || []).filter(function (it) { return it.kind === kind; });
+      box.innerHTML = list.map(function (it) {
+        var on = eq[kind] === it.code;
+        var owned = it.owned;
+        var label = on ? "مُجهّز" : (owned ? "جهّزه" : ("شراء · " + ar(it.price)));
+        var cls = "act" + (on ? " is-on" : (owned ? "" : " is-buy"));
+        return '<div class="item' + (owned ? " is-owned" : "") + (on ? " is-on" : "") + '">' +
+               itemPreview(it) +
+               "<b>" + esc(it.name) + "</b>" +
+               "<small>" + esc(it.rarity || "") + "</small>" +
+               '<button class="' + cls + '" type="button" data-item="' + esc(it.code) + '" data-kind="' + esc(it.kind) +
+               '" data-owned="' + (owned ? "1" : "0") + '"' + (on ? " disabled" : "") + ">" + label + "</button>" +
+               "</div>";
+      }).join("");
+    });
+    applyFrame();
+  }
+
+  function loadBag() {
+    if (!state.token) return;
+    rpc("dorak_shop", { p_token: state.token })
+      .then(function (res) {
+        bagState.items = res.items || [];
+        bagState.equipped = res.equipped || {};
+        bagState.coins = res.coins || 0;
+        bagState.points = (state.lobby && state.lobby.my_points) || 0;
+        bagState.loaded = true;
+        if (el("bag-note")) el("bag-note").hidden = true;
+        renderBag();
+      })
+      .catch(function (e) {
+        if (el("bag-note")) {
+          el("bag-note").hidden = false;
+          el("bag-note").textContent = (e && e.message) || "مش عارفين نحمّل الحقيبة دلوقتي";
+        }
+      });
+  }
+
+  function onBagClick(e) {
+    var b = e.target.closest ? e.target.closest("[data-item]") : null;
+    if (!b) return;
+    var code = b.getAttribute("data-item");
+    var owned = b.getAttribute("data-owned") === "1";
+    b.disabled = true;
+    Sound.play("tap");
+    var call = owned
+      ? rpc("dorak_equip", { p_token: state.token, p_code: code })
+      : rpc("dorak_buy", { p_token: state.token, p_code: code });
+    call.then(function (res) {
+      if (!owned && res && res.coins != null) bagState.coins = res.coins;
+      if (!owned) {
+        var it = null;
+        for (var i = 0; i < bagState.items.length; i++) if (bagState.items[i].code === code) it = bagState.items[i];
+        if (it) it.owned = true;
+        return rpc("dorak_equip", { p_token: state.token, p_code: code });
+      }
+    }).then(function () {
+      toast(owned ? "اتجهّز" : "اشتريت وجهّزت");
+      return loadBag();
+    }).catch(function (err) {
+      toast((err && err.message) || "مش عارفين نعمل كده دلوقتي");
+      b.disabled = false;
+    });
+  }
+
   /* ------------------------------------------------- صورة البروفايل */
 
   function savePhoto(data, btn) {
@@ -1964,6 +2151,17 @@
     fr.onerror = function () { setErr("pf-err", "مقدرناش نقرا الملف"); busy(btn, false); };
     fr.readAsDataURL(f);
   }
+
+  el("sb-open").addEventListener("click", function () {
+    renderBoard();
+    el("board-full").hidden = false;
+  });
+  el("board-close").addEventListener("click", function () { el("board-full").hidden = true; });
+  el("board-full").addEventListener("click", function (e) {
+    if (e.target === el("board-full")) el("board-full").hidden = true;
+  });
+
+  el("screen-bag").addEventListener("click", onBagClick);
 
   el("match-btn").addEventListener("click", startMatch);
   el("match-go").addEventListener("click", startMatch);
