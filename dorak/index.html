@@ -2,36 +2,47 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0d1220">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0a1020">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="robots" content="noindex">
-<title>دورك — ألعاب أونلاين مع الصحاب</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23ffc53d'/%3E%3Ctext x='32' y='46' font-size='40' font-weight='bold' text-anchor='middle' fill='%23241a00' font-family='sans-serif'%3E%D8%AF%3C/text%3E%3C/svg%3E">
+<title>دورك</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23132033'/%3E%3Crect x='16' y='16' width='32' height='32' rx='9' fill='%23ffc53d'/%3E%3Ccircle cx='26' cy='26' r='3.4' fill='%233a2600'/%3E%3Ccircle cx='38' cy='38' r='3.4' fill='%233a2600'/%3E%3Ccircle cx='32' cy='32' r='3.4' fill='%233a2600'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="icon-512.png">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 
-<main class="app">
+<main class="app" id="app">
 
-  <div class="brand">
-    <div class="brand-mark" aria-hidden="true">د</div>
-    <h1 class="brand-name">دورك</h1>
-    <p class="brand-sub">ألعابك مع صحابك، أونلاين</p>
-  </div>
-
-  <!-- شاشة التحميل -->
+  <!-- تحميل -->
   <section id="screen-boot" class="screen boot">
     <div class="spinner" aria-hidden="true"></div>
     <p class="muted">لحظة...</p>
   </section>
 
-  <!-- الدخول والتسجيل -->
+  <!-- دخول / تسجيل -->
   <section id="screen-auth" class="screen" hidden>
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 64 64"><rect x="2" y="2" width="60" height="60" rx="16" fill="#ffc53d"/><rect x="9" y="9" width="18" height="18" rx="5" fill="#ff5a5f"/><rect x="37" y="9" width="18" height="18" rx="5" fill="#3ddc97"/><rect x="9" y="37" width="18" height="18" rx="5" fill="#4d8dff"/><rect x="37" y="37" width="18" height="18" rx="5" fill="#0a1020" opacity=".55"/></svg>
+      </div>
+      <h1 class="brand-name">دورك</h1>
+      <p class="brand-sub">العابك مع صحابك، أونلاين</p>
+    </div>
 
     <div class="tabs" role="tablist">
       <button id="tab-login" class="tab is-on" type="button" role="tab" aria-selected="true">دخول</button>
       <button id="tab-signup" class="tab" type="button" role="tab" aria-selected="false">حساب جديد</button>
     </div>
+
+    <button id="google-btn" class="btn btn-google" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#EA4335" d="M12 10.2v3.9h5.5c-.24 1.4-1.7 4.1-5.5 4.1A6.2 6.2 0 015.8 12 6.2 6.2 0 0112 5.8c1.8 0 3 .8 3.7 1.4l2.6-2.5C16.6 3.1 14.5 2.2 12 2.2 6.6 2.2 2.2 6.6 2.2 12S6.6 21.8 12 21.8c5.6 0 9.3-3.9 9.3-9.5 0-.6-.06-1.1-.15-1.6H12z"/></svg>
+      <span>دخول بحساب جوجل</span>
+    </button>
+    <div class="or-line"><span>أو</span></div>
 
     <form id="form-login" class="card form" novalidate>
       <label class="field">
@@ -50,7 +61,7 @@
       <label class="field">
         <span class="field-label">اسم المستخدم</span>
         <input id="su-user" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required>
-        <small class="hint">حروف إنجليزي صغيرة وأرقام و _ (من ٣ لـ ١٦ حرف)</small>
+        <small class="hint">حروف إنجليزي صغيرة وأرقام و _ (٣ لـ ١٦ حرف)</small>
       </label>
       <label class="field">
         <span class="field-label">الإيميل</span>
@@ -70,13 +81,102 @@
     </form>
   </section>
 
-  <!-- الرئيسية -->
-  <section id="screen-home" class="screen" hidden>
+  <!-- اللوبي -->
+  <section id="screen-lobby" class="screen" hidden>
 
-    <div class="topbar">
-      <span class="muted small">أهلاً بيك</span>
-      <button id="logout-btn" class="link-btn" type="button">خروج</button>
+    <header class="hud">
+      <button class="hud-user" id="hud-user" type="button">
+        <span class="hud-av" id="hud-av">د</span>
+        <span class="hud-name" id="hud-name">لاعب</span>
+      </button>
+      <div class="coins">
+        <span class="coin-ico" aria-hidden="true"></span>
+        <b id="coins">0</b>
+      </div>
+    </header>
+
+    <div class="season-banner">
+      <div class="sb-row">
+        <span class="sb-name" id="season-name">الموسم</span>
+        <span class="sb-left" id="season-left"></span>
+      </div>
+      <div class="sb-row sb-bottom">
+        <span class="sb-label">نقاطك في الموسم</span>
+        <b class="sb-points" id="season-points">0</b>
+      </div>
     </div>
+
+    <button id="resume-btn" class="resume" type="button" hidden>إنت في غرفة — دوس ترجع ليها</button>
+
+    <h2 class="h-title">اختار لعبة</h2>
+    <div class="games" id="games"></div>
+
+    <div class="row2">
+      <button class="btn" id="create-btn" type="button">اعمل غرفة</button>
+      <button class="btn btn-ghost" id="join-toggle" type="button">انضم بكود</button>
+    </div>
+
+    <div class="card form panel" id="join-panel" hidden>
+      <label class="field">
+        <span class="field-label">كود الغرفة</span>
+        <input id="join-code" type="text" maxlength="6" autocapitalize="characters" spellcheck="false" dir="ltr" placeholder="ABC123">
+      </label>
+      <p class="err" id="join-err" hidden></p>
+      <button class="btn" id="join-btn" type="button">ادخل الغرفة</button>
+    </div>
+
+    <div class="card form panel" id="create-panel" hidden>
+      <div class="field">
+        <span class="field-label">اللعبة</span>
+        <div class="chips" id="create-games"></div>
+      </div>
+      <div class="field">
+        <span class="field-label">عدد اللاعبين</span>
+        <div class="chips" id="create-max">
+          <button class="chip is-on" type="button" data-max="2">٢ لاعبين</button>
+          <button class="chip" type="button" data-max="4">٤ لاعبين</button>
+        </div>
+      </div>
+      <p class="err" id="create-err" hidden></p>
+      <button class="btn" id="create-go" type="button">افتح الغرفة</button>
+    </div>
+
+    <h2 class="h-title">غرف مفتوحة</h2>
+    <div class="rooms" id="rooms"></div>
+    <p id="rooms-empty" class="muted small center" hidden>مفيش غرف مفتوحة دلوقتي — افتح واحدة وابعت الكود لصحابك.</p>
+  </section>
+
+  <!-- الغرفة -->
+  <section id="screen-room" class="screen" hidden>
+
+    <header class="room-hud">
+      <button id="room-leave" class="icon-btn" type="button" aria-label="رجوع">
+        <svg viewBox="0 0 24 24"><path d="M9 6l-6 6 6 6M3 12h13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <button id="room-code" class="code-chip" type="button" dir="ltr">------</button>
+      <button id="mute-btn" class="icon-btn" type="button" aria-label="الصوت">
+        <svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path class="wave" d="M16.5 8.5a5 5 0 010 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </header>
+
+    <div class="seats" id="room-players"></div>
+
+    <div class="room-mid">
+      <button class="btn btn-big" id="room-ready" type="button">أنا جاهز</button>
+      <p class="note" id="room-note">الغرفة والشات شغالين. البورد نفسه هيشتغل مع محرك الليدّو في التحديث اللي بعده.</p>
+    </div>
+
+    <div class="chat" id="chat"></div>
+
+    <form class="chat-send" id="chat-form">
+      <input id="chat-input" type="text" maxlength="300" placeholder="اكتب رسالة..." autocomplete="off">
+      <button class="btn btn-send" id="chat-btn" type="submit">ابعت</button>
+    </form>
+    <p class="err" id="chat-err" hidden></p>
+  </section>
+
+  <!-- بروفايلي -->
+  <section id="screen-home" class="screen" hidden>
 
     <div class="card profile">
       <div class="avatar" id="avatar">د</div>
@@ -112,17 +212,26 @@
       <button class="btn btn-ghost" id="pf-btn" type="submit">حفظ</button>
     </form>
 
-    <p class="note">اللوبي والغرف والألعاب جايين في التحديث اللي بعده.</p>
+    <button id="logout-btn" class="link-btn wide" type="button">خروج من الحساب</button>
   </section>
 
-  <!-- شاشة خطأ في الإعدادات -->
+  <!-- إعدادات ناقصة -->
   <section id="screen-fatal" class="screen" hidden>
-    <div class="card">
-      <p class="err" id="fatal-msg"></p>
-    </div>
+    <div class="card"><p class="err" id="fatal-msg"></p></div>
   </section>
 
 </main>
+
+<nav class="nav" id="nav" hidden>
+  <button class="nav-btn is-on" data-go="lobby" type="button">
+    <svg viewBox="0 0 24 24"><path d="M3 3h8v8H3zM13 3h8v8h-8zM3 13h8v8H3zM13 13h8v8h-8z" fill="currentColor" opacity=".9"/></svg>
+    <span>اللعب</span>
+  </button>
+  <button class="nav-btn" data-go="home" type="button">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" fill="currentColor"/><path d="M4 21c0-4 3.6-6.5 8-6.5S20 17 20 21z" fill="currentColor"/></svg>
+    <span>أنا</span>
+  </button>
+</nav>
 
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
