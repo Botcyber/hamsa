@@ -138,6 +138,19 @@ button.x{background:#FDECEF;color:var(--bad);padding:4px 9px;border-radius:9px;f
   </div>
 </div>
 
+<button id="acBtn" onclick="acToggle()" style="position:fixed;inset-inline-start:14px;bottom:168px;z-index:60;background:var(--brand);color:#fff;border-radius:999px;padding:10px 16px;font-weight:800;font-size:13px;box-shadow:0 6px 18px rgba(108,76,241,.35)">مساعد شيكو</button>
+<div id="acPanel" class="hidden" style="position:fixed;inset-inline:10px;bottom:150px;top:90px;z-index:70;background:var(--card);border-radius:16px;box-shadow:0 12px 40px rgba(20,14,40,.35);display:flex;flex-direction:column;overflow:hidden">
+  <div style="display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line)">
+    <b style="flex:1">مساعد شيكو</b>
+    <button class="small ghost" onclick="acToggle()">قفل</button>
+  </div>
+  <div id="acList" style="flex:1;overflow:auto;padding:10px 12px;display:flex;flex-direction:column;gap:8px"></div>
+  <div style="display:flex;gap:6px;padding:10px;border-top:1px solid var(--line)">
+    <input id="acInput" placeholder="اكتب لمساعد شيكو…" onkeydown="if(event.key==='Enter')acSend()" style="flex:1">
+    <button onclick="acSend()">بعت</button>
+  </div>
+</div>
+
 <div class="tabs hidden" id="tabs">
   <button data-t="overview" class="on" onclick="tab('overview')">نظرة</button>
   <button data-t="reports" onclick="tab('reports')">بلاغات</button>
@@ -440,6 +453,38 @@ function vmap(){
   return m;
 }
 function dotHTML(on){ return '<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:'+(on?'#22c55e':'#9ca3af')+';margin-inline-end:5px"></span>'; }
+
+/* ---------- مساعد شيكو (شات الأدمن) ---------- */
+let AC_TIMER=null, AC_OPEN=false;
+function acToggle(){
+  AC_OPEN=!AC_OPEN;
+  $('acPanel').classList.toggle('hidden', !AC_OPEN);
+  $('acBtn').classList.toggle('hidden', AC_OPEN);
+  if(AC_OPEN){ acLoad(); AC_TIMER=setInterval(acLoad, 5000); }
+  else if(AC_TIMER){ clearInterval(AC_TIMER); AC_TIMER=null; }
+}
+async function acLoad(){
+  if(!AC_OPEN) return;
+  try{
+    const r = await rpcRaw('admin_chat_list',{p_token:token,p_after_id:0});
+    const msgs = (r&&r.msgs)||[];
+    const host=$('acList');
+    host.innerHTML = msgs.length ? msgs.map(m=>{
+      const mine = !!m.from_admin;
+      return '<div style="align-self:'+(mine?'flex-start':'flex-end')+';max-width:82%;background:'+(mine?'var(--soft)':'#F2F0F7')+';border-radius:12px;padding:8px 10px">'+
+        '<div style="white-space:pre-wrap;font-size:13.5px">'+esc(m.body)+'</div>'+
+        '<div class="muted" style="font-size:10.5px;margin-top:3px">'+(m.is_ack?'رد تلقائي · ':'')+agoAr(m.created_at)+'</div></div>';
+    }).join('') : '<p class="muted">مفيش رسايل لسه — اكتب أول رسالة.</p>';
+    host.scrollTop = host.scrollHeight;
+  }catch(e){}
+}
+async function acSend(){
+  const inp=$('acInput'); const body=(inp.value||'').trim(); if(!body) return;
+  inp.value='';
+  try{ await rpcRaw('admin_chat_send',{p_token:token,p_body:body}); await acLoad(); }
+  catch(e){ alert(e.message); }
+}
+
 async function loadVersions(force){
   const box=$('t-versions'); if(!box) return;
   box.innerHTML='<div class="card"><h2>إصدارات التطبيق</h2><div class="muted">بيتحمّل…</div></div>';
