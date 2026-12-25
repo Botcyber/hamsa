@@ -134,6 +134,7 @@ button.x{background:#FDECEF;color:var(--bad);padding:4px 9px;border-radius:9px;f
     <div id="t-streak" class="hidden"></div>
     <div id="t-wall" class="hidden"></div>
     <div id="t-update" class="hidden"></div>
+    <div id="t-versions" class="hidden"></div>
   </div>
 </div>
 
@@ -149,6 +150,7 @@ button.x{background:#FDECEF;color:var(--bad);padding:4px 9px;border-radius:9px;f
   <button data-t="streak" onclick="tab('streak')"><span class="ic">🎒</span>استريك</button>
   <button data-t="wall" onclick="tab('wall')"><span class="ic">📌</span>الحائط</button>
   <button data-t="update" onclick="tab('update')"><span class="ic">⬆️</span>تحديث</button>
+  <button data-t="versions" onclick="tab('versions')"><span class="ic">📱</span>إصدارات</button>
 </div>
 
 <script>
@@ -240,7 +242,7 @@ function paintMode(){
 }
 
 function tab(t){
-  ['overview','reports','users','frames','titles','bans','groups','broadcast','streak','wall','update'].forEach(k=>$('t-'+k).classList.toggle('hidden',k!==t));
+  ['overview','reports','users','frames','titles','bans','groups','broadcast','streak','wall','update','versions'].forEach(k=>$('t-'+k).classList.toggle('hidden',k!==t));
   document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
   if(t==='overview') loadOverview();
   if(t==='reports') loadReports();
@@ -253,6 +255,7 @@ function tab(t){
   if(t==='streak') loadStreakAdmin();
   if(t==='wall') loadWall();
   if(t==='update') loadAppUpdate();
+  if(t==='versions') loadVersions();
 }
 function loadWall(){
   const box=$('t-wall');
@@ -414,6 +417,77 @@ async function loadFrames(){
       '<div class="fitem"><span class="sw c-'+k+'" style="margin:14px auto"></span><b>'+COLORS[k]+'</b><div class="muted" style="direction:ltr">'+k+'</div></div>').join('')+'</div></div>';
 }
 
+
+/* ---------- آخر ظهور بالعامية + قسم الإصدارات ---------- */
+function agoAr(iso){
+  if(!iso) return 'لسه مفتحش';
+  const t0 = new Date(iso).getTime(); if(!t0) return '';
+  const s = Math.max(0, Math.floor((Date.now()-t0)/1000));
+  if(s < 60) return 'دلوقتي';
+  const m = Math.floor(s/60);
+  if(m < 60) return 'من ' + (m===1?'دقيقة':m===2?'دقيقتين':(m<=10?m+' دقايق':m+' دقيقة'));
+  const h = Math.floor(m/60);
+  if(h < 24) return 'من ' + (h===1?'ساعة':h===2?'ساعتين':(h<=10?h+' ساعات':h+' ساعة'));
+  const d = Math.floor(h/24);
+  if(d < 30) return 'من ' + (d===1?'يوم':d===2?'يومين':(d<=10?d+' أيام':d+' يوم'));
+  const mo = Math.floor(d/30);
+  return 'من ' + (mo===1?'شهر':mo===2?'شهرين':mo+' شهر');
+}
+let VERS=null, VF='all', VQ='';
+function vmap(){
+  const m={};
+  if(VERS && VERS.users) VERS.users.forEach(u=>{ m[u.username]=u; });
+  return m;
+}
+function dotHTML(on){ return '<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:'+(on?'#22c55e':'#9ca3af')+';margin-inline-end:5px"></span>'; }
+async function loadVersions(force){
+  const box=$('t-versions'); if(!box) return;
+  box.innerHTML='<div class="card"><h2>📱 إصدارات التطبيق</h2><div class="muted">بيتحمّل…</div></div>';
+  if(!VERS || force){
+    try{ VERS = await rpcRaw('admin_app_versions',{p_token:token}); }
+    catch(e){ box.innerHTML='<div class="card"><h2>📱 إصدارات التطبيق</h2><div class="err">مش عارفين نحمّل: '+esc(e.message)+'</div></div>'; return; }
+  }
+  const s = (VERS && VERS.summary) || {};
+  const lv = (VERS && VERS.latest_version) || '';
+  box.innerHTML =
+    '<div class="card"><h2>📱 إصدارات التطبيق</h2>'+
+      '<div class="muted" style="margin-bottom:8px">آخر إصدار: <b>'+esc(lv||'—')+'</b></div>'+
+      '<div class="stats">'+
+        [['latest','آخر إصدار'],['old','قديم'],['unknown','غير معروف'],['online','متصل دلوقتي']]
+          .map(([k,l])=>'<div class="stat"><b>'+(s[k]||0)+'</b><span>'+l+'</span></div>').join('')+
+      '</div>'+
+      '<div class="muted" style="font-size:12px;margin-top:6px">الحسابات المخفية/النظام مستثناة من الأرقام ('+(s.system||0)+' حساب).</div>'+
+      '<div class="row" style="margin-top:10px">'+
+        '<button class="small '+(VF==='all'?'':'ghost')+'" onclick="VF=\'all\';loadVersions()">الكل</button>'+
+        '<button class="small '+(VF==='old'?'':'ghost')+'" onclick="VF=\'old\';loadVersions()">قديم</button>'+
+        '<button class="small '+(VF==='unknown'?'':'ghost')+'" onclick="VF=\'unknown\';loadVersions()">غير معروف</button>'+
+        '<button class="small '+(VF==='latest'?'':'ghost')+'" onclick="VF=\'latest\';loadVersions()">آخر إصدار</button>'+
+        '<button class="small ghost" onclick="loadVersions(true)">تحديث</button>'+
+      '</div>'+
+      '<input placeholder="دوّر بالاسم أو اليوزرنيم" value="'+esc(VQ)+'" oninput="VQ=this.value;renderVers()" style="margin-top:10px">'+
+    '</div>'+
+    '<div class="card"><h3>المستخدمين</h3><div id="vlist" class="muted">…</div></div>';
+  renderVers();
+}
+function renderVers(){
+  const host=$('vlist'); if(!host) return;
+  const lv=(VERS&&VERS.latest_version)||'';
+  let us=(VERS&&VERS.users)||[];
+  const q=(VQ||'').trim().toLowerCase();
+  if(q) us=us.filter(u=>((u.username||'')+' '+(u.display_name||'')).toLowerCase().indexOf(q)>=0);
+  if(VF!=='all') us=us.filter(u=>u.state===VF);
+  if(!us.length){ host.innerHTML='<p class="muted">مفيش نتايج.</p>'; return; }
+  host.innerHTML = us.map(u=>{
+    const st = u.state==='latest' ? '<span class="pill ok">آخر إصدار</span>'
+             : u.state==='old' ? '<span class="pill" style="background:#fde68a;color:#92400e">قديم'+(u.version?' · '+esc(u.version):'')+'</span>'
+             : '<span class="pill" style="background:#e5e7eb;color:#374151">إصدار غير معروف</span>';
+    return '<div class="user"><div class="grow">'+
+      '<div class="u-name">'+dotHTML(u.online)+esc(u.display_name||u.username)+(u.system?' <span class="pill">نظام</span>':'')+'</div>'+
+      '<div class="u-sub">@'+esc(u.username)+(u.version?' · '+esc(u.version):'')+(u.app?' · '+esc(u.app):'')+' · '+(u.online?'متصل دلوقتي':'آخر ظهور '+agoAr(u.last_seen_at))+'</div>'+
+      '</div>'+st+'</div>';
+  }).join('');
+}
+
 async function loadUsers(q){
   const term = q!==undefined ? q : (($('uq')||{}).value||'');
   $('t-users').innerHTML='<div class="card"><h2>المستخدمين</h2>'+
@@ -421,9 +495,11 @@ async function loadUsers(q){
     '<div id="ulist" class="muted" style="margin-top:10px">بيتحمّل…</div></div>';
   try{
     const us=await rpc('admin_users',{p_token:token,p_q:term||null,p_limit:60});
+    if(!VERS){ try{ VERS = await rpcRaw('admin_app_versions',{p_token:token}); }catch(e){} }
+    const VM = vmap();
     $('ulist').innerHTML = us.length? us.map(u=>
-      '<div class="user"><div class="grow"><div class="u-name">'+esc(u.name||u.username)+(u.verified?' ✓':'')+'</div>'+
-      '<div class="u-sub">@'+esc(u.username)+' · '+u.messages+' رسالة</div></div>'+
+      '<div class="user"><div class="grow"><div class="u-name">'+dotHTML(VM[u.username]&&VM[u.username].online)+esc(u.name||u.username)+(u.verified?' ✓':'')+'</div>'+
+      '<div class="u-sub">@'+esc(u.username)+' · '+u.messages+' رسالة · '+(VM[u.username]?(VM[u.username].online?'متصل دلوقتي':'آخر ظهور '+agoAr(VM[u.username].last_seen_at)):'لسه مفتحش')+'</div></div>'+
       '<span class="pill">'+esc(u.tier)+'</span>'+
       '<button class="small" onclick="openUser(\''+esc(u.username)+'\')">افتح</button></div>').join('')
       : '<p class="muted">مفيش نتايج.</p>';
