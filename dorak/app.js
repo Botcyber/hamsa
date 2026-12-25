@@ -18,7 +18,9 @@
     room: null,
     roomVersion: 0,
     createGame: "ludo",
-    createMax: 2
+    createMax: 2,
+    photos: {},
+    photoMiss: {}
   };
 
   var pollTimer = null;
@@ -49,6 +51,34 @@
   function firstChar(s) {
     var arr = Array.from(String(s || "").trim());
     return arr.length ? arr[0] : "د";
+  }
+
+  // صورة الحساب: <img> لو فيه صورة محفوظة، وإلا الحرف/الإيموجي
+  function avHtml(id, fallback) {
+    var p = id && state.photos[id];
+    if (p) return '<img src="' + esc(p) + '" alt="">';
+    return esc(fallback);
+  }
+
+  function fetchPhotos(ids) {
+    if (!state.token || !ids || !ids.length) return Promise.resolve();
+    var want = [];
+    for (var i = 0; i < ids.length; i++) {
+      var id = ids[i];
+      if (id && !state.photos[id] && !state.photoMiss[id] && want.indexOf(id) < 0) want.push(id);
+    }
+    if (!want.length) return Promise.resolve();
+    return rpc("dorak_photos", { p_token: state.token, p_ids: want })
+      .then(function (res) {
+        var got = res.photos || {};
+        for (var k in got) {
+          if (Object.prototype.hasOwnProperty.call(got, k)) state.photos[k] = got[k];
+        }
+        for (var j = 0; j < want.length; j++) if (!got[want[j]]) state.photoMiss[want[j]] = 1;
+      })
+      .catch(function () {
+        for (var j = 0; j < want.length; j++) state.photoMiss[want[j]] = 1;
+      });
   }
 
   var SCREENS = {
@@ -335,7 +365,9 @@
 
     el("disp-name").textContent = name;
     el("disp-user").textContent = "@" + (a.username || "");
-    el("avatar").textContent = (a.avatar && String(a.avatar).trim()) ? String(a.avatar).trim() : firstChar(name);
+    var avTxt = (a.avatar && String(a.avatar).trim()) ? String(a.avatar).trim() : firstChar(name);
+    el("avatar").innerHTML = avHtml(a.id, avTxt);
+    if (el("pf-photo-prev")) el("pf-photo-prev").innerHTML = avHtml(a.id, avTxt);
 
     el("st-played").textContent = ar(s.games_played || 0);
     el("st-wins").textContent = ar(s.wins || 0);
@@ -477,7 +509,7 @@
 
   function renderLobby(res) {
     var a = state.account || {};
-    el("hud-av").textContent = (a.avatar && String(a.avatar).trim()) ? String(a.avatar).trim() : firstChar(a.display_name || a.username);
+    el("hud-av").innerHTML = avHtml(a.id, (a.avatar && String(a.avatar).trim()) ? String(a.avatar).trim() : firstChar(a.display_name || a.username));
     el("hud-name").textContent = a.display_name || a.username || "لاعب";
     el("coins").textContent = ar(res.coins != null ? res.coins : (a.coins || 0));
 
@@ -734,7 +766,7 @@
         var turnNow = snap.game && snap.game.state && snap.game.state.turn_seat === p.seat;
         html += '<div class="seat' + (mine ? " is-me" : "") + (turnNow ? " is-turn" : "") + '">' +
                 '<span class="seat-color" style="background:' + seatColor(p) + '"></span>' +
-                '<span class="av">' + esc(p.avatar || firstChar(p.name)) + "</span>" +
+                '<span class="av">' + avHtml(p.id, p.avatar || firstChar(p.name)) + "</span>" +
                 '<span class="info"><b>' + esc(p.name) + "</b><small>" + esc(tags.join(" · ")) + "</small></span>" +
                 (r.is_host && !mine ? '<button class="kick" type="button" data-kick="' + esc(p.id) + '" aria-label="طرد">✕</button>' : "") +
                 '<span class="dot' + (p.online ? " on" : "") + '"></span>' +
@@ -743,6 +775,13 @@
         html += '<div class="seat empty">مقعد فاضي</div>';
       }
     }
+    var needPhotos = [];
+    for (var pp = 0; pp < players.length; pp++) {
+      var pid = players[pp].id;
+      if (pid && !state.photos[pid] && !state.photoMiss[pid]) needPhotos.push(pid);
+    }
+    if (needPhotos.length) fetchPhotos(needPhotos).then(function () { renderRoom(); });
+
     el("room-players").classList.toggle("is-4", max > 2);
     el("room-players").innerHTML = html;
 
@@ -1667,6 +1706,8 @@
         state.token = t;
         applyMe(res);
         renderHome();
+        var myId = state.account && state.account.id;
+        if (myId) fetchPhotos([myId]).then(function () { renderHome(); });
         goLobby();
       })
       .catch(function () {
@@ -1780,6 +1821,70 @@
     var b = e.target.closest ? e.target.closest("[data-kick]") : null;
     if (!b) return;
     kickPlayer(b.getAttribute("data-kick"));
+  });
+
+  /* ------------------------------------------------- صورة البروفايل */
+
+  function savePhoto(data, btn) {
+    rpc("dorak_photo_set", { p_token: state.token, p_data: data })
+      .then(function () {
+        var id = state.account && state.account.id;
+        if (id) {
+          if (data) state.photos[id] = data; else delete state.photos[id];
+          delete state.photoMiss[id];
+        }
+        setErr("pf-err", "");
+        renderHome();
+        if (state.lobby) renderLobby(state.lobby);
+        if (state.room) renderRoom();
+        toast(data ? "صورتك اتظبطت" : "الصورة اتشالت");
+      })
+      .catch(function (e) { setErr("pf-err", e && e.message ? e.message : "مش عارفين نحفظ الصورة"); })
+      .then(function () { busy(btn, false); });
+  }
+
+  function onPickPhoto(ev) {
+    var f = ev.target.files && ev.target.files[0];
+    ev.target.value = "";
+    if (!f) return;
+    if (!/^image\//.test(String(f.type || ""))) { setErr("pf-err", "اختار ملف صورة"); return; }
+    if (f.size > 12 * 1024 * 1024) { setErr("pf-err", "الصورة كبيرة أوي"); return; }
+    setErr("pf-err", "");
+    var btn = el("pf-photo-btn");
+    busy(btn, true, "بنجهز...");
+    var fr = new FileReader();
+    fr.onload = function () {
+      var img = new Image();
+      img.onload = function () {
+        try {
+          var S = 192;
+          var cv = document.createElement("canvas");
+          cv.width = S; cv.height = S;
+          var c2 = cv.getContext("2d");
+          var side = Math.min(img.width || S, img.height || S);
+          var sx = ((img.width || S) - side) / 2;
+          var sy = ((img.height || S) - side) / 2;
+          c2.drawImage(img, sx, sy, side, side, 0, 0, S, S);
+          var data = cv.toDataURL("image/jpeg", 0.72);
+          if (String(data).length > 58000) data = cv.toDataURL("image/jpeg", 0.55);
+          savePhoto(data, btn);
+        } catch (e) {
+          setErr("pf-err", "مقدرناش نجهز الصورة");
+          busy(btn, false);
+        }
+      };
+      img.onerror = function () { setErr("pf-err", "الملف ده مش صورة"); busy(btn, false); };
+      img.src = String(fr.result || "");
+    };
+    fr.onerror = function () { setErr("pf-err", "مقدرناش نقرا الملف"); busy(btn, false); };
+    fr.readAsDataURL(f);
+  }
+
+  el("pf-photo-btn").addEventListener("click", function () { el("pf-photo").click(); });
+  el("pf-photo").addEventListener("change", onPickPhoto);
+  el("pf-photo-clear").addEventListener("click", function () {
+    busy(el("pf-photo-btn"), true, "بنشيل...");
+    savePhoto("", el("pf-photo-btn"));
   });
 
   boot();
