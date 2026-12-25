@@ -118,7 +118,11 @@
     g.appendChild(gloss);
 
     var k = scale || (SQ / 100);
-    g.setAttribute("transform", "translate(" + x + "," + y + ") scale(" + k + ")");
+    // صندوق رسم القطع من y=6 لـ y=93.2 — نوسّطه ونملأ المربع بيه
+    var s = k * (100 / 87.2) * 0.98;
+    var tx = x + SQ / 2 - 50 * s;
+    var ty = y + SQ - 0.4 - 93.2 * s;
+    g.setAttribute("transform", "translate(" + tx.toFixed(3) + "," + ty.toFixed(3) + ") scale(" + s.toFixed(4) + ")");
     return g;
   }
 
@@ -156,15 +160,18 @@
       // أنيميشن النقلة الأخيرة
       if (animate && last && last.to === i && last.from != null && last.from !== last.to) {
         var from = sqXY(last.from);
-        node.setAttribute("transform", "translate(" + from[0] + "," + from[1] + ") scale(" + (SQ / 100) + ")");
-        (function (n, to) {
+        var sAnim = (SQ / 100) * (100 / 87.2) * 0.98;
+        var ftx = from[0] + SQ / 2 - 50 * sAnim, fty = from[1] + SQ - 0.4 - 93.2 * sAnim;
+        var ttx = p[0] + SQ / 2 - 50 * sAnim, tty = p[1] + SQ - 0.4 - 93.2 * sAnim;
+        node.setAttribute("transform", "translate(" + ftx.toFixed(3) + "," + fty.toFixed(3) + ") scale(" + sAnim.toFixed(4) + ")");
+        (function (n) {
           requestAnimationFrame(function () {
             requestAnimationFrame(function () {
               n.style.transition = "transform 0.22s ease-out";
-              n.setAttribute("transform", "translate(" + to[0] + "," + to[1] + ") scale(" + (SQ / 100) + ")");
+              n.setAttribute("transform", "translate(" + ttx.toFixed(3) + "," + tty.toFixed(3) + ") scale(" + sAnim.toFixed(4) + ")");
             });
           });
-        })(node, p);
+        })(node);
       }
 
       layer.appendChild(node);
