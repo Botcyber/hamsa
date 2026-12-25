@@ -1823,6 +1823,84 @@
     kickPlayer(b.getAttribute("data-kick"));
   });
 
+  /* ------------------------------------------------ المطابقة العشوائية */
+
+  var matchTimer = null;
+
+  function stopMatchPoll() {
+    if (matchTimer) { clearTimeout(matchTimer); matchTimer = null; }
+  }
+
+  function hideMatch() {
+    stopMatchPoll();
+    var ov = el("match-overlay");
+    if (ov) ov.hidden = true;
+  }
+
+  function showMatch(game) {
+    var ov = el("match-overlay");
+    if (!ov) return;
+    el("match-title").textContent = "بندور على خصم…";
+    el("match-sub").textContent = gameName(game) + " · " + (state.createMax === 4 ? "٤ لاعبين" : "لاعبين اتنين");
+    ov.hidden = false;
+  }
+
+  function autoStartIfReady() {
+    var snap = state.room;
+    if (!snap || !snap.room) return;
+    var r = snap.room;
+    var players = snap.players || [];
+    var isHost = !!(r.is_host || (snap.me && snap.me.is_host));
+    if (!isHost || r.status !== "waiting" || players.length < 2) return;
+    for (var i = 0; i < players.length; i++) if (!players[i].is_ready) return;
+    rpc("dorak_room_start", { p_token: state.token, p_room_id: r.id })
+      .then(function (res) {
+        if (res && res.snapshot) {
+          state.room = res.snapshot;
+          state.resultShown = false;
+          renderRoom();
+          Sound.play("join");
+        }
+      })
+      .catch(function () {});
+  }
+
+  function pollMatch(game, max) {
+    stopMatchPoll();
+    var tick = function () {
+      rpc("dorak_find_match", { p_token: state.token, p_game: game, p_max_players: max })
+        .then(function (res) {
+          if (res && res.matched && res.room_id) {
+            hideMatch();
+            return rpc("dorak_room_sync", { p_token: state.token, p_room_id: res.room_id, p_version: -1 })
+              .then(function (r) {
+                if (r && r.snapshot) {
+                  enterRoom(r.snapshot);
+                  setTimeout(autoStartIfReady, 800);
+                }
+              });
+          }
+          matchTimer = setTimeout(tick, 2000);
+        })
+        .catch(function (e) {
+          hideMatch();
+          toast((e && e.message) || "مش عارفين ندور دلوقتي");
+        });
+    };
+    tick();
+  }
+
+  function startMatch() {
+    if (!state.token) return;
+    Sound.play("tap");
+    el("create-panel").hidden = true;
+    el("join-panel").hidden = true;
+    var game = state.createGame || "ludo";
+    var max = state.createMax || 2;
+    showMatch(game);
+    pollMatch(game, max);
+  }
+
   /* ------------------------------------------------- صورة البروفايل */
 
   function savePhoto(data, btn) {
@@ -1879,6 +1957,14 @@
     fr.onerror = function () { setErr("pf-err", "مقدرناش نقرا الملف"); busy(btn, false); };
     fr.readAsDataURL(f);
   }
+
+  el("match-btn").addEventListener("click", startMatch);
+  el("match-go").addEventListener("click", startMatch);
+  el("match-cancel").addEventListener("click", function () {
+    hideMatch();
+    rpc("dorak_cancel_match", { p_token: state.token }).catch(function () {});
+    toast("البحث اتلغى");
+  });
 
   el("pf-photo-btn").addEventListener("click", function () { el("pf-photo").click(); });
   el("pf-photo").addEventListener("change", onPickPhoto);
