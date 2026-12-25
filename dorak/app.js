@@ -798,23 +798,30 @@
       startBtn.hidden = false;
       var canStart = (total >= 2) && readyAll;
       startBtn.disabled = !canStart;
-      startBtn.textContent = canStart ? "ابدأ اللعبة"
-        : (total < 2 ? "محتاج لاعبين اتنين على الأقل" : "مستني اللاعبين يجهزوا");
+      startBtn.textContent = "ابدأ اللعبة";
       startBtn.classList.toggle("is-ready", canStart);
     } else {
       startBtn.hidden = true;
       startBtn.disabled = true;
     }
 
-    // سطر توضيحي: الغرفة بتاخد كام، وتقدر تبدأ بأقل من كده
+    // سطر واحد بس بيقول الحالة الحقيقية — مفيش رسالتين متناقضتين
     if (r.status === "waiting") {
-      if (total < maxSeats) {
+      var note;
+      if (total < 2) {
+        note = "مستني لاعب تاني — ابعت الكود «" + r.code + "» لصاحبك";
+      } else if (!readyAll) {
+        note = "مستني اللاعبين يجهزوا — دوس «أنا جاهز»";
+      } else if (total < maxSeats) {
         var left = maxSeats - total;
-        el("room-note").textContent = "فاضل " + ar(left) + (left === 1 ? " كرسي" : " كراسي") +
-          " — مش لازم تكمّل العدد، تقدر تبدأ بـ٢";
+        note = "فاضل " + ar(left) + (left === 1 ? " كرسي" : " كراسي") +
+          " — مش لازم تكمّل العدد، تقدر تبدأ بـ2";
+      } else if (isHost) {
+        note = "الكل جاهز — دوس «ابدأ اللعبة»";
       } else {
-        el("room-note").textContent = "الغرفة كاملة — الهوست يبدأ لما الكل يبقى جاهز";
+        note = "الكل جاهز — مستنيين الهوست يبدأ";
       }
+      el("room-note").textContent = note;
     }
 
     var playing = (r.status === "playing" || r.status === "finished") && snap.game && snap.game.state;
