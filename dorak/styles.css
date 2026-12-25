@@ -998,3 +998,99 @@ body.has-nav .app { padding-bottom: calc(108px + env(safe-area-inset-bottom)); }
   .code-chip { font-size: 15px; letter-spacing: 2px; padding: 9px 12px; }
   .chat { min-height: 120px; }
 }
+
+/* سجل نقلات الشطرنج */
+.ch-moves {
+  max-width: 360px;
+  margin: 9px auto 0;
+  padding: 8px 11px;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  overflow-x: auto;
+  overflow-y: hidden;
+  white-space: nowrap;
+  direction: ltr;
+  scrollbar-width: none;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #cfd9ee;
+  border-radius: 12px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.02));
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08), inset 0 2px 9px rgba(0, 0, 0, 0.4);
+}
+.ch-moves[hidden] { display: none; }
+.ch-moves::-webkit-scrollbar { display: none; }
+.ch-moves .mv { flex: 0 0 auto; }
+.ch-moves .mv b { color: #7d8bab; margin-right: 3px; }
+.ch-moves .mv em { font-style: normal; color: #ffd76a; }
+.ch-moves .mv-empty { color: var(--muted); font-weight: 600; }
+
+/* اختيار الترقية */
+.promo {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  background: rgba(6, 10, 20, 0.74);
+  animation: fadeIn 0.16s ease-out;
+}
+.promo[hidden] { display: none; }
+.promo-card {
+  width: 100%;
+  max-width: 310px;
+  padding: 16px 14px 14px;
+  border-radius: 22px;
+  text-align: center;
+  background: linear-gradient(165deg, #1d2a45, #0d1424);
+  box-shadow: 0 22px 46px rgba(0, 0, 0, 0.62), inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+  animation: pop 0.22s ease-out;
+}
+.promo-title {
+  margin: 0 0 12px;
+  font-size: 15px;
+  font-weight: 800;
+  color: #eaf0fb;
+}
+.promo-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
+.promo-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 7px 3px 6px;
+  border: 0;
+  border-radius: 14px;
+  cursor: pointer;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.03));
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1), 0 5px 12px rgba(0, 0, 0, 0.38);
+}
+.promo-btn:active { transform: translateY(1px) scale(0.98); }
+.promo-btn svg { display: block; }
+.promo-lbl { font-size: 11px; font-weight: 700; color: #cfd9ee; }
+.promo .btn-ghost { margin-top: 12px; width: 100%; }
+
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+/* زرار بدء اللعبة */
+.btn-start {
+  margin-bottom: 10px;
+  background: linear-gradient(180deg, #ffd76a, #eda21a);
+  color: #24160a;
+  font-weight: 800;
+  letter-spacing: 0;
+}
+.btn-start.is-ready { animation: startPulse 1.7s ease-in-out infinite; }
+.btn-start:disabled {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.15), rgba(255, 255, 255, 0.05));
+  color: #b7c3da;
+  font-weight: 700;
+  animation: none;
+}
+@keyframes startPulse {
+  0%, 100% { box-shadow: 0 8px 18px rgba(237, 162, 26, 0.32); }
+  50% { box-shadow: 0 10px 26px rgba(237, 162, 26, 0.62); }
+}
