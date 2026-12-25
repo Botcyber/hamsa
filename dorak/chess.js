@@ -167,8 +167,17 @@
   var svgSeq = 0;
 
   // قطعة لوحدها في SVG صغير (لاختيار الترقية)
-  function pieceSvg(type, white, size) {
+  function pieceSvg(type, white, size, skin) {
     svgSeq++;
+    if (skin && (skin.w || skin.b)) {
+      var col = white ? (skin.w || WHITE_2) : (skin.b || BLACK_2);
+      return '<svg viewBox="0 0 100 100" width="' + size + '" height="' + size + '" aria-hidden="true">' +
+        '<ellipse cx="50" cy="89" rx="18" ry="3.4" fill="#1a0f06" opacity="0.28"/>' +
+        '<path d="' + (SHAPES[type] || SHAPES.p) + '" fill="' + col + '" stroke="' + (white ? "#8b7a5c" : "#05060a") +
+        '" stroke-width="1.6" stroke-linejoin="round"/>' +
+        '<path d="' + (SHAPES[type] || SHAPES.p) + '" fill="#ffffff" opacity="' + (white ? 0.28 : 0.1) + '"/>' +
+        '</svg>';
+    }
     var w = "gw" + svgSeq, b = "gb" + svgSeq, wl = "gwl" + svgSeq, bl = "gbl" + svgSeq;
     var defs = '<defs>' +
       '<linearGradient id="' + w + '" x1="0.15" y1="0" x2="0.85" y2="1">' +
