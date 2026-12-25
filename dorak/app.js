@@ -41,6 +41,11 @@
       .replace(/"/g, "&quot;");
   }
 
+  // أرقام لاتينية: أوضح في الجداول والعدادات من «٠» اللي بتتشبه بنقطة
+  function ar(x) {
+    return String(x == null ? "" : x);
+  }
+
   function firstChar(s) {
     var arr = Array.from(String(s || "").trim());
     return arr.length ? arr[0] : "د";
@@ -56,9 +61,20 @@
   };
 
   function showScreen(name) {
+    var bootNode = el("screen-boot");
+    var fadingBoot = !!(bootNode && !bootNode.hidden && name !== "boot");
+    if (fadingBoot) {
+      bootNode.classList.add("is-out");
+      setTimeout(function () {
+        bootNode.hidden = true;
+        bootNode.classList.remove("is-out");
+      }, 360);
+    }
     Object.keys(SCREENS).forEach(function (k) {
       var n = el(SCREENS[k]);
-      if (n) n.hidden = true;
+      if (!n) return;
+      if (fadingBoot && n === bootNode) return;
+      n.hidden = true;
     });
     state.screen = name;
     var node = el(SCREENS[name]);
@@ -147,6 +163,14 @@
       '<circle cx="32" cy="32" r="10" fill="#e9eefb"/>' +
       '<text x="32" y="36.5" font-size="12" font-weight="bold" text-anchor="middle" fill="#0b1224" font-family="sans-serif">8</text></svg>'
   };
+
+  function artOf(key) {
+    if (window.DorakArt && typeof window.DorakArt.card === "function") {
+      var c = window.DorakArt.card(key);
+      if (c) return c;
+    }
+    return ART[key] || "";
+  }
 
   function gameName(key) {
     var list = (state.lobby && state.lobby.games) || [];
@@ -313,12 +337,12 @@
     el("disp-user").textContent = "@" + (a.username || "");
     el("avatar").textContent = (a.avatar && String(a.avatar).trim()) ? String(a.avatar).trim() : firstChar(name);
 
-    el("st-played").textContent = s.games_played || 0;
-    el("st-wins").textContent = s.wins || 0;
-    el("st-losses").textContent = s.losses || 0;
-    el("st-draws").textContent = s.draws || 0;
-    el("st-points").textContent = s.points_total || 0;
-    el("st-best").textContent = s.best_streak || 0;
+    el("st-played").textContent = ar(s.games_played || 0);
+    el("st-wins").textContent = ar(s.wins || 0);
+    el("st-losses").textContent = ar(s.losses || 0);
+    el("st-draws").textContent = ar(s.draws || 0);
+    el("st-points").textContent = ar(s.points_total || 0);
+    el("st-best").textContent = ar(s.best_streak || 0);
 
     el("pf-name").value = a.display_name || "";
     el("pf-avatar").value = a.avatar || "";
@@ -455,12 +479,23 @@
     var a = state.account || {};
     el("hud-av").textContent = (a.avatar && String(a.avatar).trim()) ? String(a.avatar).trim() : firstChar(a.display_name || a.username);
     el("hud-name").textContent = a.display_name || a.username || "لاعب";
-    el("coins").textContent = (res.coins != null ? res.coins : (a.coins || 0));
+    el("coins").textContent = ar(res.coins != null ? res.coins : (a.coins || 0));
 
     var s = res.season || {};
     el("season-name").textContent = s.name || "الموسم";
-    el("season-left").textContent = s.days_left != null ? ("فاضل " + s.days_left + " يوم") : "";
-    el("season-points").textContent = res.my_points || 0;
+    el("season-left").textContent = s.days_left != null ? ("فاضل " + ar(s.days_left) + " يوم") : "";
+    el("season-points").textContent = ar(res.my_points || 0);
+
+    var pts = Number(res.my_points || 0);
+    var TIERS = [[0, "مبتدئ"], [50, "لاعب"], [150, "محترف"], [400, "نجم"], [900, "أسطورة"]];
+    var ti = 0;
+    for (var q = 0; q < TIERS.length; q++) if (pts >= TIERS[q][0]) ti = q;
+    var cur = TIERS[ti][0];
+    var nxt = (ti + 1 < TIERS.length) ? TIERS[ti + 1][0] : null;
+    var pct = nxt ? Math.max(4, Math.min(100, Math.round(((pts - cur) / (nxt - cur)) * 100))) : 100;
+    if (el("season-fill")) el("season-fill").style.width = pct + "%";
+    if (el("season-tier")) el("season-tier").textContent = "المستوى: " + TIERS[ti][1];
+    if (el("season-next")) el("season-next").textContent = nxt ? ("فاضل " + ar(nxt - pts) + " نقطة لللي بعده") : "أعلى مستوى";
 
     var resume = el("resume-btn");
     if (res.my_room) {
@@ -472,10 +507,13 @@
 
     var games = res.games || [];
     var gHtml = games.map(function (g) {
+      var max = (g.max || [2]);
+      var pl = max.length > 1 ? (ar(max[0]) + " أو " + ar(max[1]) + " لاعبين") : (ar(max[0]) + " لاعبين");
       return '<button class="game' + (g.playable ? "" : " is-locked") + '" type="button" ' +
              'data-game="' + esc(g.key) + '"' + (g.playable ? "" : " disabled") + '>' +
-             '<span class="art">' + (ART[g.key] || "") + "</span>" +
+             '<span class="art">' + artOf(g.key) + "</span>" +
              "<b>" + esc(g.name) + "</b>" +
+             '<small class="g-sub">' + pl + "</small>" +
              (g.playable ? "" : '<span class="tag">قريباً</span>') +
              "</button>";
     }).join("");
@@ -673,10 +711,15 @@
     var r = snap.room;
     var me = snap.me || {};
 
-    el("room-code").textContent = r.code;
+    el("room-code").innerHTML = esc(r.code) + "<small>كود الغرفة</small>";
 
     var max = r.max_players || 2;
     var players = snap.players || [];
+
+    if (el("room-game")) {
+      el("room-game").textContent = gameName(r.game) + " · " +
+        ar(players.length || 1) + "/" + ar(max) + " لاعبين";
+    }
     var html = "";
     for (var i = 0; i < max; i++) {
       var p = null;
@@ -700,6 +743,7 @@
         html += '<div class="seat empty">مقعد فاضي</div>';
       }
     }
+    el("room-players").classList.toggle("is-4", max > 2);
     el("room-players").innerHTML = html;
 
     el("room-ready").textContent = me.is_ready ? "إلغاء الجاهزية" : "أنا جاهز";
@@ -727,7 +771,7 @@
     if (r.status === "waiting") {
       if (total < maxSeats) {
         var left = maxSeats - total;
-        el("room-note").textContent = "فاضل " + left + (left === 1 ? " كرسي" : " كراسي") +
+        el("room-note").textContent = "فاضل " + ar(left) + (left === 1 ? " كرسي" : " كراسي") +
           " — مش لازم تكمّل العدد، تقدر تبدأ بـ٢";
       } else {
         el("room-note").textContent = "الغرفة كاملة — الهوست يبدأ لما الكل يبقى جاهز";
@@ -1328,7 +1372,7 @@
     var left = 45 - (Date.now() - started) / 1000;
     if (left < 0) left = 0;
     el("ring-fg").style.strokeDashoffset = RING_C * (1 - left / 45);
-    el("timer-num").textContent = Math.ceil(left);
+    el("timer-num").textContent = ar(Math.ceil(left));
     el("timer-ring").classList.toggle("is-low", left <= 10);
 
     if (left <= 0) {
@@ -1363,7 +1407,7 @@
     var left = CH_TURN - (Date.now() - started) / 1000;
     if (left < 0) left = 0;
     el("ring-fg").style.strokeDashoffset = RING_C * (1 - left / CH_TURN);
-    el("timer-num").textContent = Math.ceil(left);
+    el("timer-num").textContent = ar(Math.ceil(left));
     el("timer-ring").classList.toggle("is-low", left <= 15);
 
     if (left <= 0) {
@@ -1401,7 +1445,7 @@
 
     var frac = left / 45;
     el("ring-fg").style.strokeDashoffset = RING_C * (1 - frac);
-    el("timer-num").textContent = Math.ceil(left);
+    el("timer-num").textContent = ar(Math.ceil(left));
     el("timer-ring").classList.toggle("is-low", left <= 10);
 
     if (left <= 0) {
