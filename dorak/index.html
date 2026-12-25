@@ -326,13 +326,13 @@
       <div class="field">
         <span class="field-label">صورتك</span>
         <div class="photo-row">
-          <div class="avatar avatar-sm" id="pf-photo-prev">د</div>
+          <label class="avatar avatar-sm photo-tap" id="pf-photo-prev" for="pf-photo" aria-label="اختار صورة">د</label>
           <div class="photo-actions">
-            <button class="btn btn-ghost btn-photo" id="pf-photo-btn" type="button">اختار صورة من جهازك</button>
+            <label class="btn btn-ghost btn-photo" id="pf-photo-btn" for="pf-photo">اختار صورة من جهازك</label>
             <button class="link-btn link-photo" id="pf-photo-clear" type="button">شيل الصورة</button>
           </div>
         </div>
-        <input id="pf-photo" type="file" accept="image/*" hidden>
+        <input id="pf-photo" class="file-input" type="file" accept="image/*">
       </div>
       <label class="field">
         <span class="field-label">الاسم اللي هيظهر</span>
