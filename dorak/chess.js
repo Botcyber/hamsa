@@ -45,6 +45,7 @@
   };
 
   var el = null;
+  var pieceSkin = null;   // شكل القطع المتجهّز من الحقيبة {w,b}
   var myColor = null;
   var onPick = null;
   var onDrop = null;
@@ -124,6 +125,7 @@
     var white = code === code.toUpperCase();
     var type = code.toLowerCase();
     var d = SHAPES[type] || SHAPES.p;
+    var sk = pieceSkin ? (white ? pieceSkin.w : pieceSkin.b) : null;
 
     // ظل ناعم تحت القطعة
     var shadow = document.createElementNS(NS, "ellipse");
@@ -140,7 +142,7 @@
 
     var path = document.createElementNS(NS, "path");
     path.setAttribute("d", d);
-    path.setAttribute("fill", white ? "url(#" + ids.w + ")" : "url(#" + ids.b + ")");
+    path.setAttribute("fill", sk || (white ? "url(#" + ids.w + ")" : "url(#" + ids.b + ")"));
     path.setAttribute("stroke", white ? "#8b7a5c" : "#05060a");
     path.setAttribute("stroke-width", "1.15");
     path.setAttribute("stroke-opacity", white ? "0.42" : "0.55");
@@ -303,8 +305,9 @@
     lastMove = last || null;
   }
 
-  function mount(container, state, color, pick, drop) {
+  function mount(container, state, color, pick, drop, skinArg) {
     el = container;
+    pieceSkin = skinArg || null;
     myColor = color;
     onPick = pick;
     onDrop = drop;
