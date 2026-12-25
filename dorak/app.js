@@ -2027,22 +2027,44 @@
       .catch(function () {});
   }
 
+  // ندخل الغرفة اللي السيرفر حطّنا فيها (نفس المسار للطرفين)
+  function enterMatchedRoom(roomId) {
+    hideMatch();
+    return rpc("dorak_room_sync", { p_token: state.token, p_room_id: roomId, p_version: -1 })
+      .then(function (r) {
+        if (r && r.snapshot) {
+          enterRoom(r.snapshot);
+          setTimeout(autoStartIfReady, 800);
+          return true;
+        }
+        return false;
+      })
+      .catch(function () { return false; });
+  }
+
+  // الطرف اللي كان مستني في الطابور: السيرفر بيدخّله الغرفة من غير ما find_match
+  // ترجّعله matched (بترجع للي كمّل المطابقة بس)، فبنسأل اللوبي كل دورة.
+  function checkMyRoom() {
+    return rpc("dorak_lobby", { p_token: state.token })
+      .then(function (res) {
+        state.lobby = res;
+        var mr = res && res.my_room;
+        if (mr && mr.id) return enterMatchedRoom(mr.id);
+        return false;
+      })
+      .catch(function () { return false; });
+  }
+
   function pollMatch(game, max) {
     stopMatchPoll();
     var tick = function () {
       rpc("dorak_find_match", { p_token: state.token, p_game: game, p_max_players: max })
         .then(function (res) {
-          if (res && res.matched && res.room_id) {
-            hideMatch();
-            return rpc("dorak_room_sync", { p_token: state.token, p_room_id: res.room_id, p_version: -1 })
-              .then(function (r) {
-                if (r && r.snapshot) {
-                  enterRoom(r.snapshot);
-                  setTimeout(autoStartIfReady, 800);
-                }
-              });
-          }
-          matchTimer = setTimeout(tick, 2000);
+          if (res && res.matched && res.room_id) return enterMatchedRoom(res.room_id);
+          return checkMyRoom();
+        })
+        .then(function (entered) {
+          if (!entered) matchTimer = setTimeout(tick, 1600);
         })
         .catch(function (e) {
           hideMatch();
