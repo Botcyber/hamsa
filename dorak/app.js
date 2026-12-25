@@ -54,10 +54,55 @@
   }
 
   // صورة الحساب: <img> لو فيه صورة محفوظة، وإلا الحرف/الإيموجي
-  function avHtml(id, fallback) {
+  // هل المتصفح قادر يرسم الرمز ده؟ (بنقارن عرضه بعرض رمز غير موجود)
+  var _glyphCache = {};
+  function glyphOk(ch) {
+    if (!ch) return false;
+    if (_glyphCache[ch] != null) return _glyphCache[ch];
+    var ok = true;
+    try {
+      var cv = document.createElement("canvas");
+      cv.width = 40; cv.height = 40;
+      var c2 = cv.getContext("2d");
+      c2.font = "28px system-ui, -apple-system, Segoe UI, Roboto, sans-serif";
+      c2.textBaseline = "top";
+      c2.fillText("\uE000", 2, 2);
+      var a = c2.measureText("\uE000").width;
+      c2.clearRect(0, 0, 40, 40);
+      c2.fillText(ch, 2, 2);
+      var b = c2.measureText(ch).width;
+      ok = (Math.abs(b - a) > 0.5) && b > 0;
+    } catch (e) { ok = true; }
+    _glyphCache[ch] = ok;
+    return ok;
+  }
+
+  // أول حرف من الاسم — بديل آمن لأي رمز مش مدعوم
+  function nameInitial(name) {
+    var arr = Array.from(String(name || "").trim());
+    for (var i = 0; i < arr.length; i++) {
+      var ch = arr[i];
+      if (/[\u0600-\u06FF\u0750-\u077F]/.test(ch)) return ch;          // عربي
+      if (/[A-Za-z]/.test(ch)) return ch.toUpperCase();                     // لاتيني
+    }
+    return "د";
+  }
+
+  // بترجع رمز آمن: الصورة لو موجودة، وإلا الرمز اللي اختاره لو المتصفح بيرسمه،
+  // وإلا أول حرف من اسمه (عشان مفيش مربع فاضي)
+  function safeAv(txt, name) {
+    var t = String(txt == null ? "" : txt).trim();
+    if (!t) return nameInitial(name);
+    var arr = Array.from(t);
+    if (arr.length === 1 && !glyphOk(arr[0])) return nameInitial(name);
+    if (arr.length > 1 && !glyphOk(arr[0])) return nameInitial(name);
+    return t;
+  }
+
+  function avHtml(id, fallback, name) {
     var p = id && state.photos[id];
     if (p) return '<img src="' + esc(p) + '" alt="">';
-    return esc(fallback);
+    return esc(safeAv(fallback, name));
   }
 
   function fetchPhotos(ids) {
@@ -369,14 +414,37 @@
     el("disp-name").textContent = name;
     el("disp-user").textContent = "@" + (a.username || "");
     var avTxt = (a.avatar && String(a.avatar).trim()) ? String(a.avatar).trim() : firstChar(name);
-    el("avatar").innerHTML = avHtml(a.id, avTxt);
-    if (el("pf-photo-prev")) el("pf-photo-prev").innerHTML = avHtml(a.id, avTxt);
+    el("avatar").innerHTML = avHtml(a.id, a.avatar, name);
+    if (el("pf-photo-prev")) el("pf-photo-prev").innerHTML = avHtml(a.id, a.avatar, name);
 
-    el("st-played").textContent = ar(s.games_played || 0);
-    el("st-wins").textContent = ar(s.wins || 0);
-    el("st-losses").textContent = ar(s.losses || 0);
-    el("st-draws").textContent = ar(s.draws || 0);
-    el("st-points").textContent = ar(s.points_total || 0);
+    var hasStats = !!(state.stats && (state.stats.games_played != null || state.stats.wins != null));
+    var dash = function (v) { return hasStats ? ar(v || 0) : "—"; };
+    el("st-played").textContent = dash(s.games_played);
+    el("st-wins").textContent = dash(s.wins);
+    el("st-losses").textContent = dash(s.losses);
+    el("st-draws").textContent = dash(s.draws);
+    el("st-points").textContent = ar((state.lobby && state.lobby.my_points != null) ? state.lobby.my_points : (s.points_total || 0));
+    if (el("st-coins")) el("st-coins").textContent = ar((state.lobby && state.lobby.coins != null) ? state.lobby.coins : (a.coins || 0));
+    var played = Number(s.games_played || 0), won = Number(s.wins || 0);
+    if (el("st-winrate")) el("st-winrate").textContent = (hasStats && played) ? (Math.round(won * 100 / played) + "%") : "—";
+    if (el("st-best")) el("st-best").textContent = hasStats ? ar(s.best_streak || 0) : "—";
+    if (el("st-rank")) el("st-rank").textContent = (boardData && boardData.my_rank) ? ar(boardData.my_rank) : "—";
+    if (el("pf-tier")) {
+      var tp = Number((state.lobby && state.lobby.my_points) || 0);
+      var TN = [[0, "مبتدئ"], [50, "لاعب"], [150, "محترف"], [400, "نجم"], [900, "أسطورة"]];
+      var ti2 = 0;
+      for (var q2 = 0; q2 < TN.length; q2++) if (tp >= TN[q2][0]) ti2 = q2;
+      el("pf-tier").textContent = TN[ti2][1];
+    }
+    if (el("pf-season")) {
+      var sn = (state.lobby && state.lobby.season) || {};
+      el("pf-season").textContent = (sn.name || "الموسم") + (sn.days_left != null ? (" · فاضل " + ar(sn.days_left) + " يوم") : "");
+    }
+    if (el("pf-sound-state")) {
+      var muted = Sound.isMuted();
+      el("pf-sound-state").textContent = muted ? "مقفول" : "شغال";
+      if (el("pf-sound-sw")) el("pf-sound-sw").classList.toggle("is-off", muted);
+    }
     el("st-best").textContent = ar(s.best_streak || 0);
 
     el("pf-name").value = a.display_name || "";
@@ -516,7 +584,7 @@
 
   function renderLobby(res) {
     var a = state.account || {};
-    el("hud-av").innerHTML = avHtml(a.id, (a.avatar && String(a.avatar).trim()) ? String(a.avatar).trim() : firstChar(a.display_name || a.username));
+    el("hud-av").innerHTML = avHtml(a.id, a.avatar, a.display_name || a.username);
     el("hud-name").textContent = a.display_name || a.username || "لاعب";
     el("coins").textContent = ar(res.coins != null ? res.coins : (a.coins || 0));
 
@@ -855,7 +923,7 @@
         var turnNow = snap.game && snap.game.state && snap.game.state.turn_seat === p.seat;
         html += '<div class="seat' + (mine ? " is-me" : "") + (turnNow ? " is-turn" : "") + '">' +
                 '<span class="seat-color" style="background:' + seatColor(p) + '"></span>' +
-                '<span class="av">' + avHtml(p.id, p.avatar || firstChar(p.name)) + "</span>" +
+                '<span class="av">' + avHtml(p.id, p.avatar, p.name) + "</span>" +
                 '<span class="info"><b>' + esc(p.name) + "</b><small>" + esc(tags.join(" · ")) + "</small></span>" +
                 (r.is_host && !mine ? '<button class="kick" type="button" data-kick="' + esc(p.id) + '" aria-label="طرد">✕</button>' : "") +
                 '<span class="dot' + (p.online ? " on" : "") + '"></span>' +
@@ -1838,6 +1906,20 @@
   el("form-profile").addEventListener("submit", onSaveProfile);
   el("logout-btn").addEventListener("click", logout);
 
+  if (el("pf-go-bag")) el("pf-go-bag").addEventListener("click", function () {
+    stopPoll();
+    showScreen("bag");
+    loadBag();
+  });
+  if (el("pf-sound")) el("pf-sound").addEventListener("click", function () {
+    var m = Sound.toggle();
+    if (el("pf-sound-state")) el("pf-sound-state").textContent = m ? "مقفول" : "شغال";
+    if (el("pf-sound-sw")) el("pf-sound-sw").classList.toggle("is-off", m);
+    var mb = el("mute-btn");
+    if (mb) mb.classList.toggle("is-off", m);
+    toast(m ? "الصوت مقفول" : "الصوت شغال");
+  });
+
   el("hud-user").addEventListener("click", function () {
     stopPoll();
     showScreen("home");
@@ -2135,7 +2217,7 @@
     el("bag-coins").textContent = ar(bagState.coins || 0);
     var a = state.account || {};
     el("bag-name").textContent = a.display_name || a.username || "لاعب";
-    el("bag-av").innerHTML = avHtml(a.id, (a.avatar && String(a.avatar).trim()) ? String(a.avatar).trim() : firstChar(a.display_name || a.username));
+    el("bag-av").innerHTML = avHtml(a.id, a.avatar, a.display_name || a.username);
     el("bag-sub").textContent = (bagState.points != null ? (ar(bagState.points) + " نقطة في الموسم") : "الحقيبة");
 
     var groups = { frame: "bag-frame", dice: "bag-dice", chess: "bag-chess" };
