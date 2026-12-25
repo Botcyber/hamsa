@@ -432,7 +432,7 @@
     if (el("st-rank")) el("st-rank").textContent = (boardData && boardData.my_rank) ? ar(boardData.my_rank) : "—";
     if (el("pf-tier")) {
       var tp = Number((state.lobby && state.lobby.my_points) || 0);
-      var TN = [[0, "مبتدئ"], [50, "لاعب"], [150, "محترف"], [400, "نجم"], [900, "أسطورة"]];
+      var TN = [[0, "مبتدئ"], [150, "لاعب"], [500, "محترف"], [1200, "نجم"], [2500, "أسطورة"]];
       var ti2 = 0;
       for (var q2 = 0; q2 < TN.length; q2++) if (tp >= TN[q2][0]) ti2 = q2;
       el("pf-tier").textContent = TN[ti2][1];
@@ -596,7 +596,7 @@
     el("season-points").textContent = ar(res.my_points || 0);
 
     var pts = Number(res.my_points || 0);
-    var TIERS = [[0, "مبتدئ"], [50, "لاعب"], [150, "محترف"], [400, "نجم"], [900, "أسطورة"]];
+    var TIERS = [[0, "مبتدئ"], [150, "لاعب"], [500, "محترف"], [1200, "نجم"], [2500, "أسطورة"]];
     var ti = 0;
     for (var q = 0; q < TIERS.length; q++) if (pts >= TIERS[q][0]) ti = q;
     var cur = TIERS[ti][0];
