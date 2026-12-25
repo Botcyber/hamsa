@@ -1579,3 +1579,231 @@ body.has-nav .app {
 
 .match-title { margin: 0 0 4px; font-size: 17px; font-weight: 800; }
 .match-sub { margin: 0 0 16px; font-size: 12.5px; color: var(--muted); }
+
+/* ---------------------------------------------------------- الحقيبة */
+
+.bag-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: var(--r-lg);
+  border: 1px solid var(--line);
+  background: linear-gradient(180deg, var(--card2), var(--card));
+  box-shadow: var(--sh-card);
+}
+
+.bag-head .who { flex: 1; min-width: 0; }
+.bag-head .coins { padding: 0 12px 0 10px; min-height: 40px; }
+
+.items {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 10px 10px;
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  background: linear-gradient(180deg, #18243c, #101a2c);
+  box-shadow: var(--sh-card);
+}
+
+.item.is-owned { border-color: rgba(61, 220, 151, 0.32); }
+.item.is-on { border-color: rgba(255, 197, 61, 0.6); box-shadow: 0 0 0 1px rgba(255,197,61,.25), var(--sh-card); }
+
+.item .prev {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.item .prev-dice { border-radius: 16px; }
+.item .prev-dice svg { width: 46px; height: 46px; }
+.item .prev-chess { border-radius: 14px; background: #f2e0c2; }
+.item .prev-chess svg { width: 46px; height: 46px; }
+
+.item b { font-size: 12.5px; font-weight: 800; text-align: center; }
+.item small { font-size: 10.5px; color: var(--muted); }
+
+.item .act {
+  width: 100%;
+  min-height: 36px;
+  margin-top: 2px;
+  border-radius: 12px;
+  border: 1px solid var(--line2);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--ink);
+  font-size: 12.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.item .act.is-buy {
+  border-color: rgba(255, 197, 61, 0.45);
+  background: rgba(255, 197, 61, 0.14);
+  color: var(--gold);
+}
+
+.item .act.is-on {
+  border-color: transparent;
+  background: linear-gradient(180deg, var(--gold), var(--gold2));
+  color: var(--gold-ink);
+}
+
+.item .act:disabled { opacity: 0.5; cursor: default; }
+
+/* إطار الحساب حسب اللي متجهّز */
+.av-frame {
+  box-shadow: 0 0 0 2.5px var(--fr1, #ffc53d), 0 0 14px var(--fr2, rgba(255,168,20,.6));
+}
+
+/* ------------------------------------------------- ترتيب الموسم */
+
+.sb-board {
+  display: block;
+  width: 100%;
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: var(--r-md);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(4, 8, 15, 0.35);
+  color: var(--ink);
+  text-align: right;
+  cursor: pointer;
+}
+
+.sbb-top { display: block; }
+
+.sbb-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 0;
+  font-size: 12.5px;
+}
+
+.sbb-row .rk {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  flex: 0 0 20px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--muted);
+}
+
+.sbb-row .rk.g1 { background: linear-gradient(180deg, #ffe9a8, #ffab1f); color: var(--gold-ink); }
+.sbb-row .rk.g2 { background: linear-gradient(180deg, #e6e9f0, #a9b2c4); color: #22283a; }
+.sbb-row .rk.g3 { background: linear-gradient(180deg, #f0c9a0, #b4744a); color: #2a1a0c; }
+
+.sbb-row .nm {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 700;
+}
+
+.sbb-row .pt { color: var(--gold); font-weight: 800; font-variant-numeric: tabular-nums; }
+
+.sbb-me {
+  display: block;
+  margin-top: 6px;
+  padding-top: 7px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.sbb-me b { color: var(--ink); }
+
+.sbb-more {
+  display: block;
+  margin-top: 6px;
+  font-size: 11.5px;
+  color: var(--gold);
+  font-weight: 700;
+}
+
+.board-full {
+  position: fixed;
+  inset: 0;
+  z-index: 64;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  background: rgba(3, 6, 12, 0.8);
+  backdrop-filter: blur(7px);
+  animation: fadeIn 0.2s ease-out;
+}
+
+.board-card {
+  width: 100%;
+  max-width: 380px;
+  max-height: 82vh;
+  display: flex;
+  flex-direction: column;
+  padding: 18px 16px 14px;
+  border-radius: 24px;
+  border: 1px solid rgba(255, 197, 61, 0.22);
+  background: linear-gradient(180deg, #1b2740, #101828);
+  box-shadow: 0 26px 60px rgba(0, 0, 0, 0.6);
+}
+
+.board-title { margin: 0 0 10px; font-size: 15px; font-weight: 800; text-align: center; }
+
+.board-list { flex: 1; overflow-y: auto; margin-bottom: 12px; scrollbar-width: none; }
+.board-list::-webkit-scrollbar { display: none; }
+
+.board-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 10px;
+  margin-bottom: 6px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  font-size: 13px;
+}
+
+.board-row.is-me {
+  background: linear-gradient(180deg, rgba(255, 197, 61, 0.18), rgba(255, 197, 61, 0.06));
+  border: 1px solid rgba(255, 197, 61, 0.35);
+}
+
+.board-row .rk.g1 { background: linear-gradient(180deg, #ffe9a8, #ffab1f); color: var(--gold-ink); }
+.board-row .rk.g2 { background: linear-gradient(180deg, #e6e9f0, #a9b2c4); color: #22283a; }
+.board-row .rk.g3 { background: linear-gradient(180deg, #f0c9a0, #b4744a); color: #2a1a0c; }
+
+.board-row .rk {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  flex: 0 0 24px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+  font-size: 11.5px;
+  font-weight: 800;
+}
+
+.board-row .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; }
+.board-row .pt { color: var(--gold); font-weight: 800; font-variant-numeric: tabular-nums; }
+.board-empty { text-align: center; color: var(--muted); font-size: 12.5px; padding: 18px 0; }
