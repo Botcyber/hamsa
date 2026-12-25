@@ -20,9 +20,9 @@
        'M37 40 h26 c0 11 7 15 11 27 a7 7 0 0 1 -7 9 h-34 a7 7 0 0 1 -7 -9 c4 -12 11 -16 11 -27 z ' +
        'M24 76 h52 a5 5 0 0 1 0 10 h-52 a5 5 0 0 1 0 -10 z',
     r: 'M28 18 h11 v9 h8 v-9 h6 v9 h8 v-9 h11 v22 l-7 7 v24 h7 v11 h-44 v-11 h7 v-24 l-7 -7 z',
-    n: 'M30 86 C25 68 27 54 38 45 C46 38 51 32 51 24 L39 31 L34 18 ' +
-       'C20 27 12 41 12 56 C12 68 15 79 17 86 Z ' +
-       'M40 40 a3.2 3.2 0 1 1 -0.2 0 z',
+    n: 'M26 86 C26 66 30 52 40 44 C46 38 50 32 50 24 L64 28 L66 36 L54 42 C50 50 44 58 40 66 L38 86 Z ' +
+       'M46 12 L54 26 L40 24 Z ' +
+       'M52 32 a2.6 2.6 0 1 1 -0.2 0 z ',
     b: 'M50 6 a6 6 0 1 1 -0.2 0 z ' +
        'M50 18 C61 27 69 36 69 45 A19 19 0 0 1 31 45 C31 36 39 27 50 18 Z ' +
        'M56 34 L44 52 ' +
@@ -91,11 +91,11 @@
 
     var shadow = document.createElementNS(NS, "ellipse");
     shadow.setAttribute("cx", "50");
-    shadow.setAttribute("cy", "92");
-    shadow.setAttribute("rx", "26");
-    shadow.setAttribute("ry", "5");
-    shadow.setAttribute("fill", "#0a1020");
-    shadow.setAttribute("opacity", "0.28");
+    shadow.setAttribute("cy", "90");
+    shadow.setAttribute("rx", "17");
+    shadow.setAttribute("ry", "3.2");
+    shadow.setAttribute("fill", "#05090f");
+    shadow.setAttribute("opacity", "0.42");
     g.appendChild(shadow);
 
     var path = document.createElementNS(NS, "path");
@@ -118,6 +118,26 @@
     var k = scale || (SQ / 100);
     g.setAttribute("transform", "translate(" + x + "," + y + ") scale(" + k + ")");
     return g;
+  }
+
+  var svgSeq = 0;
+
+  // قطعة لوحدها في SVG صغير (لاختيار الترقية)
+  function pieceSvg(type, white, size) {
+    svgSeq++;
+    var w = "gw" + svgSeq, b = "gb" + svgSeq;
+    var defs = '<defs>' +
+      '<linearGradient id="' + w + '" x1="0.2" y1="0" x2="0.8" y2="1">' +
+        '<stop offset="0" stop-color="' + WHITE_FILL + '"/><stop offset="1" stop-color="' + WHITE_DARK + '"/></linearGradient>' +
+      '<linearGradient id="' + b + '" x1="0.2" y1="0" x2="0.8" y2="1">' +
+        '<stop offset="0" stop-color="' + BLACK_LIGHT + '"/><stop offset="1" stop-color="' + BLACK_FILL + '"/></linearGradient>' +
+      '</defs>';
+    return '<svg viewBox="0 0 100 100" width="' + size + '" height="' + size + '" aria-hidden="true">' + defs +
+      '<ellipse cx="50" cy="90" rx="15" ry="2.6" fill="#05090f" opacity="0.45"/>' +
+      '<path d="' + (SHAPES[type] || SHAPES.p) + '" fill="url(#' + (white ? w : b) + ')" ' +
+      'stroke="' + (white ? "#5a6a8f" : "#0a1020") + '" stroke-width="2" ' +
+      'stroke-opacity="' + (white ? "0.45" : "0.7") + '"/>' +
+      '</svg>';
   }
 
   function render(state, animate) {
@@ -226,6 +246,7 @@
   window.ChessBoard = {
     mount: mount,
     sync: sync,
-    setSelection: setSelection
+    setSelection: setSelection,
+    pieceSvg: pieceSvg
   };
 })();
