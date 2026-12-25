@@ -161,7 +161,22 @@
 
     <div class="seats" id="room-players"></div>
 
-    <div class="room-mid">
+    <div id="play-area" hidden>
+      <div class="play-hud">
+        <div class="turn-chip" id="turn-chip"><span class="turn-dot" id="turn-dot"></span><span id="turn-name">—</span></div>
+        <div class="timer-ring" id="timer-ring">
+          <svg viewBox="0 0 44 44"><circle class="ring-bg" cx="22" cy="22" r="19"/><circle class="ring-fg" id="ring-fg" cx="22" cy="22" r="19"/></svg>
+          <span id="timer-num">45</span>
+        </div>
+      </div>
+      <div class="board" id="board"></div>
+      <div class="dice-row">
+        <button class="dice" id="dice-btn" type="button" aria-label="ارم الزهر"><span class="dice-face" id="dice-face"></span></button>
+        <div class="play-msg" id="play-msg">استنى دورك</div>
+      </div>
+    </div>
+
+    <div class="room-mid" id="room-mid">
       <button class="btn btn-big" id="room-ready" type="button">أنا جاهز</button>
       <p class="note" id="room-note">الغرفة والشات شغالين. البورد نفسه هيشتغل مع محرك الليدّو في التحديث اللي بعده.</p>
     </div>
@@ -236,6 +251,7 @@
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
 <script src="config.js"></script>
+<script src="ludo.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
