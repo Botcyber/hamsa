@@ -8365,8 +8365,9 @@ const STREAK = {
     const d = S.streak;
     const flame = document.getElementById('streakFlame');
     if (flame) {
-      if (d && d.streak) {
-        const days = Math.max(1, d.days || 0);
+      // الرقم = عدد أيام الاستريك بالظبط (flame من السيرفر) — مش level (ده لحجم الرسم بس)
+      const days = (d && d.streak) ? Math.max(0, Number(d.flame != null ? d.flame : d.days) || 0) : 0;
+      if (days > 0) {
         flame.innerHTML = '<span class="fl">🔥 ' + days + '</span>';
         flame.classList.add('on');
       } else { flame.innerHTML = ''; flame.classList.remove('on'); }
@@ -8506,6 +8507,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='my2c8h7l';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='my315qs4';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
 </body>
 </html>
