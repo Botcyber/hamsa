@@ -581,17 +581,25 @@
 
   function openCreatePanel(gameKey) {
     if (gameKey) state.createGame = gameKey;
-    var res = state.lobby || {};
-    var games = res.games || [];
-    var html = games.map(function (g) {
-      return '<button class="chip' + (g.key === state.createGame ? " is-on" : "") + '" type="button" ' +
-             'data-pick="' + esc(g.key) + '"' + (g.playable ? "" : " disabled") + ">" + esc(g.name) + "</button>";
-    }).join("");
-    el("create-games").innerHTML = html;
-    el("create-panel").hidden = false;
+    var key = state.createGame || "chess";
+    el("gm-name").textContent = gameName(key);
+    el("gm-art").innerHTML = artOf(key) || "";
+    el("gm-sub").textContent = (key === "chess") ? "لاعبين اتنين" : "من 2 لـ4 لاعبين";
+    el("gm-max-field").hidden = (key === "chess");
     el("join-panel").hidden = true;
     setErr("create-err", "");
+    setErr("join-err", "");
     syncMaxChips();
+    el("game-modal").hidden = false;
+    document.body.classList.add("is-sheet");
+  }
+
+  function closeGameModal() {
+    el("game-modal").hidden = true;
+    document.body.classList.remove("is-sheet");
+    el("join-panel").hidden = true;
+    setErr("create-err", "");
+    setErr("join-err", "");
   }
 
   function syncMaxChips() {
@@ -616,7 +624,7 @@
       p_private: false
     })
       .then(function (res) {
-        el("create-panel").hidden = true;
+        closeGameModal();
         enterRoom(res.snapshot);
       })
       .catch(function (e) { setErr("create-err", e.message); })
@@ -631,7 +639,7 @@
     busy(btn, true, "بندخل...");
     rpc("dorak_room_join", { p_token: state.token, p_code: c })
       .then(function (res) {
-        el("join-panel").hidden = true;
+        closeGameModal();
         el("join-code").value = "";
         enterRoom(res.snapshot);
       })
@@ -1866,28 +1874,14 @@
     joinByCode(b.getAttribute("data-join"));
   });
 
-  el("create-btn").addEventListener("click", function () {
-    openCreatePanel(state.createGame);
-  });
+  el("game-modal-close").addEventListener("click", closeGameModal);
+  el("game-modal-back").addEventListener("click", closeGameModal);
 
   el("join-toggle").addEventListener("click", function () {
     var panel = el("join-panel");
     panel.hidden = !panel.hidden;
-    el("create-panel").hidden = true;
     setErr("join-err", "");
     if (!panel.hidden) el("join-code").focus();
-  });
-
-  el("create-games").addEventListener("click", function (e) {
-    var b = e.target.closest ? e.target.closest("[data-pick]") : null;
-    if (!b || b.disabled) return;
-    state.createGame = b.getAttribute("data-pick");
-    var chips = el("create-games").querySelectorAll(".chip");
-    for (var i = 0; i < chips.length; i++) {
-      chips[i].classList.toggle("is-on", chips[i] === b);
-    }
-    if (state.createGame !== "ludo" && state.createMax === 4) state.createMax = 2;
-    syncMaxChips();
   });
 
   el("create-max").addEventListener("click", function (e) {
@@ -2077,8 +2071,7 @@
   function startMatch() {
     if (!state.token) return;
     Sound.play("tap");
-    el("create-panel").hidden = true;
-    el("join-panel").hidden = true;
+    closeGameModal();
     var game = state.createGame || "ludo";
     var max = state.createMax || 2;
     showMatch(game);
@@ -2285,7 +2278,6 @@
 
   el("screen-bag").addEventListener("click", onBagClick);
 
-  el("match-btn").addEventListener("click", startMatch);
   el("match-go").addEventListener("click", startMatch);
   el("match-cancel").addEventListener("click", function () {
     hideMatch();
