@@ -21,8 +21,8 @@ except Exception:
 apk = row.get('apk_url') or ''
 vm = re.search(r'(\d+\.\d+\.\d+)', apk)
 want = {'android': {
-    # force مقفول بالقاعدة الثابتة (شيكو): مفيش قفل التطبيق على حد. مفتاح force بيتفتح بس بأمر صريح.
-    'force': False,
+    # force بيتطابق مع مفتاح «تحديث إجباري» اللي شيكو بيحفظه في اللوحة (enabled)
+    'force': bool(row.get('enabled')),
     'minVersionCode': int(row.get('min_version_code') or 0),
     'apkUrl': apk,
     'version': vm.group(1) if vm else '',
