@@ -419,8 +419,10 @@ html[data-theme="light"] .conn-badge{background:rgba(255,176,32,.16);color:#6E45
   border:1px solid var(--line);background:transparent;color:var(--muted);font-size:16px;font-weight:900;
   line-height:1;display:grid;place-items:center;cursor:pointer;z-index:3}
 .ov-x:hover{color:var(--txt);border-color:var(--txt)}
-.sp-head{position:relative}
-.sp-x{position:static;margin-inline-end:auto;top:auto;inset-inline-start:auto}
+.sp-head{position:relative;padding-inline-start:44px}
+.sp-head b{flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sp-head span{flex:0 0 auto;white-space:nowrap;margin-inline-end:auto}
+.sp-x{position:absolute;inset-inline-start:0;top:50%;transform:translateY(-50%);width:34px;height:34px}
 .pal-x{top:8px;inset-inline-start:8px;width:28px;height:28px;border-radius:9px;font-size:13px}
 .modal-card h3{margin:0 0 8px;font-size:20px}
 .modal-card p{color:var(--muted);font-size:14px;line-height:1.7;margin:0 0 18px}
@@ -958,9 +960,10 @@ html[data-theme="light"] .mi-wrap .mi-card b{color:#0E3B38}
 .sp-head{display:flex;align-items:center;justify-content:space-between;color:#fff;font-size:15px;font-weight:800}
 .sp-head span{color:#9BA3C7;font-size:12px;font-weight:700}
 .sp-tools{display:flex;gap:8px;align-items:center;padding:0 2px 6px}
-.sp-tools input{flex:1;height:36px;border-radius:12px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.07);color:inherit;padding:0 12px;font-family:inherit;font-size:13px}
+.sp-tools input{flex:1;height:36px;border-radius:12px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.07);color:#E9ECFB;padding:0 12px;font-family:inherit;font-size:13px}
 .sp-tools input::placeholder{color:rgba(255,255,255,.45)}
-.sp-tools select{flex:none;height:36px;border-radius:12px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.07);color:inherit;font-family:inherit;font-size:12.5px;padding:0 8px}
+.sp-tools select{flex:none;height:36px;border-radius:12px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.07);color:#E9ECFB;font-family:inherit;font-size:12.5px;padding:0 8px}
+.sp-tools select option{background:#141A2E;color:#E9ECFB}
 .sp-credit{font-size:10px;opacity:.5;margin-inline-start:auto;margin-inline-end:8px;align-self:center}
 .sp-item b{font-size:9.5px;line-height:1.25;display:block;margin-top:2px;font-weight:700;opacity:.85;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sp-cats{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
@@ -1903,7 +1906,6 @@ html[data-theme="light"] .fr-row button.neutral{background:rgba(11,14,28,.04);bo
 <div id="shape-picker">
   <div class="sp-head">
     <b>اختار الشكل اللي هتلوّنه</b>
-    <span id="sp-count">…</span>
     <button class="ov-x sp-x" id="sp-x" type="button" aria-label="إغلاق">✕</button>
   </div>
   <div class="sp-tools">
@@ -1917,6 +1919,7 @@ html[data-theme="light"] .fr-row button.neutral{background:rgba(11,14,28,.04);bo
   <div class="sp-cats" id="sp-cats"></div>
   <div class="sp-grid" id="sp-grid"></div>
   <div class="sp-foot">
+    <span id="sp-count">…</span>
     <span id="sp-sel">لسه مختارتش</span>
     <span class="sp-credit">بعض الأشكال من OpenMoji · CC BY-SA 4.0</span>
     <button class="btn primary" id="sp-ok" type="button" disabled>موافق</button>
@@ -6603,10 +6606,13 @@ function openShapePicker(){
   }
   renderShapeGrid();
 }
+var __spRender = 0;
 function renderShapeGrid(){
   var grid = document.getElementById('sp-grid');
   if (!grid) return;
   if (!shapesLoaded()){ if (__shapesFail) spFail(); else spLoading(); return; }
+  /* v84: لو اتنادات ورا بعض، القديم بيقف عشان مايتكررش نفس الصفوف */
+  var __myRender = ++__spRender;
   var list = shapesOfCat(colorCat);
   if (spQuery){
     var qq = spQuery.trim().toLowerCase();
@@ -6628,6 +6634,7 @@ function renderShapeGrid(){
     if (ok) ok.disabled = false;
   }
   function chunk(){
+    if (__myRender !== __spRender) return;
     var frag = document.createDocumentFragment();
     var end = Math.min(list.length, i + 18);
     for (; i < end; i++){
