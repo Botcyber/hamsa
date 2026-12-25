@@ -1513,7 +1513,23 @@ body.has-nav .app {
 
 .photo-actions { flex: 1; display: flex; flex-direction: column; gap: 2px; }
 
-.btn-photo { min-height: 46px; font-size: 14px; }
+.btn-photo { min-height: 46px; font-size: 14px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.btn-photo.is-busy { opacity: 0.6; pointer-events: none; }
+.photo-tap { cursor: pointer; }
+.photo-tap:active { transform: scale(0.97); }
+
+/* input الملف مخفي بصريًا لكنه موجود في الصفحة —
+   الإخفاء بـdisplay:none بيمنع فتح اختيار الصورة على سفاري الآيفون */
+.file-input {
+  position: absolute;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+  opacity: 0;
+}
 
 .link-photo { padding: 4px 2px; text-align: right; font-size: 12.5px; color: var(--dim); }
 
