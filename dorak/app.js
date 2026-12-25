@@ -1,28 +1,79 @@
 /* دورك — واجهة التطبيق
-   الخطوة ٢: الحسابات والبروفايل
+   الخطوة ٣: اللوبي + الغرف + الشات
    كل حاجة بتتكلم مع السيرفر عن طريق دوال RPC، مفيش أي وصول مباشر للجداول. */
 (function () {
   "use strict";
 
   var CFG = window.DORAK_CONFIG || {};
   var KEY = "dorak_token";
+  var MUTE_KEY = "dorak_mute";
   var memToken = null;
-  var state = { token: null, account: null, stats: null };
+
+  var state = {
+    token: null,
+    account: null,
+    stats: null,
+    screen: "boot",
+    lobby: null,
+    room: null,
+    roomVersion: 0,
+    createGame: "ludo",
+    createMax: 2
+  };
+
+  var pollTimer = null;
+  var wakeLock = null;
+  var lastRoomsHtml = "";
+  var lastGamesHtml = "";
 
   /* ------------------------------------------------------------------ أدوات */
 
-  function el(id) {
-    return document.getElementById(id);
+  function el(id) { return document.getElementById(id); }
+
+  function esc(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
   }
 
-  function showScreen(id) {
-    ["screen-boot", "screen-auth", "screen-home", "screen-fatal"].forEach(function (s) {
-      var n = el(s);
+  function firstChar(s) {
+    var arr = Array.from(String(s || "").trim());
+    return arr.length ? arr[0] : "د";
+  }
+
+  var SCREENS = {
+    boot: "screen-boot",
+    auth: "screen-auth",
+    lobby: "screen-lobby",
+    room: "screen-room",
+    home: "screen-home",
+    fatal: "screen-fatal"
+  };
+
+  function showScreen(name) {
+    Object.keys(SCREENS).forEach(function (k) {
+      var n = el(SCREENS[k]);
       if (n) n.hidden = true;
     });
-    var target = el(id);
-    if (target) target.hidden = false;
+    state.screen = name;
+    var node = el(SCREENS[name]);
+    if (node) node.hidden = false;
+
+    var withNav = (name === "lobby" || name === "home");
+    var nav = el("nav");
+    if (nav) nav.hidden = !withNav;
+    document.body.classList.toggle("has-nav", withNav);
+    updateNav();
     try { window.scrollTo(0, 0); } catch (e) {}
+  }
+
+  function updateNav() {
+    var btns = document.querySelectorAll(".nav-btn");
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].classList.toggle("is-on", btns[i].getAttribute("data-go") === state.screen);
+    }
   }
 
   var toastTimer = null;
@@ -36,17 +87,13 @@
     toastTimer = setTimeout(function () {
       t.classList.remove("is-on");
       t.hidden = true;
-    }, 2800);
+    }, 2600);
   }
 
   function setErr(id, msg) {
     var n = el(id);
     if (!n) return;
-    if (!msg) {
-      n.textContent = "";
-      n.hidden = true;
-      return;
-    }
+    if (!msg) { n.textContent = ""; n.hidden = true; return; }
     n.textContent = msg;
     n.hidden = false;
   }
@@ -63,24 +110,107 @@
     }
   }
 
-  function hasArabic(s) {
-    return /[\u0600-\u06FF]/.test(String(s || ""));
+  function hasArabic(s) { return /[\u0600-\u06FF]/.test(String(s || "")); }
+
+  /* ------------------------------------------------------- رسم الألعاب */
+
+  var ART = {
+    ludo: '<svg viewBox="0 0 64 64"><rect width="64" height="64" fill="#0b1224"/>' +
+      '<rect x="6" y="6" width="22" height="22" rx="6" fill="#ff5a5f"/>' +
+      '<rect x="36" y="6" width="22" height="22" rx="6" fill="#3ddc97"/>' +
+      '<rect x="6" y="36" width="22" height="22" rx="6" fill="#ffc53d"/>' +
+      '<rect x="36" y="36" width="22" height="22" rx="6" fill="#4d8dff"/>' +
+      '<circle cx="32" cy="32" r="9" fill="#e9eefb"/><circle cx="32" cy="32" r="3.6" fill="#0b1224"/></svg>',
+    domino: '<svg viewBox="0 0 64 64"><rect width="64" height="64" fill="#0b1224"/>' +
+      '<rect x="9" y="11" width="19" height="42" rx="5" fill="#e9eefb"/>' +
+      '<circle cx="15" cy="20" r="2.4" fill="#0b1224"/><circle cx="22" cy="27" r="2.4" fill="#0b1224"/>' +
+      '<circle cx="15" cy="34" r="2.4" fill="#0b1224"/><circle cx="22" cy="43" r="2.4" fill="#0b1224"/>' +
+      '<rect x="36" y="11" width="19" height="42" rx="5" fill="#ffc53d"/>' +
+      '<circle cx="42" cy="20" r="2.4" fill="#0b1224"/><circle cx="49" cy="28" r="2.4" fill="#0b1224"/>' +
+      '<circle cx="42" cy="36" r="2.4" fill="#0b1224"/><circle cx="49" cy="44" r="2.4" fill="#0b1224"/></svg>',
+    backgammon: '<svg viewBox="0 0 64 64"><rect width="64" height="64" fill="#0b1224"/>' +
+      '<rect x="5" y="5" width="54" height="54" rx="7" fill="#243252"/>' +
+      '<path d="M11 11 L17 26 L23 11 Z" fill="#ffc53d"/><path d="M23 11 L29 26 L35 11 Z" fill="#4d8dff"/>' +
+      '<path d="M35 11 L41 26 L47 11 Z" fill="#ffc53d"/><path d="M47 11 L53 26 L53 11 Z" fill="#4d8dff"/>' +
+      '<path d="M11 53 L17 38 L23 53 Z" fill="#4d8dff"/><path d="M23 53 L29 38 L35 53 Z" fill="#ffc53d"/>' +
+      '<path d="M35 53 L41 38 L47 53 Z" fill="#4d8dff"/></svg>',
+    chess: '<svg viewBox="0 0 64 64"><rect width="64" height="64" fill="#0b1224"/>' +
+      '<rect x="6" y="6" width="52" height="52" rx="7" fill="#1b2740"/>' +
+      '<circle cx="32" cy="21" r="7.5" fill="#e9eefb"/><path d="M25 29h14l-2.5 12h-9z" fill="#e9eefb"/>' +
+      '<rect x="21" y="42" width="22" height="6" rx="3" fill="#e9eefb"/>' +
+      '<rect x="18" y="50" width="28" height="4" rx="2" fill="#e9eefb"/></svg>',
+    billiards: '<svg viewBox="0 0 64 64"><rect width="64" height="64" fill="#0b1224"/>' +
+      '<circle cx="32" cy="32" r="21" fill="#10192c" stroke="#2b3959" stroke-width="2"/>' +
+      '<circle cx="32" cy="32" r="10" fill="#e9eefb"/>' +
+      '<text x="32" y="36.5" font-size="12" font-weight="bold" text-anchor="middle" fill="#0b1224" font-family="sans-serif">8</text></svg>'
+  };
+
+  function gameName(key) {
+    var list = (state.lobby && state.lobby.games) || [];
+    for (var i = 0; i < list.length; i++) if (list[i].key === key) return list[i].name;
+    return key;
   }
 
-  function firstChar(s) {
-    var arr = Array.from(String(s || "").trim());
-    return arr.length ? arr[0] : "د";
-  }
+  /* ------------------------------------------------------------------ صوت */
+
+  var Sound = (function () {
+    var ctx = null;
+    var muted = false;
+    try { muted = window.localStorage.getItem(MUTE_KEY) === "1"; } catch (e) {}
+
+    function ensure() {
+      if (!ctx) {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        try { ctx = new AC(); } catch (e) { return null; }
+      }
+      if (ctx.state === "suspended") { try { ctx.resume(); } catch (e) {} }
+      return ctx;
+    }
+
+    function blip(freq, dur, vol, type) {
+      if (muted) return;
+      var c = ensure();
+      if (!c) return;
+      try {
+        var o = c.createOscillator();
+        var g = c.createGain();
+        o.type = type || "sine";
+        o.frequency.value = freq;
+        g.gain.value = vol || 0.05;
+        o.connect(g);
+        g.connect(c.destination);
+        var t = c.currentTime;
+        g.gain.setValueAtTime(vol || 0.05, t);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        o.start(t);
+        o.stop(t + dur + 0.02);
+      } catch (e) {}
+    }
+
+    return {
+      play: function (name) {
+        if (muted) return;
+        if (name === "msg") blip(660, 0.09, 0.04, "sine");
+        else if (name === "join") { blip(520, 0.08, 0.04, "sine"); setTimeout(function () { blip(780, 0.09, 0.04, "sine"); }, 90); }
+        else if (name === "tap") blip(440, 0.05, 0.03, "triangle");
+      },
+      isMuted: function () { return muted; },
+      toggle: function () {
+        muted = !muted;
+        try { window.localStorage.setItem(MUTE_KEY, muted ? "1" : "0"); } catch (e) {}
+        if (!muted) blip(700, 0.08, 0.04, "sine");
+        return muted;
+      }
+    };
+  })();
 
   /* -------------------------------------------------------------- التخزين */
 
   var store = {
     get: function () {
-      try {
-        return window.localStorage.getItem(KEY) || memToken;
-      } catch (e) {
-        return memToken;
-      }
+      try { return window.localStorage.getItem(KEY) || memToken; }
+      catch (e) { return memToken; }
     },
     set: function (v) {
       memToken = v;
@@ -102,7 +232,7 @@
   }
   ApiError.prototype = Object.create(Error.prototype);
 
-  function rpc(fn, body) {
+  function rpc(fn, body, bearer) {
     var base = String(CFG.SUPABASE_URL || "").replace(/\/+$/, "");
     var url = base + "/rest/v1/rpc/" + fn;
 
@@ -111,15 +241,14 @@
       headers: {
         "Content-Type": "application/json",
         "apikey": CFG.ANON_KEY,
-        "Authorization": "Bearer " + CFG.ANON_KEY
+        "Authorization": "Bearer " + (bearer || CFG.ANON_KEY)
       },
       body: JSON.stringify(body || {})
     }).then(function (res) {
       return res.text().then(function (txt) {
         var data = null;
-        if (txt) {
-          try { data = JSON.parse(txt); } catch (e) { data = null; }
-        }
+        if (txt) { try { data = JSON.parse(txt); } catch (e) { data = null; } }
+
         if (!res.ok) {
           var httpMsg = "";
           if (data && typeof data === "object") {
@@ -139,11 +268,33 @@
     });
   }
 
-  /* -------------------------------------------------------------- العرض */
+  /* ------------------------------------------------------------ الـ polling */
+
+  function stopPoll() {
+    if (pollTimer) { clearTimeout(pollTimer); pollTimer = null; }
+  }
+
+  function startPoll(fn, ms) {
+    stopPoll();
+    function tick() {
+      var run;
+      if (document.hidden) {
+        run = Promise.resolve();
+      } else {
+        run = Promise.resolve().then(fn).catch(function () {});
+      }
+      run.then(function () {
+        if (pollTimer !== null) pollTimer = setTimeout(tick, ms);
+      });
+    }
+    pollTimer = setTimeout(tick, ms);
+  }
+
+  /* ------------------------------------------------------------- الشاشات */
 
   function applyMe(res) {
-    state.account = (res && res.account) || null;
-    state.stats = (res && res.stats) || null;
+    state.account = (res && res.account) || state.account;
+    state.stats = (res && res.stats) || state.stats;
   }
 
   function renderHome() {
@@ -166,7 +317,7 @@
     el("pf-avatar").value = a.avatar || "";
   }
 
-  /* ---------------------------------------------------------- الأحداث */
+  /* ---------------------------------------------------------------- الدخول */
 
   function switchTab(which) {
     var isLogin = which === "login";
@@ -187,10 +338,7 @@
     var btn = el("login-btn");
 
     setErr("login-err", "");
-    if (!user || !pass) {
-      setErr("login-err", "اكتب اسم المستخدم وكلمة السر");
-      return;
-    }
+    if (!user || !pass) { setErr("login-err", "اكتب اسم المستخدم وكلمة السر"); return; }
 
     busy(btn, true, "بندخل...");
     rpc("dorak_login", { p_username: user, p_password: pass })
@@ -200,15 +348,10 @@
         applyMe(res);
         el("login-pass").value = "";
         renderHome();
-        showScreen("screen-home");
-        toast("أهلاً بيك " + (state.account && state.account.display_name ? state.account.display_name : ""));
+        goLobby();
       })
-      .catch(function (e) {
-        setErr("login-err", e.message);
-      })
-      .then(function () {
-        busy(btn, false);
-      });
+      .catch(function (e) { setErr("login-err", e.message); })
+      .then(function () { busy(btn, false); });
   }
 
   function onSignup(ev) {
@@ -220,54 +363,40 @@
     var btn = el("su-btn");
 
     setErr("su-err", "");
-
-    if (!/^[a-z0-9_]{3,16}$/.test(user)) {
-      setErr("su-err", "اسم المستخدم لازم ٣ لـ ١٦ حرف إنجليزي صغير أو أرقام أو _");
-      return;
-    }
-    if (!/^[^@\s]+@[^@\s]+\.[a-zA-Z]{2,}$/.test(mail)) {
-      setErr("su-err", "الإيميل مش مكتوب صح");
-      return;
-    }
-    if (pass.length < 8) {
-      setErr("su-err", "كلمة السر لازم ٨ حروف على الأقل");
-      return;
-    }
+    if (!/^[a-z0-9_]{3,16}$/.test(user)) { setErr("su-err", "اسم المستخدم لازم ٣ لـ ١٦ حرف إنجليزي صغير أو أرقام أو _"); return; }
+    if (!/^[^@\s]+@[^@\s]+\.[a-zA-Z]{2,}$/.test(mail)) { setErr("su-err", "الإيميل مش مكتوب صح"); return; }
+    if (pass.length < 8) { setErr("su-err", "كلمة السر لازم ٨ حروف على الأقل"); return; }
 
     busy(btn, true, "بنعمل الحساب...");
-    rpc("dorak_signup", {
-      p_username: user,
-      p_email: mail,
-      p_password: pass,
-      p_display_name: name || null
-    })
+    rpc("dorak_signup", { p_username: user, p_email: mail, p_password: pass, p_display_name: name || null })
       .then(function (res) {
         state.token = res.token;
         store.set(res.token);
         applyMe(res);
         el("su-pass").value = "";
         renderHome();
-        showScreen("screen-home");
+        goLobby();
         toast("حسابك اتعمل، أهلاً بيك");
       })
-      .catch(function (e) {
-        setErr("su-err", e.message);
-      })
-      .then(function () {
-        busy(btn, false);
-      });
+      .catch(function (e) { setErr("su-err", e.message); })
+      .then(function () { busy(btn, false); });
   }
 
-  function onLogout() {
+  function logout() {
     var t = state.token;
+    var room = state.room;
+    stopPoll();
+    keepAwake(false);
     state.token = null;
     state.account = null;
     state.stats = null;
+    state.room = null;
+    state.lobby = null;
     store.clear();
-    showScreen("screen-auth");
+    showScreen("auth");
     switchTab("login");
-    toast("خرجت، نستناك تاني");
     if (t) {
+      if (room) rpc("dorak_room_leave", { p_token: t, p_room_id: room.room.id }).catch(function () {});
       rpc("dorak_logout", { p_token: t }).catch(function () {});
     }
   }
@@ -279,17 +408,10 @@
     var btn = el("pf-btn");
 
     setErr("pf-err", "");
-    if (!name) {
-      setErr("pf-err", "الاسم مينفعش يكون فاضي");
-      return;
-    }
+    if (!name) { setErr("pf-err", "الاسم مينفعش يكون فاضي"); return; }
 
     busy(btn, true, "بنحفظ...");
-    rpc("dorak_update_profile", {
-      p_token: state.token,
-      p_display_name: name,
-      p_avatar: avatar || null
-    })
+    rpc("dorak_update_profile", { p_token: state.token, p_display_name: name, p_avatar: avatar || null })
       .then(function (res) {
         applyMe(res);
         renderHome();
@@ -297,52 +419,553 @@
       })
       .catch(function (e) {
         setErr("pf-err", e.message);
-        if (e.isAuth) {
-          setTimeout(onLogout, 900);
-        }
+        if (e.isAuth) setTimeout(logout, 900);
       })
-      .then(function () {
-        busy(btn, false);
+      .then(function () { busy(btn, false); });
+  }
+
+  /* ---------------------------------------------------------------- اللوبي */
+
+  function goLobby() {
+    showScreen("lobby");
+    refreshLobby();
+    startPoll(refreshLobby, 3000);
+  }
+
+  function refreshLobby() {
+    if (!state.token) return Promise.resolve();
+    return rpc("dorak_lobby", { p_token: state.token })
+      .then(function (res) {
+        state.lobby = res;
+        renderLobby(res);
+      })
+      .catch(function (e) {
+        if (e.isAuth) { logout(); return; }
       });
   }
 
+  function renderLobby(res) {
+    var a = state.account || {};
+    el("hud-av").textContent = (a.avatar && String(a.avatar).trim()) ? String(a.avatar).trim() : firstChar(a.display_name || a.username);
+    el("hud-name").textContent = a.display_name || a.username || "لاعب";
+    el("coins").textContent = (res.coins != null ? res.coins : (a.coins || 0));
+
+    var s = res.season || {};
+    el("season-name").textContent = s.name || "الموسم";
+    el("season-left").textContent = s.days_left != null ? ("فاضل " + s.days_left + " يوم") : "";
+    el("season-points").textContent = res.my_points || 0;
+
+    var resume = el("resume-btn");
+    if (res.my_room) {
+      resume.hidden = false;
+      resume.textContent = "إنت في غرفة — دوس ترجع ليها";
+    } else {
+      resume.hidden = true;
+    }
+
+    var games = res.games || [];
+    var gHtml = games.map(function (g) {
+      return '<button class="game' + (g.playable ? "" : " is-locked") + '" type="button" ' +
+             'data-game="' + esc(g.key) + '"' + (g.playable ? "" : " disabled") + '>' +
+             '<span class="art">' + (ART[g.key] || "") + "</span>" +
+             "<b>" + esc(g.name) + "</b>" +
+             (g.playable ? "" : '<span class="tag">قريباً</span>') +
+             "</button>";
+    }).join("");
+    if (gHtml !== lastGamesHtml) {
+      el("games").innerHTML = gHtml;
+      lastGamesHtml = gHtml;
+    }
+
+    var rooms = res.rooms || [];
+    var rHtml = rooms.map(function (r) {
+      return '<div class="room-row">' +
+             '<span class="av">' + esc(r.host_avatar || firstChar(r.host_name)) + "</span>" +
+             '<span class="who2"><b>' + esc(r.host_name) + "</b>" +
+             "<small>" + esc(gameName(r.game)) + " · " + r.players + "/" + r.max_players + " لاعب</small></span>" +
+             '<button type="button" data-join="' + esc(r.code) + '">انضم</button>' +
+             "</div>";
+    }).join("");
+    if (rHtml !== lastRoomsHtml) {
+      el("rooms").innerHTML = rHtml;
+      lastRoomsHtml = rHtml;
+    }
+    el("rooms-empty").hidden = rooms.length > 0;
+  }
+
+  function openCreatePanel(gameKey) {
+    if (gameKey) state.createGame = gameKey;
+    var res = state.lobby || {};
+    var games = res.games || [];
+    var html = games.map(function (g) {
+      return '<button class="chip' + (g.key === state.createGame ? " is-on" : "") + '" type="button" ' +
+             'data-pick="' + esc(g.key) + '"' + (g.playable ? "" : " disabled") + ">" + esc(g.name) + "</button>";
+    }).join("");
+    el("create-games").innerHTML = html;
+    el("create-panel").hidden = false;
+    el("join-panel").hidden = true;
+    setErr("create-err", "");
+    syncMaxChips();
+  }
+
+  function syncMaxChips() {
+    var chips = el("create-max").querySelectorAll(".chip");
+    for (var i = 0; i < chips.length; i++) {
+      var v = Number(chips[i].getAttribute("data-max"));
+      chips[i].classList.toggle("is-on", v === state.createMax);
+      chips[i].disabled = (state.createGame !== "ludo" && v === 4);
+    }
+  }
+
+  function createRoom() {
+    var btn = el("create-go");
+    setErr("create-err", "");
+    busy(btn, true, "بنفتح...");
+    rpc("dorak_room_create", {
+      p_token: state.token,
+      p_game: state.createGame,
+      p_max_players: state.createMax,
+      p_private: false
+    })
+      .then(function (res) {
+        el("create-panel").hidden = true;
+        enterRoom(res.snapshot);
+      })
+      .catch(function (e) { setErr("create-err", e.message); })
+      .then(function () { busy(btn, false); });
+  }
+
+  function joinByCode(code) {
+    var btn = el("join-btn");
+    var c = String(code || el("join-code").value || "").trim().toUpperCase();
+    setErr("join-err", "");
+    if (c.length !== 6) { setErr("join-err", "الكود ٦ حروف أو أرقام"); return; }
+    busy(btn, true, "بندخل...");
+    rpc("dorak_room_join", { p_token: state.token, p_code: c })
+      .then(function (res) {
+        el("join-panel").hidden = true;
+        el("join-code").value = "";
+        enterRoom(res.snapshot);
+      })
+      .catch(function (e) { setErr("join-err", e.message); })
+      .then(function () { busy(btn, false); });
+  }
+
+  /* ---------------------------------------------------------------- الغرفة */
+
+  function enterRoom(snap) {
+    if (!snap) return;
+    var first = state.screen !== "room";
+    state.room = snap;
+    state.roomVersion = snap.room.version;
+    if (first) { try { history.pushState({ dorak: "room" }, ""); } catch (e) {} }
+    showScreen("room");
+    renderRoom();
+    keepAwake(true);
+    stopPoll();
+    startPoll(roomTick, 1200);
+  }
+
+  function exitRoom() {
+    var snap = state.room;
+    stopPoll();
+    keepAwake(false);
+    state.room = null;
+    state.roomVersion = 0;
+    if (snap && state.token) {
+      rpc("dorak_room_leave", { p_token: state.token, p_room_id: snap.room.id }).catch(function () {});
+    }
+    goLobby();
+  }
+
+  function requestExitRoom() {
+    if (state.screen === "room") {
+      try { history.back(); } catch (e) { exitRoom(); }
+    } else {
+      exitRoom();
+    }
+  }
+
+  function roomTick() {
+    if (!state.room || !state.token) return Promise.resolve();
+    var roomId = state.room.room.id;
+    return rpc("dorak_room_sync", { p_token: state.token, p_room_id: roomId, p_version: state.roomVersion })
+      .then(function (res) {
+        if (res.same) return;
+        if (!res.snapshot) return;
+
+        var beforeLast = lastMsgId(state.room);
+        state.room = res.snapshot;
+        state.roomVersion = res.snapshot.room.version;
+
+        if (res.snapshot.room.status === "closed") {
+          stopPoll();
+          state.room = null;
+          keepAwake(false);
+          goLobby();
+          toast("الغرفة اتقفلت");
+          return;
+        }
+
+        renderRoom();
+
+        var afterLast = lastMsgId(state.room);
+        if (afterLast > beforeLast) {
+          var msgs = state.room.messages || [];
+          var last = msgs[msgs.length - 1];
+          if (last) {
+            if (last.kind === "system") Sound.play("join");
+            else if (last.account_id !== state.account.id) Sound.play("msg");
+          }
+        }
+      })
+      .catch(function (e) {
+        if (e.isAuth) { logout(); return; }
+        if (/مش في الغرفة|مش موجودة|اتقفلت/.test(e.message)) {
+          stopPoll();
+          state.room = null;
+          keepAwake(false);
+          goLobby();
+          toast(e.message);
+        }
+      });
+  }
+
+  function lastMsgId(snap) {
+    if (!snap || !snap.messages || !snap.messages.length) return 0;
+    return snap.messages[snap.messages.length - 1].id || 0;
+  }
+
+  function renderRoom() {
+    var snap = state.room;
+    if (!snap) return;
+    var r = snap.room;
+    var me = snap.me || {};
+
+    el("room-code").textContent = r.code;
+
+    var max = r.max_players || 2;
+    var players = snap.players || [];
+    var html = "";
+    for (var i = 0; i < max; i++) {
+      var p = null;
+      for (var j = 0; j < players.length; j++) if (players[j].seat === i) p = players[j];
+
+      if (p) {
+        var mine = state.account && p.id === state.account.id;
+        var tags = [];
+        if (p.is_host) tags.push("الهوست");
+        if (p.is_ready) tags.push("جاهز");
+        if (!p.online) tags.push("مش متصل");
+        html += '<div class="seat' + (mine ? " is-me" : "") + '">' +
+                '<span class="av">' + esc(p.avatar || firstChar(p.name)) + "</span>" +
+                '<span class="info"><b>' + esc(p.name) + "</b><small>" + esc(tags.join(" · ")) + "</small></span>" +
+                (r.is_host && !mine ? '<button class="kick" type="button" data-kick="' + esc(p.id) + '">طرد</button>' : "") +
+                '<span class="dot' + (p.online ? " on" : "") + '"></span>' +
+                "</div>";
+      } else {
+        html += '<div class="seat empty">مقعد فاضي</div>';
+      }
+    }
+    el("room-players").innerHTML = html;
+
+    el("room-ready").textContent = me.is_ready ? "إلغاء الجاهزية" : "أنا جاهز";
+
+    renderChat();
+  }
+
+  function renderChat() {
+    var snap = state.room;
+    if (!snap) return;
+    var box = el("chat");
+    var nearBottom = (box.scrollHeight - box.scrollTop - box.clientHeight) < 80;
+
+    var msgs = snap.messages || [];
+    box.innerHTML = msgs.map(function (m) {
+      if (m.kind === "system") return '<div class="msg sys">' + esc(m.body) + "</div>";
+      var mine = state.account && m.account_id === state.account.id;
+      return '<div class="msg' + (mine ? " mine" : "") + '">' +
+             (mine ? "" : '<span class="nm">' + esc(m.name) + "</span>") +
+             esc(m.body) + "</div>";
+    }).join("");
+
+    if (nearBottom) box.scrollTop = box.scrollHeight;
+  }
+
+  function toggleReady() {
+    if (!state.room) return;
+    var me = state.room.me || {};
+    rpc("dorak_room_ready", {
+      p_token: state.token,
+      p_room_id: state.room.room.id,
+      p_ready: !me.is_ready
+    })
+      .then(function (res) {
+        if (res.snapshot) {
+          state.room = res.snapshot;
+          state.roomVersion = res.snapshot.room.version;
+          renderRoom();
+        }
+      })
+      .catch(function (e) { toast(e.message); });
+  }
+
+  function kickPlayer(id) {
+    if (!state.room || !id) return;
+    rpc("dorak_room_kick", { p_token: state.token, p_room_id: state.room.room.id, p_target: id })
+      .then(function (res) {
+        if (res.snapshot) {
+          state.room = res.snapshot;
+          state.roomVersion = res.snapshot.room.version;
+          renderRoom();
+        }
+        toast("اتطرد");
+      })
+      .catch(function (e) { toast(e.message); });
+  }
+
+  function sendChat(ev) {
+    ev.preventDefault();
+    if (!state.room) return;
+    var input = el("chat-input");
+    var v = input.value.trim();
+    var btn = el("chat-btn");
+    if (!v) return;
+
+    setErr("chat-err", "");
+    busy(btn, true, "...");
+    rpc("dorak_room_send", { p_token: state.token, p_room_id: state.room.room.id, p_body: v })
+      .then(function () {
+        input.value = "";
+        return roomTick();
+      })
+      .catch(function (e) { setErr("chat-err", e.message); })
+      .then(function () { busy(btn, false); });
+  }
+
+  function copyCode() {
+    var code = state.room && state.room.room ? state.room.room.code : "";
+    if (!code) return;
+    var done = function () { toast("الكود اتنسخ"); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(code).then(done, function () { toast("الكود: " + code); });
+    } else {
+      toast("الكود: " + code);
+    }
+  }
+
+  /* -------------------------------------------------- الشاشة صاحية والرجوع */
+
+  function keepAwake(on) {
+    if (!("wakeLock" in navigator)) return;
+    if (on) {
+      if (wakeLock) return;
+      try {
+        navigator.wakeLock.request("screen").then(function (l) { wakeLock = l; }, function () {});
+      } catch (e) {}
+    } else if (wakeLock) {
+      try { wakeLock.release(); } catch (e) {}
+      wakeLock = null;
+    }
+  }
+
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden && state.screen === "room") keepAwake(true);
+  });
+
+  window.addEventListener("popstate", function () {
+    if (state.screen === "room") exitRoom();
+  });
+
+  // للـ APK: الزرار بيرجع true لو التطبيق اتعامل مع الرجوع، وfalse معناها اقفل التطبيق
+  window.DorakBack = function () {
+    if (state.screen === "room") { requestExitRoom(); return true; }
+    if (state.screen === "home") { goLobby(); return true; }
+    if (state.screen === "lobby") return false;
+    if (state.screen === "auth") return false;
+    return false;
+  };
+
+  document.addEventListener("dorak:back", function () { window.DorakBack(); });
+
+  // منع الزوم بالصباعين على مستوى الصفحة
+  document.addEventListener("gesturestart", function (e) { e.preventDefault(); }, { passive: false });
+  document.addEventListener("dblclick", function (e) {
+    if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) return;
+    e.preventDefault();
+  }, { passive: false });
+
   /* ---------------------------------------------------------- التشغيل */
+
+  function googleLogin() {
+    var redirect = location.origin + location.pathname;
+    var url = String(CFG.SUPABASE_URL).replace(/\/+$/, "") +
+              "/auth/v1/authorize?provider=google&redirect_to=" + encodeURIComponent(redirect);
+    location.href = url;
+  }
+
+  function handleOauthHash() {
+    var h = location.hash || "";
+    if (h.indexOf("access_token=") < 0) return false;
+
+    var p = {};
+    h.replace(/^#/, "").split("&").forEach(function (kv) {
+      var i = kv.indexOf("=");
+      if (i > 0) p[decodeURIComponent(kv.slice(0, i))] = decodeURIComponent(kv.slice(i + 1));
+    });
+
+    try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
+
+    if (!p.access_token) return false;
+
+    showScreen("auth");
+    switchTab("login");
+    setErr("login-err", "بندخل بحساب جوجل...");
+
+    rpc("dorak_google_login", {}, p.access_token)
+      .then(function (res) {
+        state.token = res.token;
+        store.set(res.token);
+        applyMe(res);
+        renderHome();
+        setErr("login-err", "");
+        goLobby();
+      })
+      .catch(function (e) {
+        setErr("login-err", e.message);
+      });
+
+    return true;
+  }
 
   function boot() {
     if (!CFG.SUPABASE_URL || !CFG.ANON_KEY || String(CFG.ANON_KEY).indexOf("PUT_") === 0) {
       el("fatal-msg").textContent = "إعدادات التطبيق ناقصة: مفتاح الاتصال مش متظبط.";
-      showScreen("screen-fatal");
+      showScreen("fatal");
       return;
     }
 
+    if (handleOauthHash()) return;
+
     var t = store.get();
-    if (!t) {
-      showScreen("screen-auth");
-      switchTab("login");
-      return;
-    }
+    if (!t) { showScreen("auth"); switchTab("login"); return; }
 
     rpc("dorak_me", { p_token: t })
       .then(function (res) {
         state.token = t;
         applyMe(res);
         renderHome();
-        showScreen("screen-home");
+        goLobby();
       })
       .catch(function () {
         store.clear();
         state.token = null;
-        showScreen("screen-auth");
+        showScreen("auth");
         switchTab("login");
       });
   }
 
+  /* ------------------------------------------------------------ الأحداث */
+
+  el("google-btn").addEventListener("click", googleLogin);
   el("tab-login").addEventListener("click", function () { switchTab("login"); });
   el("tab-signup").addEventListener("click", function () { switchTab("signup"); });
   el("form-login").addEventListener("submit", onLogin);
   el("form-signup").addEventListener("submit", onSignup);
   el("form-profile").addEventListener("submit", onSaveProfile);
-  el("logout-btn").addEventListener("click", onLogout);
+  el("logout-btn").addEventListener("click", logout);
+
+  el("hud-user").addEventListener("click", function () {
+    stopPoll();
+    showScreen("home");
+    renderHome();
+  });
+
+  el("mute-btn").classList.toggle("is-off", Sound.isMuted());
+  el("mute-btn").addEventListener("click", function () {
+    var m = Sound.toggle();
+    el("mute-btn").classList.toggle("is-off", m);
+    toast(m ? "الصوت مقفول" : "الصوت شغال");
+  });
+
+  el("nav").addEventListener("click", function (e) {
+    var b = e.target.closest ? e.target.closest(".nav-btn") : null;
+    if (!b) return;
+    var go = b.getAttribute("data-go");
+    if (go === "lobby") goLobby();
+    else if (go === "home") { stopPoll(); showScreen("home"); renderHome(); }
+  });
+
+  el("games").addEventListener("click", function (e) {
+    var b = e.target.closest ? e.target.closest(".game") : null;
+    if (!b || b.disabled) return;
+    Sound.play("tap");
+    openCreatePanel(b.getAttribute("data-game"));
+  });
+
+  el("rooms").addEventListener("click", function (e) {
+    var b = e.target.closest ? e.target.closest("[data-join]") : null;
+    if (!b) return;
+    Sound.play("tap");
+    joinByCode(b.getAttribute("data-join"));
+  });
+
+  el("create-btn").addEventListener("click", function () {
+    openCreatePanel(state.createGame);
+  });
+
+  el("join-toggle").addEventListener("click", function () {
+    var panel = el("join-panel");
+    panel.hidden = !panel.hidden;
+    el("create-panel").hidden = true;
+    setErr("join-err", "");
+    if (!panel.hidden) el("join-code").focus();
+  });
+
+  el("create-games").addEventListener("click", function (e) {
+    var b = e.target.closest ? e.target.closest("[data-pick]") : null;
+    if (!b || b.disabled) return;
+    state.createGame = b.getAttribute("data-pick");
+    var chips = el("create-games").querySelectorAll(".chip");
+    for (var i = 0; i < chips.length; i++) {
+      chips[i].classList.toggle("is-on", chips[i] === b);
+    }
+    if (state.createGame !== "ludo" && state.createMax === 4) state.createMax = 2;
+    syncMaxChips();
+  });
+
+  el("create-max").addEventListener("click", function (e) {
+    var b = e.target.closest ? e.target.closest("[data-max]") : null;
+    if (!b || b.disabled) return;
+    state.createMax = Number(b.getAttribute("data-max"));
+    syncMaxChips();
+  });
+
+  el("create-go").addEventListener("click", createRoom);
+  el("join-btn").addEventListener("click", function () { joinByCode(); });
+  el("join-code").addEventListener("input", function (e) {
+    e.target.value = String(e.target.value || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
+  });
+
+  el("resume-btn").addEventListener("click", function () {
+    var id = state.lobby && state.lobby.my_room;
+    if (!id) return;
+    rpc("dorak_room_sync", { p_token: state.token, p_room_id: id, p_version: -1 })
+      .then(function (res) { if (res.snapshot) enterRoom(res.snapshot); })
+      .catch(function () { toast("الغرفة اتقفلت"); refreshLobby(); });
+  });
+
+  el("room-leave").addEventListener("click", requestExitRoom);
+  el("room-code").addEventListener("click", copyCode);
+  el("room-ready").addEventListener("click", toggleReady);
+  el("form-profile").addEventListener("submit", onSaveProfile);
+  el("chat-form").addEventListener("submit", sendChat);
+
+  el("room-players").addEventListener("click", function (e) {
+    var b = e.target.closest ? e.target.closest("[data-kick]") : null;
+    if (!b) return;
+    kickPlayer(b.getAttribute("data-kick"));
+  });
 
   boot();
 })();
