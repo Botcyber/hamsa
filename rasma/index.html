@@ -3013,6 +3013,14 @@ function joinRoomChannel(topic, keepWaiting){
       rt.broadcast(topic, 'hello', { id: session.uid, name: me.name, avatar: me.avatar });
     }
   }, 160);
+  /* v83: لو الرسالة الأولى ضاعت، بنكرّر النداء كل ٣ ثواني لحد ما الشريك يظهر */
+  var hiTries = 0;
+  if (window.__hiTimer) { clearInterval(window.__hiTimer); window.__hiTimer = null; }
+  window.__hiTimer = setInterval(function(){
+    if (!session || session.topic !== mine || session.partner || hiTries++ > 12){ clearInterval(window.__hiTimer); window.__hiTimer = null; return; }
+    var pm = publicMe();
+    rt.broadcast(topic, 'hello', { id: session.uid, name: me.name, avatar: me.avatar, mode: pm.mode, trace: pm.trace, shape: pm.shape, chal: pm.chal, diff: pm.diff });
+  }, 3000);
   if (!keepWaiting){
     setTimeout(function(){
       if (session && session.topic === mine && !session.partner){ backToLobby(); }
@@ -3264,7 +3272,7 @@ function onRoomChannel(evt, p){
     return;
   }
   if (evt === 'hello'){
-    if (p.id === session.uid) return;
+    if (String(p.id) === String(session.uid)) return;
     if (session.partner){
       if (session.partner.id === p.id){ rt.broadcast(session.topic, 'here', { to: p.id, me: publicMe() }); sendSync(p.id); }
       else rt.broadcast(session.topic, 'full', { to: p.id });
@@ -3291,19 +3299,33 @@ function onRoomChannel(evt, p){
     onRoom(evt, p);
   }
 }
-function publicMe(){ return { id: session.uid, name: me.name, avatar: me.avatar, username: me.username, frame: (typeof MYPRIME !== 'undefined' && MYPRIME.frame) || null, verified: me.verified === true, mode: session.mode || 'draw', trace: (session.mode === 'trace' ? (session.traceShape || 0) : 0) }; }
+function publicMe(){ return { id: session.uid, name: me.name, avatar: me.avatar, username: me.username, frame: (typeof MYPRIME !== 'undefined' && MYPRIME.frame) || null, verified: me.verified === true, mode: session.mode || 'draw', trace: (session.mode === 'trace' ? (session.traceShape || 0) : 0),
+  shape: (session.mode === 'color' ? (colorSel || (session.shapeMe && session.shapeMe.id) || 0) : 0),
+  chal: (typeof cIsChallenge === 'function' && cIsChallenge()) ? 1 : 0, diff: (typeof cDiff !== 'undefined' ? cDiff : null) }; }
 function setPartner(p){
   partnerHidden = false;
   /* v82: المود وشكل التخطيط بيوصلوا جوّه نفس رسالة الماتش/الهالو */
   if (p && p.mode && !session.mode) session.mode = p.mode;
+  /* v83: اللي داخل بكود غرفة تلوين كان بيفضل على مود الرسم — بناخد مود الهوست */
+  if (p && p.mode === 'color' && session.mode !== 'color'){ session.mode = 'color'; }
   if (p && p.trace && !session.traceShape) session.traceShape = p.trace;
+  if (p && p.chal && typeof cIsChallenge === 'function' && !cIsChallenge()){
+    cMode = 'challenge'; cDiff = p.diff || null;
+    setTimeout(function(){ try { if (session.mode === 'color') colorEnterRoom(); } catch(e){} }, 60);
+  }
+  if (p && p.shape && !session.shapeThem){
+    var shp0 = null; try { shp0 = shapeById(p.shape); } catch(e){}
+    if (shp0){ session.shapeThem = shp0; colorReadyThem = true; }
+  }
   session.partner = { id: p.id, name: p.name || 'حد', avatar: p.avatar || initialsAvatar(p.name || 'ح'), username: p.username || null, frame: p.frame || null, verified: p.verified === true };
   lastPartnerAt = Date.now();
 }
 function sendSync(to){
   if (!session) return;
   rt.broadcast(session.topic, 'sync', { to: to, strokes: strokes, prompt: session.prompt, started: session.started, base: boardBase ? boardBase.src : null,
-    mode: session.mode || 'draw', trace: (session.mode === 'trace' ? (session.traceShape || 0) : 0) });
+    mode: session.mode || 'draw', trace: (session.mode === 'trace' ? (session.traceShape || 0) : 0),
+    shape: (session.mode === 'color' ? (colorSel || (session.shapeMe && session.shapeMe.id) || 0) : 0),
+    chal: (typeof cIsChallenge === 'function' && cIsChallenge()) ? 1 : 0, diff: (typeof cDiff !== 'undefined' ? cDiff : null) });
 }
 
 /* ================= room ================= */
@@ -3930,6 +3952,10 @@ function onRoom(evt, p){
   if (p && p.to && p.to !== session.uid) return;
   lastPartnerAt = Date.now();
   netMiss = 0; sockDownAt = 0;
+  try {
+    var stt = document.getElementById('search-status');
+    if (stt && session && session.private) stt.textContent = 'تم اللقاء — بنجهّز اللوحة…';
+  } catch(e){}
   hideConnBadge();
   if (evt === 'rq'){
     /* الطرف التاني بيطلب stroke كامل (ضاع منه أو وصل ناقص) */
@@ -3992,6 +4018,11 @@ function onRoom(evt, p){
     strokes = []; redoStack = []; myUndone = []; renderAll();
   } else if (evt === 'sync'){
     if (p.mode && !session.mode) session.mode = p.mode;
+    if (p.mode === 'color' && session.mode !== 'color'){ session.mode = 'color'; try { if (typeof colorEnterRoom === 'function') colorEnterRoom(); } catch(e){} }
+    if (p.shape && !session.shapeThem){
+      var shp1 = null; try { shp1 = shapeById(p.shape); } catch(e){}
+      if (shp1){ session.shapeThem = shp1; colorReadyThem = true; try { colorCheckBoth(); colorRenderAll(); } catch(e){} }
+    }
     if (p.trace && !session.traceShape){ session.traceShape = p.trace; traceDots.cache = null; try { renderAll(); } catch(e){} }
     if (p.strokes && p.strokes.length){
       var have = {}, added = 0;
@@ -6629,7 +6660,22 @@ function confirmShape(){
   colorCheckBoth();
   colorRenderAll();
 }
+function ensureChallengeShape(){
+  try {
+    if (typeof cIsChallenge !== 'function' || !cIsChallenge()) return;
+    if (!session || session.mode !== 'color') return;
+    if (session.shapeMe && session.shapeThem) return;
+    var key = (session.topic || session.roomCode || session.code || 'x');
+    var sh = challengeShape(key, cDiff);
+    if (!sh) return;
+    session.shapeMe = sh; session.shapeThem = sh;
+    colorReadyMe = true; colorReadyThem = true;
+    var pk = document.getElementById('shape-picker'); if (pk) pk.classList.remove('on');
+    try { colorRenderAll(); } catch(e){}
+  } catch(e){}
+}
 function colorCheckBoth(){
+  ensureChallengeShape();
   var room = document.getElementById('scr-room');
   if (colorReadyMe && colorReadyThem){
     if (room) room.classList.remove('color-waiting');
