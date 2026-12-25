@@ -757,23 +757,42 @@
     startTimer();
   }
 
-  function drawDice(n) {
-    var face = el("dice-face");
-    var layout = {
-      1: [4],
-      2: [0, 8],
-      3: [0, 4, 8],
-      4: [0, 2, 6, 8],
-      5: [0, 2, 4, 6, 8],
-      6: [0, 2, 3, 5, 6, 8]
-    };
-    var on = n ? (layout[n] || []) : (layout[6] || []);
-    var ghost = !n;
-    var html = "";
+  var DICE_FACES = {
+    1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8]
+  };
+
+  function diceSvg(v) {
+    var on = DICE_FACES[v] || DICE_FACES[6];
+    var pips = "";
     for (var i = 0; i < 9; i++) {
-      html += "<i" + (on.indexOf(i) >= 0 ? (ghost ? ' class="ghost"' : ' class="on"') : "") + "></i>";
+      if (on.indexOf(i) < 0) continue;
+      var c = i % 3, r = Math.floor(i / 3);
+      pips += '<circle cx="' + (13 + c * 11) + '" cy="' + (21 + r * 11) + '" r="2.7" fill="#1b2438"/>' +
+              '<circle cx="' + (13 + c * 11) + '" cy="' + (20.4 + r * 11) + '" r="1" fill="#5a6a8f" opacity="0.35"/>';
     }
-    face.innerHTML = html;
+    return '<svg viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg">' +
+      '<defs>' +
+        '<linearGradient id="dTop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#eef4fc"/></linearGradient>' +
+        '<linearGradient id="dSide" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9d5ea"/><stop offset="1" stop-color="#a7b7d6"/></linearGradient>' +
+        '<linearGradient id="dFront" x1="0" y1="0" x2="0.2" y2="1"><stop offset="0" stop-color="#fdfefe"/><stop offset="1" stop-color="#dbe4f5"/></linearGradient>' +
+      '</defs>' +
+      '<path d="M7 15 L19 4 L54 4 L42 15 Z" fill="url(#dTop)"/>' +
+      '<path d="M42 15 L54 4 L54 39 L42 50 Z" fill="url(#dSide)"/>' +
+      '<rect x="7" y="15" width="35" height="35" rx="8" fill="url(#dFront)"/>' +
+      pips +
+      '<rect x="7" y="15" width="35" height="35" rx="8" fill="none" stroke="#0b1224" stroke-opacity="0.12"/>' +
+      '</svg>';
+  }
+
+  function drawDice(n, spin) {
+    var box = el("dice3d");
+    if (!box) return;
+    box.innerHTML = diceSvg(n || 6);
+    if (spin) {
+      box.classList.remove("is-roll");
+      void box.offsetWidth;
+      box.classList.add("is-roll");
+    }
   }
 
   function rollDice() {
@@ -782,8 +801,8 @@
     if (st.turn_seat !== mySeat() || st.rolled) return;
 
     var btn = el("dice-btn");
-    btn.classList.add("is-rolling");
     Sound.play("roll");
+    drawDice(1 + Math.floor(Math.random() * 6), true);
 
     rpc("dorak_ludo_roll", { p_token: state.token, p_room_id: state.room.room.id, p_version: state.room.game.version })
       .then(function (r) {
@@ -798,9 +817,7 @@
         }
       })
       .catch(function (e) { toast(e.message); })
-      .then(function () {
-        setTimeout(function () { btn.classList.remove("is-rolling"); }, 450);
-      });
+      .then(function () { });
   }
 
   function onTokenTap(idx) {
@@ -822,6 +839,18 @@
         state.room.game.version = (state.room.game.version || 0) + 1;
         LudoBoard.sync(r.state, false);
         Sound.play(r.captures && r.captures.length ? "capture" : "move");
+        if (r.captures && r.captures.length) {
+          var myS = state.room.me ? state.room.me.seat : 0;
+          var tokSteps = r.state.tokens[String(myS)] ? r.state.tokens[String(myS)][idx] : null;
+          var pos = (tokSteps != null && tokSteps >= 0) ? LudoBoard.cellOf(myS, tokSteps) : null;
+          if (pos) LudoBoard.sparks(el("board"), pos[0], pos[1], "#ffd76a");
+        }
+        if (r.captures && r.captures.length) {
+          var myS = state.room.me ? state.room.me.seat : 0;
+          var tokSteps = r.state.tokens[String(myS)] ? r.state.tokens[String(myS)][idx] : null;
+          var pos = (tokSteps != null && tokSteps >= 0) ? LudoBoard.cellOf(myS, tokSteps) : null;
+          if (pos) LudoBoard.sparks(el("board"), pos[0], pos[1], "#ffd76a");
+        }
         renderPlay();
         if (r.win) {
           Sound.play("win");
@@ -847,6 +876,41 @@
     });
     document.body.appendChild(wrap);
     Sound.play("win");
+    confetti();
+    confetti();
+  }
+
+  function confetti() {
+    var colors = ["#ff5a5f", "#3ddc97", "#ffc53d", "#4d8dff", "#ffffff"];
+    for (var i = 0; i < 34; i++) {
+      var d = document.createElement("div");
+      d.className = "confetti";
+      d.style.left = (Math.random() * 100) + "vw";
+      d.style.background = colors[i % colors.length];
+      d.style.animationDuration = (1.4 + Math.random() * 1.2) + "s";
+      d.style.animationDelay = (Math.random() * 0.5) + "s";
+      d.style.transform = "rotate(" + (Math.random() * 360) + "deg)";
+      document.body.appendChild(d);
+      (function (node) {
+        setTimeout(function () { if (node.parentNode) node.parentNode.removeChild(node); }, 3200);
+      })(d);
+    }
+  }
+
+  function confetti() {
+    var colors = ["#ff5a5f", "#3ddc97", "#ffc53d", "#4d8dff", "#ffffff"];
+    for (var i = 0; i < 34; i++) {
+      var d = document.createElement("div");
+      d.className = "confetti";
+      d.style.left = (Math.random() * 100) + "vw";
+      d.style.background = colors[i % colors.length];
+      d.style.animationDuration = (1.4 + Math.random() * 1.2) + "s";
+      d.style.animationDelay = (Math.random() * 0.5) + "s";
+      document.body.appendChild(d);
+      (function (node) {
+        setTimeout(function () { if (node.parentNode) node.parentNode.removeChild(node); }, 3200);
+      })(d);
+    }
   }
 
   /* ------------------------------------------------------------- المؤقت */
