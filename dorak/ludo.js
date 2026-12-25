@@ -76,37 +76,41 @@
     var s = [];
     s.push('<svg viewBox="0 0 ' + SIZE + ' ' + SIZE + '" class="ludo-svg" xmlns="http://www.w3.org/2000/svg">');
 
-    // تعريفات: تدرّجات القطع + عمق البورد
     s.push('<defs>');
-    s.push('<radialGradient id="bgGrad" cx="50%" cy="42%" r="72%">' +
-           '<stop offset="0" stop-color="#1a2440"/><stop offset="1" stop-color="#080e1a"/></radialGradient>');
-    s.push('<linearGradient id="cellGrad" x1="0" y1="0" x2="0" y2="1">' +
-           '<stop offset="0" stop-color="#243252"/><stop offset="1" stop-color="#16203a"/></linearGradient>');
+    s.push('<linearGradient id="frameG" x1="0" y1="0" x2="0.4" y2="1">' +
+           '<stop offset="0" stop-color="#3a2a1a"/><stop offset="0.5" stop-color="#22170d"/><stop offset="1" stop-color="#120c06"/></linearGradient>');
+    s.push('<linearGradient id="boardG" x1="0" y1="0" x2="0.2" y2="1">' +
+           '<stop offset="0" stop-color="#fbf7ec"/><stop offset="1" stop-color="#efe7d4"/></linearGradient>');
+    s.push('<radialGradient id="cellShine" cx="30%" cy="20%" r="80%">' +
+           '<stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#f3ecdc"/></radialGradient>');
     for (var d = 0; d < 4; d++) {
       s.push('<linearGradient id="pc' + d + '" x1="0.25" y1="0" x2="0.75" y2="1">' +
              '<stop offset="0" stop-color="' + LIGHTS[d] + '"/>' +
-             '<stop offset="0.45" stop-color="' + COLORS[d] + '"/>' +
+             '<stop offset="0.42" stop-color="' + COLORS[d] + '"/>' +
+             '<stop offset="1" stop-color="' + DARKS[d] + '"/></linearGradient>');
+      s.push('<linearGradient id="hm' + d + '" x1="0" y1="0" x2="0.3" y2="1">' +
+             '<stop offset="0" stop-color="' + COLORS[d] + '"/>' +
              '<stop offset="1" stop-color="' + DARKS[d] + '"/></linearGradient>');
     }
     s.push('</defs>');
 
-    s.push('<rect x="0" y="0" width="' + SIZE + '" height="' + SIZE + '" rx="18" fill="url(#bgGrad)"/>');
+    // إطار خشبي + سطح البورد
+    s.push('<rect x="0" y="0" width="' + SIZE + '" height="' + SIZE + '" rx="18" fill="url(#frameG)"/>');
+    s.push('<rect x="5" y="5" width="' + (SIZE - 10) + '" height="' + (SIZE - 10) + '" rx="14" fill="url(#boardG)"/>');
+    s.push('<rect x="5.5" y="5.5" width="' + (SIZE - 11) + '" height="' + (SIZE - 11) + '" rx="13.5" fill="none" stroke="#000" stroke-opacity="0.18"/>');
 
-    // منصات البيوت
+    // البيوت الأربعة
     for (var b = 0; b < 4; b++) {
       var ox = BASE_ORIGIN[b][0] * CELL, oy = BASE_ORIGIN[b][1] * CELL;
-      var w = 6 * CELL - 6, h = 6 * CELL - 6;
-      s.push('<rect x="' + (ox + 3) + '" y="' + (oy + 3) + '" width="' + w + '" height="' + h +
-             '" rx="16" fill="' + COLORS[b] + '" opacity="0.10"/>');
-      s.push('<rect x="' + (ox + 4) + '" y="' + (oy + 4) + '" width="' + (w - 2) + '" height="' + (h - 2) +
-             '" rx="15" fill="#0b1224" opacity="0.55" stroke="' + COLORS[b] + '" stroke-opacity="0.45" stroke-width="1.4"/>');
-      s.push('<rect x="' + (ox + 7) + '" y="' + (oy + 7) + '" width="' + (w - 8) + '" height="' + (h - 8) +
-             '" rx="12" fill="none" stroke="#000" stroke-opacity="0.45" stroke-width="2"/>');
-
-      // فتحات القطع
+      var w = 6 * CELL;
+      s.push('<rect x="' + (ox + 1) + '" y="' + (oy + 1) + '" width="' + (w - 2) + '" height="' + (w - 2) +
+             '" rx="13" fill="url(#hm' + b + ')"/>');
+      s.push('<rect x="' + (ox + CELL) + '" y="' + (oy + CELL) + '" width="' + (4 * CELL) + '" height="' + (4 * CELL) +
+             '" rx="9" fill="#fffdf7"/>');
       for (var k = 0; k < 4; k++) {
         var p = px(BASE[b][k][0], BASE[b][k][1]);
-        s.push('<ellipse cx="' + p[0] + '" cy="' + (p[1] + 6.9) + '" rx="7.3" ry="2.8" fill="#040810" opacity="0.62"/>');
+        s.push('<circle cx="' + p[0] + '" cy="' + p[1] + '" r="7.4" fill="' + COLORS[b] + '" opacity="0.16"/>');
+        s.push('<circle cx="' + p[0] + '" cy="' + p[1] + '" r="6.4" fill="none" stroke="' + COLORS[b] + '" stroke-width="1.3" stroke-opacity="0.55"/>');
       }
     }
 
@@ -119,46 +123,42 @@
 
       if (isStart) {
         s.push('<rect x="' + (x + 1) + '" y="' + (y + 1) + '" width="' + (CELL - 2) + '" height="' + (CELL - 2) +
-               '" rx="5" fill="' + COLORS[seat] + '" opacity="0.22"/>');
-        s.push('<rect x="' + (x + 2.6) + '" y="' + (y + 2.6) + '" width="' + (CELL - 5.2) + '" height="' + (CELL - 5.2) +
-               '" rx="4" fill="none" stroke="' + COLORS[seat] + '" stroke-width="1.7" opacity="0.9"/>');
+               '" rx="4" fill="url(#hm' + seat + ')"/>');
+        s.push('<path d="' + starPath(x + CELL / 2, y + CELL / 2, 5.4) + '" fill="#ffffff" opacity="0.9"/>');
       } else {
         s.push('<rect x="' + (x + 1) + '" y="' + (y + 1) + '" width="' + (CELL - 2) + '" height="' + (CELL - 2) +
-               '" rx="5" fill="url(#cellGrad)"/>');
-        s.push('<rect x="' + (x + 1.6) + '" y="' + (y + 1.6) + '" width="' + (CELL - 3.2) + '" height="1"' +
-               ' rx="0.5" fill="#ffffff" opacity="0.07"/>');
-        s.push('<rect x="' + (x + 1.6) + '" y="' + (y + CELL - 2.6) + '" width="' + (CELL - 3.2) + '" height="1"' +
-               ' rx="0.5" fill="#000000" opacity="0.35"/>');
-      }
-
-      if (SAFE.indexOf(i) >= 0 && !isStart) {
-        s.push('<path d="' + starPath(x + CELL / 2, y + CELL / 2, 6.6) + '" fill="#e9eefb" opacity="0.42"/>');
+               '" rx="4" fill="url(#cellShine)" stroke="#cfc5b0" stroke-width="0.9"/>');
+        if (SAFE.indexOf(i) >= 0) {
+          s.push('<path d="' + starPath(x + CELL / 2, y + CELL / 2, 5.6) + '" fill="#b3a892" opacity="0.75"/>');
+        }
       }
     }
 
-    // مدرج البيت
+    // مدرج البيت (الخلايا الملونة المؤدية للمركز)
     for (var hm = 0; hm < 4; hm++) {
       for (var j = 0; j < 5; j++) {
         var c = HOME[hm][j];
         s.push('<rect x="' + (c[0] * CELL + 1) + '" y="' + (c[1] * CELL + 1) + '" width="' + (CELL - 2) +
-               '" height="' + (CELL - 2) + '" rx="5" fill="' + COLORS[hm] + '" opacity="0.55"/>');
-        s.push('<rect x="' + (c[0] * CELL + 1) + '" y="' + (c[1] * CELL + 1) + '" width="' + (CELL - 2) +
-               '" height="1.4" rx="0.7" fill="#ffffff" opacity="0.16"/>');
+               '" height="' + (CELL - 2) + '" rx="4" fill="url(#hm' + hm + ')"/>');
+        s.push('<rect x="' + (c[0] * CELL + 1.6) + '" y="' + (c[1] * CELL + 1.6) + '" width="' + (CELL - 3.2) +
+               '" height="1.1" rx="0.5" fill="#ffffff" opacity="0.28"/>');
       }
     }
 
-    // المركز
-    var cx = 7.5 * CELL, cy = 7.5 * CELL;
-    s.push('<rect x="' + (6 * CELL) + '" y="' + (6 * CELL) + '" width="' + (3 * CELL) + '" height="' + (3 * CELL) + '" fill="#080e1a"/>');
-    s.push('<path d="M' + (6 * CELL) + ' ' + (6 * CELL) + ' L' + (9 * CELL) + ' ' + (6 * CELL) + ' L' + cx + ' ' + cy + ' Z" fill="' + COLORS[1] + '" opacity="0.8"/>');
-    s.push('<path d="M' + (9 * CELL) + ' ' + (6 * CELL) + ' L' + (9 * CELL) + ' ' + (9 * CELL) + ' L' + cx + ' ' + cy + ' Z" fill="' + COLORS[2] + '" opacity="0.8"/>');
-    s.push('<path d="M' + (9 * CELL) + ' ' + (9 * CELL) + ' L' + (6 * CELL) + ' ' + (9 * CELL) + ' L' + cx + ' ' + cy + ' Z" fill="' + COLORS[3] + '" opacity="0.8"/>');
-    s.push('<path d="M' + (6 * CELL) + ' ' + (9 * CELL) + ' L' + (6 * CELL) + ' ' + (6 * CELL) + ' L' + cx + ' ' + cy + ' Z" fill="' + COLORS[0] + '" opacity="0.8"/>');
+    // المركز: ٤ مثلثات
+    var c0 = 6 * CELL, c1 = 9 * CELL, cx = 7.5 * CELL, cy = 7.5 * CELL;
+    s.push('<rect x="' + c0 + '" y="' + c0 + '" width="' + (3 * CELL) + '" height="' + (3 * CELL) + '" fill="#fffdf7"/>');
+    s.push('<path d="M' + c0 + ' ' + c0 + ' L' + c1 + ' ' + c0 + ' L' + cx + ' ' + cy + ' Z" fill="' + COLORS[1] + '"/>');
+    s.push('<path d="M' + c1 + ' ' + c0 + ' L' + c1 + ' ' + c1 + ' L' + cx + ' ' + cy + ' Z" fill="' + COLORS[2] + '"/>');
+    s.push('<path d="M' + c1 + ' ' + c1 + ' L' + c0 + ' ' + c1 + ' L' + cx + ' ' + cy + ' Z" fill="' + COLORS[3] + '"/>');
+    s.push('<path d="M' + c0 + ' ' + c1 + ' L' + c0 + ' ' + c0 + ' L' + cx + ' ' + cy + ' Z" fill="' + COLORS[0] + '"/>');
+    s.push('<rect x="' + c0 + '" y="' + c0 + '" width="' + (3 * CELL) + '" height="' + (3 * CELL) + '" fill="none" stroke="#cfc5b0" stroke-width="0.9"/>');
 
     s.push('<g id="ludo-tokens"></g>');
     s.push('</svg>');
     return s.join("");
   }
+
 
   var el = null;
   var tokenNodes = {};
