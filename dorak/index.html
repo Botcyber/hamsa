@@ -171,8 +171,15 @@
       </div>
       <div class="board" id="board"></div>
       <div class="ch-moves" id="chess-moves" hidden></div>
+      <div class="domino-hand" id="domino-hand" hidden></div>
+      <div class="domino-side" id="domino-side" hidden>
+        <button class="btn" id="domino-left" type="button">شمال</button>
+        <button class="btn" id="domino-right" type="button">يمين</button>
+        <button class="btn btn-ghost" id="domino-cancel" type="button">إلغاء</button>
+      </div>
       <div class="dice-row" id="dice-row">
         <button class="dice" id="dice-btn" type="button" aria-label="ارم الزهر"><span class="dice3d" id="dice3d"></span></button>
+        <button class="btn domino-draw" id="domino-draw" type="button" hidden>اسحب ورقة</button>
         <div class="play-msg" id="play-msg">استنى دورك</div>
       </div>
     </div>
@@ -264,6 +271,7 @@
 <script src="art.js"></script>
 <script src="ludo.js"></script>
 <script src="chess.js"></script>
+<script src="domino.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
