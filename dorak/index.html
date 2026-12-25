@@ -168,40 +168,52 @@
     <h2 class="h-title">اختار لعبة</h2>
     <div class="games" id="games"></div>
 
-    <button class="btn btn-big btn-match" id="match-btn" type="button">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M16.4 16.4L21 21" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
-      دور على خصم
-    </button>
-
-    <div class="row2">
-      <button class="btn btn-ghost" id="create-btn" type="button">اعمل غرفة</button>
-      <button class="btn btn-ghost" id="join-toggle" type="button">انضم بكود</button>
-    </div>
-
-    <div class="card form panel" id="join-panel" hidden>
-      <label class="field">
-        <span class="field-label">كود الغرفة</span>
-        <input id="join-code" type="text" maxlength="6" autocapitalize="characters" spellcheck="false" dir="ltr" placeholder="ABC123">
-      </label>
-      <p class="err" id="join-err" hidden></p>
-      <button class="btn" id="join-btn" type="button">ادخل الغرفة</button>
-    </div>
-
-    <div class="card form panel" id="create-panel" hidden>
-      <div class="field">
-        <span class="field-label">اللعبة</span>
-        <div class="chips" id="create-games"></div>
-      </div>
-      <div class="field">
-        <span class="field-label">عدد اللاعبين</span>
-        <div class="chips" id="create-max">
-          <button class="chip is-on" type="button" data-max="2">2 لاعبين</button>
-          <button class="chip" type="button" data-max="4">4 لاعبين</button>
+    <!-- نافذة اختيار اللعبة -->
+    <div class="sheet" id="game-modal" hidden>
+      <div class="sheet-back" id="game-modal-back"></div>
+      <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="gm-name">
+        <div class="sheet-head">
+          <b>اختار طريقة اللعب</b>
+          <button class="sheet-x" id="game-modal-close" type="button" aria-label="قفل">✕</button>
         </div>
+
+        <div class="gm-game">
+          <span class="gm-art" id="gm-art"></span>
+          <span class="gm-meta">
+            <b id="gm-name">لعبة</b>
+            <small id="gm-sub">لاعبين اتنين</small>
+          </span>
+        </div>
+
+        <div class="field" id="gm-max-field">
+          <span class="field-label">عدد اللاعبين</span>
+          <div class="chips" id="create-max">
+            <button class="chip is-on" type="button" data-max="2">2 لاعبين</button>
+            <button class="chip" type="button" data-max="4">4 لاعبين</button>
+          </div>
+        </div>
+
+        <button class="btn btn-big" id="match-go" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M16.4 16.4L21 21" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+          دور على خصم
+        </button>
+
+        <div class="row2">
+          <button class="btn btn-ghost" id="create-go" type="button">اعمل غرفة</button>
+          <button class="btn btn-ghost" id="join-toggle" type="button">غرفة بكود</button>
+        </div>
+
+        <div class="panel" id="join-panel" hidden>
+          <label class="field">
+            <span class="field-label">كود الغرفة</span>
+            <input id="join-code" type="text" maxlength="6" autocapitalize="characters" spellcheck="false" dir="ltr" placeholder="ABC123">
+          </label>
+          <p class="err" id="join-err" hidden></p>
+          <button class="btn" id="join-btn" type="button">ادخل الغرفة</button>
+        </div>
+
+        <p class="err" id="create-err" hidden></p>
       </div>
-      <p class="err" id="create-err" hidden></p>
-      <button class="btn" id="match-go" type="button">دور على خصم</button>
-      <button class="btn btn-ghost btn-open" id="create-go" type="button">افتح الغرفة وابعت الكود</button>
     </div>
 
     <h2 class="h-title">غرف مفتوحة</h2>
