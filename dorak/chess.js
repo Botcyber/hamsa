@@ -7,12 +7,18 @@
   var PAD = 14;             // هامش للإحداثيات
   var SIZE = BOARD + PAD * 2;
 
-  var LIGHT = "#e8eef8";
-  var DARK = "#8ea3c4";
-  var WHITE_FILL = "#f7fafd";
-  var WHITE_DARK = "#c3cedd";
-  var BLACK_FILL = "#2b3448";
-  var BLACK_LIGHT = "#4d5b76";
+  // خشب حقيقي: مربعات فاتحة وغامقة دافية
+  var LIGHT_1 = "#f4e2c4";
+  var LIGHT_2 = "#e3cba6";
+  var DARK_1 = "#bb8557";
+  var DARK_2 = "#9a6540";
+
+  var WHITE_1 = "#ffffff";
+  var WHITE_2 = "#f2e9d8";
+  var WHITE_3 = "#c9b998";
+  var BLACK_1 = "#3f434e";
+  var BLACK_2 = "#1f222a";
+  var BLACK_3 = "#07080b";
 
   // قطع: مسارات في مربع 100x100، القاعدة عند y≈86
   var SHAPES = {
@@ -45,6 +51,9 @@
   var selected = -1;
   var moves = [];
   var lastBoard = null;
+  var lastMove = null;
+  var uid = 0;
+  var ids = null;   // معرّفات تدرّجات فريدة لكل بورد (مفيش تعارض مع كروت اللوبي)
 
   function fileOf(i) { return i % 8; }
   function rankOf(i) { return Math.floor(i / 8); }
@@ -55,29 +64,53 @@
 
   function buildSvg() {
     var s = [];
+    uid++;
+    ids = {
+      w: "chw" + uid, b: "chb" + uid, wl: "chwl" + uid, bl: "chbl" + uid,
+      sh: "chsh" + uid, lt: "chlt" + uid, dk: "chdk" + uid, fr: "chfr" + uid
+    };
     s.push('<svg viewBox="0 0 ' + SIZE + ' ' + SIZE + '" class="chess-svg" xmlns="http://www.w3.org/2000/svg">');
     s.push('<defs>' +
-      '<linearGradient id="cw" x1="0.2" y1="0" x2="0.8" y2="1"><stop offset="0" stop-color="' + WHITE_FILL + '"/><stop offset="1" stop-color="' + WHITE_DARK + '"/></linearGradient>' +
-      '<linearGradient id="cb" x1="0.2" y1="0" x2="0.8" y2="1"><stop offset="0" stop-color="' + BLACK_LIGHT + '"/><stop offset="1" stop-color="' + BLACK_FILL + '"/></linearGradient>' +
-      '<linearGradient id="frame" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#243252"/><stop offset="1" stop-color="#111a2e"/></linearGradient>' +
+      '<linearGradient id="' + ids.w + '" x1="0.15" y1="0" x2="0.85" y2="1">' +
+        '<stop offset="0" stop-color="' + WHITE_1 + '"/><stop offset="0.45" stop-color="' + WHITE_2 + '"/><stop offset="1" stop-color="' + WHITE_3 + '"/></linearGradient>' +
+      '<linearGradient id="' + ids.b + '" x1="0.15" y1="0" x2="0.85" y2="1">' +
+        '<stop offset="0" stop-color="' + BLACK_1 + '"/><stop offset="0.45" stop-color="' + BLACK_2 + '"/><stop offset="1" stop-color="' + BLACK_3 + '"/></linearGradient>' +
+      '<linearGradient id="' + ids.wl + '" x1="0" y1="0" x2="0" y2="1">' +
+        '<stop offset="0" stop-color="#ffffff" stop-opacity="0.85"/><stop offset="0.55" stop-color="#ffffff" stop-opacity="0"/></linearGradient>' +
+      '<linearGradient id="' + ids.bl + '" x1="0" y1="0" x2="0" y2="1">' +
+        '<stop offset="0" stop-color="#ffffff" stop-opacity="0.35"/><stop offset="0.55" stop-color="#ffffff" stop-opacity="0"/></linearGradient>' +
+      '<linearGradient id="' + ids.fr + '" x1="0" y1="0" x2="0.3" y2="1">' +
+        '<stop offset="0" stop-color="#7c5128"/><stop offset="0.5" stop-color="#5c3a1c"/><stop offset="1" stop-color="#3a2411"/></linearGradient>' +
+      '<linearGradient id="' + ids.lt + '" x1="0" y1="0" x2="0.2" y2="1">' +
+        '<stop offset="0" stop-color="' + LIGHT_1 + '"/><stop offset="1" stop-color="' + LIGHT_2 + '"/></linearGradient>' +
+      '<linearGradient id="' + ids.dk + '" x1="0" y1="0" x2="0.2" y2="1">' +
+        '<stop offset="0" stop-color="' + DARK_1 + '"/><stop offset="1" stop-color="' + DARK_2 + '"/></linearGradient>' +
+      '<filter id="' + ids.sh + '" x="-30%" y="-30%" width="160%" height="170%">' +
+        '<feDropShadow dx="0" dy="1.1" stdDeviation="1.1" flood-color="#1a0f06" flood-opacity="0.55"/></filter>' +
       '</defs>');
-    s.push('<rect x="0" y="0" width="' + SIZE + '" height="' + SIZE + '" rx="16" fill="url(#frame)"/>');
 
+    // الإطار الخشبي
+    s.push('<rect x="0" y="0" width="' + SIZE + '" height="' + SIZE + '" rx="16" fill="url(#' + ids.fr + ')"/>');
+    s.push('<rect x="3.5" y="3.5" width="' + (SIZE - 7) + '" height="' + (SIZE - 7) + '" rx="13" fill="none" stroke="#000" stroke-opacity="0.35" stroke-width="1.6"/>');
+    s.push('<rect x="6" y="6" width="' + (SIZE - 12) + '" height="' + (SIZE - 12) + '" rx="11" fill="none" stroke="#e8cfa0" stroke-opacity="0.16" stroke-width="1"/>');
+
+    // المربعات
     for (var i = 0; i < 64; i++) {
       var p = sqXY(i);
       var light = (fileOf(i) + rankOf(i)) % 2 === 0;
       s.push('<rect x="' + p[0] + '" y="' + p[1] + '" width="' + SQ + '" height="' + SQ +
-             '" fill="' + (light ? LIGHT : DARK) + '"/>');
+             '" fill="url(#' + (light ? ids.lt : ids.dk) + ')"/>');
     }
 
-    // إحداثيات
+    // إحداثيات على الإطار
     for (var f = 0; f < 8; f++) {
-      s.push('<text x="' + (PAD + f * SQ + SQ / 2) + '" y="' + (SIZE - 3) +
-             '" font-size="9" text-anchor="middle" fill="#93a2c4" font-family="sans-serif">' + "abcdefgh"[f] + '</text>');
-      s.push('<text x="' + (PAD / 2) + '" y="' + (PAD + f * SQ + SQ / 2 + 3) +
-             '" font-size="9" text-anchor="middle" fill="#93a2c4" font-family="sans-serif">' + (8 - f) + '</text>');
+      s.push('<text x="' + (PAD + f * SQ + SQ / 2) + '" y="' + (SIZE - 4) +
+             '" font-size="9.5" text-anchor="middle" fill="#f0dcb4" fill-opacity="0.72" font-family="sans-serif" font-weight="600">' + "abcdefgh"[f] + '</text>');
+      s.push('<text x="' + (PAD / 2 + 0.5) + '" y="' + (PAD + f * SQ + SQ / 2 + 3.4) +
+             '" font-size="9.5" text-anchor="middle" fill="#f0dcb4" fill-opacity="0.72" font-family="sans-serif" font-weight="600">' + (8 - f) + '</text>');
     }
 
+    s.push('<g id="ch-last"></g>');
     s.push('<g id="ch-hints"></g>');
     s.push('<g id="ch-pieces"></g>');
     s.push('</svg>');
@@ -90,35 +123,40 @@
     g.setAttribute("class", "cp");
     var white = code === code.toUpperCase();
     var type = code.toLowerCase();
+    var d = SHAPES[type] || SHAPES.p;
 
+    // ظل ناعم تحت القطعة
     var shadow = document.createElementNS(NS, "ellipse");
     shadow.setAttribute("cx", "50");
-    shadow.setAttribute("cy", "90");
-    shadow.setAttribute("rx", "17");
-    shadow.setAttribute("ry", "3.2");
-    shadow.setAttribute("fill", "#05090f");
+    shadow.setAttribute("cy", "88.5");
+    shadow.setAttribute("rx", "20");
+    shadow.setAttribute("ry", "4");
+    shadow.setAttribute("fill", "#1a0f06");
     shadow.setAttribute("opacity", "0.42");
     g.appendChild(shadow);
 
-    var path = document.createElementNS(NS, "path");
-    path.setAttribute("d", SHAPES[type] || SHAPES.p);
-    path.setAttribute("fill", white ? "url(#cw)" : "url(#cb)");
-    path.setAttribute("stroke", white ? "#5a6a8f" : "#0a1020");
-    path.setAttribute("stroke-width", "2");
-    path.setAttribute("stroke-opacity", white ? "0.45" : "0.7");
-    g.appendChild(path);
+    var group = document.createElementNS(NS, "g");
+    group.setAttribute("filter", "url(#" + (ids ? ids.sh : "") + ")");
 
-    var gloss = document.createElementNS(NS, "ellipse");
-    gloss.setAttribute("cx", "42");
-    gloss.setAttribute("cy", white ? "34" : "30");
-    gloss.setAttribute("rx", "7");
-    gloss.setAttribute("ry", "10");
-    gloss.setAttribute("fill", "#ffffff");
-    gloss.setAttribute("opacity", white ? "0.55" : "0.16");
-    g.appendChild(gloss);
+    var path = document.createElementNS(NS, "path");
+    path.setAttribute("d", d);
+    path.setAttribute("fill", white ? "url(#" + ids.w + ")" : "url(#" + ids.b + ")");
+    path.setAttribute("stroke", white ? "#8b7a5c" : "#05060a");
+    path.setAttribute("stroke-width", "1.15");
+    path.setAttribute("stroke-opacity", white ? "0.42" : "0.55");
+    path.setAttribute("stroke-linejoin", "round");
+    group.appendChild(path);
+
+    // لمعة علوية بنفس شكل القطعة
+    var gloss = document.createElementNS(NS, "path");
+    gloss.setAttribute("d", d);
+    gloss.setAttribute("fill", white ? "url(#" + ids.wl + ")" : "url(#" + ids.bl + ")");
+    gloss.setAttribute("opacity", white ? "0.5" : "0.26");
+    group.appendChild(gloss);
+
+    g.appendChild(group);
 
     var k = scale || (SQ / 100);
-    // صندوق رسم القطع من y=6 لـ y=93.2 — نوسّطه ونملأ المربع بيه
     var s = k * (100 / 87.2) * 0.98;
     var tx = x + SQ / 2 - 50 * s;
     var ty = y + SQ - 0.4 - 93.2 * s;
@@ -131,18 +169,22 @@
   // قطعة لوحدها في SVG صغير (لاختيار الترقية)
   function pieceSvg(type, white, size) {
     svgSeq++;
-    var w = "gw" + svgSeq, b = "gb" + svgSeq;
+    var w = "gw" + svgSeq, b = "gb" + svgSeq, wl = "gwl" + svgSeq, bl = "gbl" + svgSeq;
     var defs = '<defs>' +
-      '<linearGradient id="' + w + '" x1="0.2" y1="0" x2="0.8" y2="1">' +
-        '<stop offset="0" stop-color="' + WHITE_FILL + '"/><stop offset="1" stop-color="' + WHITE_DARK + '"/></linearGradient>' +
-      '<linearGradient id="' + b + '" x1="0.2" y1="0" x2="0.8" y2="1">' +
-        '<stop offset="0" stop-color="' + BLACK_LIGHT + '"/><stop offset="1" stop-color="' + BLACK_FILL + '"/></linearGradient>' +
+      '<linearGradient id="' + w + '" x1="0.15" y1="0" x2="0.85" y2="1">' +
+        '<stop offset="0" stop-color="' + WHITE_1 + '"/><stop offset="0.45" stop-color="' + WHITE_2 + '"/><stop offset="1" stop-color="' + WHITE_3 + '"/></linearGradient>' +
+      '<linearGradient id="' + b + '" x1="0.15" y1="0" x2="0.85" y2="1">' +
+        '<stop offset="0" stop-color="' + BLACK_1 + '"/><stop offset="0.45" stop-color="' + BLACK_2 + '"/><stop offset="1" stop-color="' + BLACK_3 + '"/></linearGradient>' +
+      '<linearGradient id="' + wl + '" x1="0" y1="0" x2="0" y2="1">' +
+        '<stop offset="0" stop-color="#ffffff" stop-opacity="0.85"/><stop offset="0.55" stop-color="#ffffff" stop-opacity="0"/></linearGradient>' +
+      '<linearGradient id="' + bl + '" x1="0" y1="0" x2="0" y2="1">' +
+        '<stop offset="0" stop-color="#ffffff" stop-opacity="0.35"/><stop offset="0.55" stop-color="#ffffff" stop-opacity="0"/></linearGradient>' +
       '</defs>';
     return '<svg viewBox="0 0 100 100" width="' + size + '" height="' + size + '" aria-hidden="true">' + defs +
-      '<ellipse cx="50" cy="90" rx="15" ry="2.6" fill="#05090f" opacity="0.45"/>' +
+      '<ellipse cx="50" cy="89" rx="18" ry="3.4" fill="#1a0f06" opacity="0.4"/>' +
       '<path d="' + (SHAPES[type] || SHAPES.p) + '" fill="url(#' + (white ? w : b) + ')" ' +
-      'stroke="' + (white ? "#5a6a8f" : "#0a1020") + '" stroke-width="2" ' +
-      'stroke-opacity="' + (white ? "0.45" : "0.7") + '"/>' +
+      'stroke="' + (white ? "#8b7a5c" : "#05060a") + '" stroke-width="1.8" stroke-linejoin="round"/>' +
+      '<path d="' + (SHAPES[type] || SHAPES.p) + '" fill="url(#' + (white ? wl : bl) + ')" opacity="0.55"/>' +
       '</svg>';
   }
 
@@ -151,18 +193,38 @@
     layer.innerHTML = "";
     var last = state.last;
 
+    // تظليل النقلة الأخيرة
+    var lm = el.querySelector("#ch-last");
+    if (lm) {
+      lm.innerHTML = "";
+      if (last && last.from != null && last.from !== last.to) {
+        [last.from, last.to].forEach(function (sq) {
+          if (sq == null || sq < 0 || sq > 63) return;
+          var p = sqXY(sq);
+          var r = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+          r.setAttribute("x", String(p[0]));
+          r.setAttribute("y", String(p[1]));
+          r.setAttribute("width", String(SQ));
+          r.setAttribute("height", String(SQ));
+          r.setAttribute("fill", "#ffc53d");
+          r.setAttribute("opacity", "0.28");
+          lm.appendChild(r);
+        });
+      }
+    }
+
     for (var i = 0; i < 64; i++) {
       var code = state.board[i];
       if (!code) continue;
-      var p = sqXY(i);
-      var node = pieceNode(code, p[0], p[1], SQ / 100);
+      var p2 = sqXY(i);
+      var node = pieceNode(code, p2[0], p2[1], SQ / 100);
 
       // أنيميشن النقلة الأخيرة
       if (animate && last && last.to === i && last.from != null && last.from !== last.to) {
         var from = sqXY(last.from);
         var sAnim = (SQ / 100) * (100 / 87.2) * 0.98;
         var ftx = from[0] + SQ / 2 - 50 * sAnim, fty = from[1] + SQ - 0.4 - 93.2 * sAnim;
-        var ttx = p[0] + SQ / 2 - 50 * sAnim, tty = p[1] + SQ - 0.4 - 93.2 * sAnim;
+        var ttx = p2[0] + SQ / 2 - 50 * sAnim, tty = p2[1] + SQ - 0.4 - 93.2 * sAnim;
         node.setAttribute("transform", "translate(" + ftx.toFixed(3) + "," + fty.toFixed(3) + ") scale(" + sAnim.toFixed(4) + ")");
         (function (n) {
           requestAnimationFrame(function () {
@@ -177,38 +239,59 @@
       layer.appendChild(node);
     }
 
+    // كش: هالة حمرا تحت الملك
+    if (last && last.check) {
+      var kingSq = -1;
+      var kingCode = state.turn === "w" ? "K" : "k";
+      if (state.turn) {
+        for (var q = 0; q < 64; q++) if (state.board[q] === kingCode) kingSq = q;
+      }
+      if (kingSq >= 0) {
+        var kp = sqXY(kingSq);
+        var c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        c.setAttribute("cx", String(kp[0] + SQ / 2));
+        c.setAttribute("cy", String(kp[1] + SQ / 2));
+        c.setAttribute("r", String(SQ * 0.46));
+        c.setAttribute("fill", "#ff2d3f");
+        c.setAttribute("opacity", "0.42");
+        layer.insertBefore(c, layer.firstChild);
+      }
+    }
+
     // تلميحات
     var hints = el.querySelector("#ch-hints");
     hints.innerHTML = "";
     for (var m = 0; m < moves.length; m++) {
       var t = sqXY(moves[m].to);
-      var c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
-      c.setAttribute("cx", String(t[0] + SQ / 2));
-      c.setAttribute("cy", String(t[1] + SQ / 2));
-      c.setAttribute("r", state.board[moves[m].to] ? "17" : "6");
-      c.setAttribute("fill", state.board[moves[m].to] ? "none" : "#ffc53d");
-      c.setAttribute("stroke", "#ffc53d");
-      c.setAttribute("stroke-width", state.board[moves[m].to] ? "3" : "0");
-      c.setAttribute("opacity", "0.85");
-      c.setAttribute("class", "hint");
-      hints.appendChild(c);
+      var c2 = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+      c2.setAttribute("cx", String(t[0] + SQ / 2));
+      c2.setAttribute("cy", String(t[1] + SQ / 2));
+      c2.setAttribute("r", state.board[moves[m].to] ? "17" : "6");
+      c2.setAttribute("fill", state.board[moves[m].to] ? "none" : "#ffc53d");
+      c2.setAttribute("stroke", "#ffc53d");
+      c2.setAttribute("stroke-width", state.board[moves[m].to] ? "3" : "0");
+      c2.setAttribute("opacity", "0.85");
+      c2.setAttribute("class", "hint");
+      hints.appendChild(c2);
     }
 
     if (selected >= 0) {
       var sp = sqXY(selected);
-      var r = document.createElementNS("http://www.w3.org/2000/svg", "rect");
-      r.setAttribute("x", String(sp[0] + 1));
-      r.setAttribute("y", String(sp[1] + 1));
-      r.setAttribute("width", String(SQ - 2));
-      r.setAttribute("height", String(SQ - 2));
-      r.setAttribute("fill", "none");
-      r.setAttribute("stroke", "#ffc53d");
-      r.setAttribute("stroke-width", "3");
-      r.setAttribute("rx", "4");
-      hints.appendChild(r);
+      var r2 = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+      r2.setAttribute("x", String(sp[0] + 1));
+      r2.setAttribute("y", String(sp[1] + 1));
+      r2.setAttribute("width", String(SQ - 2));
+      r2.setAttribute("height", String(SQ - 2));
+      r2.setAttribute("fill", "#ffc53d");
+      r2.setAttribute("fill-opacity", "0.18");
+      r2.setAttribute("stroke", "#ffc53d");
+      r2.setAttribute("stroke-width", "2.6");
+      r2.setAttribute("rx", "4");
+      hints.appendChild(r2);
     }
 
     lastBoard = state.board;
+    lastMove = last || null;
   }
 
   function mount(container, state, color, pick, drop) {
@@ -249,7 +332,7 @@
   function setSelection(sq, list) {
     selected = sq;
     moves = list || [];
-    if (el && lastBoard) render({ board: lastBoard, last: null }, false);
+    if (el && lastBoard) render({ board: lastBoard, last: lastMove, turn: null }, false);
   }
 
   window.ChessBoard = {
