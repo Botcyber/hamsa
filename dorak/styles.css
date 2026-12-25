@@ -2167,3 +2167,22 @@ body.is-sheet { overflow: hidden; }
   background: linear-gradient(180deg, rgba(10, 16, 28, 0), rgba(10, 16, 28, 0.92) 40%);
 }
 .photo-note { margin: 6px 2px 0; font-size: 11.5px; color: var(--gold); }
+
+/* ---------- input الصورة: يغطّي الزرار نفسه (أضمن طريقة على الموبايل) ---------- */
+.btn-photo { position: relative; overflow: hidden; }
+.photo-av-wrap { position: relative; display: inline-flex; flex: 0 0 auto; }
+.photo-input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  z-index: 2;
+  cursor: pointer;
+  font-size: 100px;
+}
+.photo-av-wrap.is-xl { border-radius: 50%; overflow: hidden; }
+.pf-photo-hint, .btn-photo { cursor: pointer; }
