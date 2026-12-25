@@ -285,13 +285,24 @@
 
     <form id="form-profile" class="card form" novalidate>
       <h2 class="card-title">تعديل بروفايلك</h2>
+      <div class="field">
+        <span class="field-label">صورتك</span>
+        <div class="photo-row">
+          <div class="avatar avatar-sm" id="pf-photo-prev">د</div>
+          <div class="photo-actions">
+            <button class="btn btn-ghost btn-photo" id="pf-photo-btn" type="button">اختار صورة من جهازك</button>
+            <button class="link-btn link-photo" id="pf-photo-clear" type="button">شيل الصورة</button>
+          </div>
+        </div>
+        <input id="pf-photo" type="file" accept="image/*" hidden>
+      </div>
       <label class="field">
         <span class="field-label">الاسم اللي هيظهر</span>
         <input id="pf-name" type="text" maxlength="24" required>
       </label>
       <label class="field">
-        <span class="field-label">إيموجي أو حرف للصورة (اختياري)</span>
-        <input id="pf-avatar" type="text" maxlength="8" placeholder="🎲">
+        <span class="field-label">إيموجي أو حرف (لو مش حاطط صورة)</span>
+        <input id="pf-avatar" type="text" maxlength="8" placeholder="حرف أو رمز">
       </label>
       <p class="err" id="pf-err" role="alert" hidden></p>
       <button class="btn btn-ghost" id="pf-btn" type="submit">حفظ</button>
