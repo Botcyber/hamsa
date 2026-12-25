@@ -966,7 +966,8 @@ html[data-theme="light"] .mi-wrap .mi-card b{color:#0E3B38}
 .sp-tools select option{background:#141A2E;color:#E9ECFB}
 .sp-credit{font-size:10px;opacity:.5;margin-inline-start:auto;margin-inline-end:8px;align-self:center}
 .sp-item b{font-size:9.5px;line-height:1.25;display:block;margin-top:2px;font-weight:700;opacity:.85;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.sp-cats{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+.sp-cats{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.sp-cats::-webkit-scrollbar{display:none;height:0}
 .sp-cats button{flex:none;font-size:12px;font-weight:700;padding:6px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.14);
   background:rgba(255,255,255,.06);color:#C9D1F0}
 .sp-cats button.on{background:linear-gradient(135deg,#10B5A6,#F5A524);color:#0B1020;border-color:transparent}
@@ -5891,6 +5892,10 @@ function ensureShapes(){
     sc.onerror = function(){ rej(new Error('net')); };
     document.head.appendChild(sc);
   });
+  __shapesP.then(function(){
+    /* v86: نبني خريطة التكرار في الخلفية بعد التحميل — عشان المنتقي يفتح على طول */
+    setTimeout(function(){ try { shapeUniqueMap(); } catch(e){} }, 700);
+  }, null);
   __shapesP.then(null, function(){ __shapesP = null; });
   return __shapesP;
 }
@@ -6186,13 +6191,148 @@ var SHAPES_3D = [
   { n: "شجرة 3D", e: "3D", d: "M43.5 94.0 L56.5 94.0 L56.5 64.0 L43.5 64.0 Z M56.5 94.0 L62.6 90.5 L62.6 60.5 L56.5 64.0 Z M43.5 64.0 L56.5 64.0 L62.6 60.5 L49.6 60.5 Z M31.0 36.0 a19.0 19.0 0 1 0 38.0 0 a19.0 19.0 0 1 0 -38.0 0 Z M21.0 48.0 a13.0 13.0 0 1 0 26.0 0 a13.0 13.0 0 1 0 -26.0 0 Z M53.0 48.0 a13.0 13.0 0 1 0 26.0 0 a13.0 13.0 0 1 0 -26.0 0 Z M35.0 50.0 a15.0 15.0 0 1 0 30.0 0 a15.0 15.0 0 1 0 -30.0 0 Z M50 26 Q44 32 46 38" },
   { n: "عربية 3D", e: "3D", d: "M21.0 72.0 L79.0 72.0 L79.0 56.0 L21.0 56.0 Z M79.0 72.0 L89.4 66.0 L89.4 50.0 L79.0 56.0 Z M21.0 56.0 L79.0 56.0 L89.4 50.0 L31.4 50.0 Z M34.0 56.0 L62.0 56.0 L62.0 42.0 L34.0 42.0 Z M62.0 56.0 L70.7 51.0 L70.7 37.0 L62.0 42.0 Z M34.0 42.0 L62.0 42.0 L70.7 37.0 L42.7 37.0 Z M36 56 L44 56 M54 56 L62 56 M23.0 80.0 a9.0 9.0 0 1 0 18.0 0 a9.0 9.0 0 1 0 -18.0 0 Z M59.0 80.0 a9.0 9.0 0 1 0 18.0 0 a9.0 9.0 0 1 0 -18.0 0 Z M29.0 80.0 a3.0 3.0 0 1 0 6.0 0 a3.0 3.0 0 1 0 -6.0 0 Z M65.0 80.0 a3.0 3.0 0 1 0 6.0 0 a3.0 3.0 0 1 0 -6.0 0 Z" }
 ];
+/* ===== v86: أشكال إضافية — بديل عن اللي اتشال في التنضيف البصري ===== */
+function sPoly(pts, close){
+  var d = 'M ' + sF(pts[0][0]) + ' ' + sF(pts[0][1]);
+  for (var i = 1; i < pts.length; i++) d += ' L ' + sF(pts[i][0]) + ' ' + sF(pts[i][1]);
+  return close ? d + ' Z' : d;
+}
+function sRing(n, r, a0, cx, cy){
+  var pts = [], i;
+  cx = (cx === undefined) ? 50 : cx; cy = (cy === undefined) ? 50 : cy;
+  for (i = 0; i < n; i++){
+    var a = (a0 || 0) + i * 2 * Math.PI / n;
+    pts.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]);
+  }
+  return pts;
+}
+function genFlowerOfLife(){
+  var d = '', r = 15, step = r, cx = 50, cy = 50, i, j;
+  var dirs = [[1,0],[-1,0],[0.5,0.866],[-0.5,0.866],[0.5,-0.866],[-0.5,-0.866]];
+  var seen = {}, pts = [[cx, cy]];
+  for (var ring = 1; ring <= 2; ring++){
+    for (i = 0; i < 6; i++){
+      for (j = 1; j <= ring; j++){
+        var p = [cx + (dirs[i][0] * step * j) + (ring === 2 && j === 1 ? 0 : 0), cy + (dirs[i][1] * step * j)];
+      }
+    }
+  }
+  /* شبكة سداسية: 19 نقطة */
+  var lat = [];
+  var ax = step, ay = step * 0.866;
+  for (i = -2; i <= 2; i++){
+    for (j = -2; j <= 2; j++){
+      var px = cx + (i + j * 0.5) * ax, py = cy + j * ay;
+      if (Math.hypot(px - cx, py - cy) <= 2.05 * step) lat.push([px, py]);
+    }
+  }
+  for (i = 0; i < lat.length; i++) d += sCircleAt(lat[i][0], lat[i][1], r) + ' ';
+  return d.replace(/\s+$/, '');
+}
+function genSeedOfLife(){
+  var d = sCircleAt(50, 50, 18) + ' ', i;
+  var pts = sRing(6, 18, -Math.PI/2);
+  for (i = 0; i < pts.length; i++) d += sCircleAt(pts[i][0], pts[i][1], 18) + ' ';
+  return d.replace(/\s+$/, '');
+}
+function genMetatron(){
+  var d = '', i, j, pts = [];
+  var r = 12, ax = r * 1.732, ay = r * 1.5;
+  pts.push([50, 50]);
+  for (i = 0; i < 6; i++){
+    var a = -Math.PI/2 + i * Math.PI/3;
+    pts.push([50 + 2*r*Math.cos(a), 50 + 2*r*Math.sin(a)]);
+    pts.push([50 + 3.464*r*Math.cos(a), 50 + 3.464*r*Math.sin(a)]);
+  }
+  /* 13 دايرة + خطوط بين كل نقطة وكل نقطة */
+  for (i = 0; i < pts.length; i++) d += sCircleAt(pts[i][0], pts[i][1], r * 0.85) + ' ';
+  for (i = 0; i < pts.length; i++){
+    for (j = i + 1; j < pts.length; j++){
+      var dx = pts[i][0] - pts[j][0], dy = pts[i][1] - pts[j][1];
+      if (Math.hypot(dx, dy) < 3.2 * r) d += 'M ' + sF(pts[i][0]) + ' ' + sF(pts[i][1]) + ' L ' + sF(pts[j][0]) + ' ' + sF(pts[j][1]) + ' ';
+    }
+  }
+  return d.replace(/\s+$/, '');
+}
+function genSriYantra(){
+  var d = sCircleAt(50, 50, 44) + ' ';
+  var tri = function(r, up){
+    var pts = [];
+    for (var k = 0; k < 3; k++){
+      var a = -Math.PI/2 + k * 2*Math.PI/3 + (up ? 0 : Math.PI);
+      pts.push([50 + r * Math.cos(a), 50 + r * Math.sin(a)]);
+    }
+    return sPoly(pts, true);
+  };
+  var sizes = [[40, true],[34, false],[28, true],[22, false],[16, true],[11, false]];
+  for (var i = 0; i < sizes.length; i++) d += tri(sizes[i][0], sizes[i][1]) + ' ';
+  var petals = sRing(16, 47, 0);
+  for (i = 0; i < petals.length; i++) d += sCircleAt(petals[i][0], petals[i][1], 3.2) + ' ';
+  return d.replace(/\s+$/, '');
+}
+function genHexStar(){
+  var d = '', up = sRing(3, 42, -Math.PI/2), dn = sRing(3, 42, Math.PI/2);
+  d += sPoly(up, true) + ' ' + sPoly(dn, true) + ' ';
+  d += sPoly(sRing(6, 22, -Math.PI/2), true) + ' ';
+  d += sPoly(sRing(6, 22, -Math.PI/2 + Math.PI/6), true) + ' ';
+  d += sCircleAt(50, 50, 46) + ' ';
+  return d.replace(/\s+$/, '');
+}
+function genRosette(){
+  var d = '', i, pts = sRing(12, 30, 0);
+  for (i = 0; i < pts.length; i++) d += sCircleAt(pts[i][0], pts[i][1], 14) + ' ';
+  d += sCircleAt(50, 50, 12) + ' ';
+  d += sPoly(sRing(4, 46, -Math.PI/4), true) + ' ';
+  d += sPoly(sRing(4, 46, Math.PI/4), true) + ' ';
+  return d.replace(/\s+$/, '');
+}
+var SHAPE_EXTRA = [
+  { n: 'زهرة الحياة', e: 'flower of life', c: 'هندسي مقدس', d: genFlowerOfLife() },
+  { n: 'بذرة الحياة', e: 'seed of life', c: 'هندسي مقدس', d: genSeedOfLife() },
+  { n: 'مكعّب متاترون', e: 'metatron cube', c: 'هندسي مقدس', d: genMetatron() },
+  { n: 'يانترا', e: 'sri yantra', c: 'هندسي مقدس', d: genSriYantra() },
+  { n: 'نجمة سداسية', e: 'hexagram', c: 'هندسي مقدس', d: genHexStar() },
+  { n: 'وردية ١٢', e: 'rosette', c: 'هندسي مقدس', d: genRosette() },
+  { n: 'هرم 3D', e: '3D pyramid', c: 'ثلاثي الأبعاد', d: 'M50 12 L82 74 L50 88 L18 74 Z M50 12 L50 88 M18 74 L82 74' },
+  { n: 'مكعّب 3D', e: '3D cube', c: 'ثلاثي الأبعاد', d: 'M26 34 L62 34 L62 76 L26 76 Z M62 34 L76 22 L76 64 L62 76 M26 34 L40 22 L76 22' }
+];
 var SHAPE_FN = [genMandala, genLotus, genSacred, genGeometric, genWaves];
 var __shapeCache = {};
+var __inkBbCache = {};
+function shapeInkBB(d){
+  var key = String(d).length + ':' + String(d).slice(0, 60);
+  if (__inkBbCache[key]) return __inkBbCache[key];
+  var cv = document.createElement('canvas'); cv.width = 100; cv.height = 100;
+  var c = cv.getContext('2d');
+  c.fillStyle = '#fff'; c.fillRect(0, 0, 100, 100);
+  var p; try { p = new Path2D(d); } catch(e){ return null; }
+  c.strokeStyle = '#000'; c.lineWidth = 1.5; c.lineJoin = 'round'; c.lineCap = 'round';
+  c.stroke(p);
+  var img = c.getImageData(0, 0, 100, 100).data;
+  var x0 = 100, y0 = 100, x1 = -1, y1 = -1, x, y;
+  for (y = 0; y < 100; y++){
+    for (x = 0; x < 100; x++){
+      if (img[(y*100 + x)*4] < 200){
+        if (x < x0) x0 = x; if (x > x1) x1 = x;
+        if (y < y0) y0 = y; if (y > y1) y1 = y;
+      }
+    }
+  }
+  if (x1 < 0) return null;
+  var bb = [x0 - 1, y0 - 1, x1 + 2, y1 + 2];
+  __inkBbCache[key] = bb;
+  return bb;
+}
 function shapeAt(i){
   if (i < SHAPE_ICON_N){
     var ic = SHAPE_ICONS[i];
     if (!ic) return null;
     return { id: i + 1, n: ic.n, c: ic.c, e: ic.e, lv: 'e', d: ic.d, bb: [0,0,72,72] };
+  }
+  if (i >= SHAPE_ICON_N + SHAPE_META.length + SHAPES_3D.length){
+    var xe = SHAPE_EXTRA[i - SHAPE_ICON_N - SHAPE_META.length - SHAPES_3D.length];
+    if (!xe) return null;
+    return { id: i + 1, n: xe.n, c: xe.c, e: xe.e, lv: 'm', d: xe.d, bb: shapeInkBB(xe.d) || [0,0,100,100] };
   }
   if (i >= SHAPE_ICON_N + SHAPE_META.length){
     var x3 = SHAPES_3D[i - SHAPE_ICON_N - SHAPE_META.length];
@@ -6205,28 +6345,169 @@ function shapeAt(i){
   if (!__shapeCache[key]){
     var fam = m[0], seed = m[1];
     var r = SHAPE_FN[fam](seed);
-    __shapeCache[key] = { id: i + 1, n: SHAPE_CATS[fam] + ' ' + (i + 1), c: SHAPE_CATS[fam], lv: r.lv, d: r.d };
+    var bbGen = shapeInkBB(r.d) || [0, 0, 100, 100];
+    __shapeCache[key] = { id: i + 1, n: SHAPE_CATS[fam] + ' ' + (i + 1), c: SHAPE_CATS[fam], lv: r.lv, d: r.d, bb: bbGen };
   }
   return __shapeCache[key];
 }
-function shapeAll(){ return SHAPE_ICON_N + SHAPE_META.length + SHAPES_3D.length; }
+function shapeAll(){ return SHAPE_ICON_N + SHAPE_META.length + SHAPES_3D.length + SHAPE_EXTRA.length; }
+/* ===== v86: تكرار بصري — الشكل اللي بيتشاف زي التاني بيتشال ===== */
+var __sigCv = null, __sigCtx = null, __sigOut = null, __sigOutCtx = null;
+var SHAPE_MAD = 0.06;           /* أقل من كده في متوسط فرق البكسل = نفس الشكل بالعين */
+var SHAPE_SIG_KEY = 'rasma:shapesuniq:v86c';
+var __shapeUniq = null, __sigCache = {};
+function shapeSigInit(){
+  if (__sigCv) return;
+  __sigCv = document.createElement('canvas'); __sigCv.width = 100; __sigCv.height = 100;
+  __sigCtx = __sigCv.getContext('2d', { willReadFrequently: true });
+  __sigOut = document.createElement('canvas'); __sigOut.width = 48; __sigOut.height = 48;
+  __sigOutCtx = __sigOut.getContext('2d', { willReadFrequently: true });
+}
+function shapeSig(i){
+  if (__sigCache[i]) return __sigCache[i];
+  shapeSigInit();
+  var s = shapeAt(i); if (!s) return null;
+  var c = __sigCtx, p;
+  try { p = new Path2D(s.d); } catch(e){ return null; }
+  c.setTransform(1,0,0,1,0,0);
+  c.fillStyle = '#fff'; c.fillRect(0, 0, 100, 100);
+  var bb = s.bb;
+  c.save();
+  if (bb && isFinite(bb[0]) && isFinite(bb[2]) && bb[2] > bb[0] && bb[3] > bb[1]){
+    var w = bb[2]-bb[0], h = bb[3]-bb[1], m = Math.max(w, h), k = 100/m;
+    c.translate((100 - w*k)/2 - bb[0]*k, (100 - h*k)/2 - bb[1]*k);
+    c.scale(k, k);
+  }
+  c.fillStyle = '#fff'; c.strokeStyle = '#111318'; c.lineWidth = 1.8;
+  c.lineJoin = 'round'; c.lineCap = 'round';
+  c.fill(p); c.stroke(p);
+  c.restore();
+  var img = c.getImageData(0, 0, 100, 100).data;
+  var x0 = 100, y0 = 100, x1 = -1, y1 = -1, x, y;
+  for (y = 0; y < 100; y++){
+    for (x = 0; x < 100; x++){
+      if (img[(y*100 + x)*4] < 200){
+        if (x < x0) x0 = x; if (x > x1) x1 = x;
+        if (y < y0) y0 = y; if (y > y1) y1 = y;
+      }
+    }
+  }
+  if (x1 < 0) return null;
+  var w2 = x1 - x0 + 1, h2 = y1 - y0 + 1, side = Math.max(w2, h2) + 1;
+  var cx = x0 + w2/2, cy = y0 + h2/2;
+  var o = __sigOutCtx;
+  o.setTransform(1,0,0,1,0,0);
+  o.fillStyle = '#fff'; o.fillRect(0, 0, 48, 48);
+  o.imageSmoothingEnabled = true;
+  o.drawImage(__sigCv, cx - side/2, cy - side/2, side, side, 0, 0, 48, 48);
+  var d2 = o.getImageData(0, 0, 48, 48).data;
+  var raw = new Float32Array(2304);
+  for (var j = 0; j < 2304; j++) raw[j] = 1 - d2[j*4]/255;
+  /* تنعيم خفيف عشان فروق الـ1 بكسل ما تتحسبش شكل مختلف */
+  var tmp = new Float32Array(2304), out = new Float32Array(2304), pass, dy, dx, xx, yy, sum, cnt, v;
+  for (pass = 0; pass < 2; pass++){
+    for (y = 0; y < 48; y++){
+      for (x = 0; x < 48; x++){
+        sum = 0; cnt = 0;
+        for (dy = -1; dy <= 1; dy++){
+          for (dx = -1; dx <= 1; dx++){
+            yy = y + dy; xx = x + dx;
+            if (yy < 0 || yy > 47 || xx < 0 || xx > 47) continue;
+            v = (pass === 0) ? raw[yy*48 + xx] : tmp[yy*48 + xx];
+            sum += v; cnt++;
+          }
+        }
+        if (pass === 0) tmp[y*48 + x] = sum / cnt;
+        else out[y*48 + x] = sum / cnt;
+      }
+    }
+  }
+  __sigCache[i] = out;
+  return out;
+}
+function sigMad(a, b){
+  if (!a || !b) return 1;
+  var t = 0;
+  for (var i = 0; i < 2304; i++) t += Math.abs(a[i] - b[i]);
+  return t / 2304;
+}
+/* التكرار البصري بيتحسب للمولّد (ماندالا/لوتس/هندسي/نجوم/موج) — الأيقونات المرسومة بتتنضف ببصمة المسار */
+function shapeIsGenerated(i){ return i >= SHAPE_ICON_N; }
+function shapeUniqueMap(){
+  var stamp = (SHAPE_ICONS ? SHAPE_ICONS.length : 0) + ':' + SHAPE_ICON_N + ':' + SHAPE_MAD;
+  if (__shapeUniq && __shapeUniq.stamp === stamp) return __shapeUniq;
+  var total = shapeAll(), keep = {}, order = [], dups = [], pairs = [], reps = [];
+  var cached = null;
+  try {
+    var raw = localStorage.getItem(SHAPE_SIG_KEY);
+    if (raw){ var o = JSON.parse(raw); if (o && o.stamp === stamp && o.order && o.order.length) cached = o.order; }
+  } catch(e){}
+  if (cached){
+    for (var ci = 0; ci < cached.length; ci++){ keep[cached[ci]] = 1; order.push(cached[ci]); }
+    __shapeUniq = { keep: keep, order: order, dups: [], pairs: [], total: total, unique: order.length, stamp: stamp, cached: true };
+    return __shapeUniq;
+  }
+  var t0 = (window.performance && performance.now) ? performance.now() : 0;
+  var exact = {}, i, t;
+  for (i = 0; i < total; i++){
+    var s = shapeAt(i);
+    if (!s) continue;
+    var fp = String(s.d || '').replace(/,/g, ' ').replace(/\s+/g, ' ').trim();
+    if (exact[fp] !== undefined){ dups.push(i); pairs.push({ gone: i, kept: exact[fp], diff: 0 }); continue; }
+    exact[fp] = i;
+    if (shapeIsGenerated(i)){
+      var sig = shapeSig(i);
+      if (!sig) { keep[i] = 1; order.push(i); continue; }
+      var hit = -1, best = 0;
+      for (t = 0; t < reps.length; t++){
+        var dd = sigMad(sig, reps[t].sig);
+        if (dd < SHAPE_MAD){ hit = t; best = dd; break; }
+      }
+      if (hit >= 0){
+        var oldIdx = reps[hit].idx;
+        var nNew = String(s.n || '').length, nOld = String((shapeAt(oldIdx) || {}).n || '').length;
+        if (nNew < nOld){
+          delete keep[oldIdx]; keep[i] = 1;
+          for (t = 0; t < order.length; t++) if (order[t] === oldIdx) order[t] = i;
+          reps[hit] = { idx: i, sig: sig };
+          dups.push(oldIdx);
+          pairs.push({ gone: oldIdx, kept: i, diff: Math.round(best * 1000) / 1000 });
+        } else { dups.push(i); pairs.push({ gone: i, kept: oldIdx, diff: Math.round(best * 1000) / 1000 }); }
+        continue;
+      }
+      reps.push({ idx: i, sig: sig });
+    }
+    keep[i] = 1; order.push(i);
+  }
+  var ms = t0 ? Math.round(((window.performance && performance.now ? performance.now() : 0) - t0)) : 0;
+  __shapeUniq = { keep: keep, order: order, dups: dups, pairs: pairs, total: total, unique: order.length, stamp: stamp, ms: ms, cached: false };
+  try { localStorage.setItem(SHAPE_SIG_KEY, JSON.stringify({ stamp: stamp, order: order })); } catch(e){}
+  return __shapeUniq;
+}
+function shapeKept(i){ return !!shapeUniqueMap().keep[i]; }
+function shapeDupStats(){
+  var m = shapeUniqueMap();
+  return { total: m.total, unique: m.unique, removed: m.dups.length, ms: m.ms || 0, cached: !!m.cached };
+}
 function shapesOfCat(cat){
   var out = [];
-  for (var i = 0; i < shapeAll(); i++){
-    var s = shapeAt(i);
+  var m = shapeUniqueMap();
+  for (var j = 0; j < m.order.length; j++){
+    var s = shapeAt(m.order[j]);
     if (s && (cat === 'الكل' || s.c === cat)) out.push(s);
   }
   return out;
 }
 function shapesByLevel(lv){
   var out = [];
-  for (var i = 0; i < shapeAll(); i++){
-    var s = shapeAt(i);
+  var m = shapeUniqueMap();
+  for (var j = 0; j < m.order.length; j++){
+    var s = shapeAt(m.order[j]);
     if (s && s.lv === lv) out.push(s);
   }
   return out;
 }
-function shapeTotal(){ return shapeAll(); }
+function shapeTotal(){ return shapeUniqueMap().unique; }
 
 var SHAPE_ICON_CATS = ['حيوانات','طبيعة','فواكه وأكل','مركبات','أماكن','مناسبات وأعياد','رياضة ولعب','حاجات بسيطة'];
 var COLOR_CATS = ['الكل'].concat(SHAPE_ICON_CATS).concat(SHAPE_CATS).concat(['ثلاثي الأبعاد']);
