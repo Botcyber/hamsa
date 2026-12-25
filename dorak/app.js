@@ -626,7 +626,7 @@
              '<span class="art">' + artOf(g.key) + "</span>" +
              "<b>" + esc(g.name) + "</b>" +
              '<small class="g-sub">' + pl + "</small>" +
-             (g.playable ? "" : '<span class="tag">قريباً</span>') +
+             (g.playable ? '<span class="g-go" aria-hidden="true">‹</span>' : '<span class="tag">قريباً</span>') +
              "</button>";
     }).join("");
     if (gHtml !== lastGamesHtml) {
@@ -637,7 +637,7 @@
     var rooms = res.rooms || [];
     var rHtml = rooms.map(function (r) {
       return '<div class="room-row">' +
-             '<span class="av">' + esc(r.host_avatar || firstChar(r.host_name)) + "</span>" +
+             '<span class="av">' + avHtml(r.host_id, r.host_avatar, r.host_name) + "</span>" +
              '<span class="who2"><b>' + esc(r.host_name) + "</b>" +
              "<small>" + esc(gameName(r.game)) + " · " + r.players + "/" + r.max_players + " لاعب</small></span>" +
              '<button type="button" data-join="' + esc(r.code) + '">انضم</button>' +
