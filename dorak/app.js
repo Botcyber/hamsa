@@ -197,6 +197,10 @@
         if (name === "msg") blip(660, 0.09, 0.04, "sine");
         else if (name === "join") { blip(520, 0.08, 0.04, "sine"); setTimeout(function () { blip(780, 0.09, 0.04, "sine"); }, 90); }
         else if (name === "tap") blip(440, 0.05, 0.03, "triangle");
+        else if (name === "move") blip(300, 0.07, 0.05, "triangle");
+        else if (name === "capture") { blip(210, 0.08, 0.06, "sawtooth"); setTimeout(function () { blip(150, 0.1, 0.05, "sawtooth"); }, 60); }
+        else if (name === "win") { blip(523, 0.1, 0.05, "sine"); setTimeout(function () { blip(659, 0.1, 0.05, "sine"); }, 110); setTimeout(function () { blip(784, 0.18, 0.05, "sine"); }, 220); }
+        else if (name === "lose") { blip(330, 0.14, 0.05, "sine"); setTimeout(function () { blip(247, 0.22, 0.05, "sine"); }, 150); }
       },
       isMuted: function () { return muted; },
       toggle: function () {
@@ -644,6 +648,19 @@
     return snap.messages[snap.messages.length - 1].id || 0;
   }
 
+  function seatColor(p) {
+    var room = state.room && state.room.room;
+    var g = state.room && state.room.game;
+    if (room && room.game === "chess") {
+      if (g && g.state && g.state.seats) {
+        if (g.state.seats.w === p.id) return "#f2f6fc";
+        if (g.state.seats.b === p.id) return "#2b3448";
+      }
+      return "#d9a43a";   // محايد قبل ما اللعبة تبدأ
+    }
+    return LudoBoard.colors[p.seat] || "#666";
+  }
+
   function renderRoom() {
     var snap = state.room;
     if (!snap) return;
@@ -667,7 +684,7 @@
         if (!p.online) tags.push("مش متصل");
         var turnNow = snap.game && snap.game.state && snap.game.state.turn_seat === p.seat;
         html += '<div class="seat' + (mine ? " is-me" : "") + (turnNow ? " is-turn" : "") + '">' +
-                '<span class="seat-color" style="background:' + (LudoBoard.colors[p.seat] || "#666") + '"></span>' +
+                '<span class="seat-color" style="background:' + seatColor(p) + '"></span>' +
                 '<span class="av">' + esc(p.avatar || firstChar(p.name)) + "</span>" +
                 '<span class="info"><b>' + esc(p.name) + "</b><small>" + esc(tags.join(" · ")) + "</small></span>" +
                 (r.is_host && !mine ? '<button class="kick" type="button" data-kick="' + esc(p.id) + '" aria-label="طرد">✕</button>' : "") +
@@ -680,6 +697,24 @@
     el("room-players").innerHTML = html;
 
     el("room-ready").textContent = me.is_ready ? "إلغاء الجاهزية" : "أنا جاهز";
+
+    // زرار بدء اللعبة: للهوست بس، ولما الكل يبقى جاهز
+    var isHost = !!(r.is_host || me.is_host);
+    var total = players.length;
+    var readyAll = total > 0;
+    for (var q = 0; q < players.length; q++) if (!players[q].is_ready) readyAll = false;
+    var startBtn = el("room-start");
+    if (isHost && r.status === "waiting") {
+      startBtn.hidden = false;
+      var canStart = (total >= 2) && readyAll;
+      startBtn.disabled = !canStart;
+      startBtn.textContent = canStart ? "ابدأ اللعبة"
+        : (total < 2 ? "محتاج لاعبين اتنين على الأقل" : "مستني اللاعبين يجهزوا");
+      startBtn.classList.toggle("is-ready", canStart);
+    } else {
+      startBtn.hidden = true;
+      startBtn.disabled = true;
+    }
 
     var playing = (r.status === "playing" || r.status === "finished") && snap.game && snap.game.state;
     el("play-area").hidden = !playing;
@@ -726,6 +761,8 @@
     var turnSeat = st.turn_seat;
     el("dice-row").hidden = false;
     el("timer-ring").hidden = false;
+    var cmv = el("chess-moves");
+    if (cmv) cmv.hidden = true;
 
     if (host.getAttribute("data-match") !== String(g.match_id)) {
       host.setAttribute("data-match", String(g.match_id));
@@ -819,7 +856,8 @@
 
   function renderChess(g, st, host) {
     el("dice-row").hidden = true;
-    el("timer-ring").hidden = true;
+    el("timer-ring").hidden = false;
+    startTimer();
 
     var color = chessColor();
     var turn = st.turn;
@@ -846,6 +884,12 @@
         state.resultShown = true;
         showChessResult(st.winner === color);
       }
+    } else if (st.status === "timeout") {
+      msg.textContent = (st.winner === color) ? "كسبت — وقت الخصم خلص" : "خسرت — وقتك خلص";
+      if (!state.resultShown) {
+        state.resultShown = true;
+        showChessResult(st.winner === color, true);
+      }
     } else if (st.status === "stale") {
       msg.textContent = "تعادل — الملك مش عنده نقلات";
     } else if (turn !== color) {
@@ -853,6 +897,26 @@
     } else {
       msg.textContent = "دوس على قطعة تنقلها";
     }
+
+    renderChessMoves(st);
+  }
+
+  function renderChessMoves(st) {
+    var box = el("chess-moves");
+    if (!box) return;
+    box.hidden = false;
+    var list = st.moves || [];
+    if (!list.length) {
+      box.innerHTML = '<span class="mv-empty">لسه مفيش نقلات</span>';
+      return;
+    }
+    var html = [];
+    for (var i = 0; i < list.length; i += 2) {
+      html.push('<span class="mv"><b>' + ((i / 2) + 1) + '.</b> ' + list[i] +
+                (list[i + 1] ? ' <em>' + list[i + 1] + '</em>' : '') + '</span>');
+    }
+    box.innerHTML = html.join("");
+    box.scrollTop = box.scrollHeight;
   }
 
   function onChessPick(idx) {
@@ -873,10 +937,45 @@
   }
 
   function onChessDrop(from, to, move) {
-    var promo = "q";
     if (move && move.promo) {
-      promo = "q";
+      askPromo(function (piece) { sendChessMove(from, to, piece); });
+      return;
     }
+    sendChessMove(from, to, "q");
+  }
+
+  var PROMO_NAME = { q: "وزير", r: "رخ", b: "فيل", n: "حصان" };
+
+  function askPromo(cb) {
+    var wrap = el("promo");
+    var row = el("promo-row");
+    var white = chessColor() === "w";
+    row.innerHTML = "";
+    ["q", "r", "b", "n"].forEach(function (t) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "promo-btn";
+      b.setAttribute("aria-label", PROMO_NAME[t]);
+      b.innerHTML = ChessBoard.pieceSvg(t, white, 46) +
+                    '<span class="promo-lbl">' + PROMO_NAME[t] + "</span>";
+      b.addEventListener("click", function () {
+        wrap.hidden = true;
+        Sound.play("tap");
+        cb(t);
+      });
+      row.appendChild(b);
+    });
+    wrap.hidden = false;
+    el("promo-cancel").onclick = function () {
+      wrap.hidden = true;
+      ChessBoard.setSelection(-1, []);
+    };
+  }
+
+  function sendChessMove(from, to, promo) {
+    var st = state.room.game.state;
+    var cap = !!(st.board && st.board[to]);
+    ChessBoard.setSelection(-1, []);
     rpc("dorak_chess_move", {
       p_token: state.token,
       p_room_id: state.room.room.id,
@@ -890,24 +989,20 @@
         state.room.game.version = (state.room.game.version || 0) + 1;
         ChessBoard.setSelection(-1, []);
         ChessBoard.sync(r.state, true);
-        Sound.play(r.mate ? "win" : (st2Capture(from, to) ? "capture" : "move"));
+        Sound.play(r.mate ? "win" : (cap ? "capture" : "move"));
         renderPlay();
-        if (r.mate) { Sound.play("win"); }
       })
-      .catch(function (e) { toast(e.message); });
+      .catch(function (e) { toast(e.message); renderPlay(); });
   }
 
-  function st2Capture(from, to) {
-    return false;
-  }
-
-  function showChessResult(won) {
+  function showChessResult(won, byTime) {
     var wrap = document.createElement("div");
     wrap.className = "result";
     wrap.innerHTML =
       '<div class="result-card">' +
         '<div style="width:56px;height:56px;margin:0 auto 10px;border-radius:18px;background:linear-gradient(160deg,#ffd76a,#ffab1f);display:flex;align-items:center;justify-content:center;font-size:26px">♚</div>' +
-        "<h2>" + (won ? "كش مات — كسبت!" : "كش مات — خسرت") + "</h2>" +
+        "<h2>" + (byTime ? (won ? "كسبت — وقت الخصم خلص" : "خسرت — وقتك خلص")
+                          : (won ? "كش مات — كسبت!" : "كش مات — خسرت")) + "</h2>" +
         "<p>" + (won ? "+٢٥ كوين و+١٠ نقاط" : "+٥ كوينز و+٣ نقاط") + "</p>" +
         '<button class="btn" type="button">تمام</button>' +
       "</div>";
@@ -1061,9 +1156,45 @@
     if (timerInt) { clearInterval(timerInt); timerInt = null; }
   }
 
+  var CH_TURN = 90;   // ثانية لكل نقلة في الشطرنج
+
+  function tickChessTimer() {
+    var st = state.room.game.state;
+    if (!st || st.status !== "playing") {
+      el("ring-fg").style.strokeDashoffset = 0;
+      el("timer-num").textContent = "—";
+      el("timer-ring").classList.remove("is-low");
+      return;
+    }
+    var started = Date.parse(st.turn_started || "");
+    if (!started) started = Date.now();
+    var left = CH_TURN - (Date.now() - started) / 1000;
+    if (left < 0) left = 0;
+    el("ring-fg").style.strokeDashoffset = RING_C * (1 - left / CH_TURN);
+    el("timer-num").textContent = Math.ceil(left);
+    el("timer-ring").classList.toggle("is-low", left <= 15);
+
+    if (left <= 0) {
+      var key = String(st.turn_started);
+      if (!timeoutSent[key]) {
+        timeoutSent[key] = true;
+        rpc("dorak_chess_timeout", { p_token: state.token, p_room_id: state.room.room.id, p_seconds: CH_TURN })
+          .then(function (r) {
+            if (r.passed && state.room && state.room.game) {
+              state.room.game.state = r.state;
+              state.room.game.version = (state.room.game.version || 0) + 1;
+              ChessBoard.setSelection(-1, []);
+              renderPlay();
+            }
+          })
+          .catch(function () {});
+      }
+    }
+  }
+
   function tickTimer() {
     if (state.screen !== "room" || !state.room || !state.room.game) { stopTimer(); return; }
-    if (state.room.room.game === "chess") { stopTimer(); return; }
+    if (state.room.room.game === "chess") { tickChessTimer(); return; }
     var st = state.room.game.state;
     if (!st || st.winner_seat != null) {
       el("ring-fg").style.strokeDashoffset = 0;
@@ -1113,6 +1244,27 @@
     }).join("");
 
     if (nearBottom) box.scrollTop = box.scrollHeight;
+  }
+
+  function startGame() {
+    if (!state.room || !state.room.room) return;
+    var btn = el("room-start");
+    btn.disabled = true;
+    btn.textContent = "بنجهز البورد...";
+    rpc("dorak_room_start", { p_token: state.token, p_room_id: state.room.room.id })
+      .then(function (r) {
+        if (r && r.snapshot) {
+          state.room = r.snapshot;
+          state.resultShown = false;
+          renderRoom();
+        }
+        Sound.play("join");
+      })
+      .catch(function (e) {
+        toast(e.message);
+        btn.textContent = "ابدأ اللعبة";
+        renderRoom();
+      });
   }
 
   function toggleReady() {
@@ -1382,6 +1534,7 @@
   el("dice-btn").addEventListener("click", rollDice);
   el("room-code").addEventListener("click", copyCode);
   el("room-ready").addEventListener("click", toggleReady);
+  el("room-start").addEventListener("click", startGame);
   el("form-profile").addEventListener("submit", onSaveProfile);
   el("chat-form").addEventListener("submit", sendChat);
 
