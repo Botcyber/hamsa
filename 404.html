@@ -889,6 +889,7 @@ body.theme-midnight .ch-lock{background:#2A2418;border-color:#4A3C22;color:#E8D6
 .imgview{position:fixed;inset:0;background:rgba(8,6,20,.94);z-index:9999;display:flex;align-items:center;justify-content:center;padding:10px}
 .imgview img{max-width:100%;max-height:100%;border-radius:12px;-webkit-touch-callout:none;user-select:none;-webkit-user-drag:none}
 .imgview-x{position:fixed;top:14px;left:14px;background:rgba(255,255,255,.14);color:#fff}
+.imgview-dl{position:fixed;top:14px;right:14px;background:rgba(255,255,255,.14);color:#fff;text-decoration:none;font-size:20px;line-height:1;display:flex;align-items:center;justify-content:center}
 
 /* شارة «قريبًا» للأقسام اللي لسه مش جاهزة */
 .soon-badge{display:inline-block;margin-inline-start:6px;padding:2px 9px;border-radius:999px;
@@ -3928,6 +3929,8 @@ function imgPathOf(v){
   return i >= 0 ? s.slice(i + 5) : s;
 }
 function imgTag(v, attrs){
+  const s = String(v || '');
+  if (/^https?:\/\//i.test(s)) return '<img src="' + esc(s) + '"' + (attrs || '') + ' alt="" loading="lazy">';
   const p = imgPathOf(v);
   if (!p) return '';
   return '<img data-msgimg="' + esc(p) + '"' + (attrs || '') + ' alt="">';
@@ -7838,6 +7841,7 @@ const A = {
     const box = document.createElement('div');
     box.id = 'imgview'; box.className = 'imgview';
     box.innerHTML = '<img src="' + esc(url) + '" alt="" draggable="false" oncontextmenu="return false">' +
+      '<a class="icon-btn imgview-dl" href="' + esc(url) + '" download="hamsa-image.jpg" target="_blank" rel="noopener" aria-label="نزّل الصورة" onclick="event.stopPropagation()">⤓</a>' +
       '<button class="icon-btn imgview-x" onclick="document.getElementById(\'imgview\').remove()" aria-label="اقفل">✕</button>';
     box.addEventListener('click', (ev) => { if (ev.target.tagName !== 'IMG') box.remove(); });
     document.body.appendChild(box);
@@ -8644,6 +8648,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='my4ju8ms';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='my4l6oqc';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
 </body>
 </html>
