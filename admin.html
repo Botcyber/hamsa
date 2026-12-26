@@ -359,7 +359,7 @@ async function loadAll(){
     '<div class="card"><h2>آخر الشغل</h2><div id="ov-recent" class="muted">بيتحمّل…</div></div>';
   try{
     const fb=await rpc('admin_feedback_list',{p_token:token});
-    const open=fb.filter(f=>f.status!=='done').length;
+    const open=fb.filter(f=>(f.status||'open')==='open').length;
     $('ov-recent').innerHTML='في <b>'+open+'</b> شكوى/اقتراح مفتوح من '+fb.length+' إجمالي. <button class="small ghost" onclick="tab(\'reports\')">افتح البلاغات</button>';
   }catch(e){ $('ov-recent').textContent='مش عارفين نحمّل البلاغات'; }
   $('t-overview').innerHTML += pinCardHTML();
@@ -370,53 +370,64 @@ async function loadAll(){
 function loadOverview(){}
 
 function fbActs(f){
-  const st=f.status||'open';
-  if(st==='open') return '<div class="row" style="margin-top:6px"><button class="small" onclick="fbSet('+f.id+',\'review\')">تم</button>'+
-    '<button class="small ghost" onclick="fbSet('+f.id+',\'solved\')">تم حل</button></div>';
-  return '<div class="row" style="margin-top:6px"><span class="pill ok">'+(st==='solved'?'اتحلت':st==='review'?'قيد المراجعة':'اتعالج')+'</span>'+
-    '<button class="small ghost" onclick="fbSet('+f.id+',\'open\')">رجّعه جديد</button></div>';
+  return '<div class="row" style="margin-top:6px"><button class="small" onclick="fbSet('+f.id+',\'review\',this)">تم</button>'+
+    '<button class="small ghost" onclick="fbSet('+f.id+',\'solved\',this)">تم حل</button></div>';
 }
 function acts(fn,id,status){
-  if(status==='open') return '<div class="row" style="margin-top:6px"><button class="small" onclick="'+fn+'('+id+',\'done\')">تم</button>'+
-    '<button class="small ghost" onclick="'+fn+'('+id+',\'ignore\')">تجاهل</button></div>';
-  return '<div class="row" style="margin-top:6px"><span class="pill '+(status==='done'?'ok':'')+'">'+(status==='done'?'اتعالج':'اتجاهل')+'</span>'+
-    '<button class="small ghost" onclick="'+fn+'('+id+',\'open\')">رجّعه جديد</button></div>';
+  return '<div class="row" style="margin-top:6px"><button class="small" onclick="'+fn+'('+id+',\'done\',this)">تم</button>'+
+    '<button class="small ghost" onclick="'+fn+'('+id+',\'ignore\',this)">تجاهل</button></div>';
 }
-async function loadReports(){
-  $('t-reports').innerHTML='<div class="card"><h2>الشكاوى والاقتراحات</h2><div id="fbList" class="muted">بيتحمّل…</div></div>'+
-    '<div class="card"><h2>سلة المهملات</h2><div class="muted" style="margin-bottom:8px">الرسايل اللي اتشالت من الشات بعد معالجة البلاغ. تقدر ترجّعها.</div><div id="trashList" class="muted">بيتحمّل…</div></div>'+
-    '<div class="card"><h2>البلاغات عن رسايل وحسابات</h2><div class="muted" style="margin-bottom:8px">«تم» = إنذار للحساب اللي اتبلغ عليه · «تجاهل» = رسالة لصاحب البلاغ إن مفيش مخالفة</div><div id="rpList" class="muted">بيتحمّل…</div></div>';
-  try{
-    const fb=await rpc('admin_feedback_list',{p_token:token});
-    $('fbList').innerHTML = fb.length? fb.map(f=>
-      '<div class="fb"><div class="row"><span class="pill '+((f.status==='done'||f.status==='ignored'||f.status==='review'||f.status==='solved')?'ok':'warn')+'">'+((f.status==='solved')?'اتحلت':(f.status==='review')?'قيد المراجعة':(f.status==='done')?'اتعالج':(f.status==='ignored')?'اتجاهل':'جديد')+'</span>'+
-      '<span class="muted">'+(f.kind==='complaint'?'شكوى':f.kind==='report'?'بلاغ':'اقتراح')+' · '+(f.from_user?('@'+esc(f.from_user)):'زائر')+'</span></div>'+
-      '<div style="margin:6px 0;line-height:1.7">'+esc(f.body)+'</div>'+
-      fbActs(f)+'</div>').join('')
-      : '<p class="muted">مفيش شكاوى ولا اقتراحات لسه.</p>';
-  }catch(e){ $('fbList').textContent='مش عارفين نحمّل: '+e.message; }
-  try{
-    const rp=await rpc('admin_reports_list',{p_token:token});
-    $('rpList').innerHTML = rp.length? rp.map(r=>
-      '<div class="fb"><div class="row"><span class="pill '+((r.status==='done'||r.status==='ignored')?'ok':'warn')+'">'+((r.status==='done')?'اتعالج':(r.status==='ignored')?'اتجاهل':'جديد')+'</span>'+
-      '<span class="muted">'+esc(r.kind||'بلاغ')+' · '+(r.target_user?('@'+esc(r.target_user)):'—')+(r.reporter?(' · من @'+esc(r.reporter)):'')+'</span></div>'+
-      (r.body?'<div style="margin:6px 0">'+esc(String(r.body).slice(0,200))+'</div>':'')+
-      (r.note?'<div class="muted">السبب: '+esc(r.note)+'</div>':'')+
-      acts('rpSet',r.id,r.status||'open')+'</div>').join('')
-      : '<p class="muted">مفيش بلاغات لسه.</p>';
-  }catch(e){ $('rpList').textContent='مش عارفين نحمّل: '+e.message; }
+async function openTrash(){
+  const old=$('trashSheet'); if(old) old.remove();
+  const box=document.createElement('div'); box.id='trashSheet'; box.className='sheet';
+  box.innerHTML='<div><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">🗑️ سلة المهملات</h2><button class="small ghost" onclick="document.getElementById(\'trashSheet\').remove()">اقفل</button></div><div class="muted" style="margin:6px 0">الرسايل اللي اتشالت من الشات بعد معالجة البلاغ. تقدر ترجّعها.</div><div id="trashList" class="muted">بيتحمّل…</div></div>';
+  box.addEventListener('click',e=>{ if(e.target===box) box.remove(); });
+  document.body.appendChild(box);
+  await loadTrash();
+}
+async function loadTrash(){
+  const el=$('trashList'); if(!el) return;
   try{
     const tr=await rpc('admin_trash',{p_token:token});
-    $('trashList').innerHTML = tr.length? tr.map(m=>
+    el.innerHTML = tr.length? tr.map(m=>
       '<div class="fb"><div style="margin:6px 0;line-height:1.7">'+esc(m.body||'(صورة)')+'</div>'+
       '<div class="muted">لـ @'+esc(m.to_user||'—')+' · اتشالت: '+esc(String(m.deleted_at).slice(0,16))+(m.reason?(' · '+esc(m.reason)):'')+'</div>'+
       '<div class="row" style="margin-top:6px"><button class="small ghost" onclick="restoreMsg(\''+m.id+'\')">رجّعها</button></div></div>').join('')
       : '<p class="muted">السلة فاضية.</p>';
-  }catch(e){ $('trashList').textContent='مش عارفين نحمّل السلة: '+e.message; }
+  }catch(e){ el.textContent='مش عارفين نحمّل السلة: '+e.message; }
 }
-async function restoreMsg(id){ try{ await rpc('admin_trash_restore',{p_token:token,p_message:id}); loadReports(); }catch(e){ alert(e.message); } }
-async function fbSet(id,action){ try{ await rpc('admin_feedback_set',{p_token:token,p_id:id,p_action:action}); loadReports(); }catch(e){ alert(e.message); } }
-async function rpSet(id,action){ try{ await rpc('admin_report_set',{p_token:token,p_id:id,p_action:action}); loadReports(); }catch(e){ alert(e.message); } }
+async function loadReports(){
+  $('t-reports').innerHTML='<div class="card"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">الشكاوى والاقتراحات</h2><button class="small ghost" onclick="openTrash()">🗑️ السلة</button></div><div id="fbList" class="muted">بيتحمّل…</div></div>'+
+    '<div class="card"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">البلاغات عن رسايل وحسابات</h2><button class="small ghost" onclick="openTrash()">🗑️ السلة</button></div><div class="muted" style="margin-bottom:8px">«تم» = إنذار للحساب اللي اتبلغ عليه · «تجاهل» = رسالة لصاحب البلاغ إن مفيش مخالفة</div><div id="rpList" class="muted">بيتحمّل…</div></div>';
+  try{
+    const fb=await rpc('admin_feedback_list',{p_token:token});
+    const openFb=fb.filter(f=>(f.status||'open')==='open');
+    const doneFb=fb.length-openFb.length;
+    $('fbList').innerHTML = (openFb.length? openFb.map(f=>
+      '<div class="fb"><div class="row"><span class="pill warn">جديد</span>'+
+      '<span class="muted">'+(f.kind==='complaint'?'شكوى':f.kind==='report'?'بلاغ':'اقتراح')+' · '+(f.from_user?('@'+esc(f.from_user)):'زائر')+'</span></div>'+
+      '<div style="margin:6px 0;line-height:1.7">'+esc(f.body)+'</div>'+
+      fbActs(f)+'</div>').join('')
+      : '<p class="muted">مفيش جديد — كل الشكاوى والاقتراحات اتعملت.</p>')+
+      (doneFb? '<p class="muted" style="margin-top:8px">'+doneFb+' عنصر متعمل قبل كده — مش ظاهر هنا.</p>':'');
+  }catch(e){ $('fbList').textContent='مش عارفين نحمّل: '+e.message; }
+  try{
+    const rp=await rpc('admin_reports_list',{p_token:token});
+    const openRp=rp.filter(r=>(r.status||'open')==='open');
+    const doneRp=rp.length-openRp.length;
+    $('rpList').innerHTML = (openRp.length? openRp.map(r=>
+      '<div class="fb"><div class="row"><span class="pill warn">جديد</span>'+
+      '<span class="muted">'+esc(r.kind||'بلاغ')+' · '+(r.target_user?('@'+esc(r.target_user)):'—')+(r.reporter?(' · من @'+esc(r.reporter)):'')+'</span></div>'+
+      (r.body?'<div style="margin:6px 0">'+esc(String(r.body).slice(0,200))+'</div>':'')+
+      (r.note?'<div class="muted">السبب: '+esc(r.note)+'</div>':'')+
+      acts('rpSet',r.id,r.status||'open')+'</div>').join('')
+      : '<p class="muted">مفيش بلاغات جديدة.</p>')+
+      (doneRp? '<p class="muted" style="margin-top:8px">'+doneRp+' بلاغ اتعالج قبل كده — مش ظاهر هنا.</p>':'');
+  }catch(e){ $('rpList').textContent='مش عارفين نحمّل: '+e.message; }
+}
+async function restoreMsg(id){ try{ await rpc('admin_trash_restore',{p_token:token,p_message:id}); await loadTrash(); }catch(e){ alert(e.message); } }
+async function fbSet(id,action,el){ try{ const box=el&&el.closest?el.closest('.fb'):null; await rpc('admin_feedback_set',{p_token:token,p_id:id,p_action:action}); if(box) box.remove(); loadReports(); }catch(e){ alert(e.message); } }
+async function rpSet(id,action,el){ try{ const box=el&&el.closest?el.closest('.fb'):null; await rpc('admin_report_set',{p_token:token,p_id:id,p_action:action}); if(box) box.remove(); loadReports(); }catch(e){ alert(e.message); } }
 
 async function grantToUser(kind,item,label){
   const u = prompt('يوزرنيم الحساب اللي هيتفتحله «'+(label||item)+'»؟');
