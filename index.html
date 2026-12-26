@@ -6,7 +6,7 @@
 <title>همسة — رسايل من غير اسم واختبارات</title>
 <meta name="description" content="همسة: رسايل مجهولة، واختبارات للصداقة والأخوات والأهل والشلة والزمايل واللي بتحبه." />
 <meta name="theme-color" content="#F4F1FF" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://*.supabase.co https://image.pollinations.ai; connect-src 'self' https://*.supabase.co wss://*.supabase.co; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://*.supabase.co https://image.pollinations.ai; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://image.pollinations.ai; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'" />
 <meta name="referrer" content="no-referrer" />
 
 <script>try{var _m=localStorage.getItem("hamsa_mode");if(_m!=="dark"&&_m!=="light")_m="light";document.documentElement.dataset.mode=_m;}catch(e){}</script>
@@ -3935,14 +3935,35 @@ function imgPathOf(v){
   const i = s.indexOf('/msg/');
   return i >= 0 ? s.slice(i + 5) : s;
 }
+function loadAiImg(el){
+  const base = el.getAttribute('data-src') || '';
+  if (!base) return;
+  let i = 0;
+  const tryOnce = async function(){
+    try {
+      const u = base + (base.indexOf('?') >= 0 ? '&' : '?') + 'r=' + i;
+      const r = await fetch(u, { cache: 'no-store' });
+      if (r.status === 200) {
+        const b = await r.blob();
+        if (b.size > 2000 && b.size !== 83870) { el.src = URL.createObjectURL(b); return; }
+      }
+    } catch(e){}
+    i++;
+    if (i < 4) { setTimeout(tryOnce, 2500); return; }
+    const box = el.closest ? el.closest('.msg-img') : null;
+    if (box) box.outerHTML = '<div class="ctext muted">مش قادر أرسم دلوقتي 😅 جرّب تاني بعد شوية.</div>';
+  };
+  tryOnce();
+}
 function imgTag(v, attrs){
   const s = String(v || '');
-  if (/^https?:\/\//i.test(s)) return '<img src="' + esc(s) + '" data-src="' + esc(s) + '" data-try="0" onerror="A.imgRetry(this)"' + (attrs || '') + ' alt="" loading="lazy">';
+  if (/^https?:\/\//i.test(s)) return '<img data-src="' + esc(s) + '"' + (attrs || '') + ' alt="" loading="lazy">';
   const p = imgPathOf(v);
   if (!p) return '';
   return '<img data-msgimg="' + esc(p) + '"' + (attrs || '') + ' alt="">';
 }
 async function hydrateImgs(root){
+  try { (root || document).querySelectorAll('img[data-src]:not([src])').forEach(function(n){ loadAiImg(n); }); } catch(e){}
   const nodes = (root || document).querySelectorAll('img[data-msgimg]');
   for (let i = 0; i < nodes.length; i++){
     const n = nodes[i], p = n.getAttribute('data-msgimg');
@@ -8727,6 +8748,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='my4mw03c';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='my4n2ife';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
 </body>
 </html>
