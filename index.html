@@ -1136,6 +1136,14 @@ html[data-mode="dark"] .ss-sec{border-color:rgba(255,255,255,.1)}
 .tdot:nth-child(2){animation-delay:.2s}
 .tdot:nth-child(3){animation-delay:.4s}
 @keyframes tdot{0%,60%,100%{opacity:.25;transform:translateY(0)}30%{opacity:1;transform:translateY(-3px)}}
+
+/* صفوف الشات: منع تراكب الأفاتار وحدوده */
+.row .cav, .row .av-ring, .row .story-ring { flex: 0 0 auto; }
+.row .story-ring, .row .av-ring { padding: 2px; border-radius: 18px; animation: none; box-shadow: none; }
+.row .story-ring .avatar, .row .av-ring .avatar { border-width: 2px; }
+.row .avatar { flex: 0 0 auto; }
+.row .avatar img { display: block; }
+.row .cav svg { pointer-events: none; }
 </style>
 </head>
 <body>
@@ -5820,7 +5828,8 @@ function viewProfileOther(p, sent, soc, pwall, info){
 
 async function aiProfileView(){
   let c = { name: null, avatar: null, tier: 'free' };
-  try { c = (await api.aiCustomGet()) || c; } catch(e){}
+  try { const got = await api.aiCustomGet(); if (got && typeof got === 'object') c = got; } catch(e){}
+  try {
   const tier = c.tier || 'free';
   const canName = (tier === 'gold' || tier === 'platinum');
   const canImg = (tier === 'platinum');
@@ -5842,6 +5851,15 @@ async function aiProfileView(){
       '</div>' +
       (canName ? '' : '<p class="muted" style="margin:12px 0 0;font-size:12px">تغيير الاسم مع الباقة الذهبية · الصورة مع البلاتينية</p>') +
     '</div></div>';
+  } catch(e){
+    return '<div class="screen">' + topbar('<button class="icon-btn" onclick="A.go(\'#/chat\')">✕</button>') +
+      '<div class="card center" style="padding:26px 18px;margin-top:10px">' +
+        '<div style="display:flex;justify-content:center;margin:0 0 4px">' + avHtml('همسة', 'https://hamsaapp.duckdns.org/ai-avatar.png', 'avatar xl') + '</div>' +
+        '<h2 style="margin:12px 0 4px">همسة (AI)</h2>' +
+        '<div class="muted" dir="ltr" style="font-size:13px">@hamsa_ai</div>' +
+        '<p class="muted" style="margin:14px 0 0;line-height:1.9">مساعد همسة الذكي.</p>' +
+      '</div></div>';
+  }
 }
 async function viewPublic(username){
   if (String(username || '').toLowerCase() === 'hamsa_ai') return await aiProfileView();
@@ -8880,6 +8898,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='my4nwq2k';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='my4o5lwv';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
 </body>
 </html>
