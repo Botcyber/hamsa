@@ -9001,13 +9001,13 @@ function clothLayer(kind, c){
   if (!c || !c.image || !c.slot) return '';
   const spec = CLOTH_SPEC[c.slot];
   const pl = clothPlacement(kind, c.slot);
-  if (!spec || !pl) return '';   /* لبس مش مناسب للشكل ده: ميتلبسش خالص */
+  if (!spec || !pl) return '';   /* لبس مش مناسب للشكل ده: ميتلبسشش خالص */
   const h = pl.w * 0.6;
   const x = pl.cx - pl.w / 2;
   const y = pl.cy + spec.yf * h;
-  const rot = pl.rot ? ' transform="rotate(' + pl.rot + ' ' + pl.cx + ' ' + pl.cy + ')"' : '';
-  return '<image class="cloth" href="' + esc(c.image) + '" x="' + x.toFixed(2) + '" y="' + y.toFixed(2) +
-    '" width="' + pl.w.toFixed(2) + '" height="' + h.toFixed(2) + '" preserveAspectRatio="xMidYMid meet"' + rot + '/>';
+  const rot = pl.rot ? 'transform:rotate(' + pl.rot + 'deg);transform-origin:' + (pl.cx).toFixed(2) + '% ' + (pl.cy / 1.2).toFixed(2) + '%;' : '';
+  return '<img class="cloth" src="' + esc(c.image) + '" alt="" style="position:absolute;left:' + x.toFixed(2) + '%;top:' +
+    (y / 1.2).toFixed(2) + '%;width:' + pl.w.toFixed(2) + '%;height:auto;pointer-events:none;' + rot + '">';
 }
 function streakArt(kind, level, active, clothes){
   const k = streakKind(kind);
@@ -9019,8 +9019,8 @@ function streakArt(kind, level, active, clothes){
   const worn = (clothes || []).map(function(c){ return clothLayer(k.id, c); }).join('');
   return '<span class="streak-art' + (active ? '' : ' off') + '" style="width:' + size + 'px;height:' + Math.round(size * 1.2) + 'px">' +
     '<svg viewBox="0 0 100 120" width="100%" height="100%" aria-hidden="true" style="display:block">' +
-      petBody(k.id, g.headRot) + worn +
-    '</svg></span>';
+      petBody(k.id, g.headRot) +
+    '</svg>' + worn + '</span>';
 }
 
 const STREAK = {
@@ -9185,6 +9185,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='my4pcu14';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='my4pkyv0';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
 </body>
 </html>
