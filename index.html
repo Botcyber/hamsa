@@ -3967,14 +3967,23 @@ function loadAiImg(el){
       const r = await fetch(u, { cache: 'no-store' });
       if (r.status === 200) {
         const b = await r.blob();
-        if (b.size > 2000 && b.size !== 83870) { el.src = URL.createObjectURL(b); return; }
+        if (b.size > 2000 && b.size !== 83870) {
+          el.style.minHeight = ''; el.style.background = '';
+          el.src = URL.createObjectURL(b); return;
+        }
       }
     } catch(e){}
     i++;
     if (i < 4) { setTimeout(tryOnce, 2500); return; }
     const box = el.closest ? el.closest('.msg-img') : null;
+    const cap = box && box.parentElement ? box.parentElement.querySelector('.ctext') : null;
+    if (cap) cap.remove();
     if (box) box.outerHTML = '<div class="ctext muted">مش قادر أرسم دلوقتي 😅 جرّب تاني بعد شوية.</div>';
   };
+  try {
+    el.style.minHeight = '120px';
+    el.style.background = 'rgba(0,0,0,.04)';
+  } catch(e){}
   tryOnce();
 }
 function imgTag(v, attrs){
@@ -8871,6 +8880,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='my4nt1xx';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='my4nwq2k';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
 </body>
 </html>
