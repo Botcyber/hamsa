@@ -6319,14 +6319,14 @@ async function viewBag(){
     const f = map[id]; if (!f) return '';
     const prev = kind === 'photo' ? photoPrev(id) : kind === 'name' ? namePrev(id) : '';
     const lbl = '<b>' + (locked ? '🔒 ' : '') + f.label + '</b>';
-    const note = '<span>' + (locked ? (FRAME_HOW[id] || '') : (cur === id ? 'مفعّل ✅' : (kind === 'photo' ? 'إطار صورة' : 'إطار اسم'))) + '</span>';
+    const note = '<span>' + (locked ? (FRAME_HOW[id] || 'جايزة خاصة') : (cur === id ? 'مفعّل ✅' : (kind === 'photo' ? 'إطار صورة' : 'إطار اسم'))) + '</span>';
     if (locked) return '<div class="bagitem locked">' + prev + lbl + note + '</div>';
     return '<button class="bagitem' + (cur === id ? ' on' : '') + '" onclick="A.equipItem(\'' + kind + '\',\'' + id + '\')">' + prev + lbl + note + '</button>';
   };
   const frameSection = function(kind, map, have, cur){
     const ids = have || [];
     const mine = ids.filter(id => map[id]);
-    const locked = Object.keys(map).filter(id => !ids.includes(id) && !(kind === 'photo' && map[id] && map[id].grant));
+    const locked = Object.keys(map).filter(id => !ids.includes(id));
     return '<div class="card"><h3>' + (kind === 'photo' ? 'إطارات الصورة' : 'إطارات الاسم') + '</h3>' +
       (mine.length
         ? '<div class="bag-grid">' + mine.map(id => cell(kind, id, map, cur, false)).join('') + '</div>' +
@@ -9185,6 +9185,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='my4pmgia';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/build.json?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.id&&j.id!==window.__BUILD){location.replace(location.pathname+'?v='+j.id+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1200)});document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')chk()});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='my4pnkmb';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/build.json?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.id&&j.id!==window.__BUILD){location.replace(location.pathname+'?v='+j.id+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1200)});document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')chk()});})()</script>
 </body>
 </html>
