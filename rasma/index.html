@@ -4888,6 +4888,11 @@ function frRow(u, actions){
     av.style.cursor = 'pointer';
     av.addEventListener("click", function(ev){ ev.stopPropagation(); openUser(u.username); });
   }
+  /* v88: الاسم/@اليوزر كان شكلهم قابلين للضغط (cursor:pointer) ومفيش عليهم أي فعل */
+  var who = row.querySelector('.who');
+  if (who){
+    who.addEventListener("click", function(ev){ ev.stopPropagation(); openUser(u.username); });
+  }
   if (actions && actions.length){
     var acts = document.createElement('div');
     acts.className = 'fr-acts';
