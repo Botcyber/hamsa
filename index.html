@@ -3436,6 +3436,15 @@ function translate(msg){
   if (/email.*not.*confirmed/i.test(m)) return 'لازم تأكد إيميلك الأول';
   if (/only request this after/i.test(m)) return 'استنى شوية قبل ما تطلب كود تاني';
   if (/same password|should be different/i.test(m)) return 'كلمة السر الجديدة لازم تكون مختلفة عن القديمة';
+  /* أي رسالة شكلها داخلي (بوستجرس / شبكة / JSON خام) متوصلش للمستخدم زي ما هي:
+     ممنوع يظهر SQLSTATE أو اسم جدول أو عمود أو UUID أو صف فاشل. */
+  if (/^\s*[\[{]/.test(m)
+      || /Failing row|violates |duplicate key|invalid input syntax|permission denied|syntax error at|does not exist|relation "|column "|constraint "|pg_|SQLSTATE|JWT|schema cache/i.test(m)
+      || /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i.test(m)
+      || /(^|[^\d])\d{5}([^\d]|$)/.test(m)) {
+    try { console.error('[api]', m); } catch(e){}
+    return 'حصلت مشكلة، جرّب تاني';
+  }
   return m;
 }
 window.SupabaseAPI = SupabaseAPI;
@@ -8557,6 +8566,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='my3mimlb';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='my3quxps';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
 </body>
 </html>
