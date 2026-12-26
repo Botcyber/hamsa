@@ -3930,7 +3930,7 @@ function imgPathOf(v){
 }
 function imgTag(v, attrs){
   const s = String(v || '');
-  if (/^https?:\/\//i.test(s)) return '<img src="' + esc(s) + '"' + (attrs || '') + ' alt="" loading="lazy">';
+  if (/^https?:\/\//i.test(s)) return '<img src="' + esc(s) + '" data-src="' + esc(s) + '" data-try="0" onerror="A.imgRetry(this)"' + (attrs || '') + ' alt="" loading="lazy">';
   const p = imgPathOf(v);
   if (!p) return '';
   return '<img data-msgimg="' + esc(p) + '"' + (attrs || '') + ' alt="">';
@@ -7865,6 +7865,22 @@ const A = {
       toast(e.message || 'مش عارفين نبعت الصورة');
     }
   },
+  imgRetry(el){
+    try {
+      const n = parseInt(el.getAttribute('data-try') || '0', 10);
+      const base = el.getAttribute('data-src') || '';
+      if (!base) return;
+      if (n >= 3) {
+        const box = el.closest ? el.closest('.msg-img') : null;
+        if (box) box.outerHTML = '<div class="ctext muted">مش قادر أرسم دلوقتي 😅 جرّب تاني بعد شوية.</div>';
+        return;
+      }
+      el.setAttribute('data-try', String(n + 1));
+      setTimeout(function(){
+        try { el.src = base + (base.indexOf('?') >= 0 ? '&' : '?') + 'r=' + (n + 1); } catch(e){}
+      }, 2500);
+    } catch(e){}
+  },
   authGo(h){
     try { if (!isNativeApp()) { location.href = 'https://www.mediafire.com/file/z90h3ov3e0ivcx6/hamsa-1.9.14.apk/file'; return false; } } catch(e){}
     location.hash = h; return false;
@@ -8681,6 +8697,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='my4lozgh';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='my4m6hf4';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
 </body>
 </html>
