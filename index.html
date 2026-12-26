@@ -7538,7 +7538,7 @@ const A = {
         '<button class="icon-btn" onclick="A.streakClose()" aria-label="اقفل">✕</button></div>' +
         '<div class="streak-kinds">' + STREAK_KINDS.map(function(k){
           return '<button class="sk' + (k.id === S._streakKind ? ' on' : '') + '" data-k="' + k.id + '" onclick="A.streakKindPick(\'' + k.id + '\')">' +
-            (k.emoji ? '<span>' + k.emoji + '</span>' : '<span class="skegg">' + streakEggSvg(24) + '</span>') + '<b>' + k.label + '</b></button>';
+            '<span class="skpet">' + streakArt(k.id, 6, true, []) + '</span><b>' + k.label + '</b></button>';
         }).join('') + '</div>' +
         '<div class="field" style="margin-top:12px"><label>اسم الستريك</label><input class="input" id="streakName" maxlength="20" placeholder="مثال: كتكوتنا"></div>' +
         '<button class="btn" onclick="A.streakAsk()">موافق</button>';
@@ -8891,70 +8891,138 @@ document.addEventListener('visibilitychange', function(){ if (document.visibilit
 window.addEventListener('focus', function(){ checkBroadcast(); });
 
 /* ---------- الستريك ---------- */
+/* ===== كتاكوت الستريك: جسم مرسوم بنقاط تثبيت (anchors) واللبس بيتركّب عليها ===== */
 const STREAK_KINDS = [
   { id: 'egg', label: 'بيضة' },
-  { id: 'chick', label: 'كتكوت', emoji: '🐣' },
+  { id: 'chick', label: 'كتكوت' },
   { id: 'flame', label: 'لهب' },
-  { id: 'rabbit', label: 'أرنب', emoji: '🐰' },
-  { id: 'heart', label: 'قلب', emoji: '💜' },
-  { id: 'fox', label: 'تعلب', emoji: '🦊' },
-  { id: 'robot', label: 'روبوت', emoji: '🤖' },
-  { id: 'person', label: 'شخص', emoji: '🧍' }
+  { id: 'rabbit', label: 'أرنب' },
+  { id: 'heart', label: 'قلب' },
+  { id: 'fox', label: 'تعلب' },
+  { id: 'robot', label: 'روبوت' },
+  { id: 'person', label: 'شخص' }
 ];
-const SLOT_GEO = {
-  egg:    { hat:{t:-6,l:50,w:76}, glasses:{t:28,l:50,w:58}, scarf:{t:62,l:50,w:64}, shirt:{t:60,l:50,w:78}, pants:{t:80,l:50,w:64} },
-  chick:  { hat:{t:-4,l:50,w:78}, glasses:{t:26,l:50,w:58}, scarf:{t:64,l:50,w:62}, shirt:{t:62,l:50,w:76}, pants:{t:82,l:50,w:62} },
-  flame:  { hat:{t:0,l:50,w:70},  glasses:{t:34,l:50,w:52}, scarf:{t:68,l:50,w:58}, shirt:{t:66,l:50,w:70}, pants:{t:84,l:50,w:56} },
-  rabbit: { hat:{t:-10,l:50,w:68}, glasses:{t:32,l:50,w:52}, scarf:{t:68,l:50,w:58}, shirt:{t:66,l:50,w:70}, pants:{t:84,l:50,w:56} },
-  heart:  { hat:{t:-2,l:50,w:72}, glasses:{t:28,l:50,w:56}, scarf:{t:64,l:50,w:62}, shirt:{t:62,l:50,w:74}, pants:{t:82,l:50,w:58} },
-  fox:    { hat:{t:-4,l:50,w:78}, glasses:{t:30,l:50,w:56}, scarf:{t:66,l:50,w:60}, shirt:{t:64,l:50,w:72}, pants:{t:84,l:50,w:56} },
-  robot:  { hat:{t:-4,l:50,w:76}, glasses:{t:26,l:50,w:62}, scarf:{t:62,l:50,w:60}, shirt:{t:60,l:50,w:74}, pants:{t:82,l:50,w:58} },
-  person: { hat:{t:-8,l:50,w:66}, glasses:{t:20,l:50,w:48}, scarf:{t:50,l:50,w:54}, shirt:{t:48,l:50,w:64}, pants:{t:74,l:50,w:50} }
+/* كل شكل: نقطة العين، مركز الراس ونصف قطره، الرقبة، الجسم، الرجلين، وميل الراس */
+const PET_GEO = {
+  egg:    { eye:{y:64,dx:12,r:5.5}, head:{cy:58,rx:34,ry:32,rot:0},   neck:{y:84,w:30}, torso:{y:86,w:62,h:34}, legs:null,           headRot:0  },
+  chick:  { eye:{y:48,dx:10,r:5},   head:{cy:50,rx:26,ry:24,rot:-7},  neck:{y:76,w:26}, torso:{y:82,w:56,h:32}, legs:{y:106,w:34}, headRot:-7 },
+  flame:  { eye:{y:66,dx:9,r:4.5},  head:{cy:64,rx:24,ry:26,rot:-5},  neck:{y:88,w:24}, torso:{y:90,w:52,h:28}, legs:null,           headRot:-5 },
+  rabbit: { eye:{y:52,dx:10,r:5},   head:{cy:52,rx:24,ry:22,rot:-4},  neck:{y:78,w:24}, torso:{y:84,w:54,h:32}, legs:{y:106,w:32}, headRot:-4 },
+  heart:  { eye:{y:62,dx:10,r:5},   head:{cy:60,rx:30,ry:26,rot:0},   neck:{y:86,w:26}, torso:{y:88,w:56,h:28}, legs:null,           headRot:0  },
+  fox:    { eye:{y:56,dx:10,r:4.8}, head:{cy:56,rx:26,ry:22,rot:-6},  neck:{y:80,w:26}, torso:{y:86,w:56,h:30}, legs:{y:106,w:32}, headRot:-6 },
+  robot:  { eye:{y:50,dx:11,r:5},   head:{cy:50,rx:24,ry:22,rot:0},   neck:{y:76,w:24}, torso:{y:82,w:54,h:32}, legs:{y:106,w:32}, headRot:0  },
+  person: { eye:{y:42,dx:8,r:4},    head:{cy:42,rx:18,ry:18,rot:-3},  neck:{y:64,w:18}, torso:{y:70,w:46,h:34}, legs:{y:104,w:28}, headRot:-3 }
 };
 function streakKind(id){ return STREAK_KINDS.find(function(k){ return k.id === id; }) || STREAK_KINDS[0]; }
-function streakEggSvg(size){
-  return '<svg width="' + size + '" height="' + Math.round(size * 1.15) + '" viewBox="0 0 60 70" aria-hidden="true">' +
-    '<ellipse cx="30" cy="40" rx="26" ry="29" fill="#FFF6E3" stroke="#E8D6AE" stroke-width="2.4"/>' +
-    '<ellipse cx="21" cy="36" rx="4.6" ry="6" fill="#2B2350"/><ellipse cx="39" cy="36" rx="4.6" ry="6" fill="#2B2350"/>' +
-    '<circle cx="22.6" cy="33.6" r="1.6" fill="#fff"/><circle cx="40.6" cy="33.6" r="1.6" fill="#fff"/>' +
-    '<path d="M24 50q6 6 12 0" stroke="#2B2350" stroke-width="2.6" fill="none" stroke-linecap="round"/>' +
-    '</svg>';
+
+/* الأجسام: كلها في نفس مساحة 100×120 عشان اللبس يتحسب بنفس الوحدات */
+function petBody(id, rot){
+  const head = function(inner, cx, cy){
+    return '<g transform="rotate(' + rot + ' ' + cx + ' ' + cy + ')">' + inner + '</g>';
+  };
+  const eyes = function(y, dx, r){
+    return '<ellipse cx="' + (50 - dx) + '" cy="' + y + '" rx="' + (r * 0.82) + '" ry="' + r + '" fill="#2B2350"/>' +
+           '<ellipse cx="' + (50 + dx) + '" cy="' + y + '" rx="' + (r * 0.82) + '" ry="' + r + '" fill="#2B2350"/>' +
+           '<circle cx="' + (50 - dx + 1.4) + '" cy="' + (y - 1.6) + '" r="1.5" fill="#fff"/>' +
+           '<circle cx="' + (50 + dx + 1.4) + '" cy="' + (y - 1.6) + '" r="1.5" fill="#fff"/>';
+  };
+  if (id === 'egg') {
+    return '<ellipse cx="50" cy="70" rx="34" ry="40" fill="#FFF6E3" stroke="#E8D6AE" stroke-width="2.6"/>' +
+      eyes(64, 12, 5.5) + '<path d="M42 80q8 7 16 0" stroke="#2B2350" stroke-width="2.8" fill="none" stroke-linecap="round"/>';
+  }
+  if (id === 'chick') {
+    return '<ellipse cx="50" cy="94" rx="26" ry="24" fill="#FFE066"/>' +
+      '<path d="M42 112v8M58 112v8" stroke="#F2A03D" stroke-width="4" stroke-linecap="round"/>' +
+      head('<circle cx="50" cy="50" r="26" fill="#FFE066"/>' +
+        '<path d="M50 30q-4-10 3-14 2 8-1 14z" fill="#FFD23F"/>' +
+        eyes(48, 10, 5) +
+        '<path d="M44 60h12l-6 8z" fill="#F2A03D"/>', 50, 50);
+  }
+  if (id === 'flame') {
+    return '<path d="M50 8c16 22 34 28 34 52 0 24-15 40-34 40S16 84 16 60C16 36 34 30 50 8z" fill="#ff7a3d"/>' +
+      '<path d="M50 36c9 14 19 18 19 32 0 14-9 22-19 22s-19-8-19-22c0-14 10-18 19-32z" fill="#ffc247"/>' +
+      eyes(66, 9, 4.5) + '<path d="M43 82q7 6 14 0" stroke="#2B2350" stroke-width="2.6" fill="none" stroke-linecap="round"/>';
+  }
+  if (id === 'rabbit') {
+    return '<ellipse cx="50" cy="94" rx="24" ry="22" fill="#F3EDFF"/>' +
+      '<path d="M42 112v8M58 112v8" stroke="#C9BDFF" stroke-width="4" stroke-linecap="round"/>' +
+      head('<ellipse cx="40" cy="24" rx="7" ry="18" fill="#F3EDFF" stroke="#D9CDFB" stroke-width="2"/>' +
+        '<ellipse cx="60" cy="22" rx="7" ry="19" fill="#F3EDFF" stroke="#D9CDFB" stroke-width="2"/>' +
+        '<circle cx="50" cy="52" r="24" fill="#F3EDFF"/>' +
+        eyes(50, 10, 5) + '<path d="M46 62q4 4 8 0" stroke="#C97BA8" stroke-width="2.6" fill="none" stroke-linecap="round"/>', 50, 52);
+  }
+  if (id === 'heart') {
+    return '<path d="M50 108C22 88 14 70 14 54c0-16 12-28 27-28 6 0 9 2 9 2s3-2 9-2c15 0 27 12 27 28 0 16-8 34-36 54z" fill="#F45B8A"/>' +
+      eyes(62, 10, 5) + '<path d="M42 78q8 7 16 0" stroke="#8E1E45" stroke-width="2.8" fill="none" stroke-linecap="round"/>';
+  }
+  if (id === 'fox') {
+    return '<ellipse cx="50" cy="94" rx="26" ry="22" fill="#F79A3E"/>' +
+      '<path d="M42 112v8M58 112v8" stroke="#B4611F" stroke-width="4" stroke-linecap="round"/>' +
+      head('<path d="M26 34 34 12l16 12z" fill="#F79A3E"/><path d="M74 34 66 12 50 24z" fill="#F79A3E"/>' +
+        '<circle cx="50" cy="56" r="25" fill="#F79A3E"/>' +
+        '<path d="M50 60q-16 0-16 14 8 8 16 8t16-8q0-14-16-14z" fill="#FFF6EC"/>' +
+        eyes(52, 10, 4.8) + '<path d="M50 66l-5 4h10z" fill="#2B2350"/>', 50, 56);
+  }
+  if (id === 'robot') {
+    return '<rect x="36" y="78" width="28" height="30" rx="6" fill="#9FB4D8"/>' +
+      '<rect x="38" y="104" width="8" height="16" rx="3" fill="#6C86B0"/><rect x="54" y="104" width="8" height="16" rx="3" fill="#6C86B0"/>' +
+      head('<rect x="26" y="28" width="48" height="44" rx="10" fill="#C7D6EE" stroke="#7C93B8" stroke-width="2.5"/>' +
+        '<path d="M50 20v8" stroke="#7C93B8" stroke-width="3"/><circle cx="50" cy="17" r="4" fill="#FF6B6B"/>' +
+        eyes(50, 11, 5) + '<rect x="42" y="60" width="16" height="4" rx="2" fill="#7C93B8"/>', 50, 50);
+  }
+  /* person */
+  return '<path d="M34 104h8v20h-8zM58 104h8v20h-8z" fill="#6C4CF1"/>' +
+    '<rect x="30" y="70" width="40" height="38" rx="12" fill="#8B5CF6"/>' +
+    head('<circle cx="50" cy="42" r="19" fill="#FFD8B0"/>' +
+      '<path d="M31 40q2-18 19-18t19 18q-6-8-19-8t-19 8z" fill="#2B2350"/>' +
+      eyes(42, 8, 4) + '<path d="M45 52q5 4 10 0" stroke="#B5654A" stroke-width="2.4" fill="none" stroke-linecap="round"/>', 50, 42);
 }
-function streakEggBody(){
-  return '<svg viewBox="0 0 60 70" aria-hidden="true" style="width:100%;height:100%;display:block">' +
-    '<ellipse cx="30" cy="40" rx="26" ry="29" fill="#FFF6E3" stroke="#E8D6AE" stroke-width="2.4"/>' +
-    '<ellipse cx="21" cy="36" rx="4.6" ry="6" fill="#2B2350"/><ellipse cx="39" cy="36" rx="4.6" ry="6" fill="#2B2350"/>' +
-    '<circle cx="22.6" cy="33.6" r="1.6" fill="#fff"/><circle cx="40.6" cy="33.6" r="1.6" fill="#fff"/>' +
-    '<path d="M24 50q6 6 12 0" stroke="#2B2350" stroke-width="2.6" fill="none" stroke-linecap="round"/>' +
-    '</svg>';
+
+/* اللبس: بيتحسب من نقاط الجسم، بيتقاس معاه، ويميل مع الراس */
+const CLOTH_SPEC = {
+  glasses: { anchor: 'eye',    wf: 3.9, yf: -0.5,  rot: true  },
+  hat:     { anchor: 'headTop', wf: 1.28, yf: -0.88, rot: true  },
+  scarf:   { anchor: 'neck',   wf: 1.7, yf: -0.3,  rot: false },
+  shirt:   { anchor: 'torso',  wf: 1.42, yf: -0.12, rot: false },
+  pants:   { anchor: 'legs',   wf: 1.7, yf: -0.07, rot: false }
+};
+function clothPlacement(kind, slot){
+  const g = PET_GEO[kind] || PET_GEO.egg;
+  const spec = CLOTH_SPEC[slot];
+  if (!spec) return null;
+  if (slot === 'glasses') { if (!g.eye) return null; return { w: g.eye.dx * spec.wf, cx: 50, cy: g.eye.y, rot: spec.rot ? g.headRot : 0 }; }
+  if (slot === 'hat')     { if (!g.head) return null; const top = g.head.cy - g.head.ry; return { w: g.head.rx * 2 * spec.wf, cx: 50, cy: top + 4, rot: spec.rot ? g.headRot : 0 }; }
+  if (slot === 'scarf')   { if (!g.neck) return null; return { w: g.neck.w * spec.wf, cx: 50, cy: g.neck.y, rot: 0 }; }
+  if (slot === 'shirt')   { if (!g.torso) return null; return { w: g.torso.w * spec.wf, cx: 50, cy: g.torso.y, rot: 0 }; }
+  if (slot === 'pants')   { if (!g.legs) return null; return { w: g.legs.w * spec.wf, cx: 50, cy: g.legs.y, rot: 0 }; }
+  return null;
 }
-function streakFlameBody(){
-  return '<svg viewBox="0 0 60 70" aria-hidden="true" style="width:100%;height:100%;display:block">' +
-    '<path d="M30 3c11 15 23 19 23 35 0 16-10 27-23 27S7 54 7 38C7 21 19 18 30 3z" fill="#ff7a3d"/>' +
-    '<path d="M30 20c6 10 13 13 13 22 0 10-6 16-13 16s-13-6-13-16c0-9 7-12 13-22z" fill="#ffc247"/>' +
-    '<ellipse cx="24" cy="43" rx="3.8" ry="5" fill="#2B2350"/><ellipse cx="36" cy="43" rx="3.8" ry="5" fill="#2B2350"/>' +
-    '<circle cx="25.3" cy="41" r="1.4" fill="#fff"/><circle cx="37.3" cy="41" r="1.4" fill="#fff"/>' +
-    '<path d="M25 53q5 5 10 0" stroke="#2B2350" stroke-width="2.4" fill="none" stroke-linecap="round"/>' +
-    '</svg>';
+function clothLayer(kind, c){
+  if (!c || !c.image || !c.slot) return '';
+  const spec = CLOTH_SPEC[c.slot];
+  const pl = clothPlacement(kind, c.slot);
+  if (!spec || !pl) return '';   /* لبس مش مناسب للشكل ده: ميتلبسش خالص */
+  const h = pl.w * 0.6;
+  const x = pl.cx - pl.w / 2;
+  const y = pl.cy + spec.yf * h;
+  const rot = pl.rot ? ' transform="rotate(' + pl.rot + ' ' + pl.cx + ' ' + pl.cy + ')"' : '';
+  return '<image class="cloth" href="' + esc(c.image) + '" x="' + x.toFixed(2) + '" y="' + y.toFixed(2) +
+    '" width="' + pl.w.toFixed(2) + '" height="' + h.toFixed(2) + '" preserveAspectRatio="xMidYMid meet"' + rot + '/>';
 }
 function streakArt(kind, level, active, clothes){
   const k = streakKind(kind);
-  // level هنا بقى عدد الأيام: بيكبر لحد 20 بسرعة، وبعدها ببطء (بحد أقصى +24px)
   const daysN = Math.max(0, Number(level) || 0);
   const lv = Math.min(20, Math.max(1, daysN || 1));
   const extra = Math.min(24, Math.max(0, daysN - 20) * 0.4);
   const size = Math.round(48 + lv * 3 + extra);
-  const body = (k.id === 'egg') ? streakEggBody()
-    : (k.id === 'flame') ? streakFlameBody()
-    : '<span style="font-size:' + Math.round(size * 0.82) + 'px;line-height:1;display:block">' + k.emoji + '</span>';
-  const geo = SLOT_GEO[k.id] || SLOT_GEO.egg;
-  const worn = (clothes || []).map(function(c){
-    if (!c || !c.image) return '';
-    const g = geo[c.slot] || geo.hat;
-    return '<img class="cloth" src="' + esc(c.image) + '" alt="" style="top:' + g.t + '%;left:' + g.l + '%;width:' + g.w + '%">';
-  }).join('');
-  return '<span class="streak-art' + (active ? '' : ' off') + '" style="width:' + size + 'px;height:' + size + 'px">' + body + worn + '</span>';
+  const g = PET_GEO[k.id] || PET_GEO.egg;
+  const worn = (clothes || []).map(function(c){ return clothLayer(k.id, c); }).join('');
+  return '<span class="streak-art' + (active ? '' : ' off') + '" style="width:' + size + 'px;height:' + Math.round(size * 1.2) + 'px">' +
+    '<svg viewBox="0 0 100 120" width="100%" height="100%" aria-hidden="true" style="display:block">' +
+      petBody(k.id, g.headRot) + worn +
+    '</svg></span>';
 }
+
 const STREAK = {
   async load(chatId){
     S.streakChat = chatId;
@@ -9117,6 +9185,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='my4p65c6';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='my4pcu14';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
 </body>
 </html>
