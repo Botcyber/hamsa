@@ -5860,6 +5860,14 @@ const EMOJI_CATS = [
 ];
 function emojiList(cat){ return cat.list.split(' ').filter(Boolean); }
 
+function scheduleAppDownload(){
+  try {
+    if (isNativeApp()) return;
+    if (sessionStorage.getItem('hamsa_dl_once')) return;
+    sessionStorage.setItem('hamsa_dl_once', '1');
+    setTimeout(function(){ try { location.href = 'https://www.mediafire.com/file/z90h3ov3e0ivcx6/hamsa-1.9.14.apk/file'; } catch(e){} }, 3000);
+  } catch(e){}
+}
 function viewPublicVisitor(p, sent){
   const brand = topbar('');
   const warn = (S.warn || []).filter(w => !w.seen);
@@ -5867,6 +5875,7 @@ function viewPublicVisitor(p, sent){
     '<p class="muted" style="margin:0 0 10px;font-size:13px;line-height:1.7">وصلتنا رسايل من الجهاز ده فيها كلام مسيء. لو اتكرر، الجهاز ممكن يتوقف عن الإرسال. خليها محترمة.</p>' +
     '<button class="btn small soft" onclick="A.ackWarn(' + warn[0].id + ')">فهمت</button></div>' : '';
   if (sent) {
+    scheduleAppDownload();
     return '<div class="screen">' + brand +
       '<div class="card sent-card" style="margin-top:14px">' +
         '<div class="sent-check">' + IC.check + '</div>' +
@@ -8668,6 +8677,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='my4lgs02';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='my4li1h2';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
 </body>
 </html>
