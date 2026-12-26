@@ -420,6 +420,7 @@ body.theme-midnight .icon-btn{background:#1E2140;color:var(--ink)}
 .bagitem b{font-size:13px}
 .bagitem span{font-size:10.5px;color:var(--ink-3)}
 .bagitem.on{border-color:var(--brand);box-shadow:var(--shadow-sm)}
+.bag-prev{display:flex;align-items:center;justify-content:center;width:100%;min-height:78px;margin:2px 0 6px}
 body.theme-midnight .bagitem{background:#1E2140;border-color:#33365A;color:var(--ink)}
 
 /* ===== bag: photo frames, name frames, username colours ===== */
@@ -672,6 +673,7 @@ body.theme-midnight .cmsg .rx.add{background:#3A4066;border-color:#4A5183;color:
 .cmsg .cuname{overflow:hidden;text-overflow:ellipsis;max-width:96px;white-space:nowrap}
 /* ==== new image frames (21) ==== */
 .avf{position:absolute;pointer-events:none;z-index:4;background-repeat:no-repeat;background-position:center;background-size:100% 100%;width:160%;left:-30%}
+.avf.pfx{aspect-ratio:1;top:-30%}
 .av-wrap.fwrap{display:block;width:fit-content;margin:8px auto 12px;position:relative}
 .cav.fwrap{display:block;position:relative;width:fit-content;margin:0 8px;flex:none}
 .cav.fwrap .avatar{width:46px;height:46px;font-size:18px}
@@ -1164,7 +1166,7 @@ html[data-mode="dark"] .ss-sec{border-color:rgba(255,255,255,.1)}
 <div id="app" class="app"></div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <script>window.HAMSA_CONFIG = {"appName":"همسة","supabaseUrl":"https://nhwxyyqwpvpimobqpmaa.supabase.co","supabaseAnonKey":"sb_publishable_B0_HFSZiJOO9bxDJj5LBeg_qfJTHk7j","publicBase":"https://hamsaapp.duckdns.org","vapidPublic":"BJqC2hdiZAJ9OjqtnS-BRUBb1t7dKmKjKP-yNqoUiBB3aapJLKWDHVKR1M0z_YIcTaAgSv9kkVJtX_q-TvRAxLU"};</script>
-<script>window.HAMSA_FACTS={"titles":{"msg_10":{"label":"مشهور","how":"١٠ حسابات"},"msg_100":{"label":"نجم","how":"100 رسالة"},"msg_500":{"label":"أسطورة","how":"500 رسالة"},"age_6m":{"label":"معانا ٦ شهور","how":"٦ شهور"},"age_1y":{"label":"سنة معانا","how":"سنة"},"age_2y":{"label":"سنتين معانا","how":"سنتين"},"age_5y":{"label":"خمس سنين","how":"٥ سنين"},"tier_silver":{"label":"فضي","how":"باقة فضية"},"tier_gold":{"label":"ذهبي","how":"باقة ذهبية"},"tier_plat":{"label":"بلاتيني","how":"باقة بلاتينية"},"y2027":{"label":"٢٠٢٧","how":"تدخل في ٢٠٢٧"}},"colors":{"uc_a":{"label":"بنفسجي"},"uc_b":{"label":"وردي"},"uc_c":{"label":"تركواز"},"uc_d":{"label":"ذهبي"},"uc_e":{"label":"أسود"}},"photoFrames":13,"nameFrames":8,"frameHow":{"pf_1":"جايزة خاصة","pf_2":"جايزة خاصة","pf_3":"جايزة خاصة","pf_4":"جايزة خاصة","pf_5":"جايزة خاصة","pf_6":"جايزة خاصة","pf_7":"جايزة خاصة","pf_8":"جايزة خاصة","pf_9":"جايزة خاصة","pf_10":"جايزة خاصة","pf_11":"جايزة خاصة","pf_12":"جايزة خاصة","pf_13":"جايزة خاصة","nf_1":"جايزة خاصة","nf_2":"جايزة خاصة","nf_3":"جايزة خاصة","nf_4":"جايزة خاصة","nf_5":"جايزة خاصة","nf_6":"جايزة خاصة","nf_7":"جايزة خاصة","nf_8":"جايزة خاصة","uc_a":"بالباقة الفضية","uc_b":"بالباقة الذهبية","uc_c":"بالباقة الذهبية","uc_d":"بالباقة البلاتينية","uc_e":"بالباقة البلاتينية"},"themes":[{"id":"default","label":"الأساسي"},{"id":"rose","label":"وردي"},{"id":"mint","label":"نعناعي"},{"id":"sand","label":"رملي"}],"tierMax":{"free":500,"silver":800,"gold":1200,"platinum":2000},"grpMax":{"free":1,"silver":3,"gold":4,"platinum":10},"tiers":{"free":{"label":"مجاني"},"silver":{"label":"فضي"},"gold":{"label":"ذهبي"},"platinum":{"label":"بلاتيني"}},"labels":{"bag":"حقيبتك","bagTitle":"حقيبتك","leaveGroup":"خروج من المجموعة","leaveReport":"خروج وبلاغ","addMembers":"ضيف أعضاء","newInvite":"لينك جديد","kick":"طرد","reportGroup":"بلّغ عن المجموعة","statusFrom":"تنزيل ستوري","publishMsg":"انشرها في صفحتك","forgot":"نسيت كلمة السر؟","recoveryCode":"كود الاستعادة","sendAnon":"ابعت من غير اسم","wallOptIn":"اوافق تظهر رسالتي في حائط همسة","delQuiz":"امسح الاختبار","delCouple":"امسح الدعوة","perks":"مزايا باقتك","removeItem":"شيله","removeTitle":"شيل اللقب","subscribeBtn":"اشتراك","editBtn":"تعديل بياناتك","feedback":"للاقتراحات والشكاوي","privacyToggle":"اسمح للناس تشوف قوائمي","reports":"الإبلاغات والحجب","wall":"حائط همسة","story":"الستوري","blocked":"أجهزة محظورة","loginBtn":"دخول","joinBtn":"اعمل حسابك"},"limits":{"statusMax":20,"notifDays":7,"imageMaxMB":8}};
+<script>window.HAMSA_FACTS={"titles":{"msg_10":{"label":"مشهور","how":"١٠ حسابات"},"msg_100":{"label":"نجم","how":"100 رسالة"},"msg_500":{"label":"أسطورة","how":"500 رسالة"},"age_6m":{"label":"معانا ٦ شهور","how":"٦ شهور"},"age_1y":{"label":"سنة معانا","how":"سنة"},"age_2y":{"label":"سنتين معانا","how":"سنتين"},"age_5y":{"label":"خمس سنين","how":"٥ سنين"},"tier_silver":{"label":"فضي","how":"باقة فضية"},"tier_gold":{"label":"ذهبي","how":"باقة ذهبية"},"tier_plat":{"label":"بلاتيني","how":"باقة بلاتينية"},"y2027":{"label":"٢٠٢٧","how":"تدخل في ٢٠٢٧"}},"colors":{"uc_a":{"label":"بنفسجي"},"uc_b":{"label":"وردي"},"uc_c":{"label":"تركواز"},"uc_d":{"label":"ذهبي"},"uc_e":{"label":"أسود"}},"photoFrames":97,"nameFrames":8,"frameHow":{"pf_1":"جايزة خاصة","pf_2":"جايزة خاصة","pf_3":"جايزة خاصة","pf_4":"جايزة خاصة","pf_5":"جايزة خاصة","pf_6":"جايزة خاصة","pf_7":"جايزة خاصة","pf_8":"جايزة خاصة","pf_9":"جايزة خاصة","pf_10":"جايزة خاصة","pf_11":"جايزة خاصة","pf_12":"جايزة خاصة","pf_13":"جايزة خاصة","nf_1":"جايزة خاصة","nf_2":"جايزة خاصة","nf_3":"جايزة خاصة","nf_4":"جايزة خاصة","nf_5":"جايزة خاصة","nf_6":"جايزة خاصة","nf_7":"جايزة خاصة","nf_8":"جايزة خاصة","uc_a":"بالباقة الفضية","uc_b":"بالباقة الذهبية","uc_c":"بالباقة الذهبية","uc_d":"بالباقة البلاتينية","uc_e":"بالباقة البلاتينية"},"themes":[{"id":"default","label":"الأساسي"},{"id":"rose","label":"وردي"},{"id":"mint","label":"نعناعي"},{"id":"sand","label":"رملي"}],"tierMax":{"free":500,"silver":800,"gold":1200,"platinum":2000},"grpMax":{"free":1,"silver":3,"gold":4,"platinum":10},"tiers":{"free":{"label":"مجاني"},"silver":{"label":"فضي"},"gold":{"label":"ذهبي"},"platinum":{"label":"بلاتيني"}},"labels":{"bag":"حقيبتك","bagTitle":"حقيبتك","leaveGroup":"خروج من المجموعة","leaveReport":"خروج وبلاغ","addMembers":"ضيف أعضاء","newInvite":"لينك جديد","kick":"طرد","reportGroup":"بلّغ عن المجموعة","statusFrom":"تنزيل ستوري","publishMsg":"انشرها في صفحتك","forgot":"نسيت كلمة السر؟","recoveryCode":"كود الاستعادة","sendAnon":"ابعت من غير اسم","wallOptIn":"اوافق تظهر رسالتي في حائط همسة","delQuiz":"امسح الاختبار","delCouple":"امسح الدعوة","perks":"مزايا باقتك","removeItem":"شيله","removeTitle":"شيل اللقب","subscribeBtn":"اشتراك","editBtn":"تعديل بياناتك","feedback":"للاقتراحات والشكاوي","privacyToggle":"اسمح للناس تشوف قوائمي","reports":"الإبلاغات والحجب","wall":"حائط همسة","story":"الستوري","blocked":"أجهزة محظورة","loginBtn":"دخول","joinBtn":"اعمل حسابك"},"limits":{"statusMax":20,"notifDays":7,"imageMaxMB":8}};
 /* ---------- مساعد همسة: مساعد مكتوب، بيجاوب من ملف المعرفة ده بس ---------- */
 const AI_KB = [
   { id:'start', t:'أبدأ منين', r:{l:'افتح حسابي',u:'#/me'},
@@ -4090,7 +4092,91 @@ const PHOTO_FRAMES = {
   pf_10: { label: 'إطار 10', cls: 'pfi pfi-10', url: FRAME_BASE + 'av_10.png' },
   pf_11: { label: 'إطار 11', cls: 'pfi pfi-11', url: FRAME_BASE + 'av_11.png' },
   pf_12: { label: 'إطار 12', cls: 'pfi pfi-12', url: FRAME_BASE + 'av_12.png' },
-  pf_13: { label: 'إطار 13', cls: 'pfi pfi-13', url: FRAME_BASE + 'av_13.png' }
+  pf_13: { label: 'إطار 13', cls: 'pfi pfi-13', url: FRAME_BASE + 'av_13.png' },
+  pfx_1: { label: 'إطار تركواز 1', cls: 'pfi pfx', url: FRAME_BASE + 'new/f_01.webp', grant: true },
+  pfx_2: { label: 'إطار ليموني 1', cls: 'pfi pfx', url: FRAME_BASE + 'new/f_02.webp', grant: true },
+  pfx_3: { label: 'إطار فضي 1', cls: 'pfi pfx', url: FRAME_BASE + 'new/f_03.webp', grant: true },
+  pfx_4: { label: 'إطار فضي 2', cls: 'pfi pfx', url: FRAME_BASE + 'new/f_04.webp', grant: true },
+  pfx_5: { label: 'إطار فضي 3', cls: 'pfi pfx', url: FRAME_BASE + 'new/f_05.webp', grant: true },
+  pfx_6: { label: 'إطار سماوي 1', cls: 'pfi pfx', url: FRAME_BASE + 'new/f_06.webp', grant: true },
+  pfx_7: { label: 'إطار فضي 4', cls: 'pfi pfx', url: FRAME_BASE + 'new/f_07.webp', grant: true },
+  pfx_8: { label: 'إطار أخضر 1', cls: 'pfi pfx', url: FRAME_BASE + 'new/f_08.webp', grant: true },
+  pfx_9: { label: 'إطار برتقالي 1', cls: 'pfi pfx', url: FRAME_BASE + 'new/f_09.webp', grant: true },
+  pfx_10: { label: 'إطار ليموني 2', cls: 'pfi pfx', url: FRAME_BASE + 'new/f_10.webp', grant: true },
+  pfx_11: { label: 'إطار أخضر 2', cls: 'pfi pfx', url: FRAME_BASE + 'new/f_11.webp', grant: true },
+  pfx_12: { label: 'إطار وردي 1', cls: 'pfi pfx', url: FRAME_BASE + 'new/f_12.webp', grant: true },
+  pfx_13: { label: 'إطار فضي 5', cls: 'pfi pfx', url: FRAME_BASE + 'new/f_13.webp', grant: true },
+  pfx_14: { label: 'إطار أخضر 3', cls: 'pfi pfx', url: FRAME_BASE + 'new/f_14.webp', grant: true },
+  pfx_15: { label: 'إطار فضي 6', cls: 'pfi pfx', url: FRAME_BASE + 'new/f_15.webp', grant: true },
+  pfx_16: { label: 'إطار ليموني 3', cls: 'pfi pfx', url: FRAME_BASE + 'new/f_16.webp', grant: true },
+  pfx_17: { label: 'إطار أخضر 4', cls: 'pfi pfx', url: FRAME_BASE + 'new/f_17.webp', grant: true },
+  pfx_18: { label: 'إطار أخضر 5', cls: 'pfi pfx', url: FRAME_BASE + 'new/f_18.webp', grant: true },
+  pfx_19: { label: 'إطار سماوي 2', cls: 'pfi pfx', url: FRAME_BASE + 'new/f_19.webp', grant: true },
+  pfx_20: { label: 'إطار فضي 7', cls: 'pfi pfx', url: FRAME_BASE + 'new/f_20.webp', grant: true },
+  pfx_21: { label: 'إطار تركواز 2', cls: 'pfi pfx', url: FRAME_BASE + 'new/f_21.webp', grant: true },
+  pfx_22: { label: 'إطار تركواز 3', cls: 'pfi pfx', url: FRAME_BASE + 'new/f_22.webp', grant: true },
+  pfx_23: { label: 'إطار ناري 1', cls: 'pfi pfx', url: FRAME_BASE + 'new/f_23.webp', grant: true },
+  pfx_24: { label: 'إطار فضي 8', cls: 'pfi pfx', url: FRAME_BASE + 'new/f_24.webp', grant: true },
+  pfx_25: { label: 'إطار بنفسجي 1', cls: 'pfi pfx', url: FRAME_BASE + 'new/f_25.webp', grant: true },
+  pfx_26: { label: 'إطار فضي 9', cls: 'pfi pfx', url: FRAME_BASE + 'new/f_26.webp', grant: true },
+  pfx_27: { label: 'إطار برتقالي 2', cls: 'pfi pfx', url: FRAME_BASE + 'new/f_27.webp', grant: true },
+  pfx_28: { label: 'إطار برتقالي 3', cls: 'pfi pfx', url: FRAME_BASE + 'new/f_28.webp', grant: true },
+  pfx_29: { label: 'إطار برتقالي 4', cls: 'pfi pfx', url: FRAME_BASE + 'new/f_29.webp', grant: true },
+  pfx_30: { label: 'إطار فضي 10', cls: 'pfi pfx', url: FRAME_BASE + 'new/f_30.webp', grant: true },
+  pfx_31: { label: 'إطار فضي 11', cls: 'pfi pfx', url: FRAME_BASE + 'new/f_31.webp', grant: true },
+  pfx_32: { label: 'إطار فضي 12', cls: 'pfi pfx', url: FRAME_BASE + 'new/f_32.webp', grant: true },
+  pfx_33: { label: 'إطار ليموني 4', cls: 'pfi pfx', url: FRAME_BASE + 'new/f_33.webp', grant: true },
+  pfx_34: { label: 'إطار وردي 2', cls: 'pfi pfx', url: FRAME_BASE + 'new/f_34.webp', grant: true },
+  pfx_35: { label: 'إطار فضي 13', cls: 'pfi pfx', url: FRAME_BASE + 'new/f_35.webp', grant: true },
+  pfx_36: { label: 'إطار فضي 14', cls: 'pfi pfx', url: FRAME_BASE + 'new/f_36.webp', grant: true },
+  pfx_37: { label: 'إطار فضي 15', cls: 'pfi pfx', url: FRAME_BASE + 'new/f_37.webp', grant: true },
+  pfx_38: { label: 'إطار ليموني 5', cls: 'pfi pfx', url: FRAME_BASE + 'new/f_38.webp', grant: true },
+  pfx_39: { label: 'إطار فضي 16', cls: 'pfi pfx', url: FRAME_BASE + 'new/f_39.webp', grant: true },
+  pfx_40: { label: 'إطار فضي 17', cls: 'pfi pfx', url: FRAME_BASE + 'new/f_40.webp', grant: true },
+  pfx_41: { label: 'إطار وردي 3', cls: 'pfi pfx', url: FRAME_BASE + 'new/f_41.webp', grant: true },
+  pfx_42: { label: 'إطار فضي 18', cls: 'pfi pfx', url: FRAME_BASE + 'new/f_42.webp', grant: true },
+  pfx_43: { label: 'إطار فضي 19', cls: 'pfi pfx', url: FRAME_BASE + 'new/f_43.webp', grant: true },
+  pfx_44: { label: 'إطار فضي 20', cls: 'pfi pfx', url: FRAME_BASE + 'new/f_44.webp', grant: true },
+  pfx_45: { label: 'إطار وردي 4', cls: 'pfi pfx', url: FRAME_BASE + 'new/f_45.webp', grant: true },
+  pfx_46: { label: 'إطار ذهبي 1', cls: 'pfi pfx', url: FRAME_BASE + 'new/f_46.webp', grant: true },
+  pfx_47: { label: 'إطار بنفسجي 2', cls: 'pfi pfx', url: FRAME_BASE + 'new/f_47.webp', grant: true },
+  pfx_48: { label: 'إطار سماوي 3', cls: 'pfi pfx', url: FRAME_BASE + 'new/f_48.webp', grant: true },
+  pfx_49: { label: 'إطار فضي 21', cls: 'pfi pfx', url: FRAME_BASE + 'new/f_49.webp', grant: true },
+  pfx_50: { label: 'إطار فضي 22', cls: 'pfi pfx', url: FRAME_BASE + 'new/f_50.webp', grant: true },
+  pfx_51: { label: 'إطار برتقالي 5', cls: 'pfi pfx', url: FRAME_BASE + 'new/f_51.webp', grant: true },
+  pfx_52: { label: 'إطار ذهبي 2', cls: 'pfi pfx', url: FRAME_BASE + 'new/f_52.webp', grant: true },
+  pfx_53: { label: 'إطار فضي 23', cls: 'pfi pfx', url: FRAME_BASE + 'new/f_53.webp', grant: true },
+  pfx_54: { label: 'إطار أخضر 6', cls: 'pfi pfx', url: FRAME_BASE + 'new/f_54.webp', grant: true },
+  pfx_55: { label: 'إطار فضي 24', cls: 'pfi pfx', url: FRAME_BASE + 'new/f_55.webp', grant: true },
+  pfx_56: { label: 'إطار بنفسجي 3', cls: 'pfi pfx', url: FRAME_BASE + 'new/f_56.webp', grant: true },
+  pfx_57: { label: 'إطار برتقالي 6', cls: 'pfi pfx', url: FRAME_BASE + 'new/f_57.webp', grant: true },
+  pfx_58: { label: 'إطار برتقالي 7', cls: 'pfi pfx', url: FRAME_BASE + 'new/f_58.webp', grant: true },
+  pfx_59: { label: 'إطار ذهبي 3', cls: 'pfi pfx', url: FRAME_BASE + 'new/f_59.webp', grant: true },
+  pfx_60: { label: 'إطار بنفسجي 4', cls: 'pfi pfx', url: FRAME_BASE + 'new/f_60.webp', grant: true },
+  pfx_61: { label: 'إطار سماوي 4', cls: 'pfi pfx', url: FRAME_BASE + 'new/f_61.webp', grant: true },
+  pfx_62: { label: 'إطار فضي 25', cls: 'pfi pfx', url: FRAME_BASE + 'new/f_62.webp', grant: true },
+  pfx_63: { label: 'إطار فضي 26', cls: 'pfi pfx', url: FRAME_BASE + 'new/f_63.webp', grant: true },
+  pfx_64: { label: 'إطار تركواز 4', cls: 'pfi pfx', url: FRAME_BASE + 'new/f_64.webp', grant: true },
+  pfx_65: { label: 'إطار سماوي 5', cls: 'pfi pfx', url: FRAME_BASE + 'new/f_65.webp', grant: true },
+  pfx_66: { label: 'إطار فضي 27', cls: 'pfi pfx', url: FRAME_BASE + 'new/f_66.webp', grant: true },
+  pfx_67: { label: 'إطار سماوي 6', cls: 'pfi pfx', url: FRAME_BASE + 'new/f_67.webp', grant: true },
+  pfx_68: { label: 'إطار أحمر 1', cls: 'pfi pfx', url: FRAME_BASE + 'new/f_68.webp', grant: true },
+  pfx_69: { label: 'إطار برتقالي 8', cls: 'pfi pfx', url: FRAME_BASE + 'new/f_69.webp', grant: true },
+  pfx_70: { label: 'إطار برتقالي 9', cls: 'pfi pfx', url: FRAME_BASE + 'new/f_70.webp', grant: true },
+  pfx_71: { label: 'إطار برتقالي 10', cls: 'pfi pfx', url: FRAME_BASE + 'new/f_71.webp', grant: true },
+  pfx_72: { label: 'إطار ذهبي 4', cls: 'pfi pfx', url: FRAME_BASE + 'new/f_72.webp', grant: true },
+  pfx_73: { label: 'إطار بنفسجي 5', cls: 'pfi pfx', url: FRAME_BASE + 'new/f_73.webp', grant: true },
+  pfx_74: { label: 'إطار أخضر 7', cls: 'pfi pfx', url: FRAME_BASE + 'new/f_74.webp', grant: true },
+  pfx_75: { label: 'إطار أخضر 8', cls: 'pfi pfx', url: FRAME_BASE + 'new/f_75.webp', grant: true },
+  pfx_76: { label: 'إطار سماوي 7', cls: 'pfi pfx', url: FRAME_BASE + 'new/f_76.webp', grant: true },
+  pfx_77: { label: 'إطار برتقالي 11', cls: 'pfi pfx', url: FRAME_BASE + 'new/f_77.webp', grant: true },
+  pfx_78: { label: 'إطار سماوي 8', cls: 'pfi pfx', url: FRAME_BASE + 'new/f_78.webp', grant: true },
+  pfx_79: { label: 'إطار سماوي 9', cls: 'pfi pfx', url: FRAME_BASE + 'new/f_79.webp', grant: true },
+  pfx_80: { label: 'إطار أخضر 9', cls: 'pfi pfx', url: FRAME_BASE + 'new/f_80.webp', grant: true },
+  pfx_81: { label: 'إطار فضي 28', cls: 'pfi pfx', url: FRAME_BASE + 'new/f_81.webp', grant: true },
+  pfx_82: { label: 'إطار فضي 29', cls: 'pfi pfx', url: FRAME_BASE + 'new/f_82.webp', grant: true },
+  pfx_83: { label: 'إطار فضي 30', cls: 'pfi pfx', url: FRAME_BASE + 'new/f_83.webp', grant: true },
+  pfx_84: { label: 'إطار فضي 31', cls: 'pfi pfx', url: FRAME_BASE + 'new/f_84.webp', grant: true }
 };
 const NAME_FRAMES = {
   nf_1: { label: 'إطار 1', cls: 'nfi nfi-1', url: FRAME_BASE + 'name_1.png' },
@@ -4213,8 +4299,14 @@ function socStats(soc, username, canSee){
   return '<div class="stats" style="margin-top:14px">' +
     cell('friends', 'أصدقاء', soc.friends) + cell('followers', 'متابعين', soc.followers) + cell('following', 'بيتابع', soc.following) + '</div>';
 }
-function photoFrameClass(p){ const id = p && p.equipped_photo_frame; return id && PHOTO_FRAMES[id] ? ' fwrap fw-' + id.split('_')[1] : ''; }
-function photoFrameSvg(p){ const id = p && p.equipped_photo_frame; return (id && PHOTO_FRAMES[id]) ? '<span class="avf ' + PHOTO_FRAMES[id].cls + '"></span>' : ''; }
+function photoFrameClass(p){ const id = p && p.equipped_photo_frame; const f = id && PHOTO_FRAMES[id]; if (!f) return ''; return f.grant ? ' fwrap' : ' fwrap fw-' + id.split('_')[1]; }
+function frameOverlay(id){
+  const f = id && PHOTO_FRAMES[id];
+  if (!f) return '';
+  if (f.grant) return '<span class="avf pfx" style="background-image:url(' + JSON.stringify(f.url) + ')"></span>';
+  return '<span class="avf ' + f.cls + '"></span>';
+}
+function photoFrameSvg(p){ return frameOverlay(p && p.equipped_photo_frame); }
 function nameFrameClass(p){ const id = p && p.equipped_name_frame; return id && NAME_FRAMES[id] ? ' ' + NAME_FRAMES[id].cls : frameClass(p); }
 function userColorClass(p){ const id = p && p.username_color; return id && USER_COLORS[id] ? ' ' + USER_COLORS[id].cls : ''; }
 const CT = {};
@@ -6210,21 +6302,80 @@ async function viewBag(){
   if (!S.bag) { try { S.bag = await api.myBag(); } catch(e){ S.bag = null; } }
   const me = S.me || {};
   const b = S.bag || {};
-  const sec = (title, ids, map, cur, kind, note) => {
-    const have = (ids || []).filter(id => map[id]);
-    const locked = Object.keys(map).filter(id => !have.includes(id));
-    return '<div class="card"><h3>' + title + '</h3>' +
-      (have.length
-        ? '<div class="bag-grid">' + have.map(id => '<button class="bagitem ' + map[id].cls + (cur === id ? ' on' : '') + '" onclick="A.equipItem(\'' + kind + '\',\'' + id + '\')">' + (map[id].url ? '<span class="bagprev" style="background-image:url(\'' + map[id].url + '\')"></span>' : '') + '<b>' + map[id].label + '</b><span>' + note + '</span></button>').join('') + '</div>' +
+  const tab = S.bagTab || 'photo';
+  const who = esc(me.display_name || 'اسمك');
+  const photoPrev = function(id){
+    const f = PHOTO_FRAMES[id]; if (!f) return '';
+    return '<span class="bag-prev"><span class="av-wrap' + photoFrameClass({ equipped_photo_frame: id }) + '">' +
+      avHtml(me.display_name || '؟', me.avatar_url, 'avatar sm') + frameOverlay(id) + '</span></span>';
+  };
+  const namePrev = function(id){
+    const f = NAME_FRAMES[id]; if (!f) return '';
+    return '<span class="bag-prev"><span class="cname ' + f.cls + '">' + who + '</span></span>';
+  };
+  const cell = function(kind, id, map, cur, locked){
+    const f = map[id]; if (!f) return '';
+    const prev = kind === 'photo' ? photoPrev(id) : kind === 'name' ? namePrev(id) : '';
+    const lbl = '<b>' + (locked ? '🔒 ' : '') + f.label + '</b>';
+    const note = '<span>' + (locked ? (FRAME_HOW[id] || '') : (cur === id ? 'مفعّل ✅' : (kind === 'photo' ? 'إطار صورة' : 'إطار اسم'))) + '</span>';
+    if (locked) return '<div class="bagitem locked">' + prev + lbl + note + '</div>';
+    return '<button class="bagitem' + (cur === id ? ' on' : '') + '" onclick="A.equipItem(\'' + kind + '\',\'' + id + '\')">' + prev + lbl + note + '</button>';
+  };
+  const frameSection = function(kind, map, have, cur){
+    const ids = have || [];
+    const mine = ids.filter(id => map[id]);
+    const locked = Object.keys(map).filter(id => !ids.includes(id) && !(kind === 'photo' && map[id] && map[id].grant));
+    return '<div class="card"><h3>' + (kind === 'photo' ? 'إطارات الصورة' : 'إطارات الاسم') + '</h3>' +
+      (mine.length
+        ? '<div class="bag-grid">' + mine.map(id => cell(kind, id, map, cur, false)).join('') + '</div>' +
           (cur ? '<button class="btn ghost small" style="margin-top:12px" onclick="A.equipItem(\'' + kind + '\',\'\')">شيله</button>' : '')
-        : '<p class="muted">' + (kind === 'photo' ? 'مفيش إطارات صور في باقتك' : kind === 'name' ? 'مفيش إطارات اسم في باقتك' : 'مفيش ألوان في باقتك') + '</p>') +
+        : '<p class="muted">' + (kind === 'photo' ? 'مفيش إطارات صور في باقتك لسه' : 'مفيش إطارات اسم في باقتك لسه') + '</p>') +
       (locked.length
         ? '<p class="muted" style="margin:12px 0 6px;font-size:12px">مقفول لحد ما يتحقق الشرط</p>' +
-          '<div class="bag-grid">' + locked.map(id => '<div class="bagitem locked">' + (map[id].url ? '<span class="bagprev" style="background-image:url(\'' + map[id].url + '\')"></span>' : '') + '<b>🔒 ' + map[id].label + '</b><span>' + (FRAME_HOW[id] || '') + '</span></div>').join('') + '</div>'
+          '<div class="bag-grid">' + locked.map(id => cell(kind, id, map, cur, true)).join('') + '</div>'
+        : '') +
+      '</div>';
+  };
+  const colorSection = function(){
+    const ids = b.username_colors || [];
+    const have = ids.filter(id => USER_COLORS[id]);
+    const locked = Object.keys(USER_COLORS).filter(id => !ids.includes(id));
+    return '<div class="card"><h3>لون اليوزرنيم</h3>' +
+      (have.length
+        ? '<div class="bag-grid">' + have.map(id => '<button class="bagitem ' + USER_COLORS[id].cls + (b.username_color === id ? ' on' : '') + '" onclick="A.equipItem(\'color\',\'' + id + '\')"><b>' + USER_COLORS[id].label + '</b><span>' + (b.username_color === id ? 'مفعّل ✅' : 'لون') + '</span></button>').join('') + '</div>' +
+          (b.username_color ? '<button class="btn ghost small" style="margin-top:12px" onclick="A.equipItem(\'color\',\'\')">شيله</button>' : '')
+        : '<p class="muted">مفيش ألوان في باقتك</p>') +
+      (locked.length
+        ? '<p class="muted" style="margin:12px 0 6px;font-size:12px">مقفول لحد ما يتحقق الشرط</p>' +
+          '<div class="bag-grid">' + locked.map(id => '<div class="bagitem locked"><b>🔒 ' + USER_COLORS[id].label + '</b><span>' + (FRAME_HOW[id] || '') + '</span></div>').join('') + '</div>'
         : '') +
       '</div>';
   };
   const titles = (b.earned || []).filter(id => TITLES[id]);
+  const titleSection = function(){
+    const all = Object.keys(TITLES);
+    const rest = all.filter(id => !titles.includes(id));
+    return '<div class="card"><h3>الألقاب</h3>' +
+      (titles.length
+        ? '<div class="bag-grid">' + titles.map(id => '<button class="bagitem ' + TITLES[id].cls + ((b.equipped_title === id) ? ' on' : '') + '" onclick="A.equip(\'' + id + '\')"><b>' + TITLES[id].label + '</b><span>' + (b.equipped_title === id ? 'مفعّل ✅' : TITLES[id].how) + '</span></button>').join('') + '</div>' +
+          (b.equipped_title ? '<button class="btn ghost small" style="margin-top:12px" onclick="A.equip(\'\')">شيل اللقب</button>' : '')
+        : ((b.custom_titles || []).length ? '' : '<p class="muted">لسه مفيش ألقاب. اللقب بييجي مع الرسايل اللي توصلك، ومع الوقت في همسة، ومع باقتك.</p>')) +
+      ((b.custom_titles || []).length
+        ? '<div class="bag-grid" style="margin-top:10px">' + b.custom_titles.map(t =>
+            '<button class="bagitem' + ((b.equipped_title === ('ct:' + t.id)) ? ' on' : '') + '" onclick="A.equip(\'ct:' + t.id + '\')"><b class="' + (CT_CLS[t.color] || 'ct-a') + '">' + esc(t.name) + '</b><span>هدية من الإدارة</span></button>').join('') + '</div>'
+        : '') +
+      (rest.length
+        ? '<p class="muted" style="margin:12px 0 6px;font-size:12px">مقفول لحد ما يتحقق الشرط</p>' +
+          '<div class="bag-grid">' + rest.map(id => '<div class="bagitem locked"><b>🔒 ' + TITLES[id].label + '</b><span>' + TITLES[id].how + '</span></div>').join('') + '</div>'
+        : '') +
+      '</div>';
+  };
+  const tabs = [['photo', 'إطار الصورة'], ['name', 'إطار الاسم'], ['color', 'لون اليوزرنيم'], ['title', 'الألقاب']];
+  let body = '';
+  if (tab === 'photo') body = frameSection('photo', PHOTO_FRAMES, b.photo_frames, b.equipped_photo_frame);
+  else if (tab === 'name') body = frameSection('name', NAME_FRAMES, b.name_frames, b.equipped_name_frame);
+  else if (tab === 'color') body = colorSection();
+  else body = titleSection();
   return '<div class="screen">' + topbar('<button class="icon-btn" onclick="A.go(\'#/me\')">‹</button>') +
     '<h1 style="font-size:24px">حقيبتك</h1>' +
     '<p class="muted">كل اللي معاك في مكان واحد. اختار اللي يعجبك، والباقي بيتفتح مع باقتك.</p>' +
@@ -6234,23 +6385,10 @@ async function viewBag(){
       (titleChip(me) ? '<div style="margin-top:6px">' + titleChip(me) + '</div>' : '') +
       '<div class="muted" style="margin-top:6px"><span dir="ltr" class="uname' + userColorClass(me) + '">@' + esc(me.username) + '</span></div>' +
     '</div>' +
-    '<div class="card"><h3>الألقاب</h3>' +
-      (titles.length
-        ? '<div class="bag-grid">' + titles.map(id => '<button class="bagitem ' + TITLES[id].cls + ((b.equipped_title === id) ? ' on' : '') + '" onclick="A.equip(\'' + id + '\')"><b>' + TITLES[id].label + '</b><span>' + TITLES[id].how + '</span></button>').join('') + '</div>' +
-          (b.equipped_title ? '<button class="btn ghost small" style="margin-top:12px" onclick="A.equip(\'\')">شيل اللقب</button>' : '')
-        : ((b.custom_titles || []).length ? '' : '<p class="muted">لسه مفيش ألقاب. اللقب بييجي مع الرسايل اللي توصلك، ومع الوقت في همسة، ومع باقتك.</p>')) +
-      ((b.custom_titles || []).length
-        ? '<div class="bag-grid" style="margin-top:10px">' + b.custom_titles.map(t =>
-            '<button class="bagitem' + ((b.equipped_title === ('ct:' + t.id)) ? ' on' : '') + '" onclick="A.equip(\'ct:' + t.id + '\')"><b class="' + (CT_CLS[t.color] || 'ct-a') + '">' + esc(t.name) + '</b><span>هدية من الإدارة</span></button>').join('') + '</div>'
-        : '') +
-      (Object.keys(TITLES).filter(id => !titles.includes(id)).length
-        ? '<p class="muted" style="margin:12px 0 6px;font-size:12px">مقفول لحد ما يتحقق الشرط</p>' +
-          '<div class="bag-grid">' + Object.keys(TITLES).filter(id => !titles.includes(id)).map(id => '<div class="bagitem locked"><b>🔒 ' + TITLES[id].label + '</b><span>' + TITLES[id].how + '</span></div>').join('') + '</div>'
-        : '') +
-    '</div>' +
-    sec('إطارات الصورة', b.photo_frames, PHOTO_FRAMES, b.equipped_photo_frame, 'photo', 'إطار صورة') +
-    sec('إطارات الاسم', b.name_frames, NAME_FRAMES, b.equipped_name_frame, 'name', 'إطار اسم') +
-    sec('لون اليوزرنيم', b.username_colors, USER_COLORS, b.username_color, 'color', 'لون') +
+    '<div class="chip-list" style="margin:0 0 12px">' + tabs.map(function(t){
+      return '<button class="chip' + (tab === t[0] ? ' on' : '') + '" onclick="A.bagTab(\'' + t[0] + '\')">' + t[1] + '</button>';
+    }).join('') + '</div>' +
+    body +
     '</div>';
 }
 
@@ -6933,6 +7071,10 @@ const A = {
   focusComposer(){
     const t = document.querySelector('textarea[name=body]');
     if (t) { t.scrollIntoView({ block: 'center' }); t.focus(); }
+  },
+  bagTab(k){
+    S.bagTab = k;
+    render();
   },
   async equipItem(kind, id){
     try {
@@ -8973,6 +9115,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='my4ow176';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='my4p3toj';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
 </body>
 </html>
