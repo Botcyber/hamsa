@@ -2374,13 +2374,14 @@ async function viewBag(){
     const f = NAME_FRAMES[id]; if (!f) return '';
     return '<span class="bag-prev"><span class="cname ' + f.cls + '">' + who + '</span></span>';
   };
-  const cell = function(kind, id, map, cur, locked){
+  const cell = function(kind, id, map, cur, locked, inlineUnset){
     const f = map[id]; if (!f) return '';
     const prev = kind === 'photo' ? photoPrev(id) : kind === 'name' ? namePrev(id) : '';
     const lbl = '<b>' + (locked ? '🔒 ' : '') + f.label + '</b>';
     const note = '<span>' + (locked ? (FRAME_HOW[id] || 'جايزة خاصة') : (cur === id ? 'مفعّل ✅' : (kind === 'photo' ? 'إطار صورة' : 'إطار اسم'))) + '</span>';
     if (locked) return '<div class="bagitem locked">' + prev + lbl + note + '</div>';
-    return '<button class="bagitem' + (cur === id ? ' on' : '') + '" onclick="A.equipItem(\'' + kind + '\',\'' + id + '\')">' + prev + lbl + note + '</button>';
+    const unset = (inlineUnset && cur === id) ? '<span class="bag-unset" onclick="event.stopPropagation();A.equipItem(\'' + kind + '\',\'\')">شيله</span>' : '';
+    return '<button class="bagitem' + (cur === id ? ' on' : '') + '" onclick="A.equipItem(\'' + kind + '\',\'' + id + '\')">' + prev + lbl + note + unset + '</button>';
   };
   const frameSection = function(kind, map, have, cur, premium){
     const ids = have || [];
@@ -2391,8 +2392,7 @@ async function viewBag(){
       const all = mine.concat(locked);
       return '<div class="card"><h3>إطارات مميزة</h3>' +
         (all.length
-          ? '<div class="bag-grid">' + all.map(function(id){ return cell(kind, id, map, cur, ids.indexOf(id) < 0); }).join('') + '</div>' +
-            (cur && mine.indexOf(cur) >= 0 ? '<button class="btn ghost small" style="margin-top:12px" onclick="A.equipItem(\'' + kind + '\',\'\')">شيله</button>' : '')
+          ? '<div class="bag-grid">' + all.map(function(id){ return cell(kind, id, map, cur, ids.indexOf(id) < 0, true); }).join('') + '</div>'
           : '<p class="muted">الإطارات المميزة بتتفتح من الإدارة</p>') +
         '</div>';
     }
