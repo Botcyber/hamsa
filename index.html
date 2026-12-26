@@ -421,6 +421,8 @@ body.theme-midnight .icon-btn{background:#1E2140;color:var(--ink)}
 .bagitem span{font-size:10.5px;color:var(--ink-3)}
 .bagitem.on{border-color:var(--brand);box-shadow:var(--shadow-sm)}
 .bag-prev{display:flex;align-items:center;justify-content:center;width:100%;min-height:78px;margin:2px 0 6px}
+.bag-tabs{display:flex;gap:8px;margin:0 0 12px;overflow-x:auto;flex-wrap:nowrap;-webkit-overflow-scrolling:touch;padding-bottom:2px}
+.bag-tabs .chip{white-space:nowrap;flex:none}
 body.theme-midnight .bagitem{background:#1E2140;border-color:#33365A;color:var(--ink)}
 
 /* ===== bag: photo frames, name frames, username colours ===== */
@@ -4303,7 +4305,7 @@ function photoFrameClass(p){ const id = p && p.equipped_photo_frame; const f = i
 function frameOverlay(id){
   const f = id && PHOTO_FRAMES[id];
   if (!f) return '';
-  if (f.grant) return '<span class="avf pfx" style="background-image:url(' + JSON.stringify(f.url) + ')"></span>';
+  if (f.grant) return '<span class="avf pfx" style="background-image:url(\'' + f.url + '\')"></span>';
   return '<span class="avf ' + f.cls + '"></span>';
 }
 function photoFrameSvg(p){ return frameOverlay(p && p.equipped_photo_frame); }
@@ -6385,7 +6387,7 @@ async function viewBag(){
       (titleChip(me) ? '<div style="margin-top:6px">' + titleChip(me) + '</div>' : '') +
       '<div class="muted" style="margin-top:6px"><span dir="ltr" class="uname' + userColorClass(me) + '">@' + esc(me.username) + '</span></div>' +
     '</div>' +
-    '<div class="chip-list" style="margin:0 0 12px">' + tabs.map(function(t){
+    '<div class="bag-tabs">' + tabs.map(function(t){
       return '<button class="chip' + (tab === t[0] ? ' on' : '') + '" onclick="A.bagTab(\'' + t[0] + '\')">' + t[1] + '</button>';
     }).join('') + '</div>' +
     body +
@@ -9115,6 +9117,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='my4p3toj';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='my4p65c6';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
 </body>
 </html>
