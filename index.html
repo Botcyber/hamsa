@@ -5788,11 +5788,10 @@ function viewProfileOther(p, sent, soc, pwall, info){
 function aiProfileView(){
   return '<div class="screen">' + topbar('<button class="icon-btn" onclick="A.go(\'#/chat\')">✕</button>') +
     '<div class="card center" style="padding:26px 18px;margin-top:10px">' +
-      avHtml('همسة AI', 'https://hamsaapp.duckdns.org/ai-avatar.png', 'avatar xl') +
+      '<div style="display:flex;justify-content:center;margin:0 0 4px">' + avHtml('همسة AI', 'https://hamsaapp.duckdns.org/ai-avatar.png', 'avatar xl') + '</div>' +
       '<h2 style="margin:12px 0 4px">همسة AI</h2>' +
       '<div class="muted" dir="ltr" style="font-size:13px">@hamsa_ai</div>' +
       '<p class="muted" style="margin:14px 0 0;line-height:1.9">مساعد همسة الذكي. اسألني أي حاجة — نصايح، أفكار، كلام، أو قولي «ارسملي…» وأعملك صورة.</p>' +
-      '<button class="btn" style="margin-top:18px" onclick="A.go(\'#/chat\')">افتح الشات</button>' +
     '</div></div>';
 }
 async function viewPublic(username){
@@ -8748,6 +8747,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='my4n2ife';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='my4n7h3i';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
 </body>
 </html>
