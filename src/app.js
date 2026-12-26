@@ -236,8 +236,8 @@ const PHOTO_FRAMES = {
   pfx_78: { label: 'إطار سماوي 8', cls: 'pfi pfx', url: FRAME_BASE + 'hd/f_78.webp', grant: true },
   pfx_79: { label: 'إطار سماوي 9', cls: 'pfi pfx', url: FRAME_BASE + 'hd/f_79.webp', grant: true },
   pfx_80: { label: 'إطار أخضر 9', cls: 'pfi pfx', url: FRAME_BASE + 'hd/f_80.webp', grant: true },
-  pm_1: { label: 'إطار الألماظ', cls: 'pfi pfx', url: FRAME_BASE + 'premium/pm_1_v3.webp', grant: true, premium: true },
-  pm_2: { label: 'إطار التاج الذهبي', cls: 'pfi pfx', url: FRAME_BASE + 'premium/pm_2_v3.webp', grant: true, premium: true },
+  pm_1: { label: 'إطار الألماظ', cls: 'pfi pfx pfm', url: FRAME_BASE + 'premium/pm_1_v3.webp', grant: true, premium: true },
+  pm_2: { label: 'إطار التاج الذهبي', cls: 'pfi pfx pfm', url: FRAME_BASE + 'premium/pm_2_v3.webp', grant: true, premium: true },
 };
 const NAME_FRAMES = {
   nf_1: { label: 'إطار 1', cls: 'nfi nfi-1', url: FRAME_BASE + 'name_1.png' },
@@ -364,7 +364,7 @@ function photoFrameClass(p){ const id = p && p.equipped_photo_frame; const f = i
 function frameOverlay(id){
   const f = id && PHOTO_FRAMES[id];
   if (!f) return '';
-  if (f.grant) return '<span class="avf pfx" style="background-image:url(\'' + f.url + '\')"></span>';
+  if (f.grant) return '<span class="avf pfx' + (f.premium ? ' pfm' : '') + '" style="background-image:url(\'' + f.url + '\')"></span>';
   return '<span class="avf ' + f.cls + '"></span>';
 }
 function photoFrameSvg(p){ return frameOverlay(p && p.equipped_photo_frame); }
