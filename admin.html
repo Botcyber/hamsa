@@ -418,12 +418,26 @@ async function restoreMsg(id){ try{ await rpc('admin_trash_restore',{p_token:tok
 async function fbSet(id,action){ try{ await rpc('admin_feedback_set',{p_token:token,p_id:id,p_action:action}); loadReports(); }catch(e){ alert(e.message); } }
 async function rpSet(id,action){ try{ await rpc('admin_report_set',{p_token:token,p_id:id,p_action:action}); loadReports(); }catch(e){ alert(e.message); } }
 
+async function grantToUser(kind,item,label){
+  const u = prompt('يوزرنيم الحساب اللي هيتفتحله «'+(label||item)+'»؟');
+  if(!u) return;
+  try{
+    await rpc('admin_grant_item',{p_token:token,p_username:u.trim(),p_kind:kind,p_item:item,p_label:label||null});
+    CATALOG=[];
+    await loadFrames();
+    alert('اتفتح لـ '+u.trim()+' ✅');
+  }catch(e){ alert(e.message); }
+}
 async function loadFrames(){
   try{ if(!CATALOG.length) CATALOG=await rpc('admin_frames',{p_token:token}); }catch(e){ CATALOG=[]; }
   const sec=(kind,title)=>{
     const items=CATALOG.filter(c=>c.kind===kind);
-    return '<div class="card"><h2>'+title+'</h2><div class="grid">'+items.map(c=>
-      '<div class="fitem"><img src="'+esc(c.url)+'" alt=""><b>'+esc(c.label)+'</b><div class="muted" style="direction:ltr">'+esc(c.item)+'</div></div>').join('')+'</div></div>';
+    return '<div class="card"><h2>'+title+' ('+items.length+')</h2><div class="grid">'+items.map(c=>
+      '<div class="fitem"><img src="'+esc(c.url)+'" alt=""><b>'+esc(c.label)+'</b>'+
+      '<div class="muted" style="direction:ltr">'+esc(c.item)+'</div>'+
+      '<div class="muted">مفتوح لـ '+(c.grants||0)+'</div>'+
+      '<button class="small ghost" onclick="grantToUser(\''+kind+'\',\''+esc(c.item)+'\',\''+esc(c.label)+'\')">افتح لحساب</button>'+
+      '</div>').join('')+'</div></div>';
   };
   $('t-frames').innerHTML = sec('photo','إطارات الصور')+sec('name','إطارات الاسم')+
     '<div class="card"><h2>ألوان اليوزرنيم</h2><div class="grid">'+Object.keys(COLORS).map(k=>
