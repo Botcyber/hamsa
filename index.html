@@ -5817,7 +5817,7 @@ async function aiProfileView(){
   const tier = c.tier || 'free';
   const canName = (tier === 'gold' || tier === 'platinum');
   const canImg = (tier === 'platinum');
-  const nm = ((c.name && String(c.name).trim()) ? String(c.name).trim() : 'همسة AI') + ' (AI)';
+  const nm = ((c.name && String(c.name).trim()) ? (String(c.name).trim() + ' (AI)') : 'همسة AI');
   const av = (c.avatar && String(c.avatar).trim()) ? c.avatar : 'https://hamsaapp.duckdns.org/ai-avatar.png';
   const lock = (ok) => ok ? '' : ' 🔒';
   return '<div class="screen">' + topbar('<button class="icon-btn" onclick="A.go(\'#/chat\')">✕</button>') +
@@ -8854,6 +8854,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='my4nfgov';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='my4nhgxm';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
 </body>
 </html>
