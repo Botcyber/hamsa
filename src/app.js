@@ -143,19 +143,19 @@ const TITLES = {
 };
 const FRAME_BASE = 'https://nhwxyyqwpvpimobqpmaa.supabase.co/storage/v1/object/public/avatars/frames/';
 const PHOTO_FRAMES = {
-  pf_1: { label: 'إطار الأجنحة الذهبية', cls: 'pfi pfi-1', url: FRAME_BASE + 'av_1.png' },
-  pf_2: { label: 'إطار التاج الأحمر', cls: 'pfi pfi-2', url: FRAME_BASE + 'av_2.png' },
-  pf_3: { label: 'إطار الأجنحة الجليدية', cls: 'pfi pfi-3', url: FRAME_BASE + 'av_3.png' },
-  pf_4: { label: 'إطار التنين الذهبي', cls: 'pfi pfi-4', url: FRAME_BASE + 'av_4.png' },
-  pf_5: { label: 'إطار النار', cls: 'pfi pfi-5', url: FRAME_BASE + 'av_5.png' },
-  pf_6: { label: 'إطار التاج الجليدي', cls: 'pfi pfi-6', url: FRAME_BASE + 'av_6.png' },
-  pf_7: { label: 'إطار الغار الذهبي', cls: 'pfi pfi-7', url: FRAME_BASE + 'av_7.png' },
-  pf_8: { label: 'إطار الأغصان البنفسجية', cls: 'pfi pfi-8', url: FRAME_BASE + 'av_08.png' },
-  pf_9: { label: 'إطار الهالة', cls: 'pfi pfi-9', url: FRAME_BASE + 'av_9.png' },
-  pf_10: { label: 'إطار الطاووس', cls: 'pfi pfi-10', url: FRAME_BASE + 'av_10.png' },
-  pf_11: { label: 'إطار البرق', cls: 'pfi pfi-11', url: FRAME_BASE + 'av_11.png' },
-  pf_12: { label: 'إطار الهلال', cls: 'pfi pfi-12', url: FRAME_BASE + 'av_12.png' },
-  pf_13: { label: 'إطار الزهور', cls: 'pfi pfi-13', url: FRAME_BASE + 'av_13.png' },
+  pf_1: { label: 'إطار 1', cls: 'pfi pfi-1', url: FRAME_BASE + 'av_1.png' },
+  pf_2: { label: 'إطار 2', cls: 'pfi pfi-2', url: FRAME_BASE + 'av_2.png' },
+  pf_3: { label: 'إطار 3', cls: 'pfi pfi-3', url: FRAME_BASE + 'av_3.png' },
+  pf_4: { label: 'إطار 4', cls: 'pfi pfi-4', url: FRAME_BASE + 'av_4.png' },
+  pf_5: { label: 'إطار 5', cls: 'pfi pfi-5', url: FRAME_BASE + 'av_5.png' },
+  pf_6: { label: 'إطار 6', cls: 'pfi pfi-6', url: FRAME_BASE + 'av_6.png' },
+  pf_7: { label: 'إطار 7', cls: 'pfi pfi-7', url: FRAME_BASE + 'av_7.png' },
+  pf_8: { label: 'إطار 8', cls: 'pfi pfi-8', url: FRAME_BASE + 'av_08.png' },
+  pf_9: { label: 'إطار 9', cls: 'pfi pfi-9', url: FRAME_BASE + 'av_9.png' },
+  pf_10: { label: 'إطار 10', cls: 'pfi pfi-10', url: FRAME_BASE + 'av_10.png' },
+  pf_11: { label: 'إطار 11', cls: 'pfi pfi-11', url: FRAME_BASE + 'av_11.png' },
+  pf_12: { label: 'إطار 12', cls: 'pfi pfi-12', url: FRAME_BASE + 'av_12.png' },
+  pf_13: { label: 'إطار 13', cls: 'pfi pfi-13', url: FRAME_BASE + 'av_13.png' },
   pfx_1: { label: 'إطار تركواز 1', cls: 'pfi pfx', url: FRAME_BASE + 'hd/f_01.webp', grant: true },
   pfx_2: { label: 'إطار ليموني 1', cls: 'pfi pfx', url: FRAME_BASE + 'hd/f_02.webp', grant: true },
   pfx_3: { label: 'إطار فضي 1', cls: 'pfi pfx', url: FRAME_BASE + 'hd/f_03.webp', grant: true },
@@ -236,8 +236,8 @@ const PHOTO_FRAMES = {
   pfx_78: { label: 'إطار سماوي 8', cls: 'pfi pfx', url: FRAME_BASE + 'hd/f_78.webp', grant: true },
   pfx_79: { label: 'إطار سماوي 9', cls: 'pfi pfx', url: FRAME_BASE + 'hd/f_79.webp', grant: true },
   pfx_80: { label: 'إطار أخضر 9', cls: 'pfi pfx', url: FRAME_BASE + 'hd/f_80.webp', grant: true },
-  pm_1: { label: 'إطار الألماظ', cls: 'pfi pfx pfm', url: FRAME_BASE + 'premium/pm_1_v3.webp', grant: true, premium: true },
-  pm_2: { label: 'إطار التاج الذهبي', cls: 'pfi pfx pfm', url: FRAME_BASE + 'premium/pm_2_v3.webp', grant: true, premium: true },
+  pm_1: { label: 'إطار الألماظ', cls: 'pfi pfx', url: FRAME_BASE + 'premium/pm_1_v3.webp', grant: true, premium: true },
+  pm_2: { label: 'إطار التاج الذهبي', cls: 'pfi pfx', url: FRAME_BASE + 'premium/pm_2_v3.webp', grant: true, premium: true },
 };
 const NAME_FRAMES = {
   nf_1: { label: 'إطار 1', cls: 'nfi nfi-1', url: FRAME_BASE + 'name_1.png' },
@@ -364,7 +364,7 @@ function photoFrameClass(p){ const id = p && p.equipped_photo_frame; const f = i
 function frameOverlay(id){
   const f = id && PHOTO_FRAMES[id];
   if (!f) return '';
-  if (f.grant) return '<span class="avf pfx' + (f.premium ? ' pfm' : '') + '" style="background-image:url(\'' + f.url + '\')"></span>';
+  if (f.grant) return '<span class="avf pfx" style="background-image:url(\'' + f.url + '\')"></span>';
   return '<span class="avf ' + f.cls + '"></span>';
 }
 function photoFrameSvg(p){ return frameOverlay(p && p.equipped_photo_frame); }
