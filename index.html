@@ -3315,6 +3315,30 @@ class SupabaseAPI {
     await self._req('/rest/v1/profiles?id=eq.' + s.user.id, { method: 'PATCH', raw: true, body: { avatar_url: url } });
     return url;
   }
+  async aiCustomGet(){ try { return await this._req('/rest/v1/rpc/ai_custom_get', { method: 'POST', body: {} }); } catch(e){ return null; } }
+  async aiCustomSet(name, avatar){
+    const body = {}; if (name !== undefined) body.p_name = name; if (avatar !== undefined) body.p_avatar = avatar;
+    return await this._req('/rest/v1/rpc/ai_custom_set', { method: 'POST', body: body });
+  }
+  async uploadAiAvatar(blob, onProgress){
+    const s = await this._ensure(); if (!s) throw new Error('لازم تدخل الأول');
+    const self = this;
+    const path = s.user.id + '/ai-' + Date.now() + '.jpg';
+    const up = self.url + '/storage/v1/object/avatars/' + path;
+    await new Promise(function(resolve, reject){
+      const xhr = new XMLHttpRequest();
+      xhr.open('POST', up);
+      xhr.setRequestHeader('apikey', self.key);
+      xhr.setRequestHeader('Authorization', 'Bearer ' + s.access_token);
+      xhr.setRequestHeader('Content-Type', 'image/jpeg');
+      xhr.setRequestHeader('x-upsert', 'true');
+      xhr.upload.onprogress = function(e){ if (e.lengthComputable && onProgress) onProgress(Math.round(e.loaded / e.total * 100)); };
+      xhr.onload = function(){ (xhr.status >= 200 && xhr.status < 300) ? resolve() : reject(new Error('الرفع فشل (' + xhr.status + ')')); };
+      xhr.onerror = function(){ reject(new Error('الرفع فشل — اتأكد من النت')); };
+      xhr.send(blob);
+    });
+    return self.url + '/storage/v1/object/public/avatars/' + path + '?v=' + Date.now();
+  }
   async wall(){
     const d = await this._req('/rest/v1/rpc/wall', { method: 'POST', auth: false, body: { p_limit: 60 } });
     return Array.isArray(d) ? d : [];
@@ -4135,10 +4159,12 @@ const PLANS = [
   { id: 'gold', label: 'الباقة الذهبية', price: 150, notes: [
     'كل مزايا الباقة الفضية',
     'لينك صفحتك باسمك انت بدل الاسم التلقائي',
+    'تغيير اسم همسة AI في شاتك',
     'لقب «ذهبي» في حقيبتك'
   ] },
   { id: 'platinum', label: 'الباقة البلاتينية', price: 300, notes: [
     'كل مزايا الباقة الذهبية',
+    'تغيير اسم همسة AI وصورته',
     'ألقاب وإطارات مميزة في حقيبتك',
     'أولوية في المسابقات والجوائز',
     'لقب «بلاتيني» في حقيبتك'
@@ -5785,17 +5811,30 @@ function viewProfileOther(p, sent, soc, pwall, info){
     '</div>';
 }
 
-function aiProfileView(){
+async function aiProfileView(){
+  let c = { name: null, avatar: null, tier: 'free' };
+  try { c = (await api.aiCustomGet()) || c; } catch(e){}
+  const tier = c.tier || 'free';
+  const canName = (tier === 'gold' || tier === 'platinum');
+  const canImg = (tier === 'platinum');
+  const nm = ((c.name && String(c.name).trim()) ? String(c.name).trim() : 'همسة AI') + ' (AI)';
+  const av = (c.avatar && String(c.avatar).trim()) ? c.avatar : 'https://hamsaapp.duckdns.org/ai-avatar.png';
+  const lock = (ok) => ok ? '' : ' 🔒';
   return '<div class="screen">' + topbar('<button class="icon-btn" onclick="A.go(\'#/chat\')">✕</button>') +
     '<div class="card center" style="padding:26px 18px;margin-top:10px">' +
-      '<div style="display:flex;justify-content:center;margin:0 0 4px">' + avHtml('همسة AI', 'https://hamsaapp.duckdns.org/ai-avatar.png', 'avatar xl') + '</div>' +
-      '<h2 style="margin:12px 0 4px">همسة AI</h2>' +
+      '<div style="display:flex;justify-content:center;margin:0 0 4px">' + avHtml(nm, av, 'avatar xl') + '</div>' +
+      '<h2 style="margin:12px 0 4px">' + esc(nm) + '</h2>' +
       '<div class="muted" dir="ltr" style="font-size:13px">@hamsa_ai</div>' +
       '<p class="muted" style="margin:14px 0 0;line-height:1.9">مساعد همسة الذكي. اسألني أي حاجة — نصايح، أفكار، كلام، أو قولي «ارسملي…» وأعملك صورة.</p>' +
+      '<div style="display:flex;gap:8px;margin-top:18px;flex-wrap:wrap;justify-content:center">' +
+        '<button class="btn ghost" onclick="A.aiNameAsk()">تغيير الاسم' + lock(canName) + '</button>' +
+        '<button class="btn ghost" onclick="A.aiAvatarAsk()">إضافة صورة' + lock(canImg) + '</button>' +
+      '</div>' +
+      (canName ? '' : '<p class="muted" style="margin:12px 0 0;font-size:12px">تغيير الاسم مع الباقة الذهبية · الصورة مع البلاتينية</p>') +
     '</div></div>';
 }
 async function viewPublic(username){
-  if (String(username || '').toLowerCase() === 'hamsa_ai') return aiProfileView();
+  if (String(username || '').toLowerCase() === 'hamsa_ai') return await aiProfileView();
   const p = await api.getProfile(username);
   const isMine = !!(p && S.me && S.me.id === p.id);
   let info = null, soc = null, pwall = [];
@@ -7919,6 +7958,74 @@ const A = {
       }, 2500);
     } catch(e){}
   },
+  aiLocked(need){
+    const old = document.getElementById('ailock'); if (old) old.remove();
+    const box = document.createElement('div');
+    box.id = 'ailock'; box.className = 'achv-back';
+    const label = need === 'platinum' ? 'الباقة البلاتينية' : 'الباقة الذهبية';
+    box.innerHTML = '<div class="achv-card" style="text-align:right">' +
+      '<div class="achv-emoji">🔒</div>' +
+      '<h3 style="margin:8px 0 6px">الميزة دي مع ' + label + '</h3>' +
+      '<p class="muted" style="margin:0 0 14px;font-size:14px;line-height:1.8">عشان تخصص همسة AI، الميزة دي بتتفتح مع ' + label + '.</p>' +
+      '<div class="achv-btns"><button class="btn" onclick="document.getElementById(\'ailock\').remove();A.go(\'#/subscribe\')">اذهب إلى الاشتراكات</button>' +
+      '<button class="btn ghost" onclick="document.getElementById(\'ailock\').remove()">لاحقًا</button></div></div>';
+    document.body.appendChild(box);
+  },
+  async aiNameAsk(){
+    let c = null; try { c = await api.aiCustomGet(); } catch(e){}
+    const tier = (c && c.tier) || 'free';
+    if (!(tier === 'gold' || tier === 'platinum')) { A.aiLocked('gold'); return; }
+    const old = document.getElementById('ainame'); if (old) old.remove();
+    const box = document.createElement('div');
+    box.id = 'ainame'; box.className = 'achv-back';
+    box.innerHTML = '<div class="achv-card" style="text-align:right">' +
+      '<h3 style="margin:0 0 8px">اسم همسة AI</h3>' +
+      '<p class="muted" style="margin:0 0 10px;font-size:13px">من ٢ لـ ٢٠ حرف. كلمة «(AI)» بتفضل جنب الاسم دايمًا.</p>' +
+      '<input class="input" id="aiNameInput" maxlength="20" value="' + esc((c && c.name) || '') + '" placeholder="مثال: نجم">' +
+      '<div class="achv-btns" style="margin-top:12px"><button class="btn" onclick="A.aiNameSave()">حفظ</button>' +
+      '<button class="btn ghost" onclick="document.getElementById(\'ainame\').remove()">إلغاء</button></div></div>';
+    document.body.appendChild(box);
+  },
+  async aiNameSave(){
+    const inp = document.getElementById('aiNameInput');
+    const v = ((inp && inp.value) || '').trim();
+    if (v.length < 2) { toast('الاسم قصير — ٢ حروف على الأقل'); return; }
+    try {
+      const r = await api.aiCustomSet(v, undefined);
+      if (r && r.error === 'tier') { A.aiLocked(r.need || 'gold'); return; }
+      if (r && r.error === 'name_len') { toast('الاسم لازم يكون من ٢ لـ ٢٠ حرف'); return; }
+      const b = document.getElementById('ainame'); if (b) b.remove();
+      toast('اسم همسة AI اتغير ✅');
+      render();
+    } catch(e){ toast(e.message || 'مش عارفين نحفظ'); }
+  },
+  async aiAvatarAsk(){
+    let c = null; try { c = await api.aiCustomGet(); } catch(e){}
+    if (((c && c.tier) || 'free') !== 'platinum') { A.aiLocked('platinum'); return; }
+    let f = document.getElementById('aiAvInput');
+    if (!f) {
+      f = document.createElement('input');
+      f.type = 'file'; f.accept = 'image/*'; f.id = 'aiAvInput'; f.style.display = 'none';
+      f.onchange = function(ev){ A.aiAvatarPick(ev); };
+      document.body.appendChild(f);
+    }
+    f.value = ''; f.click();
+  },
+  async aiAvatarPick(ev){
+    const file = ev.target.files && ev.target.files[0];
+    if (!file) return;
+    if (!/^image\//.test(file.type)) { toast('اختار صورة بس'); return; }
+    if (file.size > 2 * 1024 * 1024) { toast('الصورة كبيرة — ٢ ميجا كحد أقصى'); return; }
+    toast('بنرفع الصورة…');
+    try {
+      const blob = await resizeImage(file, 480, 0.85);
+      const url = await api.uploadAiAvatar(blob);
+      const r = await api.aiCustomSet(undefined, url);
+      if (r && r.error === 'tier') { A.aiLocked(r.need || 'platinum'); return; }
+      toast('صورة همسة AI اتغيرت ✅');
+      render();
+    } catch(e){ toast(e.message || 'مش عارفين نرفع الصورة'); }
+  },
   authGo(h){
     try { if (!isNativeApp()) { location.href = 'https://www.mediafire.com/file/z90h3ov3e0ivcx6/hamsa-1.9.14.apk/file'; return false; } } catch(e){}
     location.hash = h; return false;
@@ -8747,6 +8854,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='my4n7h3i';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='my4nfgov';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
 </body>
 </html>
