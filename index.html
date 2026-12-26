@@ -5655,10 +5655,12 @@ async function viewAdmin(){
 async function viewSearch(q){
   const term = String(q || '').trim();
   let rows = [], sugg = [], hist = [];
-  if (term) { try { rows = await api.searchProfiles(term); } catch(e){ rows = []; } }
+  const _noAI = function(p){ return String((p && p.username) || '').toLowerCase() !== 'hamsa_ai'; };
+  if (term) { try { rows = await api.searchProfiles(term); } catch(e){ rows = []; } rows = (rows || []).filter(_noAI); }
   if (term && S.me) { api.searchHistoryAdd(term); }
   if (!term) {
     try { sugg = await api.suggestedAccounts(10); } catch(e){ sugg = []; }
+    sugg = (sugg || []).filter(_noAI);
     if (S.me) { try { hist = await api.searchHistory(); } catch(e){ hist = []; } }
   }
   const suggHtml = (!term && sugg.length)
@@ -5843,6 +5845,12 @@ function viewProfileOther(p, sent, soc, pwall, info){
     '</div>';
 }
 
+function aiBackHash(){
+  try {
+    if (S.chat && S.chat.id && String(((S.chat.peer || {}).username) || '').toLowerCase() === 'hamsa_ai') return '#/chat/' + S.chat.id;
+  } catch(e){}
+  return '#/chat';
+}
 function aiProfileView(){
   let c = S.aiCust || { name: null, avatar: null, tier: ((S.me && S.me.tier) || 'free') };
   try {
@@ -5854,7 +5862,7 @@ function aiProfileView(){
     const nm = alreadyAi ? rawName : (rawName + ' (AI)');
     const av = (c.avatar && String(c.avatar).trim()) ? c.avatar : 'https://hamsaapp.duckdns.org/ai-avatar.png';
     const lock = (ok) => ok ? '' : ' 🔒';
-    return '<div class="screen">' + topbar('<button class="icon-btn" onclick="A.go(\'#/chat\')">✕</button>') +
+    return '<div class="screen">' + topbar('<button class="icon-btn" onclick="A.go(aiBackHash())">✕</button>') +
       '<div class="card center" style="padding:26px 18px;margin-top:10px">' +
         '<div style="display:flex;justify-content:center;margin:0 0 4px">' + avHtml(nm, av, 'avatar xl') + '</div>' +
         '<h2 style="margin:12px 0 4px">' + esc(nm) + '</h2>' +
@@ -5868,7 +5876,7 @@ function aiProfileView(){
         (canName ? '' : '<p class="muted" style="margin:12px 0 0;font-size:12px">تغيير الاسم مع الباقة الذهبية · الصورة مع البلاتينية</p>') +
       '</div></div>';
   } catch(e){
-    return '<div class="screen">' + topbar('<button class="icon-btn" onclick="A.go(\'#/chat\')">✕</button>') +
+    return '<div class="screen">' + topbar('<button class="icon-btn" onclick="A.go(aiBackHash())">✕</button>') +
       '<div class="card center" style="padding:26px 18px;margin-top:10px">' +
         '<h2 style="margin:12px 0 4px">همسة (AI)</h2>' +
         '<div class="muted" dir="ltr" style="font-size:13px">@hamsa_ai</div>' +
@@ -7671,7 +7679,11 @@ const A = {
   },
   async chatMenu(kind, id, name){
     const pinned = (S.pins || []).some(function(p){ return p.kind === kind && p.target === id; });
+    const row = (S.chats || []).find(function(x){ return x.id === id; });
+    const isAI = String((row && row.username) || '').toLowerCase() === 'hamsa_ai' ||
+      !!(S.chat && S.chat.id === id && String(((S.chat.peer || {}).username) || '').toLowerCase() === 'hamsa_ai');
     const items = [{ k: 'pin', label: pinned ? '📌 إلغاء التثبيت' : '📌 تثبيت في الأعلى' }];
+    if (isAI) { const p = await A.sheetMenu(name || '', items); if (p === 'pin') { try { if (pinned) { await api.pinDel(kind, id); toast('اتشال التثبيت'); } else { await api.pinSet(kind, id); toast('اتثبت فوق 📌'); } render(); } catch(e){ toast(e.message || 'مش عارفين نثبت'); } } return; }
     items.push(kind === 'group' ? { k: 'leave', label: '🚪 خروج من المجموعة', danger: false } : { k: 'del', label: '🗑️ حذف الشات', danger: true });
     const pick = await A.sheetMenu(name || '', items);
     if (!pick) return;
@@ -7687,7 +7699,11 @@ const A = {
     if (pick === 'del') {
       const ok = await confirmBox({ icon: '🗑️', title: 'تحذف الشات ده؟', body: ('الشات' + (name ? ' مع ' + name : '') + ' هيتشال من قايمة شاتاتك بس.'), ok: 'احذف' });
       if (!ok) return;
-      try { await api.chatDelete(id); toast('اتحذف من شاتاتك'); A.go('#/chat'); render(); } catch(e){ toast(e.message || 'مش عارفين نحذف'); }
+      try {
+        const dr = await api.chatDelete(id);
+        if (dr && dr.ok === false) { toast('الشات ده مش بيتحذف'); return; }
+        toast('اتحذف من شاتاتك'); A.go('#/chat'); render();
+      } catch(e){ toast(e.message || 'مش عارفين نحذف'); }
       return;
     }
   },
@@ -8000,6 +8016,34 @@ const A = {
       }, 2500);
     } catch(e){}
   },
+  aiApplyCustom(patch){
+    const c = Object.assign({}, S.aiCust || {}, patch || {});
+    S.aiCust = c; S._aiCustT = Date.now();
+    const nm = (c.name && String(c.name).trim()) ? String(c.name).trim() : null;
+    const av = (c.avatar && String(c.avatar).trim()) ? String(c.avatar).trim() : null;
+    const isAI = function(u){ return String(u || '').toLowerCase() === 'hamsa_ai'; };
+    try {
+      if (S.chat && S.chat.peer && isAI(S.chat.peer.username)) {
+        if (nm) S.chat.peer.name = nm;
+        if (av) S.chat.peer.avatar = av;
+      }
+    } catch(e){}
+    try {
+      (S.chats || []).forEach(function(row){
+        if (isAI(row.username)) { if (nm) row.name = nm; if (av) row.avatar = av; }
+      });
+    } catch(e){}
+    try {
+      const head = document.querySelector('.chat-head');
+      if (head && S.chat && S.chat.peer && isAI(S.chat.peer.username)) {
+        const img = head.querySelector('.cav img, .avatar img');
+        if (img && av) img.src = av;
+        const nmEl = head.querySelector('.cname');
+        if (nmEl && nm) nmEl.textContent = nm + ' (AI)';
+      }
+    } catch(e){}
+    render();
+  },
   async aiLoadCustom(){
     if (S._aiCustT && Date.now() - S._aiCustT < 60000) return;
     S._aiCustT = Date.now();
@@ -8052,7 +8096,7 @@ const A = {
       if (r && r.error === 'name_len') { toast('الاسم لازم يكون من ٢ لـ ٢٠ حرف'); return; }
       const b = document.getElementById('ainame'); if (b) b.remove();
       toast('اسم همسة AI اتغير ✅');
-      render();
+      A.aiApplyCustom({ name: v });
     } catch(e){ toast(e.message || 'مش عارفين نحفظ'); }
   },
   aiAvatarGate(){
@@ -8093,9 +8137,10 @@ const A = {
         r = await api.aiCustomSet(undefined, dataUrl);
         if (r && r.error === 'tier') { A.aiLocked(r.need || 'platinum'); return; }
         if (!r || r.error) { toast('مش عارفين نحفظ الصورة'); return; }
+        url = dataUrl;
       }
       toast('صورة همسة AI اتغيرت ✅');
-      render();
+      A.aiApplyCustom({ avatar: (r && r.avatar) ? r.avatar : url });
     } catch(e){ toast(e.message || 'مش عارفين نرفع الصورة'); }
   },
   authGo(h){
@@ -8926,6 +8971,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='my4oe0y5';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='my4olwkj';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
 </body>
 </html>
