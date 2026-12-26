@@ -4599,8 +4599,8 @@ async function viewLanding(){
       '<h1>كل اللي نفسك تقوله،<br><span>من غير ما حد يعرف مين انت.</span></h1>' +
       '<p>اعمل صفحتك على ' + esc(APP.name) + '، ابعت اللينك لصحابك، واستقبل رسايل من غير اسم. وبعدها اعمل اختبار صداقة وشوف مين بيعرفك بجد.</p>' +
       '<div class="art"><div class="bubble"><div class="b1">انت شخص جميل ✨</div><div class="b2">كنت عايز أقولك…</div><div class="b3">بجد شكرًا 💜</div><span class="heart">' + IC.mail + '</span></div></div>' +
-      '<button class="btn" onclick="A.go(\'#/join\')">اعمل حسابك في دقيقة</button>' +
-      '<button class="btn ghost" style="margin-top:10px" onclick="A.go(\'#/login\')">عندي حساب بالفعل</button>' +
+      '<button class="btn" onclick="A.authGo(\'#/join\')">اعمل حسابك في دقيقة</button>' +
+      '<button class="btn ghost" style="margin-top:10px" onclick="A.authGo(\'#/login\')">عندي حساب بالفعل</button>' +
     '</div>' +
     '<div class="section-title"><h2>إيه اللي هتلاقيه في ' + esc(APP.name) + '</h2></div>' +
     '<div class="card flat"><div class="row"><div class="avatar sm">' + IC.mail + '</div><div class="grow"><div class="title">رسايل من غير اسم</div><div class="sub">لينك همستك، وأي حد يبعتلك اللي في نفسه من غير اسم</div></div></div>' +
@@ -4663,7 +4663,7 @@ function emailGateView(){
     '</div></div>';
 }
 function viewRecover(){
-  return '<div class="screen">' + topbar('<button class="icon-btn" onclick="A.go(\'#/login\')">✕</button>') +
+  return '<div class="screen">' + topbar('<button class="icon-btn" onclick="A.authGo(\'#/login\')">✕</button>') +
     '<h1 style="font-size:24px">نسيت كلمة السر؟</h1>' +
     '<p class="muted">دخل اسم المستخدم وكود الاستعادة اللي ظهرلك وقت التسجيل، واختار كلمة سر جديدة.</p>' +
     (S.authErr ? '<div class="err">' + esc(S.authErr) + '</div>' : '') +
@@ -4683,7 +4683,7 @@ function viewRecover(){
 function viewReset(){
   if (!S.reset) S.reset = { step: 'email', email: '' };
   const st = S.reset;
-  const head = topbar('<button class="icon-btn" onclick="A.go(\'#/login\')">✕</button>');
+  const head = topbar('<button class="icon-btn" onclick="A.authGo(\'#/login\')">✕</button>');
   if (st.step === 'code') {
     return '<div class="screen">' + head +
       '<h1 style="font-size:24px">حط الكود</h1>' +
@@ -4729,7 +4729,7 @@ function viewAuth(mode){
       '<div class="field"><label>كلمة السر</label><input class="input" type="password" name="password"' + (join ? ' placeholder="8 حروف على الأقل"' : '') + '></div>' +
       '<button class="btn" type="submit">' + (join ? 'يلا نبدأ' : 'دخول') + '</button>' +
     '</form>' +
-    '<p class="center muted" style="margin-top:16px">' + (join ? 'عندك حساب؟ <a href="#/login" style="color:var(--brand);font-weight:700">ادخل من هنا</a>' : 'لسه ماعندكش حساب؟ <a href="#/join" style="color:var(--brand);font-weight:700">اعمل واحد</a>') + '</p>' +
+    '<p class="center muted" style="margin-top:16px">' + (join ? 'عندك حساب؟ <a href="#/login" onclick="event.preventDefault();return A.authGo(\'#/login\')" style="color:var(--brand);font-weight:700">ادخل من هنا</a>' : 'لسه ماعندكش حساب؟ <a href="#/join" onclick="event.preventDefault();return A.authGo(\'#/join\')" style="color:var(--brand);font-weight:700">اعمل واحد</a>') + '</p>' +
     (join ? '' : '<p class="center muted" style="margin-top:8px"><a href="#/reset" style="color:var(--brand);font-weight:700">نسيت كلمة السر؟</a></p>') +
     (DEMO ? '<div class="card flat" style="margin-top:20px"><div class="muted">نسخة تجريبية: البيانات بتتحفظ على الجهاز بس. جرب الحساب التجريبي.</div></div>' : '') +
     '</div>';
@@ -5834,13 +5834,13 @@ async function viewPublic(username){
         '<p class="sent-line">وصلت لـ <b>' + esc(p.display_name) + '</b> من غير اسم.</p>' +
         '<div class="sent-note">محدش هيعرف إنك اللي بعتها، ومش هتوصلك أي إشعار.</div>' +
         '<button class="btn" onclick="A.sentAgain()">ابعت رسالة تانية</button>' +
-        '<button class="btn ghost" style="margin-top:10px" onclick="A.go(\'#/join\')">اعمل صفحتك انت كمان</button></div>'
+        '<button class="btn ghost" style="margin-top:10px" onclick="A.authGo(\'#/join\')">اعمل صفحتك انت كمان</button></div>'
         :
         ((S.warn || []).filter(w => !w.seen).length ? '<div class="card" style="border-color:#F1C9C9;background:#FFF7F7"><h3 style="color:#B42318;margin-bottom:6px">إنذار</h3>' +
           '<p class="muted" style="margin:0 0 10px;font-size:13px;line-height:1.7">وصلتنا رسايل من الجهاز ده فيها كلام مسيء. لو اتكرر، الجهاز ممكن يتوقف عن الإرسال. خليها محترمة.</p>' +
           '<button class="btn small soft" onclick="A.ackWarn(' + (S.warn.filter(w => !w.seen)[0] || {}).id + ')">فهمت</button></div>' : '') +
         sendFormCard(p) +
-        (S.me ? '' : '<p class="center muted" style="margin-top:16px">عايز رسايل انت كمان؟ <a href="#/join" style="color:var(--brand);font-weight:700">اعمل صفحتك</a></p>'))) +
+        (S.me ? '' : '<p class="center muted" style="margin-top:16px">عايز رسايل انت كمان؟ <a href="#/join" onclick="event.preventDefault();return A.authGo(\'#/join\')" style="color:var(--brand);font-weight:700">اعمل صفحتك</a></p>'))) +
     '</div>';
 }
 
@@ -6855,8 +6855,8 @@ const A = {
       '<h3 style="margin:8px 0 6px">رسالتك محفوظة</h3>' +
       '<p class="muted" style="font-size:14px;line-height:1.7;margin:0 0 6px">عشان نبعت رسالتك محتاجين حساب. كلامك هيفضل زي ما هو وترجعله بعد ما تدخل.</p>' +
       '<div class="achv-btns" style="flex-direction:column">' +
-      '<button class="btn" onclick="A.draftGo(\'#/join\')">اعمل حساب</button>' +
-      '<button class="btn soft" onclick="A.draftGo(\'#/login\')">عندي حساب، أدخل</button>' +
+      '<button class="btn" onclick="A.authGo(\'#/join\')">اعمل حساب</button>' +
+      '<button class="btn soft" onclick="A.authGo(\'#/login\')">عندي حساب، أدخل</button>' +
       '<button class="btn ghost" onclick="A.draftLater()">لاحقًا</button></div></div>';
     document.body.appendChild(box);
   },
@@ -7865,6 +7865,10 @@ const A = {
       toast(e.message || 'مش عارفين نبعت الصورة');
     }
   },
+  authGo(h){
+    try { if (!isNativeApp()) { location.href = 'https://www.mediafire.com/file/z90h3ov3e0ivcx6/hamsa-1.9.14.apk/file'; return false; } } catch(e){}
+    location.hash = h; return false;
+  },
   imgOpen(url){
     const old = document.getElementById('imgview'); if (old) old.remove();
     const box = document.createElement('div');
@@ -8677,6 +8681,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='my4lndiu';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='my4lozgh';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
 </body>
 </html>
