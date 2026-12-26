@@ -3980,7 +3980,7 @@ function imgPathOf(v){
   return i >= 0 ? s.slice(i + 5) : s;
 }
 function loadAiImg(el){
-  const base = el.getAttribute('data-src') || '';
+  const base = el.getAttribute('data-aiimg') || '';
   if (!base) return;
   let i = 0;
   const tryOnce = async function(){
@@ -4010,13 +4010,16 @@ function loadAiImg(el){
 }
 function imgTag(v, attrs){
   const s = String(v || '');
-  if (/^https?:\/\//i.test(s)) return '<img data-src="' + esc(s) + '"' + (attrs || '') + ' alt="" loading="lazy">';
+  if (/^https?:\/\//i.test(s)) {
+    if (/image\.pollinations\.ai/i.test(s)) return '<img data-aiimg="' + esc(s) + '"' + (attrs || '') + ' alt="" loading="lazy">';
+    return '<img src="' + esc(s) + '"' + (attrs || '') + ' alt="" loading="lazy">';
+  }
   const p = imgPathOf(v);
   if (!p) return '';
   return '<img data-msgimg="' + esc(p) + '"' + (attrs || '') + ' alt="">';
 }
 async function hydrateImgs(root){
-  try { (root || document).querySelectorAll('img[data-src]:not([src])').forEach(function(n){ loadAiImg(n); }); } catch(e){}
+  try { (root || document).querySelectorAll('img[data-aiimg]:not([src])').forEach(function(n){ loadAiImg(n); }); } catch(e){}
   const nodes = (root || document).querySelectorAll('img[data-msgimg]');
   for (let i = 0; i < nodes.length; i++){
     const n = nodes[i], p = n.getAttribute('data-msgimg');
@@ -8923,6 +8926,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='my4ob0lf';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='my4oe0y5';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
 </body>
 </html>
