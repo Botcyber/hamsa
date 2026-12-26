@@ -1129,6 +1129,13 @@ html[data-mode="dark"] .ss-sec{border-color:rgba(255,255,255,.1)}
 .streak-frozen{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:900;color:#6b7280;
   background:rgba(107,114,128,.12);padding:3px 9px;border-radius:999px;margin-top:6px}
 .ss-art.off .streak-art{filter:grayscale(.85);opacity:.6}
+
+/* مؤشر «بيكتب…» في شات همسة AI */
+.cmsg.typing{display:flex;align-items:center;gap:6px;color:#6b6480;font-size:13px;padding:10px 14px}
+.tdot{width:6px;height:6px;border-radius:50%;background:currentColor;display:inline-block;animation:tdot 1.2s infinite}
+.tdot:nth-child(2){animation-delay:.2s}
+.tdot:nth-child(3){animation-delay:.4s}
+@keyframes tdot{0%,60%,100%{opacity:.25;transform:translateY(0)}30%{opacity:1;transform:translateY(-3px)}}
 </style>
 </head>
 <body>
@@ -5757,7 +5764,18 @@ function viewProfileOther(p, sent, soc, pwall, info){
     '</div>';
 }
 
+function aiProfileView(){
+  return '<div class="screen">' + topbar('<button class="icon-btn" onclick="A.go(\'#/chat\')">✕</button>') +
+    '<div class="card center" style="padding:26px 18px;margin-top:10px">' +
+      avHtml('همسة AI', 'https://hamsaapp.duckdns.org/ai-avatar.png', 'avatar xl') +
+      '<h2 style="margin:12px 0 4px">همسة AI</h2>' +
+      '<div class="muted" dir="ltr" style="font-size:13px">@hamsa_ai</div>' +
+      '<p class="muted" style="margin:14px 0 0;line-height:1.9">مساعد همسة الذكي. اسألني أي حاجة — نصايح، أفكار، كلام، أو قولي «ارسملي…» وأعملك صورة.</p>' +
+      '<button class="btn" style="margin-top:18px" onclick="A.go(\'#/chat\')">افتح الشات</button>' +
+    '</div></div>';
+}
 async function viewPublic(username){
+  if (String(username || '').toLowerCase() === 'hamsa_ai') return aiProfileView();
   const p = await api.getProfile(username);
   const isMine = !!(p && S.me && S.me.id === p.id);
   let info = null, soc = null, pwall = [];
@@ -8048,12 +8066,23 @@ const A = {
       const m = await api.chatSend(S.chat.id, body);
       S.chat.messages.push(m); S.chat.lastId = m.id;
       A.chatAppend([m]);
+      try { if (S.chat.peer && S.chat.peer.username === 'hamsa_ai') A.chatTyping(true); } catch(e){}
     } catch(e){ toast(e.message || 'مش عارفين نبعت'); input.value = body; A.grow(input); }
     return false;
+  },
+  chatTyping(on){
+    const box = document.getElementById('chatBody');
+    if (!box) return;
+    const old = document.getElementById('aiTyping');
+    if (!on) { if (old) old.remove(); return; }
+    if (old) return;
+    box.insertAdjacentHTML('beforeend', '<div class="crow" id="aiTyping"><div class="cmsg typing"><span class="tdot"></span><span class="tdot"></span><span class="tdot"></span> همسة AI بيكتب…</div></div>');
+    box.scrollTop = box.scrollHeight;
   },
   chatAppend(list){
     const box = document.getElementById('chatBody');
     if (!box || !list || !list.length) return;
+    try { if (S.chat && S.chat.peer && S.chat.peer.username === 'hamsa_ai') A.chatTyping(false); } catch(e){}
     let day = '';
     if (S.chat && S.chat.messages.length > list.length) {
       const prev = S.chat.messages[S.chat.messages.length - list.length - 1];
@@ -8564,6 +8593,7 @@ const STREAK = {
     }
     const layer = document.getElementById('streakLayer');
     if (!layer) return;
+    if (S.chat && S.chat.peer && S.chat.peer.username === 'hamsa_ai') { layer.innerHTML = ''; return; }
     if (!d) { layer.innerHTML = ''; return; }
     const req = (d.request ? STREAK.reqCard(d.request) : '') + (d.wear ? STREAK.wearCard(d.wear) : '');
     const p = d.pos || { x: 78, y: 14 };
@@ -8697,6 +8727,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='my4m6hf4';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='my4mw03c';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
 </body>
 </html>
