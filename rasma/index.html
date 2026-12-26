@@ -3168,7 +3168,7 @@ function joinByCode(){
   function fail(msg){ if (err){ err.hidden = false; err.textContent = msg; } else { toast('مش عارف', msg); } }
   if (!code){ fail('اكتب كود الغرفة الأول.'); return; }
   if (go) go.disabled = true;
-  rpc('room_info', { p_code: code }).then(function(r){
+  rpc('room_info', { p_token: (me && me.token) || '', p_code: code }).then(function(r){
     if (go) go.disabled = false;
     if (!r || !r.ok){
       if (r && r.error === 'closed') fail('الغرفة اتقفلت — اطلب من صاحبك يعمل غرفة جديدة.');
@@ -3477,7 +3477,7 @@ function startPing(){
     rt.broadcast(session.topic, 'ping', { to: session.partner.id, at: Date.now() });
     if (session.roomCode && Date.now() - (session.lastTouch || 0) > 9000){
       session.lastTouch = Date.now();
-      rpc('room_touch', { p_code: session.roomCode }).catch(function(){});
+      rpc('room_touch', { p_token: (me && me.token) || '', p_code: session.roomCode }).catch(function(){});
     }
     var gap = Date.now() - lastPartnerAt;
     if (partnerHidden){ netMiss = 0; sockDownAt = 0; hideConnBadge(); setNetBars(); return; }
@@ -7246,7 +7246,7 @@ function newRoomCode(cb, mode){
 var _joinPrivateRoom = joinPrivateRoom;
 joinPrivateRoom = function(code, quiet, asGuest, mode){
   if (mode === 'color'){
-    rpc('room_info', { p_code: String(code || '').toLowerCase() }).then(function(r){
+    rpc('room_info', { p_token: (me && me.token) || '', p_code: String(code || '').toLowerCase() }).then(function(r){
       if (r && r.ok){ cMode = r.difficulty ? 'challenge' : 'free'; cDiff = r.difficulty || null; }
       _joinPrivateRoom(code, quiet, asGuest, mode);
     }).catch(function(){ _joinPrivateRoom(code, quiet, asGuest, mode); });
