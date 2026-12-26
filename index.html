@@ -8027,9 +8027,20 @@ const A = {
     toast('بنرفع الصورة…');
     try {
       const blob = await resizeImage(file, 480, 0.85);
-      const url = await api.uploadAiAvatar(blob);
-      const r = await api.aiCustomSet(undefined, url);
-      if (r && r.error === 'tier') { A.aiLocked(r.need || 'platinum'); return; }
+      let url = null, r = null;
+      try {
+        url = await api.uploadAiAvatar(blob);
+        r = await api.aiCustomSet(undefined, url);
+        if (r && r.error) { url = null; r = null; }
+      } catch(e){ url = null; r = null; }
+      if (!url) {
+        // لو التخزين رفض، نحفظها كصورة مضمّنة
+        const dataUrl = await new Promise(function(res){ const fr = new FileReader(); fr.onload = function(){ res(String(fr.result||'')); }; fr.readAsDataURL(blob); });
+        if (!dataUrl || dataUrl.length > 380000) { toast('الصورة كبيرة — جرّب صورة أصغر'); return; }
+        r = await api.aiCustomSet(undefined, dataUrl);
+        if (r && r.error === 'tier') { A.aiLocked(r.need || 'platinum'); return; }
+        if (!r || r.error) { toast('مش عارفين نحفظ الصورة'); return; }
+      }
       toast('صورة همسة AI اتغيرت ✅');
       render();
     } catch(e){ toast(e.message || 'مش عارفين نرفع الصورة'); }
@@ -8862,6 +8873,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='my4nlr02';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='my4np92h';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
 </body>
 </html>
