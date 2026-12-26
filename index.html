@@ -4426,6 +4426,7 @@ async function render(){
   if (r.name === 'reset' && S._route !== 'reset') S.reset = null;
   S._route = r.name;
   if (S.banned && r.name !== 'support') { app.className = 'app no-nav'; app.innerHTML = bannedView(); return; }
+  if (S.me && !isNativeApp()) { app.className = 'app no-nav'; app.innerHTML = appOnlyView(); return; }
   if (S.offline && !S.me && api.session) { app.className = 'app no-nav'; app.innerHTML = offlineView(); return; }
   if (S.me && !S.me.is_system && !String(S.me.contact_email || '').trim()) { app.className = 'app no-nav'; app.innerHTML = emailGateView(); return; }
   const needAuth = ['inbox', 'chat', 'chatThread', 'groupNew', 'groupThread', 'groupInfo', 'joinGroup', 'safety', 'code', 'tests', 'testNew', 'testBank', 'testOwner', 'me', 'couples', 'coupleNew', 'coupleOwner', 'friends'].includes(r.name);
@@ -4631,6 +4632,25 @@ function viewCode(){
     '<button class="btn small soft" style="margin-top:14px" onclick="A.copy(\'' + esc(c) + '\')">انسخ الكود</button></div>' +
     '<button class="btn" onclick="A.codeDone()">حفظته، يلا نكمل</button>' +
     '</div>';
+}
+function isNativeApp(){
+  if (typeof window !== 'undefined' && window.HamsaNative) return true;
+  const ua = String((typeof navigator !== 'undefined' && navigator.userAgent) || '');
+  if (/;\s*wv\)/i.test(ua)) return true;
+  if (/HamsaApp\//i.test(ua)) return true;
+  if (window.Android && window.Android.getAppVersionCode) return true;
+  return false;
+}
+function appOnlyView(){
+  return '<div class="screen app-only">' +
+    '<div class="card" style="margin-top:26px;text-align:center;padding:28px 18px">' +
+      '<div style="font-size:52px;line-height:1;margin-bottom:12px">📲</div>' +
+      '<h1 style="font-size:23px;margin:0 0 10px">همسة بقت تطبيق</h1>' +
+      '<p class="muted" style="margin:0 0 8px">من دلوقتي همسة بتشتغل من التطبيق بس، مش من المتصفح.</p>' +
+      '<p class="muted" style="margin:0 0 20px">نزّل التطبيق، سجّل دخول بنفس الحساب، وكل حاجة هتلاقيها زي ما هي.</p>' +
+      '<a class="btn" style="display:block;text-decoration:none" href="https://www.mediafire.com/file/z90h3ov3e0ivcx6/hamsa-1.9.14.apk/file" target="_blank" rel="noopener">نزّل همسة</a>' +
+      '<p class="muted" style="margin:16px 0 0;font-size:12px">بعد ما تنزّل، افتح الملف وثبّته، وبعدين افتح التطبيق وسجّل دخول.</p>' +
+    '</div></div>';
 }
 function emailGateView(){
   return '<div class="screen">' + topbar('') +
@@ -8648,6 +8668,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='my4l6oqc';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='my4la8lp';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/window\.__BUILD='([^']+)'/);if(m&&m[1]!==window.__BUILD){location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1500)});})()</script>
 </body>
 </html>
