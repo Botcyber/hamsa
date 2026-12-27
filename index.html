@@ -5504,7 +5504,7 @@ function viewReset(){
   if (st.step === 'code') {
     return '<div class="screen">' + head +
       '<h1 style="font-size:24px">حط الكود</h1>' +
-      '<p class="muted">بعتنا كود من ٦ أرقام على <b dir="ltr">' + esc(st.email) + '</b> من <b dir="ltr">hamsaappteams@gmail.com</b>. لو مش لاقيه في الإنبوكس، بص في مجلد السبام وعلّم على الرسالة «مش سبام» عشان المرة الجاية توصلك عادي.</p>' +
+      '<p class="muted">بعتنا كود من ٨ أرقام على <b dir="ltr">' + esc(st.email) + '</b> من <b dir="ltr">hamsaappteams@gmail.com</b>. لو مش لاقيه في الإنبوكس، بص في مجلد السبام وعلّم على الرسالة «مش سبام» عشان المرة الجاية توصلك عادي.</p>' +
       (S.authErr ? '<div class="err">' + esc(S.authErr) + '</div>' : '') +
       '<form class="card" onsubmit="return A.resetFinish(event)">' +
         '<div class="field"><label>الكود</label><input class="input" name="code" inputmode="numeric" autocomplete="one-time-code" dir="ltr" maxlength="8" placeholder="123456"></div>' +
@@ -5518,7 +5518,7 @@ function viewReset(){
   }
   return '<div class="screen">' + head +
     '<h1 style="font-size:24px">نسيت كلمة السر؟</h1>' +
-    '<p class="muted">اكتب الإيميل اللي على حسابك، وهنبعتلك كود من ٦ أرقام تغيّر بيه كلمة السر.</p>' +
+    '<p class="muted">اكتب الإيميل اللي على حسابك، وهنبعتلك كود من ٨ أرقام تغيّر بيه كلمة السر.</p>' +
     (S.authErr ? '<div class="err">' + esc(S.authErr) + '</div>' : '') +
     '<form class="card" onsubmit="return A.resetSend(event)">' +
       '<div class="field"><label>إيميلك</label><input class="input" type="email" name="email" dir="ltr" autocapitalize="none" autocorrect="off" placeholder="you@mail.com" value="' + esc(st.email || '') + '"></div>' +
@@ -7647,6 +7647,7 @@ const A = {
     try {
       await api.socialDo(u, act);
       toast(act === 'accept' ? 'بقيتوا أصدقاء 💜' : 'الطلب اترفض');
+      await new Promise(r => setTimeout(r, 350));
       render();
     } catch(e){ toast(e.message || 'مش عارفين نعمل ده'); }
   },
@@ -7713,6 +7714,8 @@ const A = {
     try {
       await api.socialDo(username, action);
       toast(action === 'block' ? 'اتحظر' : action === 'unfollow' ? 'اتشالت المتابعة' : action === 'ask' ? 'اتبعت الطلب' : 'تم');
+      /* بعد القبول/الرفض بنستنى لحظة عشان القراءة الجديدة تشوف الحالة الجديدة، مش القديمة */
+      if (action === 'accept' || action === 'decline' || action === 'ask' || action === 'unfriend') await new Promise(r => setTimeout(r, 350));
       render();
     } catch(e){ toast(e.message || 'مش عارفين نعمل ده'); }
   },
@@ -9090,7 +9093,7 @@ const A = {
   async chatStart(){
     const el = document.getElementById('chatUser');
     const u = el ? el.value.trim() : '';
-    if (!u) { toast('اكتب اسم المستخدم'); return; }
+    if (!u) return;
     try { const id = await api.chatOpen(u); A.go('#/chat/' + id); }
     catch(e){ toast(e.message || 'مش عارفين نفتح الشات'); }
   },
@@ -9848,6 +9851,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='my58z15p';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/build.json?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.id&&j.id!==window.__BUILD){location.replace(location.pathname+'?v='+j.id+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1200)});document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')chk()});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='my598wh4';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/build.json?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.id&&j.id!==window.__BUILD){location.replace(location.pathname+'?v='+j.id+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1200)});document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')chk()});})()</script>
 </body>
 </html>
