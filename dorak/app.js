@@ -1338,6 +1338,7 @@
     if (snap.room.status === "finished") state.finished = true;
     state.room = snap;
     state.roomVersion = snap.room.version;
+    domMaybeJoinRematch(snap);
     return snap;
   }
 
@@ -2109,6 +2110,41 @@
     return b;
   }
 
+  // كود غرفة الإعادة — بنتحوّل ليه مرة واحدة بس لكل كود
+  var domRematchJoinCode = null, domRematchTimedOut = false, domRematchWaitTimer = null;
+
+  function domStopWait() {
+    if (domRematchWaitTimer) { clearTimeout(domRematchWaitTimer); domRematchWaitTimer = null; }
+  }
+
+  // السيرفر بيحط كود الغرفة الجديدة في state.rematch_room لما الطلب يتقبل
+  // — الطرفين (اللي طلب واللي قبّل) بيتحوّلوا للغرفة الجديدة
+  function domMaybeJoinRematch(snap) {
+    if (!snap || !snap.room || snap.room.game !== "domino") return;
+    var st = snap.game && snap.game.state;
+    if (!st) return;
+    var code = st.rematch_room;
+    if (!code) return;
+    code = String(code).toUpperCase();
+    if (domRematchJoinCode === code) return;
+    domRematchJoinCode = code;
+    domRematchTimedOut = false;
+    domRematchBusy = false;
+    domStopWait();
+    var c = domCard();
+    if (c) c.remove();
+    toast("الخصم وافق — بندخل المباراة الجديدة");
+    rpc("dorak_room_join", { p_token: state.token, p_code: code })
+      .then(function (res) {
+        if (res && res.snapshot) enterRoom(res.snapshot);
+        else domRematchJoinCode = null;
+      })
+      .catch(function (e) {
+        domRematchJoinCode = null;
+        toast((e && e.message) || "مش قادر أدخل المباراة الجديدة");
+      });
+  }
+
   // بيحدّث الكارت مع أي تغيير جاي من السيرفر (طلب الخصم / رفضه / قبوله)
   function domSyncCard(st, seat) {
     var card = domCard();
@@ -2122,32 +2158,95 @@
     if (card.getAttribute("data-kind") !== kind) {
       card.remove();
       domRematchBusy = false;
+      domStopWait();
       showDominoRematch(st, seat);
       return;
     }
-    var reqBy = (st.rematch_seat != null) ? Number(st.rematch_seat) : null;
-    var decBy = (st.rematch_declined_by != null) ? Number(st.rematch_declined_by) : null;
-
     if (!over) return;                       // شاشة الجولة مش الماتش
 
-    if (decBy != null && decBy !== Number(seat)) {
-      note.textContent = "صاحبك رفض";
-      domSetPrimary(card, "إعادة مباراة", true);
+    var reqBy = (st.rematch_seat != null) ? Number(st.rematch_seat) : null;
+    var decBy = (st.rematch_declined_by != null) ? Number(st.rematch_declined_by) : null;
+    var mine = Number(seat);
+    var yes = card.querySelector("#rm-yes");
+    var no = card.querySelector("#rm-no");
+
+    if (reqBy == null) { domRematchTimedOut = false; domStopWait(); }
+
+    if (decBy != null && decBy === mine) {
+      // أنا اللي رفضت → الكارت يرجع لحالته العادية
+      domRematchTimedOut = false;
+      domStopWait();
+      domRematchBusy = false;
+      note.hidden = true;
+      note.textContent = "";
+      domSetPrimary(card, "إعادة مباراة", false).onclick = domRequestRematch;
+      if (no) { no.textContent = "خروج"; no.onclick = function () { card.remove(); exitRoom(); }; }
+      return;
+    }
+    if (decBy != null && decBy !== mine) {
+      domRematchTimedOut = false;
+      domStopWait();
+      note.hidden = false;
+      note.textContent = "الخصم رفض إعادة المباراة";
+      domSetPrimary(card, "إعادة مباراة", false).onclick = domRequestRematch;
+      if (no) { no.textContent = "خروج"; no.onclick = function () { card.remove(); exitRoom(); }; }
       domRematchBusy = false;
       return;
     }
-    if (reqBy != null && reqBy !== Number(seat)) {
+    if (reqBy != null && reqBy !== mine) {
+      domRematchTimedOut = false;
+      note.hidden = false;
       note.textContent = "الخصم طلب إعادة مباراة";
-      var b = domSetPrimary(card, "موافقة على إعادة المباراة", false);
-      b.onclick = function () { domAnswer(true); };
-      var no = card.querySelector("#rm-no");
+      domSetPrimary(card, "موافقة على إعادة المباراة", false).onclick = function () { domAnswer(true); };
       if (no) { no.textContent = "رفض"; no.onclick = function () { domAnswer(false); }; }
       return;
     }
-    if (reqBy != null && reqBy === Number(seat)) {
-      note.textContent = "مستني موافقة الخصم…";
-      domSetPrimary(card, "إعادة مباراة", true);
+    if (reqBy != null && reqBy === mine) {
+      note.hidden = false;
+      if (no) { no.textContent = "خروج"; no.onclick = function () { card.remove(); exitRoom(); }; }
+      if (domRematchTimedOut) {
+        note.textContent = "مفيش رد من الخصم — تقدر تخرج أو تجرّب تاني";
+        domSetPrimary(card, "إعادة مباراة", false).onclick = domRequestRematch;
+      } else {
+        note.textContent = "مستني موافقة الخصم…";
+        domSetPrimary(card, "إعادة مباراة", true);
+      }
     }
+  }
+
+  // طلب إعادة المباراة — بسقف ٣٠ ثانية عشان مفيش حد يفضل معلّق
+  function domRequestRematch() {
+    var card = domCard();
+    if (!card || domRematchBusy) return;
+    var note = card.querySelector("#rm-note");
+    var btn = card.querySelector("#rm-yes");
+    domRematchTimedOut = false;
+    domRematchBusy = true;
+    btn.disabled = true;
+    note.hidden = false;
+    note.textContent = "مستني موافقة الخصم…";
+    domStopWait();
+    domRematchWaitTimer = setTimeout(function () {
+      domRematchWaitTimer = null;
+      if (domCard() !== card) return;
+      domRematchBusy = false;
+      domRematchTimedOut = true;
+      var n2 = card.querySelector("#rm-note");
+      var b2 = card.querySelector("#rm-yes");
+      if (n2) { n2.hidden = false; n2.textContent = "مفيش رد من الخصم — تقدر تخرج أو تجرّب تاني"; }
+      if (b2) { b2.disabled = false; b2.onclick = domRequestRematch; }
+    }, 30000);
+    rpc("dorak_rematch_request", { p_token: state.token, p_room_id: state.room.room.id })
+      .then(function (r) {
+        if (r && r.snapshot) { setRoom(r.snapshot); renderRoom(); }
+      })
+      .catch(function (e) {
+        domRematchBusy = false;
+        domStopWait();
+        btn.disabled = false;
+        note.hidden = false;
+        note.textContent = (e && e.status === 404) ? "الإعادة لسه مش متاحة" : e.message;
+      });
   }
 
   function domAnswer(accept) {
@@ -2155,16 +2254,29 @@
     if (!card || domRematchBusy) return;
     domRematchBusy = true;
     var note = card.querySelector("#rm-note");
+    note.hidden = false;
     note.textContent = accept ? "بنجهّز مباراة جديدة…" : "بترفض…";
     rpc("dorak_rematch_answer", {
       p_token: state.token, p_room_id: state.room.room.id, p_accept: !!accept
     })
       .then(function (r) {
         domRematchBusy = false;
-        if (r && r.snapshot) { setRoom(r.snapshot); renderRoom(); }
+        domStopWait();
+        if (!r || !r.snapshot) return;
+        var snap = r.snapshot;
+        // لو الرد جاي بغرفة جديدة فعلاً، ادخلها
+        if (snap.room && state.room && snap.room.id !== state.room.room.id) {
+          card.remove();
+          enterRoom(snap);
+          return;
+        }
+        setRoom(snap);
+        renderRoom();
       })
       .catch(function (e) {
         domRematchBusy = false;
+        domStopWait();
+        note.hidden = false;
         note.textContent = (e && e.status === 404) ? "الإعادة لسه مش متاحة" : e.message;
       });
   }
@@ -2227,7 +2339,7 @@
     document.body.appendChild(wrap);
     if (won) confetti();
 
-    wrap.querySelector("#rm-no").addEventListener("click", function () { wrap.remove(); exitRoom(); });
+    wrap.querySelector("#rm-no").onclick = function () { wrap.remove(); exitRoom(); };
 
     if (over) {
       // النقاط والكوينز بتتحسب بعد نهاية الماتش بس — بنقراها من اللوبي
@@ -2244,27 +2356,17 @@
             var bits = [];
             if (dp != null && dp > 0) bits.push("+" + arN(dp) + " نقطة");
             if (dc != null && dc > 0) bits.push("+" + arN(dc) + " كوين");
+            note.hidden = false;
             note.textContent = bits.join(" و");
           } else {
-            note.textContent = won ? "الماتش خلص — كسبت" : "الماتش خلص";
+            // مفيش مكسب → مفيش سطر مكرر مع العنوان
+            note.hidden = true;
+            note.textContent = "";
           }
         })
         .catch(function () {});
 
-      wrap.querySelector("#rm-yes").addEventListener("click", function () {
-        if (domRematchBusy) return;
-        var btn = this;
-        var note = wrap.querySelector("#rm-note");
-        domRematchBusy = true;
-        btn.disabled = true;
-        note.textContent = "مستني موافقة الخصم…";
-        rpc("dorak_rematch_request", { p_token: state.token, p_room_id: state.room.room.id })
-          .catch(function (e) {
-            domRematchBusy = false;
-            btn.disabled = false;
-            note.textContent = (e && e.status === 404) ? "الإعادة لسه مش متاحة" : e.message;
-          });
-      });
+      wrap.querySelector("#rm-yes").onclick = domRequestRematch;
     } else {
       // جولة جديدة في نفس الغرفة — نفس عدّاد النقاط
       wrap.querySelector("#rm-yes").addEventListener("click", function () {
