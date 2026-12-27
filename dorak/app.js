@@ -48,6 +48,12 @@
     return String(x == null ? "" : x);
   }
 
+  // أرقام عربية-هندية لسطور النقاط
+  var AR_D = ["٠","١","٢","٣","٤","٥","٦","٧","٨","٩"];
+  function arN(x) {
+    return String(x == null ? 0 : x).replace(/[0-9]/g, function (d) { return AR_D[+d]; });
+  }
+
   function firstChar(s) {
     var arr = Array.from(String(s || "").trim());
     return arr.length ? arr[0] : "د";
@@ -1909,9 +1915,26 @@
     if (!sc || typeof sc !== "object") { box.hidden = true; return; }
     var foe = dominoFoeSeat(st, seat);
     box.hidden = false;
-    el("dom-score-me-n").textContent = ar(Number(sc[String(seat)] || 0));
-    el("dom-score-foe-n").textContent = ar(Number(sc[String(foe)] || 0));
+    el("dom-score-me-n").textContent = arN(Number(sc[String(seat)] || 0));
+    el("dom-score-foe-n").textContent = arN(Number(sc[String(foe)] || 0));
     el("dom-score-foe").textContent = nameOfSeat(foe) || "الخصم";
+
+    // رقم الجولة والهدف
+    var rd = el("dom-score-round");
+    if (rd) {
+      var round = Number(st.round || 1);
+      var target = Number(st.target || 100);
+      rd.textContent = "الجولة " + arN(round) + " · لحد " + arN(target);
+    }
+
+    // الباوني: بيبانلك إنت بس (الخصم بيوصله {} فمفيش رقم)
+    var bag = el("dom-bag");
+    if (bag) {
+      var bn = boneyardCount(st);
+      var visible = Array.isArray(st.boneyard) && bn > 0;
+      bag.hidden = !visible;
+      if (visible) el("dom-bag-n").textContent = arN(bn);
+    }
   }
 
   function dominoTiles(st, s) {
@@ -2060,7 +2083,10 @@
   }
 
   function dominoMatchOver(st) {
-    if (st.match_over) return true;
+    // السيرفر الجديد بيقولها صريحة
+    if (st.match_over === true) return true;
+    if (st.match_over === false) return false;
+    if (st.round_over === true && st.scores) return false;
     var sc = st.scores || null;
     if (sc) {
       for (var k in sc) {
@@ -2090,6 +2116,15 @@
     var note = card.querySelector("#rm-note");
     if (!note) return;
     var over = dominoMatchOver(st);
+
+    // لو الكارت اتعمل على إنه «جولة خلصت» وبعدين الماتش خلص، نعيد بناءه
+    var kind = over ? "match" : "round";
+    if (card.getAttribute("data-kind") !== kind) {
+      card.remove();
+      domRematchBusy = false;
+      showDominoRematch(st, seat);
+      return;
+    }
     var reqBy = (st.rematch_seat != null) ? Number(st.rematch_seat) : null;
     var decBy = (st.rematch_declined_by != null) ? Number(st.rematch_declined_by) : null;
 
@@ -2134,6 +2169,42 @@
       });
   }
 
+  function domFinalLine(st, seat) {
+    var sc = st.scores || {};
+    var foe = dominoFoeSeat(st, seat);
+    var a = Number(sc[String(seat)] || 0), b = Number(sc[String(foe)] || 0);
+    return "أنت " + arN(a) + " — " + (nameOfSeat(foe) || "الخصم") + " " + arN(b);
+  }
+
+  // «كسبت الجولة +٢٢ — أنت ٥٦ · سيف ١٢»
+  function domRoundLine(st, seat) {
+    var won = (st.winner_seat === seat);
+    var pts = (st.result && Number(st.result.points)) || 0;
+    var sc = st.scores || {};
+    var foe = dominoFoeSeat(st, seat);
+    var a = Number(sc[String(seat)] || 0), b = Number(sc[String(foe)] || 0);
+    var head = won ? ("كسبت الجولة +" + arN(pts)) : ("الخصم كسب الجولة +" + arN(pts));
+    return head + " — أنت " + arN(a) + " · " + (nameOfSeat(foe) || "الخصم") + " " + arN(b);
+  }
+
+  // صف الورق المكشوف (لو السيرفر بعت reveal)
+  function domRevealHtml(st, seat) {
+    var foe = dominoFoeSeat(st, seat);
+    var mine = (st.reveal && st.reveal[String(seat)]) || null;
+    var theirs = (st.reveal && st.reveal[String(foe)]) || null;
+    if (!mine && !theirs) return "";
+    var h = '<div class="rm-tiles">';
+    if (theirs && theirs.length) {
+      h += '<span class="rm-tl">' + esc(nameOfSeat(foe) || "الخصم") + "</span>";
+      for (var i = 0; i < theirs.length; i++) h += Domino.tileHtml(theirs[i][0], theirs[i][1], 30);
+    }
+    if (mine && mine.length) {
+      h += '<span class="rm-tl">ورقك</span>';
+      for (var j = 0; j < mine.length; j++) h += Domino.tileHtml(mine[j][0], mine[j][1], 30);
+    }
+    return h + "</div>";
+  }
+
   function showDominoRematch(st, seat) {
     if (domCard()) return;
     var won = (st.winner_seat === seat);
@@ -2147,9 +2218,12 @@
         "</div>" +
         "<h2>" + (over ? (won ? "كسبت الماتش!" : "خسرت الماتش") : "الجولة خلصت") + "</h2>" +
         '<p id="rm-note">' + (over ? (won ? "خدت النقاط والكوينز" : "الخصم خد النقاط") : "جاهز للجولة الجاية؟") + "</p>" +
+        '<p class="rm-final">' + esc(over ? domFinalLine(st, seat) : domRoundLine(st, seat)) + "</p>" +
+        domRevealHtml(st, seat) +
         '<button class="btn" id="rm-yes" type="button">' + (over ? "إعادة مباراة" : "الجولة الجاية") + "</button>" +
         '<button class="btn btn-ghost" id="rm-no" type="button" style="margin-top:8px">خروج</button>' +
       "</div>";
+    wrap.setAttribute("data-kind", over ? "match" : "round");
     document.body.appendChild(wrap);
     if (won) confetti();
 
@@ -2165,8 +2239,14 @@
             ? Math.max(0, Number(res.my_points) - state.ptsAtStart) : null;
           var dc = (state.coinsAtStart != null && res.coins != null)
             ? Math.max(0, Number(res.coins) - state.coinsAtStart) : null;
-          if (dp != null || dc != null) {
-            note.textContent = "+" + ar(dp != null ? dp : 0) + " نقطة و+" + ar(dc != null ? dc : 0) + " كوين";
+          var gain = (dp != null && dp > 0) || (dc != null && dc > 0);
+          if (gain) {
+            var bits = [];
+            if (dp != null && dp > 0) bits.push("+" + arN(dp) + " نقطة");
+            if (dc != null && dc > 0) bits.push("+" + arN(dc) + " كوين");
+            note.textContent = bits.join(" و");
+          } else {
+            note.textContent = won ? "الماتش خلص — كسبت" : "الماتش خلص";
           }
         })
         .catch(function () {});
@@ -2354,6 +2434,7 @@
         '<button class="btn" type="button">تمام</button>' +
       "</div>";
     wrap.querySelector("button").addEventListener("click", function () { wrap.remove(); exitRoom(); });
+    wrap.setAttribute("data-kind", over ? "match" : "round");
     document.body.appendChild(wrap);
     if (won) confetti();
   }
