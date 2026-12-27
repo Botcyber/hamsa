@@ -1,0 +1,355 @@
+/*!
+ * دورك — المقدمة + شريط التحميل
+ * intro.css  |  v2.0  —  يُستخدم مع intro.js فقط
+ *
+ * - حاوية الفيديو: <video> بيلف في الخلفية (اختياري)
+ * - فولباك CSS خالص لو الفيديو مش موجود أو فشل (لوجو + زوم + توهج)
+ * - شريط تحميل طويل وواضح بمراحل ونسبة مئوية
+ */
+
+.dk-intro {
+  --dk-bg: #05080f;
+  --dk-gold: #ffc53d;
+  --dk-gold2: #ffab1f;
+  --dk-gold3: #ff8a00;
+  --dk-gold-soft: #ffe9a8;
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  overflow: hidden;
+  direction: rtl;
+  background: var(--dk-bg);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, "Noto Naskh Arabic", Arial, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+  opacity: 1;
+  transition: opacity 0.42s ease;
+  contain: layout style size;
+}
+
+.dk-intro.dk-out { opacity: 0; }
+.dk-intro.dk-out .dk-hud { opacity: 0; }
+
+/* =====================================================  الفيديو  ===== */
+
+.dk-media {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #05080f;
+}
+
+.dk-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 0.7s ease;
+  pointer-events: none;
+}
+
+.dk-intro.has-video .dk-video { opacity: 1; }
+
+/* ============================================  فولباك CSS (بدون فيديو)  ===== */
+
+.dk-fb {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background:
+    radial-gradient(80% 55% at 50% 42%, #131f36 0%, #0a1120 46%, #05080f 100%);
+}
+
+.dk-intro.has-video .dk-fb { opacity: 0; visibility: hidden; transition: opacity 0.7s ease; }
+
+/* طبقة "الكاميرا" اللي بتعمل زوم بطيء */
+.dk-fb-zoom {
+  position: absolute;
+  inset: -18%;
+  background:
+    radial-gradient(30% 22% at 50% 45%, rgba(255, 214, 130, 0.22), transparent 64%),
+    radial-gradient(58% 44% at 20% 80%, rgba(77, 141, 255, 0.11), transparent 62%),
+    radial-gradient(52% 42% at 82% 20%, rgba(255, 138, 0, 0.11), transparent 64%);
+  filter: blur(2px);
+  animation: dk-drift 13s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+@keyframes dk-drift {
+  0%   { transform: scale(1) translate3d(0, 0, 0); }
+  100% { transform: scale(1.16) translate3d(0, -2%, 0); }
+}
+
+/* حلقة دهبية بتلف ببطء ورا اللوجو */
+.dk-fb-ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 88vmin;
+  height: 88vmin;
+  margin: -44vmin 0 0 -44vmin;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg,
+      rgba(255, 197, 61, 0) 0deg,
+      rgba(255, 197, 61, 0.22) 42deg,
+      rgba(255, 233, 168, 0.34) 62deg,
+      rgba(255, 197, 61, 0) 118deg,
+      rgba(255, 197, 61, 0) 200deg,
+      rgba(255, 138, 0, 0.18) 246deg,
+      rgba(255, 197, 61, 0) 300deg);
+  filter: blur(34px);
+  opacity: 0.3;
+  animation: dk-spin 22s linear infinite;
+  will-change: transform;
+}
+
+@keyframes dk-spin { to { transform: rotate(360deg); } }
+
+/* اللوجو */
+.dk-fb-logo {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 47%;
+  transform: translateY(-54%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  animation: dk-breathe 4.2s ease-in-out infinite;
+  will-change: transform;
+}
+
+@keyframes dk-breathe {
+  0%, 100% { transform: translateY(-54%) scale(1); }
+  50%      { transform: translateY(-56%) scale(1.055); }
+}
+
+.dk-fb-mark {
+  width: 104px;
+  height: 104px;
+  filter: drop-shadow(0 20px 40px rgba(255, 168, 20, 0.45));
+}
+
+.dk-fb-mark svg { width: 100%; height: 100%; display: block; }
+
+.dk-fb-word {
+  position: relative;
+  margin: 0;
+  font-size: 42px;
+  font-weight: 900;
+  line-height: 1.1;
+  letter-spacing: 0;
+  background: linear-gradient(180deg, #fff 10%, #ffe9a8 42%, var(--dk-gold) 72%, #ffab1f 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 10px 26px rgba(255, 168, 20, 0.35));
+}
+
+/* لمعة بتعدّي على الكلمة */
+.dk-fb-word::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 38%, rgba(255, 255, 255, 0.85) 50%, transparent 62%);
+  background-size: 260% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: dk-word-shine 3.8s ease-in-out infinite;
+}
+
+@keyframes dk-word-shine {
+  0%   { background-position: 175% 0; }
+  55%  { background-position: -75% 0; }
+  100% { background-position: -75% 0; }
+}
+
+.dk-fb-sub {
+  margin-top: -6px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+/* جزيئات دهبية طايرة */
+.dk-fb-dots { position: absolute; inset: 0; }
+
+.dk-fb-dots i {
+  position: absolute;
+  bottom: -6%;
+  left: var(--x, 50%);
+  width: var(--s, 3px);
+  height: var(--s, 3px);
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff3cf 0%, var(--dk-gold) 45%, rgba(255, 138, 0, 0) 72%);
+  opacity: 0;
+  animation: dk-rise var(--t, 8s) linear infinite;
+  animation-delay: var(--d, 0s);
+  will-change: transform, opacity;
+}
+
+@keyframes dk-rise {
+  0%   { opacity: 0; transform: translate3d(0, 0, 0) scale(0.6); }
+  12%  { opacity: 0.9; }
+  70%  { opacity: 0.55; }
+  100% { opacity: 0; transform: translate3d(var(--dx, 0px), -78vh, 0) scale(1.15); }
+}
+
+/* ======================================================  FX عامة  ===== */
+
+.dk-fx {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.dk-vignette {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(115% 88% at 50% 42%, rgba(0, 0, 0, 0) 40%, rgba(0, 0, 0, 0.42) 76%, rgba(0, 0, 0, 0.8) 100%),
+    linear-gradient(180deg, rgba(5, 8, 15, 0.5) 0%, rgba(5, 8, 15, 0) 20%);
+}
+
+/* ستارة سفلية عشان الشريط يبان فوق أي فيديو */
+.dk-scrim {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 62%;
+  background: linear-gradient(180deg,
+      rgba(5, 8, 15, 0) 0%,
+      rgba(5, 8, 15, 0.45) 28%,
+      rgba(5, 8, 15, 0.86) 54%,
+      rgba(5, 8, 15, 0.97) 76%,
+      rgba(5, 8, 15, 1) 100%);
+}
+
+.dk-grain {
+  position: absolute;
+  inset: 0;
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23g)'/%3E%3C/svg%3E");
+  background-size: 140px 140px;
+}
+
+/* ==========================================================  HUD  ===== */
+
+.dk-hud {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 7vh);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 11px;
+  padding: 0 20px;
+  transition: opacity 0.35s ease;
+  pointer-events: none;
+}
+
+.dk-stage {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 22px;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  color: rgba(255, 255, 255, 0.86);
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95), 0 0 22px rgba(0, 0, 0, 0.8);
+  transition: opacity 0.24s ease, transform 0.24s ease;
+}
+
+.dk-stage.dk-swap { opacity: 0; transform: translateY(5px); }
+
+.dk-stage svg {
+  width: 15px;
+  height: 15px;
+  flex: none;
+  border-radius: 4px;
+  filter: drop-shadow(0 0 8px rgba(255, 197, 61, 0.45));
+}
+
+.dk-track {
+  position: relative;
+  width: min(87vw, 470px);
+  height: 11px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.09),
+    inset 0 2px 6px rgba(0, 0, 0, 0.55),
+    0 10px 30px rgba(0, 0, 0, 0.5);
+  overflow: hidden;
+  direction: ltr;
+}
+
+.dk-fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 0;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #ff8a00 0%, #ffc53d 45%, #ffe9a8 78%, #ffc53d 100%);
+  box-shadow:
+    0 0 12px rgba(255, 197, 61, 0.62),
+    0 0 30px rgba(255, 138, 0, 0.38);
+  will-change: width;
+}
+
+.dk-fill::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: linear-gradient(100deg, transparent 20%, rgba(255, 255, 255, 0.55) 48%, transparent 72%);
+  background-size: 220% 100%;
+  animation: dk-shine 1.5s linear infinite;
+  opacity: 0.75;
+}
+
+@keyframes dk-shine {
+  from { background-position: 160% 0; }
+  to   { background-position: -60% 0; }
+}
+
+.dk-pct {
+  margin-top: -1px;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  color: #ffd76a;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.95), 0 0 18px rgba(255, 197, 61, 0.35);
+}
+
+/* ==============================================  الشاشات الكبيرة  ===== */
+
+@media (min-width: 720px) {
+  .dk-fb-mark { width: 152px; height: 152px; }
+  .dk-fb-word { font-size: 62px; }
+  .dk-fb-sub { font-size: 15px; }
+  .dk-hud { bottom: calc(env(safe-area-inset-bottom, 0px) + 9vh); gap: 14px; }
+  .dk-track { width: min(46vw, 560px); height: 14px; }
+  .dk-pct { font-size: 17px; }
+  .dk-stage { font-size: 15.5px; }
+  .dk-stage svg { width: 17px; height: 17px; }
+}
+
+/* ===============================================  تقليل الحركة  ===== */
+
+@media (prefers-reduced-motion: reduce) {
+  .dk-fb-zoom, .dk-fb-ring, .dk-fb-logo, .dk-fb-dots i, .dk-fb-word::after, .dk-fill::after {
+    animation: none !important;
+  }
+  .dk-intro { transition: opacity 0.3s ease; }
+}
