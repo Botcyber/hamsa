@@ -1201,8 +1201,16 @@
     startPoll(roomTick, 1200);
   }
 
-  function exitRoom() {
+  function exitRoom(force) {
     var snap = state.room;
+    var rr = snap && snap.room;
+    var mm = (snap && snap.me) || {};
+    var hostNow = !!(rr && (rr.is_host || mm.is_host));
+    if (!force && rr && hostNow && rr.status === "waiting") {
+      el("leave-sheet").hidden = false;
+      document.body.classList.add("is-sheet");
+      return;
+    }
     stopPoll();
     stopTimer();
     myMoves = [];
@@ -1218,11 +1226,29 @@
     goLobby();
   }
 
+  function askLeave() {
+    var snap = state.room;
+    var r = snap && snap.room;
+    var me = (snap && snap.me) || {};
+    var isHost = !!(r && (r.is_host || me.is_host));
+    if (r && isHost && r.status === "waiting") {
+      el("leave-sheet").hidden = false;
+      document.body.classList.add("is-sheet");
+      return;
+    }
+    exitRoom();
+  }
+
+  function closeLeaveAsk() {
+    el("leave-sheet").hidden = true;
+    document.body.classList.remove("is-sheet");
+  }
+
   function requestExitRoom() {
     if (state.screen === "room") {
-      try { history.back(); } catch (e) { exitRoom(); }
+      try { history.back(); } catch (e) { askLeave(); }
     } else {
-      exitRoom();
+      askLeave();
     }
   }
 
@@ -2459,6 +2485,20 @@
     if (p) pickPack(p.getAttribute("data-pack"));
   });
   el("shot-file").addEventListener("change", function () { onShotPick(this); });
+  el("bag-charge").addEventListener("click", openShop);
+  el("leave-yes").addEventListener("click", function () { closeLeaveAsk(); exitRoom(true); });
+  el("player-close").addEventListener("click", closePlayerCard);
+  el("player-back").addEventListener("click", closePlayerCard);
+  el("pl-add").addEventListener("click", function () {
+    if (!playerId) return;
+    var btn = el("pl-add");
+    btn.disabled = true;
+    rpc("dorak_friend_request", { p_token: state.token, p_username: (el("pl-user").textContent || "").replace("@", "") })
+      .then(function (r) { toast(r.status === "ok" ? "بقيتم أصحاب ✓" : "وصل الطلب"); btn.hidden = true; })
+      .catch(function (e) { setErr("pl-err", e.message); btn.disabled = false; });
+  });
+  el("leave-no").addEventListener("click", closeLeaveAsk);
+  el("leave-back").addEventListener("click", closeLeaveAsk);
   el("room-invite").addEventListener("click", openFriends);
   el("friends-btn").addEventListener("click", openFriends);
   el("friends-close").addEventListener("click", closeFriends);
@@ -2534,6 +2574,51 @@
            '<span class="nm">' + esc(r.name || "لاعب") + "</span>" +
            '<span class="pt">' + ar(r.points || 0) + "</span>" +
            "</div>";
+  }
+
+  function rankRow(r) {
+    var g = r.rank === 1 ? " g1" : (r.rank === 2 ? " g2" : (r.rank === 3 ? " g3" : ""));
+    var av = r.avatar
+      ? '<span class="av"><img src="' + esc(r.avatar) + '" alt=""></span>'
+      : '<span class="av">' + esc(firstChar(r.name)) + "</span>";
+    return '<div class="board-row' + (r.me ? " is-me" : "") + '">' +
+           '<span class="rk' + g + '">' + ar(r.rank) + "</span>" +
+           av +
+           '<span class="nm">' + esc(r.name || "لاعب") +
+             (r.wins != null ? "<small>" + ar(r.wins) + " فوز</small>" : "") + "</span>" +
+           '<span class="pt">' + ar(r.points || 0) + "</span>" +
+           "</div>";
+  }
+
+  function loadRank() {
+    var list = el("board-list");
+    var more = el("board-more");
+    if (!list) return;
+    list.innerHTML = '<p class="board-empty">بنجهز الترتيب...</p>';
+    if (more) more.hidden = true;
+    rpc("dorak_rank_board", { p_token: state.token, p_limit: 100 })
+      .then(function (r) {
+        var rows = r.rows || [];
+        if (!rows.length) {
+          list.innerHTML = '<p class="board-empty">لسه محدش جمع نقاط في الموسم ده — العب أول مباراة وكن الأول</p>';
+          return;
+        }
+        list.innerHTML = rows.map(rankRow).join("");
+        if (more) {
+          if (r.my_rank > 100) {
+            more.hidden = false;
+            more.textContent = "مركزك " + ar(r.my_rank) + " — بتشوف أول 100 بس";
+          } else if (r.total > rows.length) {
+            more.hidden = false;
+            more.textContent = "وفي " + ar(r.total - rows.length) + " لاعب كمان بعد المية";
+          } else {
+            more.hidden = true;
+          }
+        }
+      })
+      .catch(function () {
+        renderBoard();
+      });
   }
 
   function renderBoard() {
@@ -2749,10 +2834,10 @@
     var tick = function () {
       if (state.screen !== "chat") { chatState.timer = null; return; }
       loadChat().then(function () {
-        if (state.screen === "chat") chatState.timer = setTimeout(tick, 4000);
+        if (state.screen === "chat") chatState.timer = setTimeout(tick, 1500);
       });
     };
-    chatState.timer = setTimeout(tick, 4000);
+    chatState.timer = setTimeout(tick, 1500);
   }
 
   function openChat() {
@@ -2781,6 +2866,12 @@
   }
 
   function chatListClick(e) {
+    var av = e.target.closest ? e.target.closest(".chat-av") : null;
+    if (av) {
+      var row = av.closest(".chat-msg");
+      var aid = row && row.getAttribute("data-acc");
+      if (aid) { openPlayerCard(aid); return; }
+    }
     var rep = e.target.closest ? e.target.closest("[data-report]") : null;
     if (rep) {
       var mid = rep.getAttribute("data-report");
@@ -2819,6 +2910,42 @@
       }
     };
     document.addEventListener("pointerup", up);
+  }
+
+  /* ------------------------------------------------- كارت اللاعب */
+
+  var playerId = null;
+
+  function openPlayerCard(accountId) {
+    if (!accountId) return;
+    playerId = accountId;
+    el("player-sheet").hidden = false;
+    document.body.classList.add("is-sheet");
+    setErr("pl-err", "");
+    el("pl-add").hidden = true;
+    rpc("dorak_player_card", { p_token: state.token, p_account_id: accountId })
+      .then(function (c) {
+        el("pl-av").innerHTML = c.avatar
+          ? '<img src="' + esc(c.avatar) + '" alt="">'
+          : esc(firstChar(c.name));
+        el("pl-name").textContent = c.name || "لاعب";
+        el("pl-user").textContent = "@" + (c.username || "");
+        el("pl-state").textContent = c.online ? "متصل دلوقتي" : "مش متصل";
+        el("pl-games").textContent = ar(c.games || 0);
+        el("pl-wins").textContent = ar(c.wins || 0);
+        el("pl-losses").textContent = ar(c.losses || 0);
+        el("pl-rank").textContent = c.rank ? ("#" + ar(c.rank)) : "—";
+        el("pl-season").textContent = ar(c.season_points || 0);
+        el("pl-points").textContent = ar(c.points || 0);
+        el("pl-add").hidden = !!(c.is_me || c.is_friend);
+      })
+      .catch(function (e) { setErr("pl-err", e.message); });
+  }
+
+  function closePlayerCard() {
+    el("player-sheet").hidden = true;
+    document.body.classList.remove("is-sheet");
+    playerId = null;
   }
 
   /* ------------------------------------------------------ الحقيبة */
@@ -2876,6 +3003,7 @@
   function renderBag() {
     var eq = bagState.equipped || {};
     el("bag-coins").textContent = ar(bagState.coins || 0);
+    if (el("bag-gems")) el("bag-gems").textContent = ar(bagState.gems || 0);
     var a = state.account || {};
     el("bag-name").textContent = a.display_name || a.username || "لاعب";
     el("bag-av").innerHTML = avHtml(a.id, a.avatar, a.display_name || a.username);
@@ -2889,14 +3017,25 @@
       box.innerHTML = list.map(function (it) {
         var on = eq[kind] === it.code;
         var owned = it.owned;
-        var label = on ? "مُجهّز" : (owned ? "جهّزه" : ("شراء · " + ar(it.price)));
-        var cls = "act" + (on ? " is-on" : (owned ? "" : " is-buy"));
+        var gem = Number(it.price_gems || 0);
+        var coins = Number(it.price || 0);
+        var byGem = gem > 0;
+        var price = byGem ? (ar(gem) + " جوهرة") : (ar(coins) + " كوين");
+        var free = (!byGem && coins <= 0);
+        var label = on ? "مُجهّز"
+          : (owned ? "جهّزه"
+          : (byGem ? ("اشترِ بـ" + ar(gem) + " جوهرة")
+          : (free ? "مجاني" : ("شراء · " + ar(coins) + " كوين"))));
+        var cls = "act" + (on ? " is-on" : (owned ? "" : (byGem ? " is-buy is-gem" : " is-buy")));
         return '<div class="item' + (owned ? " is-owned" : "") + (on ? " is-on" : "") + '">' +
                itemPreview(it) +
                "<b>" + esc(it.name) + "</b>" +
                "<small>" + esc(it.rarity || "") + "</small>" +
+               '<span class="pr muted small">' + (byGem ? '<span class="gem-ico" aria-hidden="true"></span>' : "") +
+               (owned ? "معاك" : (free ? "مجاني" : price)) + "</span>" +
                '<button class="' + cls + '" type="button" data-item="' + esc(it.code) + '" data-kind="' + esc(it.kind) +
-               '" data-owned="' + (owned ? "1" : "0") + '"' + (on ? " disabled" : "") + ">" + label + "</button>" +
+               '" data-owned="' + (owned ? "1" : "0") + '" data-gem="' + (byGem ? "1" : "0") + '"' +
+               (on ? " disabled" : "") + ">" + label + "</button>" +
                "</div>";
       }).join("");
     });
@@ -2910,6 +3049,7 @@
         bagState.items = res.items || [];
         bagState.equipped = res.equipped || {};
         bagState.coins = res.coins || 0;
+        bagState.gems = res.gems || 0;
         bagState.points = (state.lobby && state.lobby.my_points) || 0;
         bagState.loaded = true;
         if (el("bag-note")) el("bag-note").hidden = true;
@@ -2930,11 +3070,14 @@
     var owned = b.getAttribute("data-owned") === "1";
     b.disabled = true;
     Sound.play("tap");
+    var byGem = b.getAttribute("data-gem") === "1";
     var call = owned
       ? rpc("dorak_equip", { p_token: state.token, p_code: code })
-      : rpc("dorak_buy", { p_token: state.token, p_code: code });
+      : (byGem ? rpc("dorak_gem_buy", { p_token: state.token, p_code: code })
+               : rpc("dorak_buy", { p_token: state.token, p_code: code }));
     call.then(function (res) {
       if (!owned && res && res.coins != null) bagState.coins = res.coins;
+      if (!owned && res && res.gems != null) bagState.gems = res.gems;
       if (!owned) {
         var it = null;
         for (var i = 0; i < bagState.items.length; i++) if (bagState.items[i].code === code) it = bagState.items[i];
@@ -3054,6 +3197,7 @@
   el("sb-open").addEventListener("click", function () {
     renderBoard();
     el("board-full").hidden = false;
+    loadRank();
   });
   el("board-close").addEventListener("click", function () { el("board-full").hidden = true; });
   el("board-full").addEventListener("click", function (e) {
