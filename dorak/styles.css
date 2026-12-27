@@ -1050,6 +1050,14 @@ body.has-nav .app {
   opacity: 1;
 }
 
+/* علامة التوثيق جنب الاسم */
+.v-badge {
+  vertical-align: -2px;
+  margin-inline-start: 4px;
+  flex: 0 0 auto;
+  display: inline-block;
+}
+
 .dh-empty { color: var(--dim); font-size: 12.5px; padding: 10px 2px; }
 
 .dh-tile.is-plain,
@@ -1813,6 +1821,28 @@ input.file-input {
 /* إطار الحساب حسب اللي متجهّز */
 .av-frame {
   box-shadow: 0 0 0 2.5px var(--fr1, #ffc53d), 0 0 14px var(--fr2, rgba(255,168,20,.6));
+}
+
+/* إطار صورة (WebP متحركة) — طبقة فوق الأفاتار من غير ما تكبّره */
+.av-frame-img {
+  position: relative;
+  box-shadow: none;
+  /* الأب مخفي الـoverflow عشان يقرّب الصورة دايرة — لازم يتفتح عشان الإطار يبان كامل */
+  overflow: visible !important;
+}
+.av-frame-img > img {
+  border-radius: 50%;
+}
+.av-frame-img::after {
+  content: "";
+  position: absolute;
+  inset: -15%;
+  background-image: var(--fr-img);
+  background-size: contain;
+  background-position: center;
+  background-repeat: no-repeat;
+  pointer-events: none;
+  z-index: 4;
 }
 
 /* ------------------------------------------------- ترتيب الموسم */
