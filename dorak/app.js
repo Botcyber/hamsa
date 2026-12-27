@@ -2828,6 +2828,12 @@
     }
 
     var started = Date.parse(st.turn_started);
+    if (!isFinite(started)) {
+      // السيرفر مبعتش وقت بداية الدور — منعرضش NaN وبنستنى الـsnapshot الجاي
+      el("ring-fg").style.strokeDashoffset = 0;
+      el("timer-num").textContent = "—";
+      return;
+    }
     var left = 45 - (Date.now() - started) / 1000;
     if (left < 0) left = 0;
 
