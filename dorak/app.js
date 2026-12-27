@@ -2823,7 +2823,11 @@
   /* ---------------------------------------------------------- التشغيل */
 
   function googleLogin() {
-    var redirect = location.origin + location.pathname;
+    // على اللايف بنستخدم العنوان المسجّل في Supabase حرفيًا (بشرطة أخيرة)
+    // عشان أي فتح لـ/dorak من غير سلاش أو من APK ما يخرّجناش على عنوان تاني
+    var redirect = /(^|\.)hamsaapp\.duckdns\.org$/.test(location.host)
+      ? "https://hamsaapp.duckdns.org/dorak/"
+      : location.origin + location.pathname;
     var url = String(CFG.SUPABASE_URL).replace(/\/+$/, "") +
               "/auth/v1/authorize?provider=google&redirect_to=" + encodeURIComponent(redirect);
     location.href = url;
@@ -2847,8 +2851,16 @@
     switchTab("login");
     setErr("login-err", "بندخل بحساب جوجل...");
 
+    state.googleToken = p.access_token;
+
     rpc("dorak_google_login", {}, p.access_token)
       .then(function (res) {
+        if (res && res.needs_profile) {
+          // حساب جوجل مش متسجّل — منعملوش حساب لوحدنا، بنسأله يكمّل بياناته
+          setErr("login-err", "");
+          showGoogleProfile(res.profile || res.google || {});
+          return;
+        }
         state.token = res.token;
         store.set(res.token);
         applyMe(res);
@@ -2861,6 +2873,55 @@
       });
 
     return true;
+  }
+
+  // شاشة إكمال بيانات حساب جوجل الجديد — الحساب بيتعمل بعد ما يكمّل، مش قبله
+  function showGoogleProfile(gp) {
+    if (document.querySelector("#gp-form")) return;
+    var wrap = document.createElement("div");
+    wrap.className = "result";
+    wrap.innerHTML =
+      '<div class="result-card" style="text-align:right">' +
+        '<div class="result-ico" style="margin-bottom:10px">' +
+          '<svg viewBox="0 0 24 24" width="28" height="28"><path d="M12 12a4 4 0 100-8 4 4 0 000 8zm0 2c-4 0-7 2-7 4.5V21h14v-2.5C19 16 16 14 12 14z" fill="currentColor"/></svg>' +
+        "</div>" +
+        '<h2 style="text-align:center;margin-bottom:4px">كمّل بياناتك</h2>' +
+        '<p style="text-align:center">حساب جوجل ده جديد في دورك — اختار اسمك ويوزرنيمك</p>' +
+        '<form id="gp-form" novalidate style="display:flex;flex-direction:column;gap:9px">' +
+          '<input id="gp-name" class="inp" type="text" autocomplete="name" placeholder="اسمك" value="' + esc(gp.name || "") + '">' +
+          '<input id="gp-user" class="inp" type="text" autocomplete="username" placeholder="اسم المستخدم (إنجليزي وأرقام)">' +
+          '<input id="gp-pass" class="inp" type="password" autocomplete="new-password" placeholder="كلمة السر (٨ حروف على الأقل)">' +
+          '<div class="err" id="gp-err"></div>' +
+          '<button class="btn" id="gp-go" type="submit">إنشاء الحساب والدخول</button>' +
+        "</form>" +
+      "</div>";
+    document.body.appendChild(wrap);
+
+    wrap.querySelector("#gp-form").addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      var name = wrap.querySelector("#gp-name").value.trim();
+      var user = wrap.querySelector("#gp-user").value.trim().toLowerCase();
+      var pass = wrap.querySelector("#gp-pass").value;
+      var btn = wrap.querySelector("#gp-go");
+      setErr("gp-err", "");
+      if (!/^[a-z0-9_]{3,16}$/.test(user)) { setErr("gp-err", "اسم المستخدم لازم ٣ لـ ١٦ حرف إنجليزي صغير أو أرقام أو _"); return; }
+      if (pass.length < 8) { setErr("gp-err", "كلمة السر لازم ٨ حروف على الأقل"); return; }
+      busy(btn, true, "بنعمل الحساب...");
+      rpc("dorak_google_signup", { p_name: name, p_username: user, p_password: pass }, state.googleToken)
+        .then(function (res) {
+          busy(btn, false);
+          wrap.remove();
+          state.token = res.token;
+          store.set(res.token);
+          applyMe(res);
+          renderHome();
+          goLobby();
+        })
+        .catch(function (e) {
+          busy(btn, false);
+          setErr("gp-err", e.message);
+        });
+    });
   }
 
   function boot() {
