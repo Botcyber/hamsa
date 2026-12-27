@@ -1126,7 +1126,7 @@ body.has-nav .app {
   font-variant-numeric: tabular-nums;
 }
 .dom-score-dash { color: var(--dim); }
-.dom-score-goal {
+.dom-score-round {
   margin-inline-start: 4px;
   padding: 2px 8px;
   border-radius: 999px;
@@ -1135,7 +1135,36 @@ body.has-nav .app {
   font-size: 11px;
   white-space: nowrap;
 }
-.dom-score-goal b { font-weight: 900; }
+.dom-bag {
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 11px;
+  white-space: nowrap;
+}
+.dom-bag[hidden] { display: none; }
+.dom-bag b { color: #fff; font-weight: 900; }
+.rm-final {
+  margin: -8px 0 8px !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  color: #fff !important;
+}
+.rm-tiles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  margin: 0 0 14px;
+}
+.rm-tl {
+  width: 100%;
+  font-size: 10.5px;
+  color: var(--dim);
+  margin-top: 4px;
+}
 
 /* نهاية الجولة: الورق ينزل والعداد يعد */
 .dom-end {
