@@ -4907,7 +4907,7 @@ async function render(){
   if (r.name === 'reset' && S._route !== 'reset') S.reset = null;
   S._route = r.name;
   if (S.banned && r.name !== 'support') { app.className = 'app no-nav'; app.innerHTML = bannedView(); return; }
-  if (S.me && !isNativeApp()) { app.className = 'app no-nav'; app.innerHTML = appOnlyView(); return; }
+  if (S.me && apkOnlyHere()) { app.className = 'app no-nav'; app.innerHTML = appOnlyView(); return; }
   if (S.offline && !S.me && api.session) { app.className = 'app no-nav'; app.innerHTML = offlineView(); return; }
   if (S.me && !S.me.is_system && !String(S.me.contact_email || '').trim()) { app.className = 'app no-nav'; app.innerHTML = emailGateView(); return; }
   const needAuth = ['inbox', 'chat', 'chatThread', 'groupNew', 'groupThread', 'groupInfo', 'joinGroup', 'safety', 'code', 'tests', 'testNew', 'testBank', 'testOwner', 'me', 'couples', 'coupleNew', 'coupleOwner', 'friends'].includes(r.name);
@@ -5121,6 +5121,30 @@ function isNativeApp(){
   if (/HamsaApp\//i.test(ua)) return true;
   if (window.Android && window.Android.getAppVersionCode) return true;
   return false;
+}
+function isIOS(){
+  try {
+    const ua = String(navigator.userAgent || '');
+    if (/iPhone|iPad|iPod/i.test(ua)) return true;
+    if (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1) return true;
+    return false;
+  } catch(e){ return false; }
+}
+function isAndroid(){
+  try { return /Android/i.test(String(navigator.userAgent || '')); } catch(e){ return false; }
+}
+/* الآيفون والكمبيوتر بيكمّلوا على الويب — التحويل لتحميل التطبيق للأندرويد بس */
+function apkOnlyHere(){ return !isNativeApp() && isAndroid() && !isIOS(); }
+function apkDownloadView(){
+  return '<div class="screen app-only">' +
+    '<div class="card" style="margin-top:26px;text-align:center;padding:28px 18px">' +
+      '<div style="font-size:52px;line-height:1;margin-bottom:12px">📲</div>' +
+      '<h1 style="font-size:23px;margin:0 0 10px">همسة بقت تطبيق</h1>' +
+      '<p class="muted" style="margin:0 0 8px">من دلوقتي همسة بتشتغل من التطبيق بس، مش من المتصفح.</p>' +
+      '<p class="muted" style="margin:0 0 20px">نزّل التطبيق، سجّل دخول بنفس الحساب، وكل حاجة هتلاقيها زي ما هي.</p>' +
+      '<a class="btn" style="display:block;text-decoration:none" href="https://hamsaapp.duckdns.org/app/hamsa-latest.apk" target="_blank" rel="noopener">نزّل همسة</a>' +
+      '<p class="muted" style="margin:16px 0 0;font-size:12px">بعد ما تنزّل، افتح الملف وثبّته، وبعدين افتح التطبيق وسجّل دخول.</p>' +
+    '</div></div>';
 }
 function appOnlyView(){
   return '<div class="screen app-only">' +
@@ -6378,7 +6402,7 @@ function emojiList(cat){ return cat.list.split(' ').filter(Boolean); }
 
 function scheduleAppDownload(){
   try {
-    if (isNativeApp()) return;
+    if (!apkOnlyHere()) return;
     if (sessionStorage.getItem('hamsa_dl_once')) return;
     sessionStorage.setItem('hamsa_dl_once', '1');
     setTimeout(function(){ try { location.href = 'https://hamsaapp.duckdns.org/app/hamsa-latest.apk'; } catch(e){} }, 3000);
@@ -6401,7 +6425,9 @@ function viewPublicVisitor(p, sent){
       '<div class="card invite-card">' +
         '<h3 style="margin:0 0 6px">عايز تعرف مين بيبعتلك؟</h3>' +
         '<p class="muted" style="margin:0 0 14px;font-size:13px;line-height:1.8">اعمل حسابك في همسة، خد لينكك، واستقبل رسايل من غير اسم — وشوف اللي بيوصلك وردّ عليه.</p>' +
-        '<a class="btn" style="display:block;text-decoration:none" href="https://hamsaapp.duckdns.org/app/hamsa-latest.apk" target="_blank" rel="noopener">اعمل حسابك — نزّل التطبيق</a>' +
+        (apkOnlyHere()
+          ? '<a class="btn" style="display:block;text-decoration:none" href="https://hamsaapp.duckdns.org/app/hamsa-latest.apk" target="_blank" rel="noopener">اعمل حسابك — نزّل التطبيق</a>'
+          : '<button class="btn" onclick="A.authGo(\'#/join\')">اعمل حسابك في دقيقة</button>') +
         '</div>' +
       '</div>';
   }
@@ -8600,7 +8626,7 @@ const A = {
     } catch(e){ toast(e.message || 'مش عارفين نرفع الصورة'); }
   },
   authGo(h){
-    try { if (!isNativeApp()) { location.href = 'https://hamsaapp.duckdns.org/app/hamsa-latest.apk'; return false; } } catch(e){}
+    try { if (apkOnlyHere()) { location.href = 'https://hamsaapp.duckdns.org/app/hamsa-latest.apk'; return false; } } catch(e){}
     location.hash = h; return false;
   },
   imgOpen(url){
@@ -9495,6 +9521,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='my57c31m';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/build.json?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.id&&j.id!==window.__BUILD){location.replace(location.pathname+'?v='+j.id+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1200)});document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')chk()});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='my57ls4a';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/build.json?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.id&&j.id!==window.__BUILD){location.replace(location.pathname+'?v='+j.id+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1200)});document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')chk()});})()</script>
 </body>
 </html>
