@@ -794,18 +794,31 @@ async function loadDevices(){
   try{
     const rows=await rpcRaw('admin_device_users',{p_token:token,p_search:q||null})||[];
     if(!rows.length){ box.innerHTML='<p class="muted">مفيش أجهزة'+(q?' بالبحث ده':'')+'.</p>'; return; }
-    box.innerHTML=rows.slice(0,80).map(function(d){
+    const devName=function(d){
+      if(d.label && d.label!==d.hash) return d.label;
+      const mm=[d.manufacturer,d.model].filter(Boolean).join(' ');
+      return mm||'جهاز قديم';
+    };
+    const devRow=function(d){
       const us=(d.users||[]).map(function(u){ return '@'+esc(u.username)+(u.name&&u.name!==u.username?' ('+esc(u.name)+')':''); }).join(' · ');
-      const model=[d.manufacturer,d.model].filter(Boolean).join(' ');
+      const mm=[d.manufacturer,d.model].filter(Boolean).join(' ');
+      const nm=devName(d);
       const banned=d.banned_at?'<span class="pill">محظور</span>':'';
-      return '<div class="user"><div class="grow"><div class="u-name">'+esc(d.label||'جهاز')+' '+banned+'</div>'+
-        '<div class="u-sub" dir="ltr">'+esc(String(d.hash||'').slice(0,18))+'…</div>'+
-        (model?'<div class="muted">'+esc(model)+'</div>':'')+
-        '<div class="muted">'+(us||'مفيش أسماء مسجّلة على الجهاز')+'</div></div>'+
+      return '<div class="user"><div class="grow"><div class="u-name">'+esc(nm)+' '+banned+'</div>'+
+        (mm&&nm!==mm?'<div class="muted">'+esc(mm)+'</div>':'')+
+        '<div class="u-sub" dir="ltr" style="font-size:11px;opacity:.7">'+esc(String(d.hash||'').slice(0,16))+'…</div>'+
+        '<div class="muted">'+(us||'مفيش حساب مرتبط بالجهاز')+'</div></div>'+
         (d.banned_at? '<button class="small ghost" onclick="unbanDeviceHash(\''+esc(d.hash)+'\')">فك الحظر</button>'
                     : '<button class="small danger" onclick="banDeviceHash(\''+esc(d.hash)+'\')">احظر الجهاز</button>')+
         '</div>';
-    }).join('');
+    };
+    const withU=rows.filter(function(d){ return (d.users||[]).length>0; });
+    const noU=rows.filter(function(d){ return !(d.users||[]).length; });
+    let html='';
+    if(withU.length){ html+='<div class="muted" style="margin-bottom:6px">'+withU.length+' جهاز عليه حسابات</div>'+withU.slice(0,60).map(devRow).join(''); }
+    else { html+='<p class="muted">مفيش أجهزة عليها حسابات'+(q?' بالبحث ده':'')+'.</p>'; }
+    if(noU.length){ html+='<details style="margin-top:10px"><summary class="muted" style="cursor:pointer">أجهزة من غير حساب ('+noU.length+')</summary>'+noU.slice(0,40).map(devRow).join('')+'</details>'; }
+    box.innerHTML=html;
   }catch(e){ box.textContent='مش عارفين نحمّل الأجهزة: '+e.message; }
 }
 async function banUser(){
