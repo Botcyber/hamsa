@@ -3337,7 +3337,8 @@
     var av = r.avatar
       ? '<span class="av' + fr.cls + '"' + fr.style + '><img src="' + esc(r.avatar) + '" alt=""></span>'
       : '<span class="av' + fr.cls + '"' + fr.style + ">" + esc(firstChar(r.name)) + "</span>";
-    return '<div class="board-row' + (r.me ? " is-me" : "") + '">' +
+    return '<div class="board-row is-tap' + (r.me ? " is-me" : "") + '"' +
+           (r.id ? ' data-acc="' + esc(String(r.id)) + '"' : "") + '>' +
            '<span class="rk' + g + '">' + ar(r.rank) + "</span>" +
            av +
            '<span class="nm">' + esc(r.name || "لاعب") + vBadge(r.verified) +
@@ -3588,6 +3589,7 @@
       })
       .catch(function (e) {
         setErr("gchat-err", (e && e.message) || "مش عارفين نحمّل الشات");
+        if (el("gchat-empty")) el("gchat-empty").hidden = true;
       });
   }
 
@@ -3999,6 +4001,17 @@
     loadRank();
   });
   el("rank-back").addEventListener("click", function () { goLobby(); });
+  // صفوف التصنيف بتفتح كارت اللاعب
+  (function () {
+    var rl = el("rank-list");
+    if (!rl) return;
+    rl.addEventListener("click", function (ev) {
+      var row = ev.target.closest ? ev.target.closest(".board-row") : null;
+      if (!row) return;
+      var acc = row.getAttribute("data-acc");
+      if (acc) openPlayerCard(acc);
+    });
+  })();
   el("board-close").addEventListener("click", function () { el("board-full").hidden = true; });
   el("board-full").addEventListener("click", function (e) {
     if (e.target === el("board-full")) el("board-full").hidden = true;
