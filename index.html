@@ -4991,9 +4991,11 @@ function socialButtons(p, rel, following, locked){
   else if (rel === 'incoming') fr = '<button class="btn small" onclick="A.social(\'accept\',\'' + u + '\')">قبول الصداقة</button>';
   else fr = '<button class="btn small soft" onclick="A.social(\'ask\',\'' + u + '\')">إضافة صديق</button>';
   if (locked) fr = '<button class="btn small soft" disabled aria-disabled="true" style="opacity:.45;pointer-events:none">إضافة صديق</button>';
-  const fol = (following || rel === 'following')
-    ? '<button class="btn small ghost" onclick="A.social(\'unfollow\',\'' + u + '\')">إلغاء المتابعة</button>'
-    : '<button class="btn small ghost" onclick="A.social(\'follow\',\'' + u + '\')">متابعة</button>';
+  const fol = locked
+    ? '<button class="btn small ghost" disabled aria-disabled="true" style="opacity:.45;pointer-events:none">متابعة</button>'
+    : ((following || rel === 'following')
+      ? '<button class="btn small ghost" onclick="A.social(\'unfollow\',\'' + u + '\')">إلغاء المتابعة</button>'
+      : '<button class="btn small ghost" onclick="A.social(\'follow\',\'' + u + '\')">متابعة</button>');
   const blk = rel === 'blocked'
     ? '<button class="btn small ghost" onclick="A.social(\'unblock\',\'' + u + '\')">إلغاء الحظر</button>'
     : '<button class="btn small ghost" onclick="A.social(\'block\',\'' + u + '\')">حظر</button>';
@@ -6554,10 +6556,12 @@ function viewProfileOther(p, sent, soc, pwall, info, blockedByThem){
     '<button class="btn" onclick="A.sentAgain()">ابعت رسالة تانية</button></div>';
   return '<div class="screen">' + brand +
     '<div class="card tint center" style="padding:26px 18px">' +
-      '<div style="display:flex;justify-content:center;margin-bottom:16px"><div class="av-wrap' + photoFrameClass(p) + '">' + avHtml(p.display_name, p.avatar_url, 'avatar lg') + photoFrameSvg(p) + '</div></div>' +
+      '<div style="display:flex;justify-content:center;margin-bottom:16px">' + (blockedByThem
+        ? '<div class="avatar lg" style="background:#fff;border:1px solid rgba(0,0,0,.08)"></div>'
+        : '<div class="av-wrap' + photoFrameClass(p) + '">' + avHtml(p.display_name, p.avatar_url, 'avatar lg') + photoFrameSvg(p) + '</div>') + '</div>' +
       '<h2 class="name-frame' + nameFrameClass(p) + nameSizeClass(p && p.display_name) + '" style="margin-bottom:2px">' + esc(p.display_name) + vBadge(p) + '</h2>' +
       (titleChip(p) ? '<div style="margin-top:6px">' + titleChip(p) + '</div>' : '') +
-      '<div class="muted"><span dir="ltr" class="uname' + userColorClass(p) + '">@' + esc(p.username) + '</span></div>' +
+      (blockedByThem ? '' : '<div class="muted"><span dir="ltr" class="uname' + userColorClass(p) + '">@' + esc(p.username) + '</span></div>') +
       (p.bio ? '<p style="margin-top:12px">' + esc(p.bio) + '</p>' : '') +
     '</div>' +
     '<div class="card"><h3>عن ' + esc(p.display_name) + '</h3>' +
@@ -9864,6 +9868,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='my59demh';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/build.json?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.id&&j.id!==window.__BUILD){location.replace(location.pathname+'?v='+j.id+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1200)});document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')chk()});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='my59fgfp';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/build.json?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.id&&j.id!==window.__BUILD){location.replace(location.pathname+'?v='+j.id+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1200)});document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')chk()});})()</script>
 </body>
 </html>
