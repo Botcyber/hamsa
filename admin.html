@@ -179,7 +179,7 @@ const CTMAP={uc_a:'a',uc_b:'b',uc_c:'c',uc_d:'d',uc_e:'e'};
 let CATALOG=[], CUSTOM=[], CURUSER=null;
 
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-const GATED=['admin_wall_add','admin_wall_update','admin_wall_del','admin_wall_move','admin_ban_user','admin_ban_device','admin_delete_account','admin_broadcast_send','admin_set_tier','admin_streak_add','admin_streak_del','admin_grant_item','admin_revoke_item','admin_unban_user','admin_unban_device','admin_title_delete','admin_trash_restore'];
+const GATED=['admin_wall_add','admin_wall_update','admin_wall_del','admin_wall_move','admin_ban_user','admin_ban_device','admin_delete_account','admin_broadcast_send','admin_set_tier','admin_streak_add','admin_streak_del','admin_grant_item','admin_revoke_item','admin_unban_user','admin_unban_device','admin_title_delete','admin_trash_restore','admin_ban_device_hash','admin_unban_device_hash'];
 async function pinState(){ try{ return await rpcRaw('admin_pin_state',{p_token:token}); }catch(e){ return null; } }
 async function ensurePin(){
   let st=null;
@@ -601,7 +601,38 @@ async function openUser(username){
     box.innerHTML='<div>'+userSheet(u)+'</div>';
     box.addEventListener('click',e=>{ if(e.target===box) box.remove(); });
     document.body.appendChild(box);
+    loadUserDevices(u.username);
   }catch(e){ alert(e.message); }
+}
+async function loadUserDevices(username){
+  const el=document.getElementById('udev'); if(!el) return;
+  try{
+    const r=await rpc('admin_user_devices',{p_token:token,p_username:username});
+    const ds=(r&&r.devices)||[];
+    el.innerHTML = ds.length ? ds.map(d=>{
+      const name = esc(d.label||d.device||'جهاز');
+      const sub = [d.manufacturer,d.model].filter(Boolean).join(' ');
+      return '<div class="user"><div class="grow"><div class="u-name">'+name+(d.banned?' <span class="pill">محظور</span>':'')+'</div>'+
+        '<div class="u-sub" dir="ltr">'+esc(String(d.hash||d.device||'').slice(0,18))+'…</div>'+
+        (sub?'<div class="muted">'+esc(sub)+'</div>':'')+
+        (d.reason?'<div class="muted">السبب: '+esc(d.reason)+'</div>':'')+
+        '</div>'+(d.banned
+          ? '<button class="small ghost" onclick="unbanDeviceHash(\''+esc(d.hash||d.device)+'\')">فك حظر الجهاز</button>'
+          : '<button class="small danger" onclick="banDeviceHash(\''+esc(d.hash||d.device)+'\',\''+esc(name).replace(/'/g,'')+'\')">احظر الجهاز</button>')+
+        '</div>';
+    }).join('') : '<p class="muted">مفيش أجهزة متسجلة للحساب ده.</p>';
+  }catch(e){ el.textContent='مش عارفين نحمّل الأجهزة: '+e.message; }
+}
+async function banDeviceHash(hash,label){
+  const reason=prompt('سبب حظر الجهاز (اختياري):')||null;
+  try{ const r=await rpc('admin_ban_device_hash',{p_token:token,p_hash:hash,p_reason:reason});
+    alert('اتحظر الجهاز'+(label?(' '+label):'')); if(CURUSER) loadUserDevices(CURUSER.username); loadBans(); }
+  catch(e){ alert(e.message); }
+}
+async function unbanDeviceHash(hash){
+  try{ await rpc('admin_unban_device_hash',{p_token:token,p_hash:hash});
+    alert('اتفك حظر الجهاز'); if(CURUSER) loadUserDevices(CURUSER.username); loadBans(); }
+  catch(e){ alert('مش عارفين نفك حظر الجهاز: '+(e.message||'')); }
 }
 function ownedChips(u,kind,list){
   const label=(id)=> kind==='color' ? (COLORS[id]||id) : ((CATALOG.filter(c=>c.kind===kind&&c.item===id)[0]||{}).label||id);
@@ -627,6 +658,7 @@ function userSheet(u){
     '<div class="card"><h3>الألقاب</h3>'+(custom||'<span class="muted">مفيش ألقاب مخصصة</span>')+
       '<div class="muted" style="margin:8px 0 4px">ألقاب التطبيق:</div><div>'+(earned||'<span class="muted">مفيش</span>')+'</div>'+
       '<div class="row" style="margin-top:8px"><button class="small ghost" onclick="titlePicker()">＋ إدي لقب</button></div></div>'+
+    '<div class="card"><h3>الأجهزة</h3><div id="udev" class="muted">بيتحمّل…</div></div>'+
     '<div class="card"><h3>الحظر</h3><div class="row">'+
       '<button class="small danger" onclick="banThisUser()">حظر الحساب</button>'+
       '<button class="small ghost" onclick="banThisDevice()">حظر الجهاز</button>'+
@@ -742,9 +774,9 @@ async function loadBans(){
       '<div class="u-sub">@'+esc(u.username)+'</div>'+(u.reason?'<div class="muted">السبب: '+esc(u.reason)+'</div>':'')+'</div>'+
       '<button class="small ghost" onclick="unbanUser(\''+esc(u.username)+'\')">فك الحظر</button></div>').join('') : '<p class="muted">مفيش حسابات محظورة.</p>';
     $('bDevices').innerHTML=(b.devices&&b.devices.length)? b.devices.map(d=>
-      '<div class="user"><div class="grow"><div class="u-name">'+(d.username?('@'+esc(d.username)):'جهاز مش معروف')+'</div>'+
-      '<div class="u-sub">'+esc(d.device)+'</div>'+(d.reason?'<div class="muted">السبب: '+esc(d.reason)+'</div>':'')+'</div>'+
-      '<button class="small ghost" onclick="unbanDevice(\''+esc(d.device)+'\')">فك حظر الجهاز</button></div>').join('') : '<p class="muted">مفيش أجهزة محظورة.</p>';
+      '<div class="user"><div class="grow"><div class="u-name">'+(d.username?('@'+esc(d.username)):'جهاز مش معروف')+(d.label?(' · '+esc(d.label)):'')+'</div>'+
+      '<div class="u-sub" dir="ltr">'+esc(String(d.hash||d.device||'').slice(0,18))+'…</div>'+(d.reason?'<div class="muted">السبب: '+esc(d.reason)+'</div>':'')+'</div>'+
+      '<button class="small ghost" onclick="unbanDeviceHash(\''+esc(d.hash||d.device)+'\')">فك حظر الجهاز</button></div>').join('') : '<p class="muted">مفيش أجهزة محظورة.</p>';
   }catch(e){ $('bUsers').textContent='مش عارفين نحمّل: '+e.message; }
 }
 async function banUser(){
