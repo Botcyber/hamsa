@@ -1050,6 +1050,21 @@ body.has-nav .app {
   opacity: 1;
 }
 
+/* شاشة إكمال بيانات جوجل */
+.gp-in {
+  width: 100%;
+  padding: 13px 14px;
+  border-radius: 13px;
+  border: 1px solid #cfd7e5;
+  background: #ffffff;
+  color: #101828;
+  font-size: 14px;
+  font-family: inherit;
+}
+.gp-in::placeholder { color: #8a93a6; opacity: 1; }
+.gp-in:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px rgba(255, 197, 61, 0.22); }
+#gp-err:empty { display: none; }
+
 /* علامة التوثيق جنب الاسم */
 .v-badge {
   vertical-align: -2px;
