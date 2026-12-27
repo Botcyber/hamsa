@@ -134,6 +134,7 @@
     home: "screen-home",
     bag: "screen-bag",
     chat: "screen-chat",
+    rank: "screen-rank",
     fatal: "screen-fatal"
   };
 
@@ -1334,18 +1335,40 @@
     return snap;
   }
 
-  function winnerFromMessages(snap) {
-    var msgs = (snap && snap.messages) || [];
-    for (var i = msgs.length - 1; i >= 0; i--) {
-      var body = String((msgs[i] && msgs[i].body) || "");
-      var m = body.match(/«([^»]+)»\s*كسب/);
-      if (m) return m[1];
+  function playerNameById(snap, id) {
+    if (!id) return null;
+    var ps = (snap && snap.players) || [];
+    for (var i = 0; i < ps.length; i++) {
+      if (ps[i] && ps[i].id === id) return ps[i].name;
     }
     return null;
   }
 
+  // الفايز بيتقرا من حالة اللعبة اللي جاية من السيرفر — مش من نص رسالة الشات
+  // (نص الرسالة أي حد يقدر يكتبه، فمكانش أمان).
+  function winnerFromState(snap) {
+    // ١) الحقل الرسمي من السيرفر
+    var r = snap && snap.room;
+    if (r && r.winner_name) return r.winner_name;
+    if (r && r.winner_id) return playerNameById(snap, r.winner_id) || null;
+
+    // ٢) احتياطي: حالة اللعبة نفسها (جاية من السيرفر برضه)
+    var st = snap && snap.game && snap.game.state;
+    if (!st) return null;
+
+    // شطرنج: الفايز لونه، والـseats بيربط اللون بالحساب
+    if (st.winner && st.seats) {
+      var id = st.seats[st.winner];
+      if (id) return playerNameById(snap, id);
+      return null;
+    }
+    // ليدّو / دومينو / طاولة: الفايز بالمقعد
+    if (st.winner_seat != null) return nameOfSeat(st.winner_seat);
+    return null;
+  }
+
   function showFinishResult(snap) {
-    var wname = winnerFromMessages(snap);
+    var wname = winnerFromState(snap);
     var mine = nameOfSeat(mySeat());
     var won = wname ? (!!mine && wname === mine) : null;
     rpc("dorak_lobby", { p_token: state.token })
@@ -1500,7 +1523,8 @@
 
     if (state.finished && !state.resultShown) {
       state.resultShown = true;
-      showFinishResult(snap);
+      // الدومينو عنده شاشته (الورق ينزل + العداد + إعادة المباراة) — مش محتاج الكارت العام
+      if (r.game !== "domino") showFinishResult(snap);
     }
   }
 
@@ -1531,6 +1555,10 @@
     }
     if (state.room.room.game === "domino") {
       renderDomino(g, st, host);
+      return;
+    }
+    if (state.room.room.game === "backgammon") {
+      renderBackgammon(g, st, host);
       return;
     }
 
@@ -1710,16 +1738,96 @@
 
   var dominoSel = -1;
 
+  function renderBackgammon(g, st, host) {
+    var seat = mySeat();
+    startTimer();
+    el("dice-row").hidden = false;
+    el("timer-ring").hidden = false;     // ساعة الدور — لو عدّى السيرفر بيعدّي الدور
+    var cmv = el("chess-moves");
+    if (cmv) cmv.hidden = true;
+    var dhd = el("domino-hand");
+    if (dhd) dhd.hidden = true;
+    var dsd = el("domino-side");
+    if (dsd) dsd.hidden = true;
+    var ddb = el("domino-draw");
+    if (ddb) ddb.hidden = true;
+    el("dice-btn").hidden = false;
+
+    if (host.getAttribute("data-match") !== String(g.match_id)) {
+      host.setAttribute("data-match", String(g.match_id));
+      BG.mount(host, st, seat, onBgMove);
+    } else {
+      BG.sync(st, seat);
+    }
+
+    var myTurn = (st.turn === seat);
+    var rolled = !!(st.dice && st.dice.length);
+    el("dice-btn").disabled = !myTurn || rolled || st.winner != null;
+    el("turn-name").textContent = myTurn ? "دورك" : ("دور " + nameOfSeat(st.turn));
+    el("turn-chip").classList.toggle("is-mine", myTurn);
+
+    var msg = el("play-msg");
+    msg.classList.toggle("is-mine", myTurn);
+    var used = st.used || [];
+    var left = (st.dice || []).filter(function (d, i) { return used.indexOf(i) < 0; });
+    if (rolled && st.dice && st.dice.length) drawDice(st.dice[0]);
+    if (st.winner != null) {
+      msg.textContent = "اللعبة خلصت";
+    } else if (!myTurn) {
+      msg.textContent = "استنى دور الخصم";
+    } else if (!rolled) {
+      msg.textContent = "ارم الزهر";
+    } else if (!left.length) {
+      msg.textContent = "الزهر خلص — الدور بيعدّي";
+    } else {
+      msg.textContent = "الزهر: " + left.join(" · ");
+    }
+  }
+
+  function onBgMove(from, to, die) {
+    if (!state.room || !state.room.game || state.finished) return;
+    // التوقيع على السيرفر ٦ باراميتر — p_die فهرس الزهرة في مصفوفة dice (مش قيمة الزهر)
+    rpc("dorak_bg_move", {
+      p_token: state.token,
+      p_room_id: state.room.room.id,
+      p_from: from,
+      p_to: to,
+      p_die: (typeof die === "number" ? die : null),
+      p_version: state.room.game.version
+    })
+      .then(function (r) {
+        state.room.game.state = r.state;
+        state.room.game.version = (state.room.game.version || 0) + 1;
+        Sound.play("move");
+        if (r.snapshot) { setRoom(r.snapshot); renderRoom(); }
+        else { renderPlay(); }
+      })
+      .catch(function (e) {
+        toast(e.message);
+        BG.clear();
+      });
+  }
+
   function renderDomino(g, st, host) {
+    var seat = mySeat();
+    var turn = st.turn_seat;
+    var cmv = el("chess-moves");
+    if (cmv) cmv.hidden = true;
+
+    // الجولة خلصت: البورد يختفي والورق ينزل والعداد يعد
+    if (st.winner_seat != null) { renderDominoEnd(g, st, host, seat); return; }
+
+    domEndKey = null;
+    domRematchBusy = false;
+    var endBox = el("dom-end");
+    if (endBox) endBox.hidden = true;
+    host.hidden = false;
+
     el("dice-row").hidden = false;
     el("dice-btn").hidden = true;
     el("timer-ring").hidden = false;
     startTimer();
-    var cmv = el("chess-moves");
-    if (cmv) cmv.hidden = true;
 
-    var seat = mySeat();
-    var turn = st.turn_seat;
     el("turn-name").textContent = (turn === seat) ? "دورك" : ("دور " + nameOfSeat(turn));
     el("turn-dot").style.background = "#ffc53d";
     el("turn-chip").classList.toggle("is-mine", turn === seat);
@@ -1733,6 +1841,9 @@
       Domino.sync(st);
     }
 
+    // شريط النقاط لحد ١٠٠ — بيبان بس لو السيرفر بيبعت scores
+    renderDominoScore(st, seat);
+
     var handBox = el("domino-hand");
     handBox.hidden = false;
     Domino.hand(handBox, st, seat, onDominoPick);
@@ -1741,27 +1852,355 @@
     msg.classList.toggle("is-mine", turn === seat);
     var drawBtn = el("domino-draw");
     var can = Domino.hasMove(st, seat);
-    var boney = (st.boneyard || []).length;
+    var boney = boneyardCount(st);
 
-    if (st.winner_seat != null) {
-      msg.textContent = "الجولة خلصت";
-      drawBtn.hidden = true;
-      if (!state.resultShown) {
-        state.resultShown = true;
-        showDominoResult(st, seat);
-      }
-    } else if (turn !== seat) {
+    if (turn !== seat) {
       msg.textContent = "استنى دور الخصم";
       drawBtn.hidden = true;
     } else if (can) {
       msg.textContent = "نزّل ورقة من إيدك";
       drawBtn.hidden = true;
+    } else if (boney) {
+      msg.textContent = "بتسحب…";
+      drawBtn.hidden = true;
+      autoDrawDomino();
+      if (autoStopVer != null && autoStopVer === (state.room.game.version || 0)) {
+        msg.textContent = "مفيش ورقة نزلت — اسحب بنفسك";
+        drawBtn.hidden = false;
+        drawBtn.textContent = "اسحب ورقة";
+      }
     } else {
-      msg.textContent = boney ? "مفيش ورقة تنزل — اسحب من البوني" : "مفيش ورقة تنزل — عدّي";
+      msg.textContent = "مفيش ورقة تنزل — عدّي";
       drawBtn.hidden = false;
-      drawBtn.textContent = boney ? "اسحب ورقة" : "عدّي الدور";
+      drawBtn.textContent = "عدّي الدور";
     }
     el("domino-side").hidden = true;
+  }
+
+  /* ---- الدومينو: المقعد التاني والنقاط ---- */
+
+  function dominoFoeSeat(st, seat) {
+    var ss = (st && st.seats) || [];
+    for (var i = 0; i < ss.length; i++) if (Number(ss[i]) !== seat) return Number(ss[i]);
+    return null;
+  }
+
+  // الباوني ممكن يوصل مصفوفة كاملة أو {"count": N} بعد الإخفاء
+  function boneyardCount(st) {
+    var b = st && st.boneyard;
+    if (Array.isArray(b)) return b.length;
+    if (b && typeof b === "object" && typeof b.count === "number") return b.count;
+    return 0;
+  }
+
+  function renderDominoScore(st, seat) {
+    var box = el("dom-score");
+    if (!box) return;
+    var sc = st.scores;
+    if (!sc || typeof sc !== "object") { box.hidden = true; return; }
+    var foe = dominoFoeSeat(st, seat);
+    box.hidden = false;
+    el("dom-score-me-n").textContent = ar(Number(sc[String(seat)] || 0));
+    el("dom-score-foe-n").textContent = ar(Number(sc[String(foe)] || 0));
+    el("dom-score-foe").textContent = nameOfSeat(foe) || "الخصم";
+  }
+
+  function dominoTiles(st, s) {
+    if (s == null) return null;
+    var rv = st.reveal && st.reveal[String(s)];
+    if (Array.isArray(rv)) return rv;
+    var h = st.hands && st.hands[String(s)];
+    if (Array.isArray(h) && h.length && Array.isArray(h[0])) return h;
+    if (Array.isArray(h) && !h.length && s === mySeat()) return [];
+    return null;
+  }
+
+  /* ---- الدومينو: السحب الأوتوماتيك ---- */
+
+  var autoDrawing = false, autoTries = 0, autoStopVer = null;
+
+  function autoDrawDomino() {
+    if (autoDrawing) return;
+    var st = state.room && state.room.game && state.room.game.state;
+    if (!st || state.finished) return;
+    var seat = mySeat();
+    if (st.turn_seat !== seat || st.winner_seat != null) return;
+    if (Domino.hasMove(st, seat) || !boneyardCount(st)) return;
+    // لو السحب فشل على النسخة دي، منفضلش نحاول في لوب — نسيبه بإيد اللاعب
+    if (autoStopVer != null && autoStopVer === state.room.game.version) return;
+    autoDrawing = true;
+    autoTries = 0;
+    setTimeout(domDrawStep, 240);
+  }
+
+  function domDrawStep() {
+    var st = state.room && state.room.game && state.room.game.state;
+    var seat = mySeat();
+    if (!st || state.finished || st.turn_seat !== seat || st.winner_seat != null ||
+        Domino.hasMove(st, seat) || !boneyardCount(st) || autoTries >= 14) {
+      autoDrawing = false;
+      renderPlay();
+      return;
+    }
+    autoTries++;
+    rpc("dorak_domino_draw", {
+      p_token: state.token,
+      p_room_id: state.room.room.id,
+      p_version: state.room.game.version
+    })
+      .then(function (r) {
+        state.room.game.state = r.state;
+        state.room.game.version = (state.room.game.version || 0) + 1;
+        Sound.play("tap");
+        renderDomino(state.room.game, r.state, el("board"));
+        setTimeout(domDrawStep, 260);
+      })
+      .catch(function (e) {
+        autoDrawing = false;
+        autoStopVer = state.room.game.version;
+        toast(e.message);
+        renderPlay();
+      });
+  }
+
+  /* ---- الدومينو: نهاية الجولة ---- */
+
+  var domEndKey = null, domEndTimer = null, domRematchBusy = false;
+
+  function domTilesHtml(list, backN) {
+    var out = "";
+    if (list && list.length) {
+      for (var i = 0; i < list.length; i++) out += Domino.tileHtml(list[i][0], list[i][1], 42);
+    } else {
+      var n = backN || 0;
+      for (var j = 0; j < n; j++) out += Domino.backHtml(42);
+    }
+    return out || '<span class="dh-empty">مفيش ورق</span>';
+  }
+
+  function renderDominoEnd(g, st, host, seat) {
+    host.hidden = true;
+    el("dice-row").hidden = true;
+    el("timer-ring").hidden = true;
+    var hb = el("domino-hand"); if (hb) hb.hidden = true;
+    var sb = el("domino-side"); if (sb) sb.hidden = true;
+    var sc0 = el("dom-score"); if (sc0) sc0.hidden = true;
+
+    var box = el("dom-end");
+    if (!box) return;
+    box.hidden = false;
+
+    domSyncCard(st, seat);
+
+    var won = (st.winner_seat === seat);
+    var pts = (st.result && Number(st.result.points)) || 0;
+
+    // الورق بيتحدّث كل مرة (لو الـreveal وصل متأخر)، العدّاد بيتحرك مرة واحدة
+    var mineT = dominoTiles(st, seat) || [];
+    var mineLine = el("dom-end-mine").parentNode;
+    if (mineT.length) {
+      if (mineLine) mineLine.hidden = false;
+      el("dom-end-mine").innerHTML = domTilesHtml(mineT, 0);
+    } else {
+      if (mineLine) mineLine.hidden = true;
+      el("dom-end-mine").innerHTML = "";
+    }
+
+    // ورق الخصم بيظهر بس لما السيرفر يبعت reveal — مفيش أي عدّاد بيتسرّب
+    var foe = dominoFoeSeat(st, seat);
+    var foeTiles = (st.reveal && st.reveal[String(foe)]) || null;
+    var foeLine = el("dom-end-foe-lbl") ? el("dom-end-foe-lbl").parentNode : null;
+    if (foeTiles) {
+      if (foeLine) foeLine.hidden = false;
+      el("dom-end-foe-lbl").textContent = nameOfSeat(foe) || "ورق الخصم";
+      el("dom-end-foe").innerHTML = domTilesHtml(foeTiles, 0);
+    } else {
+      if (foeLine) foeLine.hidden = true;
+      el("dom-end-foe").innerHTML = "";
+    }
+
+    var key = String(g.match_id) + "|" + String(st.seq) + "|" + String(st.winner_seat);
+    if (domEndKey === key) return;
+    domEndKey = key;
+
+    var tag = el("dom-end-tag");
+    tag.textContent = won ? "كسبت الجولة" : "خسرت الجولة";
+    tag.className = "dom-end-tag" + (won ? "" : " is-loss");
+
+    var plus = el("dom-end-plus");
+    plus.textContent = "+" + ar(0);
+    el("dom-end-sum").textContent = "";
+    if (domEndTimer) { clearInterval(domEndTimer); domEndTimer = null; }
+    var t0 = Date.now(), dur = 900;
+    domEndTimer = setInterval(function () {
+      var k = Math.min(1, (Date.now() - t0) / dur);
+      plus.textContent = "+" + ar(Math.round(pts * (1 - Math.pow(1 - k, 2))));
+      if (k >= 1) {
+        clearInterval(domEndTimer);
+        domEndTimer = null;
+        var sc = st.scores || null;
+        var line = "نقاط الجولة: " + ar(pts);
+        if (sc) {
+          var a = Number(sc[String(seat)] || 0), b = Number(sc[String(dominoFoeSeat(st, seat))] || 0);
+          line += "  ·  النتيجة: " + ar(a) + " – " + ar(b);
+        }
+        el("dom-end-sum").textContent = line;
+        setTimeout(function () { showDominoRematch(st, seat); }, 420);
+      }
+    }, 40);
+  }
+
+  function dominoMatchOver(st) {
+    if (st.match_over) return true;
+    var sc = st.scores || null;
+    if (sc) {
+      for (var k in sc) {
+        if (Object.prototype.hasOwnProperty.call(sc, k) && Number(sc[k]) >= 100) return true;
+      }
+      return false;
+    }
+    return true;   // السيرفر الحالي: كل جولة بتخلص الماتش
+  }
+
+  function domCard() {
+    var c = document.querySelector(".result");
+    return (c && c.querySelector("#rm-yes")) ? c : null;
+  }
+
+  function domSetPrimary(card, label, disabled) {
+    var b = card.querySelector("#rm-yes");
+    b.textContent = label;
+    b.disabled = !!disabled;
+    return b;
+  }
+
+  // بيحدّث الكارت مع أي تغيير جاي من السيرفر (طلب الخصم / رفضه / قبوله)
+  function domSyncCard(st, seat) {
+    var card = domCard();
+    if (!card) return;
+    var note = card.querySelector("#rm-note");
+    if (!note) return;
+    var over = dominoMatchOver(st);
+    var reqBy = (st.rematch_seat != null) ? Number(st.rematch_seat) : null;
+    var decBy = (st.rematch_declined_by != null) ? Number(st.rematch_declined_by) : null;
+
+    if (!over) return;                       // شاشة الجولة مش الماتش
+
+    if (decBy != null && decBy !== Number(seat)) {
+      note.textContent = "صاحبك رفض";
+      domSetPrimary(card, "إعادة مباراة", true);
+      domRematchBusy = false;
+      return;
+    }
+    if (reqBy != null && reqBy !== Number(seat)) {
+      note.textContent = "الخصم طلب إعادة مباراة";
+      var b = domSetPrimary(card, "موافقة على إعادة المباراة", false);
+      b.onclick = function () { domAnswer(true); };
+      var no = card.querySelector("#rm-no");
+      if (no) { no.textContent = "رفض"; no.onclick = function () { domAnswer(false); }; }
+      return;
+    }
+    if (reqBy != null && reqBy === Number(seat)) {
+      note.textContent = "مستني موافقة الخصم…";
+      domSetPrimary(card, "إعادة مباراة", true);
+    }
+  }
+
+  function domAnswer(accept) {
+    var card = domCard();
+    if (!card || domRematchBusy) return;
+    domRematchBusy = true;
+    var note = card.querySelector("#rm-note");
+    note.textContent = accept ? "بنجهّز مباراة جديدة…" : "بترفض…";
+    rpc("dorak_rematch_answer", {
+      p_token: state.token, p_room_id: state.room.room.id, p_accept: !!accept
+    })
+      .then(function (r) {
+        domRematchBusy = false;
+        if (r && r.snapshot) { setRoom(r.snapshot); renderRoom(); }
+      })
+      .catch(function (e) {
+        domRematchBusy = false;
+        note.textContent = (e && e.status === 404) ? "الإعادة لسه مش متاحة" : e.message;
+      });
+  }
+
+  function showDominoRematch(st, seat) {
+    if (domCard()) return;
+    var won = (st.winner_seat === seat);
+    var over = dominoMatchOver(st);
+    var wrap = document.createElement("div");
+    wrap.className = "result";
+    wrap.innerHTML =
+      '<div class="result-card">' +
+        '<div class="result-ico' + (won ? "" : " is-loss") + '">' +
+          '<svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="1.7"/><line x1="12" y1="6.5" x2="12" y2="17.5" stroke="currentColor" stroke-width="1.6"/><circle cx="7.2" cy="9.6" r="1.3" fill="currentColor"/><circle cx="7.2" cy="14.4" r="1.3" fill="currentColor"/><circle cx="16.8" cy="9.6" r="1.3" fill="currentColor"/><circle cx="16.8" cy="14.4" r="1.3" fill="currentColor"/></svg>' +
+        "</div>" +
+        "<h2>" + (over ? (won ? "كسبت الماتش!" : "خسرت الماتش") : "الجولة خلصت") + "</h2>" +
+        '<p id="rm-note">' + (over ? (won ? "خدت النقاط والكوينز" : "الخصم خد النقاط") : "جاهز للجولة الجاية؟") + "</p>" +
+        '<button class="btn" id="rm-yes" type="button">' + (over ? "إعادة مباراة" : "الجولة الجاية") + "</button>" +
+        '<button class="btn btn-ghost" id="rm-no" type="button" style="margin-top:8px">خروج</button>' +
+      "</div>";
+    document.body.appendChild(wrap);
+    if (won) confetti();
+
+    wrap.querySelector("#rm-no").addEventListener("click", function () { wrap.remove(); exitRoom(); });
+
+    if (over) {
+      // النقاط والكوينز بتتحسب بعد نهاية الماتش بس — بنقراها من اللوبي
+      rpc("dorak_lobby", { p_token: state.token })
+        .then(function (res) {
+          var note = wrap.querySelector("#rm-note");
+          if (!note || domRematchBusy) return;
+          var dp = (state.ptsAtStart != null && res.my_points != null)
+            ? Math.max(0, Number(res.my_points) - state.ptsAtStart) : null;
+          var dc = (state.coinsAtStart != null && res.coins != null)
+            ? Math.max(0, Number(res.coins) - state.coinsAtStart) : null;
+          if (dp != null || dc != null) {
+            note.textContent = "+" + ar(dp != null ? dp : 0) + " نقطة و+" + ar(dc != null ? dc : 0) + " كوين";
+          }
+        })
+        .catch(function () {});
+
+      wrap.querySelector("#rm-yes").addEventListener("click", function () {
+        if (domRematchBusy) return;
+        var btn = this;
+        var note = wrap.querySelector("#rm-note");
+        domRematchBusy = true;
+        btn.disabled = true;
+        note.textContent = "مستني موافقة الخصم…";
+        rpc("dorak_rematch_request", { p_token: state.token, p_room_id: state.room.room.id })
+          .catch(function (e) {
+            domRematchBusy = false;
+            btn.disabled = false;
+            note.textContent = (e && e.status === 404) ? "الإعادة لسه مش متاحة" : e.message;
+          });
+      });
+    } else {
+      // جولة جديدة في نفس الغرفة — نفس عدّاد النقاط
+      wrap.querySelector("#rm-yes").addEventListener("click", function () {
+        if (domRematchBusy) return;
+        var btn = this;
+        var note = wrap.querySelector("#rm-note");
+        domRematchBusy = true;
+        btn.disabled = true;
+        note.textContent = "بنجهّز الجولة الجاية…";
+        rpc("dorak_domino_next_round", { p_token: state.token, p_room_id: state.room.room.id })
+          .then(function (r) {
+            domRematchBusy = false;
+            wrap.remove();
+            if (r && r.snapshot) { setRoom(r.snapshot); renderRoom(); }
+            else { renderPlay(); }
+          })
+          .catch(function (e) {
+            domRematchBusy = false;
+            btn.disabled = false;
+            note.textContent = (e && e.status === 404) ? "الجولة الجاية لسه مش متاحة" : e.message;
+          });
+      });
+    }
+
+    domSyncCard(st, seat);
   }
 
   function onDominoPick(idx, sides) {
@@ -1814,23 +2253,6 @@
         renderPlay();
       })
       .catch(function (e) { toast(e.message); renderPlay(); });
-  }
-
-  function showDominoResult(st, seat) {
-    var won = st.winner_seat === seat;
-    var pts = (st.result && st.result.points) || 0;
-    var wrap = document.createElement("div");
-    wrap.className = "result";
-    wrap.innerHTML =
-      '<div class="result-card">' +
-        '<div style="width:56px;height:56px;margin:0 auto 10px;border-radius:18px;background:linear-gradient(160deg,#ffd76a,#ffab1f);display:flex;align-items:center;justify-content:center;font-size:26px">🁣</div>' +
-        "<h2>" + (won ? "كسبت الجولة!" : "خسرت الجولة") + "</h2>" +
-        "<p>" + (won ? "+" + ar(pts) + " نقطة و+25 كوين" : "الخصم كسب") + "</p>" +
-        '<button class="btn" type="button">تمام</button>' +
-      "</div>";
-    wrap.querySelector("button").addEventListener("click", function () { wrap.remove(); exitRoom(); });
-    document.body.appendChild(wrap);
-    if (won) confetti();
   }
 
   function onChessPick(idx) {
@@ -1942,6 +2364,24 @@
   function rollDice() {
     if (!state.room || !state.room.game || state.finished) return;
     var st = state.room.game.state;
+
+    if (state.room.room.game === "backgammon") {
+      if (st.turn !== mySeat() || (st.dice && st.dice.length)) return;
+      Sound.play("roll");
+      rpc("dorak_bg_roll", {
+        p_token: state.token,
+        p_room_id: state.room.room.id,
+        p_version: state.room.game.version
+      })
+        .then(function (r) {
+          state.room.game.state = r.state;
+          state.room.game.version = (state.room.game.version || 0) + 1;
+          renderPlay();
+        })
+        .catch(function (e) { toast(e.message); });
+      return;
+    }
+
     if (st.turn_seat !== mySeat() || st.rolled) return;
 
     var btn = el("dice-btn");
@@ -2073,6 +2513,47 @@
     if (timerInt) { clearInterval(timerInt); timerInt = null; }
   }
 
+  var BG_TURN = 45;
+  var bgTimeoutSent = {};
+
+  // ساعة الطاولة: لو الدور عدّى، السيرفر هو اللي بيحكم — إحنا بننده بس
+  function tickBgTimer() {
+    var st = state.room && state.room.game && state.room.game.state;
+    if (!st || st.winner != null) {
+      el("ring-fg").style.strokeDashoffset = 0;
+      el("timer-num").textContent = "—";
+      el("timer-ring").classList.remove("is-low");
+      return;
+    }
+    var started = Date.parse(st.turn_started || "");
+    if (!started) started = Date.now();
+    var left = BG_TURN - (Date.now() - started) / 1000;
+    if (left < 0) left = 0;
+    el("ring-fg").style.strokeDashoffset = RING_C * (1 - left / BG_TURN);
+    el("timer-num").textContent = ar(Math.ceil(left));
+    el("timer-ring").classList.toggle("is-low", left <= 10);
+
+    if (left <= 0) {
+      var key = "g" + String(st.turn_started);
+      if (!bgTimeoutSent[key]) {
+        bgTimeoutSent[key] = true;
+        rpc("dorak_bg_timeout", { p_token: state.token, p_room_id: state.room.room.id, p_seconds: BG_TURN })
+          .then(function (r) {
+            if (r && r.snapshot) { setRoom(r.snapshot); renderRoom(); }
+            else if (r && r.state && state.room && state.room.game) {
+              state.room.game.state = r.state;
+              state.room.game.version = (state.room.game.version || 0) + 1;
+              renderPlay();
+            }
+          })
+          .catch(function () {
+            // منفضلش نضرب كل ٤٠٠ مللي لو السيرفر رفض
+            setTimeout(function () { delete bgTimeoutSent[key]; }, 5000);
+          });
+      }
+    }
+  }
+
   function tickDominoTimer() {
     var st = state.room.game.state;
     if (!st || st.winner_seat != null) {
@@ -2146,6 +2627,7 @@
     if (state.screen !== "room" || !state.room || !state.room.game) { stopTimer(); return; }
     if (state.room.room.game === "chess") { tickChessTimer(); return; }
     if (state.room.room.game === "domino") { tickDominoTimer(); return; }
+    if (state.room.room.game === "backgammon") { tickBgTimer(); return; }
     var st = state.room.game.state;
     if (!st || st.winner_seat != null) {
       el("ring-fg").style.strokeDashoffset = 0;
@@ -2578,9 +3060,10 @@
 
   function rankRow(r) {
     var g = r.rank === 1 ? " g1" : (r.rank === 2 ? " g2" : (r.rank === 3 ? " g3" : ""));
+    var fr = frameAttr(r.frame);
     var av = r.avatar
-      ? '<span class="av"><img src="' + esc(r.avatar) + '" alt=""></span>'
-      : '<span class="av">' + esc(firstChar(r.name)) + "</span>";
+      ? '<span class="av' + fr.cls + '"' + fr.style + '><img src="' + esc(r.avatar) + '" alt=""></span>'
+      : '<span class="av' + fr.cls + '"' + fr.style + ">" + esc(firstChar(r.name)) + "</span>";
     return '<div class="board-row' + (r.me ? " is-me" : "") + '">' +
            '<span class="rk' + g + '">' + ar(r.rank) + "</span>" +
            av +
@@ -2590,34 +3073,44 @@
            "</div>";
   }
 
+  function fillRankMe(myRank, total) {
+    var a = state.account || {};
+    var l = state.lobby || {};
+    var me = el("rm-av");
+    if (!me) return;
+    me.innerHTML = a.avatar ? '<img src="' + esc(a.avatar) + '" alt="">' : esc(firstChar(a.display_name || a.username));
+    el("rm-name").textContent = a.display_name || a.username || "لاعب";
+    el("rm-sub").textContent = "إنت — " + ar(l.my_points || 0) + " نقطة في الموسم";
+    el("rm-rank").textContent = myRank ? ("#" + ar(myRank)) : "—";
+    el("rs-rank").textContent = myRank ? ar(myRank) : "—";
+    el("rs-points").textContent = ar(l.my_points || 0);
+    el("rs-total").textContent = ar(total || 0);
+  }
+
   function loadRank() {
-    var list = el("board-list");
-    var more = el("board-more");
+    var list = el("rank-list");
     if (!list) return;
+    if (!bagState.loaded) loadBag();
     list.innerHTML = '<p class="board-empty">بنجهز الترتيب...</p>';
-    if (more) more.hidden = true;
+    fillRankMe(0, 0);
     rpc("dorak_rank_board", { p_token: state.token, p_limit: 100 })
       .then(function (r) {
         var rows = r.rows || [];
+        fillRankMe(r.my_rank || 0, r.total || rows.length);
         if (!rows.length) {
           list.innerHTML = '<p class="board-empty">لسه محدش جمع نقاط في الموسم ده — العب أول مباراة وكن الأول</p>';
           return;
         }
-        list.innerHTML = rows.map(rankRow).join("");
-        if (more) {
-          if (r.my_rank > 100) {
-            more.hidden = false;
-            more.textContent = "مركزك " + ar(r.my_rank) + " — بتشوف أول 100 بس";
-          } else if (r.total > rows.length) {
-            more.hidden = false;
-            more.textContent = "وفي " + ar(r.total - rows.length) + " لاعب كمان بعد المية";
-          } else {
-            more.hidden = true;
-          }
+        var html = rows.map(rankRow).join("");
+        if (r.my_rank > 100) {
+          html += '<p class="board-more">مركزك ' + ar(r.my_rank) + ' — بتشوف أول 100 بس</p>';
+        } else if (r.total > rows.length) {
+          html += '<p class="board-more">وفي ' + ar(r.total - rows.length) + ' لاعب كمان بعد المية</p>';
         }
+        list.innerHTML = html;
       })
-      .catch(function () {
-        renderBoard();
+      .catch(function (e) {
+        list.innerHTML = '<p class="board-empty">' + esc((e && e.message) || "مش عارفين نجيب الترتيب") + "</p>";
       });
   }
 
@@ -2918,6 +3411,7 @@
 
   function openPlayerCard(accountId) {
     if (!accountId) return;
+    if (!bagState.loaded) loadBag();
     playerId = accountId;
     el("player-sheet").hidden = false;
     document.body.classList.add("is-sheet");
@@ -2925,6 +3419,13 @@
     el("pl-add").hidden = true;
     rpc("dorak_player_card", { p_token: state.token, p_account_id: accountId })
       .then(function (c) {
+        var fp = frameVars(c.frame);
+        el("pl-av").className = "pl-av" + (fp && fp.c1 ? " av-frame" : "");
+        el("pl-av").removeAttribute("style");
+        if (fp && fp.c1) {
+          el("pl-av").style.setProperty("--fr1", fp.c2 || fp.c1);
+          el("pl-av").style.setProperty("--fr2", "rgba(0,0,0,0)");
+        }
         el("pl-av").innerHTML = c.avatar
           ? '<img src="' + esc(c.avatar) + '" alt="">'
           : esc(firstChar(c.name));
@@ -2959,6 +3460,15 @@
       if (bagState.items[i].code === code) return bagState.items[i].payload || null;
     }
     return null;
+  }
+
+  function frameAttr(code) {
+    var p = frameVars(code);
+    if (!p || !p.c1) return { cls: "", style: "" };
+    return {
+      cls: " av-frame",
+      style: ' style="--fr1:' + esc(p.c2 || p.c1) + ";--fr2:rgba(0,0,0,0)" + '"'
+    };
   }
 
   function frameVars(code) {
@@ -3195,10 +3705,10 @@
   }
 
   el("sb-open").addEventListener("click", function () {
-    renderBoard();
-    el("board-full").hidden = false;
+    showScreen("rank");
     loadRank();
   });
+  el("rank-back").addEventListener("click", function () { goLobby(); });
   el("board-close").addEventListener("click", function () { el("board-full").hidden = true; });
   el("board-full").addEventListener("click", function (e) {
     if (e.target === el("board-full")) el("board-full").hidden = true;
