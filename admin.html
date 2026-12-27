@@ -111,13 +111,21 @@ button.x{background:#FDECEF;color:var(--bad);padding:4px 9px;border-radius:9px;f
     <div id="setupErr" class="err"></div>
   </div>
 
-  <div id="loginBox" class="card hidden">
-    <label>إيميل الإدارة</label>
-    <input id="email" type="email" inputmode="email" dir="ltr" autocomplete="username" placeholder="you@gmail.com">
-    <label>كلمة السر</label>
-    <input id="pass" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()">
-    <div class="row" style="margin-top:14px"><button onclick="doLogin()">دخول</button></div>
+  <form id="loginBox" class="card hidden" method="post" autocomplete="on" onsubmit="event.preventDefault();doLogin();return false;">
+    <label for="email">إيميل الإدارة</label>
+    <input id="email" name="username" type="email" inputmode="email" dir="ltr" autocomplete="username" placeholder="you@gmail.com">
+    <label for="pass">كلمة السر</label>
+    <input id="pass" name="password" type="password" autocomplete="current-password">
+    <div class="row" style="margin-top:14px"><button type="submit">دخول</button></div>
     <div id="loginErr" class="err"></div>
+  </form>
+
+  <div id="pinBox" class="card hidden">
+    <p class="muted" style="margin:0 0 6px">الجلسة انتهت. اكتب الـPIN وهتدخل على طول — من غير إيميل ولا باسورد.</p>
+    <label for="resumePin">PIN الأدمن</label>
+    <input id="resumePin" type="password" inputmode="numeric" autocomplete="off" maxlength="8" onkeydown="if(event.key==='Enter')doResume()">
+    <div class="row" style="margin-top:14px"><button onclick="doResume()">دخول بالـPIN</button><button class="ghost" onclick="showLoginScreen()">إيميل وباسورد</button></div>
+    <div id="pinErr" class="err"></div>
   </div>
 
   <div id="panel" class="hidden">
@@ -167,14 +175,17 @@ button.x{background:#FDECEF;color:var(--bad);padding:4px 9px;border-radius:9px;f
 </div>
 
 <script>
-const KEY='hamsa_admin_token', AKEY='hamsa_admin_email';
+const KEY='hamsa_admin_token', AKEY='hamsa_admin_email', EXPK='hamsa_admin_exp', REMK='hamsa_admin_remember';
 const API='https://nhwxyyqwpvpimobqpmaa.supabase.co';
 const ANON='sb_publishable_B0_HFSZiJOO9bxDJj5LBeg_qfJTHk7j';
 const $=(id)=>document.getElementById(id);
 let token='';
-try{ token=sessionStorage.getItem(KEY)||''; localStorage.removeItem(KEY); }catch(e){ token=''; }
+try{ token=localStorage.getItem(KEY)||''; }catch(e){ token=''; }
+function saveSession(t,email){ token=t; try{ localStorage.setItem(KEY,t); localStorage.setItem(EXPK,String(Date.now()+7*3600*1000)); if(email) localStorage.setItem(AKEY,email); }catch(e){} touchIdle(); }
+function clearSession(){ token=''; try{ localStorage.removeItem(KEY); localStorage.removeItem(EXPK); }catch(e){} clearTimeout(_idleT); }
+function sessionFresh(){ try{ const x=Number(localStorage.getItem(EXPK)||0); return !!token && x>Date.now(); }catch(e){ return false; } }
 let _idleT=null;
-function touchIdle(){ clearTimeout(_idleT); if(!token) return; _idleT=setTimeout(function(){ try{ alert('قفلت الجلسة بعد ٣٠ دقيقة خمول — سجّل دخول تاني'); }catch(e){} doLogout(); },1800000); }
+function touchIdle(){ clearTimeout(_idleT); if(!token) return; _idleT=setTimeout(function(){ clearSession(); show(localStorage.getItem(REMK)?'pin':'login'); },5100000); }
 ['click','keydown','touchstart','scroll'].forEach(function(ev){ document.addEventListener(ev,touchIdle,{passive:true}); });
 const TITLES={msg_10:'مشهور',msg_100:'نجم',msg_500:'أسطورة',age_6m:'معانا ٦ شهور',age_1y:'سنة معانا',age_2y:'سنتين معانا',age_5y:'خمس سنين',tier_silver:'فضي',tier_gold:'ذهبي',tier_plat:'بلاتيني',y2027:'٢٠٢٧'};
 const COLORS={uc_a:'بنفسجي',uc_b:'وردي',uc_c:'تركواز',uc_d:'ذهبي',uc_e:'أسود'};
@@ -214,6 +225,7 @@ async function rpcRaw(name,body){
 function show(which){
   $('setupBox').classList.toggle('hidden',which!=='setup');
   $('loginBox').classList.toggle('hidden',which!=='login');
+  $('pinBox').classList.toggle('hidden',which!=='pin');
   $('panel').classList.toggle('hidden',which!=='panel');
   $('tabs').classList.toggle('hidden',which!=='panel');
   $('outBtn').classList.toggle('hidden',which!=='panel');
@@ -221,7 +233,8 @@ function show(which){
 async function boot(){
   paintMode();
   try{ const r=await rpc('admin_login',{p_email:'',p_password:''}); if(r&&r.error==='setup'){show('setup');return;} }catch(e){}
-  if(token){ try{ await loadAll(); show('panel'); return; }catch(e){ token=''; localStorage.removeItem(KEY); } }
+  if(token && sessionFresh()){ try{ await loadAll(); show('panel'); return; }catch(e){ clearSession(); } }
+  if(localStorage.getItem(REMK)){ show('pin'); const rp=$('resumePin'); if(rp) rp.focus(); return; }
   const em=localStorage.getItem(AKEY); if(em) $('email').value=em;
   show('login');
 }
@@ -239,12 +252,33 @@ async function doLogin(){
     const e=$('email').value.trim();
     const r=await rpc('admin_login',{p_email:e,p_password:$('pass').value});
     if(!r||!r.ok) throw new Error(r&&r.error==='setup'?'مفيش كلمة سر متسجلة، اعمل حساب جديد':(r&&r.error==='locked'?'محاولات دخول كتير — الباب مقفول ربع ساعة، استنى وجرب تاني':'الإيميل أو كلمة السر غلط'));
-    token=r.token; try{ sessionStorage.setItem(KEY,token); }catch(_e){} localStorage.setItem(AKEY,e); touchIdle();
+    saveSession(r.token,e);
+    try{ const rm=await rpcRaw('admin_remember_issue',{p_token:token}); if(rm&&rm.remember) localStorage.setItem(REMK,rm.remember); }catch(_e){}
     $('whoami').textContent=e;
     await loadAll(); show('panel');
   }catch(err){$('loginErr').textContent=err.message;}
 }
-function doLogout(){ const t=token; token=''; clearTimeout(_idleT); try{ sessionStorage.removeItem(KEY); localStorage.removeItem(KEY); }catch(e){} show('login'); if(t){ try{ fetch(API+'/rest/v1/rpc/admin_logout',{method:'POST',headers:{apikey:ANON,'Content-Type':'application/json',Authorization:'Bearer '+ANON},body:JSON.stringify({p_token:t})}); }catch(e){} } }
+function doLogout(){ const t=token; clearSession(); show(localStorage.getItem(REMK)?'pin':'login'); if(t){ try{ fetch(API+'/rest/v1/rpc/admin_logout',{method:'POST',headers:{apikey:ANON,'Content-Type':'application/json',Authorization:'Bearer '+ANON},body:JSON.stringify({p_token:t})}); }catch(e){} } }
+function showLoginScreen(){ show('login'); const em=localStorage.getItem(AKEY); if(em) $('email').value=em; const p=$('pass'); if(p) p.focus(); }
+async function doResume(){
+  const el=$('resumePin'), err=$('pinErr');
+  const pin=((el&&el.value)||'').trim();
+  if(err) err.textContent='';
+  if(!pin){ if(err) err.textContent='اكتب الـPIN'; return; }
+  try{
+    const r=await rpcRaw('admin_resume',{p_remember:localStorage.getItem(REMK),p_pin:pin});
+    if(!r||!r.ok){
+      const e=r&&r.error;
+      if(e==='bad'){ localStorage.removeItem(REMK); showLoginScreen(); if(err) err.textContent='الجلسة دي مش معروفة — ادخل بالإيميل والباسورد'; return; }
+      if(err) err.textContent = e==='locked'?'محاولات كتير — الباب مقفول ربع ساعة':(e==='bad_pin'?'PIN غلط':'مش قادرين ندخل دلوقتي');
+      return;
+    }
+    if(el) el.value='';
+    saveSession(r.token, r.email);
+    $('whoami').textContent = r.email || '';
+    await loadAll(); show('panel');
+  }catch(e){ if(err) err.textContent=e.message; }
+}
 function logout(){ if(!confirm('تخرج من لوحة الإدارة؟')) return; doLogout(); }
 function toggleMode(){
   const dark = document.documentElement.dataset.mode === 'dark';
