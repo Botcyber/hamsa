@@ -280,10 +280,11 @@
       v.addEventListener('ended', function () { videoEnded = true; });
       v.addEventListener('playing', ok);
       v.addEventListener('canplay', ok);
-      v.addEventListener('error', function () { /* الفولباك شغال */ });
+      // لو الفيديو فشل: نعتبره خلص فورًا عشان الفولباك يشتغل والتطبيق يفتح
+      v.addEventListener('error', function () { videoEnded = true; });
       try {
         var p = v.play();
-        if (p && p.catch) p.catch(function () {});
+        if (p && p.catch) p.catch(function () { videoEnded = true; });
       } catch (e) {}
     }
   }
