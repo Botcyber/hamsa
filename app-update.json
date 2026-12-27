@@ -1,7 +1,7 @@
 {
  "android": {
-  "force": false,
-  "minVersionCode": 27,
+  "force": true,
+  "minVersionCode": 28,
   "apkUrl": "https://hamsaapp.duckdns.org/app/hamsa-latest.apk",
   "version": "1.9.15",
   "message": "نزّلنا نسخة جديدة من همسة. حمّلها من هنا وافتحها تاني — حسابك وبياناتك زي ما هما.",
