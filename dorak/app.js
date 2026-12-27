@@ -2889,7 +2889,7 @@
         '<p style="text-align:center">حساب جوجل ده جديد في دورك — اختار اسمك ويوزرنيمك</p>' +
         '<form id="gp-form" novalidate style="display:flex;flex-direction:column;gap:9px">' +
           '<input id="gp-name" class="gp-in" type="text" autocomplete="name" placeholder="اسمك" value="' + esc(gp.name || "") + '">' +
-          '<input id="gp-user" class="gp-in" type="text" autocomplete="username" placeholder="اسم المستخدم (إنجليزي وأرقام)">' +
+          '<input id="gp-user" class="gp-in" type="text" autocomplete="username" placeholder="اسم المستخدم (إنجليزي وأرقام)" value="' + esc(gp.suggested_username || "") + '">' +
           '<input id="gp-pass" class="gp-in" type="password" autocomplete="new-password" placeholder="كلمة السر (٨ حروف على الأقل)">' +
           '<div class="err" id="gp-err"></div>' +
           '<button class="btn" id="gp-go" type="submit">إنشاء الحساب والدخول</button>' +
@@ -2919,7 +2919,11 @@
         })
         .catch(function (e) {
           busy(btn, false);
-          setErr("gp-err", e.message);
+          var d = (e && e.data) || {};
+          var msg = d.message || e.message;
+          if (!msg || msg === "username_taken") msg = "اسم المستخدم ده محجوز — جرّب اسم تاني";
+          if (msg === "name_reserved") msg = "الاسم ده محجوز — جرّب اسم تاني";
+          setErr("gp-err", msg);
         });
     });
   }
