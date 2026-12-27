@@ -1,7 +1,7 @@
 {
-  "name": "همسة — صارحني واختبار الصداقة",
+  "name": "همسة",
   "short_name": "همسة",
-  "description": "رسايل من غير اسم، واختبار صداقة.",
+  "description": "رسايل من غير اسم، واختبارات لصحابك وأهلك.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -11,6 +11,12 @@
   "background_color": "#F4F1FF",
   "theme_color": "#F4F1FF",
   "icons": [
+    {
+      "src": "icon-180.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    },
     {
       "src": "icon-192.png",
       "sizes": "192x192",
@@ -24,7 +30,7 @@
       "purpose": "any"
     },
     {
-      "src": "icon-512.png",
+      "src": "icon-512-maskable.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
