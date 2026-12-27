@@ -1,4 +1,4 @@
-const CACHE = 'hamsa-shell-my57t3ln';
+const CACHE = 'hamsa-shell-my57uydq';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png', './icon-512-maskable.png'];
 self.addEventListener('install', e => {
   e.waitUntil((async () => {
@@ -18,7 +18,8 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET') return;
   let url; try { url = new URL(req.url); } catch(err) { return; }
   if (url.origin !== self.location.origin) return;                 // supabase وغيرها: شبكة بس
-  if (/^/(rest|auth|storage|functions)//.test(url.pathname)) return; // بيانات المستخدم: شبكة بس
+  const p = url.pathname;
+  if (p.indexOf('/rest/') === 0 || p.indexOf('/auth/') === 0 || p.indexOf('/storage/') === 0 || p.indexOf('/functions/') === 0) return; // بيانات المستخدم: شبكة بس
   const isDoc = req.mode === 'navigate' || url.pathname === '/' || url.pathname === '/index.html';
   if (isDoc) {
     // الصفحة: الشبكة الأول (عشان التحديث يوصل) والكاش بديل لو النت وقع
@@ -34,7 +35,8 @@ self.addEventListener('fetch', e => {
     })());
     return;
   }
-  if (/.(png|webp|jpg|jpeg|svg|ico|webmanifest)$/.test(url.pathname) || url.pathname === '/manifest.webmanifest') {
+  const ASSET_EXT = ['.png','.webp','.jpg','.jpeg','.svg','.ico','.webmanifest'];
+  if (ASSET_EXT.some(function(x){ return p.slice(-x.length) === x; }) || p === '/manifest.webmanifest') {
     e.respondWith((async () => {
       const c = await caches.open(CACHE);
       const hit = await c.match(req);
@@ -44,7 +46,7 @@ self.addEventListener('fetch', e => {
       return fresh;
     })());
   }
-};
+});
 self.addEventListener('push', function(e){
   var d={};
   try{ d=e.data.json(); }catch(err){ try{ d={title:'همسة',body:e.data.text()}; }catch(e2){ d={title:'همسة',body:'وصلتك حاجة جديدة'}; } }
