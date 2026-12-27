@@ -667,7 +667,8 @@ function closeUser(){ const b=$('usheet'); if(b) b.remove(); }
 async function banThisUser(){ try{ await rpc('admin_ban_user',{p_token:token,p_username:CURUSER.username,p_reason:null}); alert('اتحظر'); }catch(e){ alert(e.message); } }
 async function banThisDevice(){ try{ const r=await rpc('admin_ban_device',{p_token:token,p_username:CURUSER.username,p_reason:null}); alert('اتحظر '+r.devices+' جهاز'); }catch(e){ alert(e.message); } }
 async function unbanThis(){
-  try{ await rpc('admin_unban_user',{p_token:token,p_username:CURUSER.username}); }catch(e){}
+  try{ await rpc('admin_unban_user',{p_token:token,p_username:CURUSER.username}); }
+  catch(e){ alert('مش عارفين نفك الحظر: '+(e.message||'')); return; }
   alert('اتفك حظر الحساب'); closeUser(); tab('bans');
 }
 async function picker(kind){
