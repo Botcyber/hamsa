@@ -3792,6 +3792,7 @@ window.SupabaseAPI = SupabaseAPI;
 /* ================= المرتبطين (couples) ================= */
 (function(){
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const jsAttr = (v) => esc(JSON.stringify(String(v == null ? '' : v)));
 const el = (id) => document.getElementById(id);
 const api = () => window.HAMSA_API;
 function toast(msg){ const t = el('toast'); if (!t) return; t.textContent = msg; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 2400); }
@@ -3882,7 +3883,7 @@ async function viewOwner(id){
     '<p class="muted">' + (res.answers.length ? res.answers.length + ' رد لحد دلوقتي.' : 'ابعت اللينك لشريكك، والنتيجة هتظهر هنا.') + '</p>' +
     '<div class="card tint"><h3>لينك الدعوة</h3><p class="muted" style="font-size:13px">شريكك يفتحه من أي موبايل، مفيش تسطيب ولا حساب.</p>' +
     '<div class="linkbox"><div class="url">' + esc(url) + '</div><button class="btn small soft" onclick="A.copy(\'' + esc(url) + '\')">نسخ</button></div>' +
-    '<div class="share-row"><button class="btn" onclick="A.share(\'' + esc(url) + '\',\'' + esc(res.couple.title) + '\')">شارك</button>' +
+    '<div class="share-row"><button class="btn" onclick="A.share(\'' + esc(url) + '\',' + jsAttr(res.couple.title) + ')">شارك</button>' +
     '<button class="btn ghost" onclick="A.go(\'#/c/' + id + '/join\')">جرّبه بنفسك</button></div></div>' +
     (best ? '<div class="card"><div class="muted">أعلى توافق</div><div style="display:flex;align-items:baseline;gap:8px;margin-top:6px"><span class="score" style="font-size:38px" dir="ltr">' + best.score + '</span><span class="muted">من ' + best.total + ' · ' + esc(best.name) + '</span></div></div>' : '') +
     '<div class="section-title"><h2>الردود</h2></div>' +
@@ -4277,6 +4278,8 @@ function devicePlatform(){
 
 /* ---------- helpers ---------- */
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+/* نص جوه onclick: JSON string + HTML escape — esc لوحدها مش كفاية جوه جافاسكريبت */
+const jsAttr = (v) => esc(JSON.stringify(String(v == null ? '' : v)));
 /* صور الرسايل في باكِت خاص: بنخزّن المسار، والرابط الموقّع بيتجاب وقت العرض */
 const IMG_CACHE = {};
 function imgPathOf(v){
@@ -6200,7 +6203,7 @@ async function viewFriends(){
     const menu = open
       ? '<div class="fmenu">' +
           '<button class="fmenu-item" onclick="A.followToggle(\'' + esc(u) + '\',' + (isFol ? 'true' : 'false') + ')">' + (isFol ? 'إلغاء المتابعة' : 'متابعة') + '</button>' +
-          '<button class="fmenu-item danger" onclick="A.unfriend(\'' + esc(u) + '\',\'' + esc(r.display_name) + '\')">إزالة الصديق</button>' +
+          '<button class="fmenu-item danger" onclick="A.unfriend(\'' + esc(u) + '\',' + jsAttr(r.display_name) + ')">إزالة الصديق</button>' +
         '</div>'
       : '';
     return '<div class="card flat" style="margin-bottom:10px">' +
@@ -6579,7 +6582,7 @@ async function viewTestOwner(id){
     '<p class="muted">' + (res.attempts.length ? res.attempts.length + ' حد عمل الاختبار لحد دلوقتي.' : 'لسه محدش عمله. ابعت اللينك وابدأ.') + '</p>' +
     '<div class="card tint"><h3>لينك الاختبار</h3><p class="muted" style="font-size:13px">ابعت اللينك ده لأصحابك، وكل واحد هيشوف نتيجته في الآخر.</p>' +
     linkCard(url) +
-    '<div class="share-row"><button class="btn" onclick="A.share(\'' + esc(url) + '\',\'' + esc(res.quiz.title) + '\')">شارك</button>' +
+    '<div class="share-row"><button class="btn" onclick="A.share(\'' + esc(url) + '\',' + jsAttr(res.quiz.title) + ')">شارك</button>' +
     '<button class="btn ghost" onclick="A.go(\'#/t/' + id + '/play\')">جرّبه بنفسك</button></div></div>' +
     (best ? '<div class="card"><div class="muted">أعلى نتيجة</div><div style="display:flex;align-items:baseline;gap:8px;margin-top:6px"><span class="score" style="font-size:38px">' + best.score + '</span><span class="muted">من ' + best.total + ' · ' + esc(best.guesser_name) + '</span></div></div>' : '') +
     '<div class="section-title"><h2>اللي عملوه</h2></div>' +
@@ -6635,7 +6638,7 @@ async function viewPlay(id){
       return '<div class="row"><div class="avatar sm" style="background:' + (ok ? '#E6F7F1' : '#FDECEF') + ';color:' + (ok ? '#12A67A' : '#E0455F') + '">' + (ok ? '✓' : '✕') + '</div><div class="grow"><div class="title" style="font-weight:600;font-size:14px">' + esc(q.q) + '</div><div class="sub">' + esc(q.options[p.answers[i]] || '—') + '</div></div></div>';
     }).join('') + '</div>' +
     '<button class="btn" style="margin-top:16px" onclick="A.retakePlay()">جرّب تاني</button>' +
-    '<button class="btn ghost" style="margin-top:8px" onclick="A.share(\'' + esc(quizUrl(p.quiz.id)) + '\',\'' + esc(p.quiz.title) + '\')">شارك الاختبار</button>' +
+    '<button class="btn ghost" style="margin-top:8px" onclick="A.share(\'' + esc(quizUrl(p.quiz.id)) + '\',' + jsAttr(p.quiz.title) + ')">شارك الاختبار</button>' +
     '<button class="btn ghost" style="margin-top:8px" onclick="A.go(\'#/\')">رجوع للرئيسية</button></div>';
 }
 
@@ -9551,6 +9554,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='my580qd9';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/build.json?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.id&&j.id!==window.__BUILD){location.replace(location.pathname+'?v='+j.id+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1200)});document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')chk()});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='my589iex';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/build.json?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.id&&j.id!==window.__BUILD){location.replace(location.pathname+'?v='+j.id+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1200)});document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')chk()});})()</script>
 </body>
 </html>
