@@ -5535,12 +5535,12 @@ function viewAuth(mode){
     '<h1>' + (join ? 'اعمل حسابك' : 'أهلًا بيك تاني') + '</h1>' +
     '<p class="muted">' + (join ? 'اسم مستخدم وكلمة سر وإيميل. الإيميل مش بيظهر لأي حد، وبيه تسترجع كلمة السر لو نسيتها.' : 'دخل باسم المستخدم أو الإيميل، وبعدها كلمة السر.') + '</p>' +
     (S.authErr ? '<div class="err">' + esc(S.authErr) + '</div>' : '') +
-    '<form class="card" onsubmit="return A.auth(event,\'' + mode + '\')">' +
-      '<div class="field"><label>' + (join ? 'اسم المستخدم' : 'اسم المستخدم أو الإيميل') + '</label><input class="input" name="username" autocapitalize="none" autocorrect="off" value="' + esc(S.lastUser || '') + '"' + (join ? ' oninput="A.unCheck(this)"' : '') + '>' +
+    '<form class="card" method="post" action="' + (join ? '#/join' : '#/login') + '" autocomplete="on" onsubmit="return A.auth(event,\'' + mode + '\')">' +
+      '<div class="field"><label>' + (join ? 'اسم المستخدم' : 'اسم المستخدم أو الإيميل') + '</label><input class="input" name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" value="' + esc(S.lastUser || '') + '"' + (join ? ' oninput="A.unCheck(this)"' : '') + '>' +
         (join ? '<div class="sub" id="unStat" style="font-size:12.5px;margin-top:4px;color:var(--ink-2);line-height:1.5">اسم المستخدم: حروف إنجليزي وأرقام بس (٣–٢٠ حرف)</div><div id="unSug" class="chip-list" style="margin-top:6px"></div>' : '') + '</div>' +
       (join ? '<div class="field"><label>اسمك اللي هيظهر</label><input class="input" name="display" maxlength="40"></div>' : '') +
-      (join ? '<div class="field"><label>إيميلك</label><input class="input" type="email" name="email" placeholder="you@mail.com" dir="ltr" autocapitalize="none" autocorrect="off"><div class="sub" style="font-size:12px;color:var(--ink-3);margin-top:4px">مش بيظهر لأي حد. عليه هتسترجع كلمة السر لو نسيتها، فاكتبه صح.</div></div>' : '') +
-      '<div class="field"><label>كلمة السر</label><input class="input" type="password" name="password"' + (join ? ' placeholder="8 حروف على الأقل"' : '') + '></div>' +
+      (join ? '<div class="field"><label>إيميلك</label><input class="input" type="email" name="email" autocomplete="email" placeholder="you@mail.com" dir="ltr" autocapitalize="none" autocorrect="off" spellcheck="false"><div class="sub" style="font-size:12px;color:var(--ink-3);margin-top:4px">مش بيظهر لأي حد. عليه هتسترجع كلمة السر لو نسيتها، فاكتبه صح.</div></div>' : '') +
+      '<div class="field"><label>كلمة السر</label><input class="input" type="password" name="password" autocomplete="' + (join ? 'new-password' : 'current-password') + '"' + (join ? ' placeholder="8 حروف على الأقل"' : '') + '></div>' +
       '<button class="btn" type="submit">' + (join ? 'يلا نبدأ' : 'دخول') + '</button>' +
     '</form>' +
     '<p class="center muted" style="margin-top:16px">' + (join ? 'عندك حساب؟ <a href="#/login" onclick="event.preventDefault();return A.authGo(\'#/login\')" style="color:var(--brand);font-weight:700">ادخل من هنا</a>' : 'لسه ماعندكش حساب؟ <a href="#/join" onclick="event.preventDefault();return A.authGo(\'#/join\')" style="color:var(--brand);font-weight:700">اعمل واحد</a>') + '</p>' +
@@ -9834,6 +9834,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='my58evcv';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/build.json?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.id&&j.id!==window.__BUILD){location.replace(location.pathname+'?v='+j.id+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1200)});document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')chk()});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='my58ix30';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/build.json?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.id&&j.id!==window.__BUILD){location.replace(location.pathname+'?v='+j.id+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1200)});document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')chk()});})()</script>
 </body>
 </html>
