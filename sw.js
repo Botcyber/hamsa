@@ -1,4 +1,4 @@
-const CACHE = 'hamsa-shell-my57uydq';
+const CACHE = 'hamsa-shell-my5az4u0';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png', './icon-512-maskable.png'];
 self.addEventListener('install', e => {
   e.waitUntil((async () => {
@@ -20,13 +20,14 @@ self.addEventListener('fetch', e => {
   if (url.origin !== self.location.origin) return;                 // supabase وغيرها: شبكة بس
   const p = url.pathname;
   if (p.indexOf('/rest/') === 0 || p.indexOf('/auth/') === 0 || p.indexOf('/storage/') === 0 || p.indexOf('/functions/') === 0) return; // بيانات المستخدم: شبكة بس
+  if (p.indexOf('/dorak') === 0 || p.indexOf('/admin') === 0 || p.indexOf('/app') === 0 || p.indexOf('/frames') === 0) return; // مسارات مش بتاعت همسة: شبكة بس
   const isDoc = req.mode === 'navigate' || url.pathname === '/' || url.pathname === '/index.html';
   if (isDoc) {
     // الصفحة: الشبكة الأول (عشان التحديث يوصل) والكاش بديل لو النت وقع
     e.respondWith((async () => {
       try {
         const fresh = await fetch(req, { cache: 'no-store' });
-        const c = await caches.open(CACHE); try { c.put('./index.html', fresh.clone()); } catch(err) {}
+        if (p === '/' || p === '/index.html') { const c = await caches.open(CACHE); try { c.put('./index.html', fresh.clone()); } catch(err) {} }
         return fresh;
       } catch(err) {
         const c = await caches.open(CACHE);
