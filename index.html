@@ -6569,13 +6569,13 @@ function viewProfileOther(p, sent, soc, pwall, info, blockedByThem){
       (info && info.created_at ? '<p class="muted" style="margin-top:10px;font-size:12px">معانا من ' + esc(monthYear(info.created_at)) + '</p>' : '') +
       (soc
         ? '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px">' + socialButtons(p, rel, soc.is_following, blockedByThem) +
-          '<button class="btn small soft" onclick="A.chatWith(\'' + esc(p.username) + '\')">شات</button>' +
+          (blockedByThem ? '' : '<button class="btn small soft" onclick="A.chatWith(\'' + esc(p.username) + '\')">شات</button>') +
           '</div>' +
           (soc.can_see_lists === false ? '<p class="muted" style="margin-top:8px;font-size:12px">القوائم مخفية صاحب الصفحة.</p>' : '')
         : '') +
     '</div>' +
-    (sent ? sentCard : sendFormCard(p)) +
-    wallCard +
+    (blockedByThem ? '<div class="card flat"><p class="muted" style="margin:0;font-size:13px">مش هينفع تبعت رسالة للصفحة دي.</p></div>' : (sent ? sentCard : sendFormCard(p))) +
+    (blockedByThem ? '' : wallCard) +
     '<div class="card" style="text-align:center"><h3>للاقتراحات والشكاوي</h3>' +
     '<p class="muted" style="margin-bottom:10px;font-size:13px">عندك شكوى أو اقتراح لهمسة؟ ابعتهولنا هنا.</p>' +
     '<button class="btn soft" onclick="A.feedbackOpen(\'' + esc(p.username) + '\')">للاقتراحات والشكاوي</button></div>' +
@@ -9864,6 +9864,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='my59bxnh';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/build.json?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.id&&j.id!==window.__BUILD){location.replace(location.pathname+'?v='+j.id+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1200)});document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')chk()});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='my59demh';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/build.json?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.id&&j.id!==window.__BUILD){location.replace(location.pathname+'?v='+j.id+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1200)});document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')chk()});})()</script>
 </body>
 </html>
