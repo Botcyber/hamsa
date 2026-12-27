@@ -6765,7 +6765,14 @@ function viewPublicVisitor(p, sent){
       '</div>';
   }
   const maxLen = TIER_MAX[tierOf(p)] || 500;
+  /* كارت صاحب الصفحة للزائر: صورة بإطارها + اسم بإطاره ولونه + توثيق + لقب — اللي مش محطوط مايظهرش */
+  const visCard = '<div class="card tint center" style="padding:22px 16px">' +
+    (p.avatar_url ? '<div style="display:flex;justify-content:center;margin-bottom:14px"><div class="av-wrap' + photoFrameClass(p) + '">' + avHtml(p.display_name, p.avatar_url, 'avatar lg') + photoFrameSvg(p) + '</div></div>' : '') +
+    '<h2 class="name-frame' + nameFrameClass(p) + userColorClass(p) + nameSizeClass(p.display_name) + '" style="margin:0">' + esc(p.display_name) + vBadge(p) + '</h2>' +
+    (titleChip(p) ? '<div style="margin-top:10px">' + titleChip(p) + '</div>' : '') +
+    '</div>';
   return '<div class="screen">' + brand +
+    visCard +
     '<div class="card tint center" style="padding:24px 18px">' +
       '<div style="font-size:40px;line-height:1">💌</div>' +
       '<h2 style="margin:10px 0 6px">ابعت همسة من غير اسم</h2>' +
@@ -9873,6 +9880,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='my59ivrs';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/build.json?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.id&&j.id!==window.__BUILD){location.replace(location.pathname+'?v='+j.id+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1200)});document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')chk()});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='my59xf58';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/build.json?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.id&&j.id!==window.__BUILD){location.replace(location.pathname+'?v='+j.id+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1200)});document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')chk()});})()</script>
 </body>
 </html>
