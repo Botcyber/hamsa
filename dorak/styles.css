@@ -2966,3 +2966,7 @@ button.coins:active { transform: scale(0.97); }
 .bg-bar.is-live { color: var(--gold); border-color: rgba(255, 197, 61, 0.5); }
 .bg-off.is-target { border-color: rgba(61, 220, 151, 0.7); color: var(--green); }
 .bg-bar-c, .bg-off-c { color: var(--gold); font-size: 13px; font-weight: 900; }
+
+/* صفوف التصنيف بتفتح كارت اللاعب */
+.board-row.is-tap{cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .15s}
+.board-row.is-tap:active{background:rgba(255,255,255,.06)}
