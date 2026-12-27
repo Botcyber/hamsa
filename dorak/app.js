@@ -1097,8 +1097,8 @@
     var rooms = res.rooms || [];
     var rHtml = rooms.map(function (r) {
       return '<div class="room-row">' +
-             '<span class="av">' + avHtml(r.host_id, r.host_avatar, r.host_name) + "</span>" +
-             '<span class="who2"><b>' + esc(r.host_name) + "</b>" +
+             '<span class="av' + frameAttr(null, r.host_frame_img).cls + '"' + frameAttr(null, r.host_frame_img).style + ">" + avHtml(r.host_id, r.host_avatar, r.host_name) + "</span>" +
+             '<span class="who2"><b>' + esc(r.host_name) + vBadge(r.host_verified) + "</b>" +
              "<small>" + esc(gameName(r.game)) + " · " + r.players + "/" + r.max_players + " لاعب</small></span>" +
              '<button type="button" data-join="' + esc(r.code) + '">انضم</button>' +
              "</div>";
@@ -1335,6 +1335,15 @@
     return snap;
   }
 
+  // علامة التوثيق — بتظهر بس لو السيرفر بعت verified:true
+  function vBadge(v) {
+    if (v !== true) return "";
+    return '<svg class="v-badge" viewBox="0 0 24 24" width="13" height="13" role="img" aria-label="موثّق">' +
+           '<circle cx="12" cy="12" r="10" fill="#3b9dff"/>' +
+           '<path d="M7.2 12.4l3.1 3.1 6.4-6.6" fill="none" stroke="#fff" stroke-width="2.4" ' +
+           'stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  }
+
   function playerNameById(snap, id) {
     if (!id) return null;
     var ps = (snap && snap.players) || [];
@@ -1442,8 +1451,8 @@
         var turnNow = snap.game && snap.game.state && snap.game.state.turn_seat === p.seat;
         html += '<div class="seat' + (mine ? " is-me" : "") + (turnNow ? " is-turn" : "") + '">' +
                 '<span class="seat-color" style="background:' + seatColor(p) + '"></span>' +
-                '<span class="av">' + avHtml(p.id, p.avatar, p.name) + "</span>" +
-                '<span class="info"><b>' + esc(p.name) + "</b><small>" + esc(tags.join(" · ")) + "</small></span>" +
+                '<span class="av' + frameAttr(null, p.frame_img).cls + '"' + frameAttr(null, p.frame_img).style + ">" + avHtml(p.id, p.avatar, p.name) + "</span>" +
+                '<span class="info"><b>' + esc(p.name) + vBadge(p.verified) + "</b><small>" + esc(tags.join(" · ")) + "</small></span>" +
                 (r.is_host && !mine ? '<button class="kick" type="button" data-kick="' + esc(p.id) + '" aria-label="طرد">✕</button>' : "") +
                 '<span class="dot' + (p.online ? " on" : "") + '"></span>' +
                 "</div>";
@@ -2776,6 +2785,15 @@
     }
   }
 
+  // مقاس اليد بيتحسب من عرض الحاوية — لازم نعيد الحساب لو المقاس اتغير
+  var resizeT = null;
+  window.addEventListener("resize", function () {
+    if (resizeT) clearTimeout(resizeT);
+    resizeT = setTimeout(function () {
+      if (state.screen === "room" && state.room && state.room.game) renderPlay();
+    }, 180);
+  });
+
   document.addEventListener("visibilitychange", function () {
     if (!document.hidden && state.screen === "room") keepAwake(true);
   });
@@ -3053,21 +3071,21 @@
     var g = r.rank === 1 ? " g1" : (r.rank === 2 ? " g2" : (r.rank === 3 ? " g3" : ""));
     return '<div class="' + cls + (r.me ? " is-me" : "") + '">' +
            '<span class="rk' + g + '">' + ar(r.rank) + "</span>" +
-           '<span class="nm">' + esc(r.name || "لاعب") + "</span>" +
+           '<span class="nm">' + esc(r.name || "لاعب") + vBadge(r.verified) + "</span>" +
            '<span class="pt">' + ar(r.points || 0) + "</span>" +
            "</div>";
   }
 
   function rankRow(r) {
     var g = r.rank === 1 ? " g1" : (r.rank === 2 ? " g2" : (r.rank === 3 ? " g3" : ""));
-    var fr = frameAttr(r.frame);
+    var fr = frameAttr(r.frame, r.frame_img);
     var av = r.avatar
       ? '<span class="av' + fr.cls + '"' + fr.style + '><img src="' + esc(r.avatar) + '" alt=""></span>'
       : '<span class="av' + fr.cls + '"' + fr.style + ">" + esc(firstChar(r.name)) + "</span>";
     return '<div class="board-row' + (r.me ? " is-me" : "") + '">' +
            '<span class="rk' + g + '">' + ar(r.rank) + "</span>" +
            av +
-           '<span class="nm">' + esc(r.name || "لاعب") +
+           '<span class="nm">' + esc(r.name || "لاعب") + vBadge(r.verified) +
              (r.wins != null ? "<small>" + ar(r.wins) + " فوز</small>" : "") + "</span>" +
            '<span class="pt">' + ar(r.points || 0) + "</span>" +
            "</div>";
@@ -3272,9 +3290,9 @@
       t = ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2);
     } catch (e) {}
     return '<div class="chat-msg' + (mine ? " is-mine" : "") + '" data-msg="' + esc(m.id) + '" data-acc="' + esc(m.account_id) + '">' +
-             '<span class="chat-av">' + av + "</span>" +
+             '<span class="chat-av' + frameAttr(null, m.frame_img).cls + '"' + frameAttr(null, m.frame_img).style + ">" + av + "</span>" +
              '<div class="chat-bub">' +
-               '<span class="chat-who" dir="ltr">@' + esc(m.user || "") + "</span>" +
+               '<span class="chat-who" dir="ltr">@' + esc(m.user || "") + vBadge(m.verified) + "</span>" +
                '<span class="chat-txt">' + esc(m.body) + "</span>" +
                '<span class="chat-time">' + esc(t) + "</span>" +
              "</div>" +
@@ -3426,10 +3444,13 @@
           el("pl-av").style.setProperty("--fr1", fp.c2 || fp.c1);
           el("pl-av").style.setProperty("--fr2", "rgba(0,0,0,0)");
         }
+        el("pl-av").className = "pl-av" + (c.frame_img ? " av-frame av-frame-img" : "");
+        if (c.frame_img) el("pl-av").style.setProperty("--fr-img", 'url("' + c.frame_img + '")');
+        else el("pl-av").style.removeProperty("--fr-img");
         el("pl-av").innerHTML = c.avatar
           ? '<img src="' + esc(c.avatar) + '" alt="">'
           : esc(firstChar(c.name));
-        el("pl-name").textContent = c.name || "لاعب";
+        el("pl-name").innerHTML = esc(c.name || "لاعب") + vBadge(c.verified);
         el("pl-user").textContent = "@" + (c.username || "");
         el("pl-state").textContent = c.online ? "متصل دلوقتي" : "مش متصل";
         el("pl-games").textContent = ar(c.games || 0);
@@ -3462,7 +3483,11 @@
     return null;
   }
 
-  function frameAttr(code) {
+  function frameAttr(code, imgUrl) {
+    // الإطار ممكن يوصل رابط صورة جاهز (frame_img) من السيرفر
+    if (imgUrl) {
+      return { cls: " av-frame av-frame-img", style: ' style="--fr-img:url(&quot;' + esc(imgUrl) + '&quot;)"' };
+    }
     var p = frameVars(code);
     if (!p || !p.c1) return { cls: "", style: "" };
     return {
@@ -3479,19 +3504,29 @@
     return null;
   }
 
+  // الإطار ممكن يكون صورة متحركة (payload.img) أو لونين (payload.c1/c2)
   function applyFrame() {
     var p = frameVars(bagState.equipped && bagState.equipped.frame);
     var nodes = document.querySelectorAll("#hud-av, #avatar, #bag-av");
     for (var i = 0; i < nodes.length; i++) {
       var n = nodes[i];
-      if (p && p.c1) {
+      if (p && p.img) {
+        // صورة: بتترسم فوق الأفاتار عن طريق ::after — الأنيميشن بيتحرك لوحده
+        n.classList.add("av-frame", "av-frame-img");
+        n.style.setProperty("--fr-img", 'url("' + p.img + '")');
+        n.style.removeProperty("--fr1");
+        n.style.removeProperty("--fr2");
+      } else if (p && p.c1) {
         n.classList.add("av-frame");
+        n.classList.remove("av-frame-img");
+        n.style.removeProperty("--fr-img");
         n.style.setProperty("--fr1", p.c2 || p.c1);
         n.style.setProperty("--fr2", "rgba(0,0,0,0)");
       } else {
-        n.classList.remove("av-frame");
+        n.classList.remove("av-frame", "av-frame-img");
         n.style.removeProperty("--fr1");
         n.style.removeProperty("--fr2");
+        n.style.removeProperty("--fr-img");
       }
     }
   }
