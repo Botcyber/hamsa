@@ -2875,7 +2875,7 @@
     var t = store.get();
     if (!t) { showScreen("auth"); switchTab("login"); return; }
 
-    rpc("dorak_me", { p_token: t })
+    var p = rpc("dorak_me", { p_token: t })
       .then(function (res) {
         state.token = t;
         applyMe(res);
@@ -2891,6 +2891,7 @@
         showScreen("auth");
         switchTab("login");
       });
+    return p;
   }
 
   /* ------------------------------------------------------------ الأحداث */
@@ -3774,5 +3775,5 @@
     savePhoto("", null);
   });
 
-  boot();
+  window.__dorakBoot = boot();
 })();
