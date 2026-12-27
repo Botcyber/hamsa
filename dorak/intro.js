@@ -36,7 +36,7 @@
     video: INTRO_VIDEO,
     holdMs: 320,        /* ثبات على ١٠٠٪ قبل الخروج */
     exitMs: 420,        /* مدة الاختفاء */
-    maxMs: 9000,        /* سقف أمان: مهما حصل، التطبيق يفتح */
+    maxMs: 12000,       /* سقف أمان: مهما حصل، التطبيق يفتح */
     taskTimeout: 2600,  /* أقصى انتظار لمهمة واحدة */
     freezeAt: null,     /* لقطة ثابتة عند لحظة معينة (للديمو/السكرين شوت) */
     onDone: null,
@@ -241,8 +241,9 @@
               '</div>' +
             '</div>';
     if (cfg.video) {
-      html += '<video class="dk-video" src="' + cfg.video + '" autoplay muted loop playsinline ' +
-              'preload="auto" disablepictureinpicture aria-hidden="true"></video>';
+      html += '<video class="dk-video" src="' + cfg.video + '" poster="intro-poster.jpg" ' +
+              'autoplay muted playsinline preload="auto" ' +
+              'disablepictureinpicture aria-hidden="true"></video>';
     }
     html += '</div>';
 
@@ -274,7 +275,9 @@
     /* الفيديو: مجرد خلفية — لو ظهر يبان، ولو فشل الفولباك بيفضل مكانه */
     if (els.video) {
       var v = els.video;
+      hasVideo = true;
       var ok = function () { root && root.classList.add('has-video'); };
+      v.addEventListener('ended', function () { videoEnded = true; });
       v.addEventListener('playing', ok);
       v.addEventListener('canplay', ok);
       v.addEventListener('error', function () { /* الفولباك شغال */ });
@@ -364,6 +367,8 @@
 
   /* ========================================================== الحلقة */
 
+  var videoEnded = false, hasVideo = false;
+
   function step(t) {
     if (!running) return;
 
@@ -408,6 +413,11 @@
         runTask(cur);
       } else {
         paint(100, STAGES.length - 1);
+        // لو فيه فيديو لسه شغال، نستناه يخلص (بس السقف ١٢ ثانية بيحكم في الأول)
+        if (hasVideo && !videoEnded && t < cfg.maxMs) {
+          raf = win.requestAnimationFrame(step);
+          return;
+        }
         beginExit();
       }
     }
