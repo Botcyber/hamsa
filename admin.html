@@ -417,7 +417,7 @@ async function loadReports(){
     const doneRp=rp.length-openRp.length;
     $('rpList').innerHTML = (openRp.length? openRp.map(r=>
       '<div class="fb"><div class="row"><span class="pill warn">جديد</span>'+
-      '<span class="muted">'+esc(r.kind||'بلاغ')+' · '+(r.target_user?('@'+esc(r.target_user)):'—')+(r.reporter?(' · من @'+esc(r.reporter)):'')+'</span></div>'+
+      '<span class="muted">'+(r.kind==='user'?'حساب':r.kind==='page'?'صفحة':r.kind==='message'?'رسالة':esc(r.kind||'بلاغ'))+' · '+(r.target_user?('@'+esc(r.target_user)):'صفحة')+(r.reporter?(' · من @'+esc(r.reporter)):'')+'</span></div>'+
       (r.body?'<div style="margin:6px 0">'+esc(String(r.body).slice(0,200))+'</div>':'')+
       (r.note?'<div class="muted">السبب: '+esc(r.note)+'</div>':'')+
       acts('rpSet',r.id,r.status||'open')+'</div>').join('')
