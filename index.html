@@ -3261,7 +3261,7 @@ class SupabaseAPI {
       throw e;
     }
   }
-  async signUp({ username, displayName, password, email }){
+  async signUp({ username, displayName, password, email, deviceHash }){
     username = String(username || '').toLowerCase().trim();
     if (!/^[a-z0-9_]{3,20}$/.test(username)) throw new Error('الاسم لازم يكون حروف إنجليزي وأرقام، من ٣ لـ ٢٠ حرف');
     if (!password || password.length < 8) throw new Error('كلمة السر لازم ٨ حروف على الأقل');
@@ -3275,7 +3275,7 @@ class SupabaseAPI {
       if (used === true) throw new Error('الإيميل ده عليه حساب بالفعل');
     }
     const d = await this._req('/auth/v1/signup', { method: 'POST', auth: false,
-      body: { email: real || this._email(username), password, data: { username, display_name: displayName } } });
+      body: { email: real || this._email(username), password, data: { username, display_name: displayName, device_hash: deviceHash || null } } });
     const s = this._sessionFrom(d) || this._sessionFrom(d && d.session);
     if (!s || !s.user) throw new Error('الحساب اتعمل بس محتاج تأكيد إيميل من إعدادات السيرفر.');
     const dn = (displayName || '').trim().slice(0, 60) || username;
@@ -3390,7 +3390,7 @@ class SupabaseAPI {
   async myReportCases(){ try { const d = await this._req('/rest/v1/rpc/my_report_cases', { method: 'POST', body: {} }); return Array.isArray(d) ? d : []; } catch(e){ return []; } }
   async notificationsFeed(){ try { const d = await this._req('/rest/v1/rpc/notifications_feed', { method: 'POST', body: {} }); return Array.isArray(d) ? d : []; } catch(e){ return []; } }
   async notificationsCount(){ try { return (await this._req('/rest/v1/rpc/notifications_count', { method: 'POST', body: {} })) || 0; } catch(e){ return 0; } }
-  async gate(dev){ return await this._req('/rest/v1/rpc/app_gate', { method: 'POST', body: { p_device: dev || '' } }); }
+  async gate(dev, hash, label, platform){ return await this._req('/rest/v1/rpc/app_gate', { method: 'POST', body: { p_device: dev || '', p_hash: hash || null, p_label: label || null, p_platform: platform || 'android' } }); }
   async supportSend(body, dev, username){ return await this._req('/rest/v1/rpc/support_send', { method: 'POST', body: { p_body: body, p_device: dev || null, p_username: username || null } }); }
   async supportThread(dev){ try { const d = await this._req('/rest/v1/rpc/support_thread', { method: 'POST', body: { p_device: dev || null } }); return Array.isArray(d) ? d : []; } catch(e){ return []; } }
   async supportSeen(){ try { await this._req('/rest/v1/rpc/support_seen', { method: 'POST', body: {} }); return true; } catch(e){ return false; } }
@@ -4218,6 +4218,56 @@ function device(){
     if (!t) { t = 'd' + Math.random().toString(36).slice(2, 12) + Date.now().toString(36); localStorage.setItem('hamsa_device', t); }
     return t;
   } catch(e){ return 'd_nodevice'; }
+}
+
+/* هوية الجهاز القوية: من التطبيق لو موجودة، وإلا بصمة متجمعة ثابتة (كوكي + localStorage) */
+let _dhCache = null;
+async function deviceHash(){
+  if (_dhCache) return _dhCache;
+  try {
+    const nat = (window.HamsaNative && (window.HamsaNative.deviceHash || window.HamsaNative.deviceHashValue));
+    if (nat) {
+      const v = (typeof nat === 'function') ? nat() : nat;
+      if (v && String(v).length >= 8) { _dhCache = String(v); return _dhCache; }
+    }
+    let salt = '';
+    try { salt = localStorage.getItem('hamsa_dh') || ''; } catch(e){}
+    if (!salt) {
+      const m = document.cookie.match(/(?:^|;\s*)hamsa_dh=([^;]+)/);
+      if (m) salt = decodeURIComponent(m[1]);
+    }
+    if (!salt) salt = 'h' + Math.random().toString(36).slice(2) + Date.now().toString(36);
+    try { localStorage.setItem('hamsa_dh', salt); } catch(e){}
+    try { document.cookie = 'hamsa_dh=' + encodeURIComponent(salt) + '; max-age=31536000; path=/; SameSite=Lax'; } catch(e){}
+    const parts = [salt, navigator.userAgent, screen.width + 'x' + screen.height, String(screen.colorDepth),
+      (Intl.DateTimeFormat().resolvedOptions().timeZone || ''), navigator.language || '',
+      String(navigator.hardwareConcurrency || 0), String(navigator.deviceMemory || 0), navigator.platform || ''];
+    const sig = parts.join('|');
+    let hex = '';
+    if (window.crypto && crypto.subtle && crypto.subtle.digest) {
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(sig));
+      hex = Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+    } else {
+      let x = 2166136261;
+      for (let i = 0; i < sig.length; i++) { x ^= sig.charCodeAt(i); x = Math.imul(x, 16777619); }
+      const one = ('00000000' + (x >>> 0).toString(16)).slice(-8);
+      hex = (one + one + one + one + one + one).slice(0, 48);
+    }
+    _dhCache = 'w' + hex.slice(0, 48);
+    return _dhCache;
+  } catch(e){ return 'w_unknown'; }
+}
+function deviceLabel(){
+  try {
+    if (window.HamsaNative && window.HamsaNative.deviceLabel) return String(window.HamsaNative.deviceLabel());
+    const ua = navigator.userAgent || '';
+    const m = ua.match(/\(([^)]+)\)/);
+    return (m ? m[1] : 'web').slice(0, 80);
+  } catch(e){ return 'web'; }
+}
+function devicePlatform(){
+  try { if (window.HamsaNative) return 'android'; } catch(e){}
+  return /Android/i.test(navigator.userAgent || '') ? 'android-web' : 'web';
 }
 
 /* ---------- helpers ---------- */
@@ -6950,11 +7000,11 @@ const A = {
     }
     const btn = f.querySelector('button[type=submit]'); btn.disabled = true; btn.textContent = 'لحظة…';
     try {
-      try { await api.gate(device()); }
+      try { await api.gate(device(), await deviceHash(), deviceLabel(), devicePlatform()); }
       catch(ge){ if (String(ge.message || '').indexOf('محظور') >= 0) { S.banned = ge.message; throw new Error(ge.message); } }
       if (mode === 'join') {
         const code = newCode();
-        S.me = await api.signUp({ username: f.username.value, displayName: f.display.value, password: f.password.value, email: f.email ? f.email.value : '' });
+        S.me = await api.signUp({ username: f.username.value, displayName: f.display.value, password: f.password.value, email: f.email ? f.email.value : '', deviceHash: await deviceHash() });
         try { await api.setRecovery(code); S.newCode = code; } catch(e){ S.newCode = ''; }
         const em = f.email ? String(f.email.value || '').trim() : '';
         if (em) { try { await api.setContactEmail(em); } catch(e){ toast(e.message || 'الإيميل مش صح'); } }
@@ -6962,7 +7012,7 @@ const A = {
         S.me = await api.signIn({ username: f.username.value, password: f.password.value });
       }
       if (!S.me) throw new Error('الحساب مش مظبوط، جرب تاني');
-      try { await api.gate(device()); }
+      try { await api.gate(device(), await deviceHash(), deviceLabel(), devicePlatform()); }
       catch(ge){ if (String(ge.message || '').indexOf('محظور') >= 0) { S.banned = ge.message; S.me = null; throw new Error(ge.message); } }
       A.resetPerUser();
       try { S.staff = await api.isStaff(); } catch(e){ S.staff = false; }
@@ -9084,7 +9134,7 @@ function offlineView(){
 async function boot(){
   applyMode(currentMode());
   try { await api.init(); } catch(e){}
-  try { await api.gate(device()); }
+  try { await api.gate(device(), await deviceHash(), deviceLabel(), devicePlatform()); }
   catch(e){
     if (String(e.message || '').indexOf('محظور') >= 0) {
       S.banned = e.message || 'حسابك محظور في همسة';
@@ -9441,6 +9491,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='my55tz30';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/build.json?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.id&&j.id!==window.__BUILD){location.replace(location.pathname+'?v='+j.id+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1200)});document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')chk()});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='my563jby';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/build.json?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.id&&j.id!==window.__BUILD){location.replace(location.pathname+'?v='+j.id+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1200)});document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')chk()});})()</script>
 </body>
 </html>
