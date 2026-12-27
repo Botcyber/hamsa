@@ -11,7 +11,7 @@
 <title>دورك</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23132033'/%3E%3Crect x='16' y='16' width='32' height='32' rx='9' fill='%23ffc53d'/%3E%3Ccircle cx='26' cy='26' r='3.4' fill='%233a2600'/%3E%3Ccircle cx='38' cy='38' r='3.4' fill='%233a2600'/%3E%3Ccircle cx='32' cy='32' r='3.4' fill='%233a2600'/%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="icon-512.png">
-<link rel="stylesheet" href="styles.css?v=5071e2d581">
+<link rel="stylesheet" href="styles.css?v=aee1f88b06">
 </head>
 <body>
 
@@ -227,6 +227,38 @@
     <p id="rooms-empty" class="muted small center" hidden>مفيش غرف مفتوحة دلوقتي — افتح واحدة وابعت الكود لصحابك.</p>
   </section>
 
+  <!-- التصنيف -->
+  <section id="screen-rank" class="screen" hidden>
+    <header class="rank-head">
+      <button id="rank-back" class="icon-btn" type="button" aria-label="رجوع">
+        <svg viewBox="0 0 24 24"><path d="M9 6l-6 6 6 6M3 12h13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <b class="rank-title">التصنيف</b>
+      <span class="rank-sp"></span>
+    </header>
+
+    <p class="rank-note">الترتيب بنقاط الموسم: كل فوز +10، كل خسارة −5 (مش بتنزل تحت الصفر)، والتعادل 0. لو اتساويتوا في النقاط، اللي فاز أكتر يسبق.</p>
+
+    <div class="rank-me" id="rank-me">
+      <span class="rm-av" id="rm-av">د</span>
+      <span class="rm-who">
+        <b id="rm-name">—</b>
+        <small id="rm-sub">—</small>
+      </span>
+      <span class="rm-rank" id="rm-rank">—</span>
+    </div>
+
+    <div class="rank-sum" id="rank-sum">
+      <span class="rs-i"><b id="rs-rank">—</b><small>مركزك</small></span>
+      <span class="rs-i"><b id="rs-points">0</b><small>نقطتك</small></span>
+      <span class="rs-i"><b id="rs-total">0</b><small>لاعب في التصنيف</small></span>
+    </div>
+
+    <div class="rank-list" id="rank-list">
+      <p class="board-empty">بنجهز الترتيب...</p>
+    </div>
+  </section>
+
   <!-- الغرفة -->
   <section id="screen-room" class="screen" hidden>
 
@@ -253,6 +285,33 @@
         </div>
       </div>
       <div class="board" id="board"></div>
+      <div class="dom-score" id="dom-score" hidden>
+        <span class="dom-score-side">
+          <span class="dom-score-name" id="dom-score-me">أنا</span>
+          <b id="dom-score-me-n">0</b>
+        </span>
+        <span class="dom-score-dash">—</span>
+        <span class="dom-score-side">
+          <b id="dom-score-foe-n">0</b>
+          <span class="dom-score-name" id="dom-score-foe">الخصم</span>
+        </span>
+        <span class="dom-score-goal">لحد <b>١٠٠</b></span>
+      </div>
+      <div class="dom-end" id="dom-end" hidden>
+        <div class="dom-end-top">
+          <span class="dom-end-tag" id="dom-end-tag">كسبت الجولة</span>
+          <span class="dom-end-plus" id="dom-end-plus">+0</span>
+        </div>
+        <div class="dom-end-line">
+          <span class="dom-end-lbl">ورقك</span>
+          <div class="dom-end-tiles" id="dom-end-mine"></div>
+        </div>
+        <div class="dom-end-line">
+          <span class="dom-end-lbl" id="dom-end-foe-lbl">ورق الخصم</span>
+          <div class="dom-end-tiles" id="dom-end-foe"></div>
+        </div>
+        <div class="dom-end-sum" id="dom-end-sum"></div>
+      </div>
       <div class="ch-moves" id="chess-moves" hidden></div>
       <div class="domino-hand" id="domino-hand" hidden></div>
       <div class="domino-side" id="domino-side" hidden>
@@ -659,7 +718,8 @@
 <script src="art.js?v=4f8512b3e9"></script>
 <script src="ludo.js?v=17347703cc"></script>
 <script src="chess.js?v=864835c67f"></script>
-<script src="domino.js?v=f83b5d974f"></script>
-<script src="app.js?v=8e6d97c5b3"></script>
+<script src="domino.js?v=152afeffbf"></script>
+<script src="bg.js?v=e52df1eb56"></script>
+<script src="app.js?v=30da3ea827"></script>
 </body>
 </html>
