@@ -4984,7 +4984,9 @@ function resizeImage(file, max, q){
 function socialButtons(p, rel, following, locked){
   const u = esc(p.username);
   const dis = locked ? ' disabled aria-disabled="true" style="opacity:.45;pointer-events:none"' : '';
-  const msg = '<button class="btn small"' + dis + ' onclick="A.chatWith(\'' + u + '\')">رسالة</button>';
+  const msg = locked
+    ? '<button class="btn small"' + dis + '>رسالة</button>'
+    : '<button class="btn small" onclick="A.chatWith(\'' + u + '\')">رسالة</button>';
   let fr;
   if (rel === 'friends') fr = '<button class="btn small soft" onclick="A.social(\'unfriend\',\'' + u + '\')">إزالة صديق</button>';
   else if (rel === 'asked') fr = '<button class="btn small soft" onclick="A.social(\'decline\',\'' + u + '\')">طلب مرسل</button>';
@@ -9871,6 +9873,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='my59h8ai';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/build.json?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.id&&j.id!==window.__BUILD){location.replace(location.pathname+'?v='+j.id+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1200)});document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')chk()});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='my59ivrs';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/build.json?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.id&&j.id!==window.__BUILD){location.replace(location.pathname+'?v='+j.id+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1200)});document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')chk()});})()</script>
 </body>
 </html>
