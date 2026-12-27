@@ -2705,7 +2705,20 @@
     if (timerInt) { clearInterval(timerInt); timerInt = null; }
   }
 
-  var BG_TURN = 45;
+  // المهلة بتيجي من الغرفة نفسها (turn_seconds) — لو مش موجودة، fallback مشترك واحد
+  var TURN_FALLBACK = { domino: 45, chess: 90, ludo: 45, backgammon: 45, billiards: 45 };
+  function turnSecs(st, game) {
+    var v = (st && st.turn_seconds != null) ? Number(st.turn_seconds) : null;
+    if (v == null || !isFinite(v) || v <= 0) {
+      var r = state.room && state.room.room;
+      if (r && r.turn_seconds != null) v = Number(r.turn_seconds);
+    }
+    if (v == null || !isFinite(v) || v <= 0) {
+      var g = game || (state.room && state.room.room && state.room.room.game);
+      v = TURN_FALLBACK[g] || 45;
+    }
+    return v;
+  }
   var bgTimeoutSent = {};
 
   // ساعة الطاولة: لو الدور عدّى، السيرفر هو اللي بيحكم — إحنا بننده بس
@@ -2719,9 +2732,10 @@
     }
     var started = Date.parse(st.turn_started || "");
     if (!started) started = Date.now();
-    var left = BG_TURN - (Date.now() - started) / 1000;
+    var lim = turnSecs(st, "backgammon");
+    var left = lim - (Date.now() - started) / 1000;
     if (left < 0) left = 0;
-    el("ring-fg").style.strokeDashoffset = RING_C * (1 - left / BG_TURN);
+    el("ring-fg").style.strokeDashoffset = RING_C * (1 - left / lim);
     el("timer-num").textContent = ar(Math.ceil(left));
     el("timer-ring").classList.toggle("is-low", left <= 10);
 
@@ -2729,7 +2743,7 @@
       var key = "g" + String(st.turn_started);
       if (!bgTimeoutSent[key]) {
         bgTimeoutSent[key] = true;
-        rpc("dorak_bg_timeout", { p_token: state.token, p_room_id: state.room.room.id, p_seconds: BG_TURN })
+        rpc("dorak_bg_timeout", { p_token: state.token, p_room_id: state.room.room.id, p_seconds: lim })
           .then(function (r) {
             if (r && r.snapshot) { setRoom(r.snapshot); renderRoom(); }
             else if (r && r.state && state.room && state.room.game) {
@@ -2756,9 +2770,10 @@
     }
     var started = Date.parse(st.turn_started || "");
     if (!started) started = Date.now();
-    var left = 45 - (Date.now() - started) / 1000;
+    var lim = turnSecs(st, "domino");
+    var left = lim - (Date.now() - started) / 1000;
     if (left < 0) left = 0;
-    el("ring-fg").style.strokeDashoffset = RING_C * (1 - left / 45);
+    el("ring-fg").style.strokeDashoffset = RING_C * (1 - left / lim);
     el("timer-num").textContent = ar(Math.ceil(left));
     el("timer-ring").classList.toggle("is-low", left <= 10);
 
@@ -2766,7 +2781,7 @@
       var key = "d" + String(st.turn_started);
       if (!timeoutSent[key]) {
         timeoutSent[key] = true;
-        rpc("dorak_domino_timeout", { p_token: state.token, p_room_id: state.room.room.id, p_seconds: 45 })
+        rpc("dorak_domino_timeout", { p_token: state.token, p_room_id: state.room.room.id, p_seconds: lim })
           .then(function (r) {
             if (r.passed && state.room && state.room.game) {
               state.room.game.state = r.state;
@@ -2779,7 +2794,6 @@
     }
   }
 
-  var CH_TURN = 90;   // ثانية لكل نقلة في الشطرنج
 
   function tickChessTimer() {
     var st = state.room.game.state;
@@ -2791,9 +2805,10 @@
     }
     var started = Date.parse(st.turn_started || "");
     if (!started) started = Date.now();
-    var left = CH_TURN - (Date.now() - started) / 1000;
+    var lim = turnSecs(st, "chess");
+    var left = lim - (Date.now() - started) / 1000;
     if (left < 0) left = 0;
-    el("ring-fg").style.strokeDashoffset = RING_C * (1 - left / CH_TURN);
+    el("ring-fg").style.strokeDashoffset = RING_C * (1 - left / lim);
     el("timer-num").textContent = ar(Math.ceil(left));
     el("timer-ring").classList.toggle("is-low", left <= 15);
 
@@ -2801,7 +2816,7 @@
       var key = String(st.turn_started);
       if (!timeoutSent[key]) {
         timeoutSent[key] = true;
-        rpc("dorak_chess_timeout", { p_token: state.token, p_room_id: state.room.room.id, p_seconds: CH_TURN })
+        rpc("dorak_chess_timeout", { p_token: state.token, p_room_id: state.room.room.id, p_seconds: lim })
           .then(function (r) {
             if (r.passed && state.room && state.room.game) {
               state.room.game.state = r.state;
@@ -2834,10 +2849,11 @@
       el("timer-num").textContent = "—";
       return;
     }
-    var left = 45 - (Date.now() - started) / 1000;
+    var lim = turnSecs(st, "ludo");
+    var left = lim - (Date.now() - started) / 1000;
     if (left < 0) left = 0;
 
-    var frac = left / 45;
+    var frac = left / lim;
     el("ring-fg").style.strokeDashoffset = RING_C * (1 - frac);
     el("timer-num").textContent = ar(Math.ceil(left));
     el("timer-ring").classList.toggle("is-low", left <= 10);
@@ -2846,7 +2862,7 @@
       var key = String(st.turn_started);
       if (!timeoutSent[key]) {
         timeoutSent[key] = true;
-        rpc("dorak_ludo_timeout", { p_token: state.token, p_room_id: state.room.room.id, p_seconds: 45 })
+        rpc("dorak_ludo_timeout", { p_token: state.token, p_room_id: state.room.room.id, p_seconds: lim })
           .then(function (r) {
             if (r.passed && state.room && state.room.game) {
               state.room.game.state = r.state;
