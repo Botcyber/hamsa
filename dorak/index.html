@@ -11,7 +11,7 @@
 <title>دورك</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23132033'/%3E%3Crect x='16' y='16' width='32' height='32' rx='9' fill='%23ffc53d'/%3E%3Ccircle cx='26' cy='26' r='3.4' fill='%233a2600'/%3E%3Ccircle cx='38' cy='38' r='3.4' fill='%233a2600'/%3E%3Ccircle cx='32' cy='32' r='3.4' fill='%233a2600'/%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="icon-512.png">
-<link rel="stylesheet" href="styles.css?v=00d784a008">
+<link rel="stylesheet" href="styles.css?v=5071e2d581">
 </head>
 <body>
 
@@ -326,10 +326,15 @@
       <div class="coins">
         <span class="coin-ico" aria-hidden="true"></span>
         <b id="bag-coins">0</b>
+        <span class="bal-sep" aria-hidden="true"></span>
+        <span class="gem-ico" aria-hidden="true"></span>
+        <b id="bag-gems">0</b>
       </div>
     </div>
 
-    <p class="bag-hint">كل حاجة هنا بتتشرى بالكوينز اللي بتكسبها من المباريات — دوس على الحاجة تشتريها، ودوس تاني تجهّزها.</p>
+    <button class="btn bag-charge" id="bag-charge" type="button">اشحن رصيد</button>
+
+    <p class="bag-hint">الأشكال النادرة والأسطورية بالجواهر، والباقي بالكوينز. دوس على الحاجة تشتريها، ودوس تاني تجهّزها.</p>
 
     <h2 class="h-title">الإطارات</h2>
     <div class="items" id="bag-frame"></div>
@@ -456,8 +461,10 @@
 
 <div class="board-full" id="board-full" hidden>
   <div class="board-card">
-    <p class="board-title" id="board-title">ترتيب الموسم</p>
+    <p class="board-title" id="board-title">التصنيف</p>
+    <p class="board-note" id="board-note">الترتيب بنقاط الموسم: كل فوز +10، كل خسارة −5 (مش بتنزل تحت الصفر)، والتعادل 0. لو اتساويتوا في النقاط، اللي فاز أكتر يسبق.</p>
     <div class="board-list" id="board-list"></div>
+    <p class="board-more" id="board-more" hidden></p>
     <button class="btn btn-ghost" id="board-close" type="button">قفل</button>
   </div>
 </div>
@@ -605,11 +612,54 @@
     <button class="sheet-x ib-x" id="ib-x" type="button" aria-label="قفل">✕</button>
   </div>
 
+  <!-- تأكيد الخروج -->
+  <div class="sheet" id="leave-sheet" hidden>
+    <div class="sheet-back" id="leave-back"></div>
+    <div class="sheet-card nc-card" role="dialog" aria-modal="true" aria-labelledby="leave-title">
+      <span class="full-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14 4H6.5A1.5 1.5 0 005 5.5v13A1.5 1.5 0 006.5 20H14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M11 12h9M17 8.5l3.5 3.5-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <b class="nc-title" id="leave-title">تخرج وتقفل الغرفة؟</b>
+      <p class="nc-text" id="leave-text">الغرفة هتتقفل ومش هتظهر في اللوبي، وكل اللي جواها هيطلع منها.</p>
+      <button class="btn" id="leave-yes" type="button">اخرج واقفل الغرفة</button>
+      <button class="btn btn-ghost" id="leave-no" type="button">فضل موجود</button>
+    </div>
+  </div>
+
+  <!-- كارت اللاعب -->
+  <div class="sheet" id="player-sheet" hidden>
+    <div class="sheet-back" id="player-back"></div>
+    <div class="sheet-card player-card" role="dialog" aria-modal="true" aria-labelledby="pl-name">
+      <div class="sheet-head">
+        <b>ملف اللاعب</b>
+        <button class="sheet-x" id="player-close" type="button" aria-label="قفل">✕</button>
+      </div>
+      <div class="pl-top">
+        <span class="pl-av" id="pl-av">د</span>
+        <span class="pl-who">
+          <b id="pl-name">—</b>
+          <small id="pl-user" dir="ltr">@—</small>
+          <small id="pl-state" class="pl-state"></small>
+        </span>
+      </div>
+      <div class="pl-grid">
+        <div class="pl-box"><b id="pl-games">0</b><small>مباراة</small></div>
+        <div class="pl-box"><b id="pl-wins">0</b><small>فوز</small></div>
+        <div class="pl-box"><b id="pl-losses">0</b><small>خسارة</small></div>
+        <div class="pl-box"><b id="pl-rank">—</b><small>الترتيب</small></div>
+      </div>
+      <div class="pl-grid">
+        <div class="pl-box"><b id="pl-season">0</b><small>نقاط الموسم</small></div>
+        <div class="pl-box"><b id="pl-points">0</b><small>إجمالي النقاط</small></div>
+      </div>
+      <button class="btn" id="pl-add" type="button" hidden>ضيفه صاحبك</button>
+      <p class="err" id="pl-err" hidden></p>
+    </div>
+  </div>
+
 <script src="config.js?v=243ecf41b6"></script>
 <script src="art.js?v=4f8512b3e9"></script>
 <script src="ludo.js?v=17347703cc"></script>
 <script src="chess.js?v=864835c67f"></script>
 <script src="domino.js?v=f83b5d974f"></script>
-<script src="app.js?v=10a04b3669"></script>
+<script src="app.js?v=8e6d97c5b3"></script>
 </body>
 </html>
