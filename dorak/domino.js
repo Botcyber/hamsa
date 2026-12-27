@@ -153,10 +153,11 @@
     var can = (state.turn_seat === seat) && state.winner_seat === null;
     var n = Math.max(list.length, 1);
     var avail = container.clientWidth || 332;
-    var gap = 6;
-    var tw = Math.floor((avail - (n - 1) * gap - 4 * n) / n);
-    if (tw > 56) tw = 56;
-    if (tw < 28) tw = 28;
+    var gap = 8;                       // نفس gap بتاع الـCSS
+    var pad = 10;                      // border 1 + padding 4 في كل ناحية
+    var tw = Math.floor((avail - (n - 1) * gap - 4) / n) - pad;
+    if (tw > 52) tw = 52;
+    if (tw < 26) tw = 26;
     var th = Math.round(tw * 28 / 52);
     var html = "";
     for (var i = 0; i < list.length; i++) {
@@ -164,13 +165,24 @@
       var ok = can && sidesFor(state, seat, i).length > 0;
       var isSel = (sel === i);
       html += '<button type="button" class="dh-tile' + (ok ? " is-ok" : "") + (isSel ? " is-sel" : "") +
-              '" data-i="' + i + '" aria-label="' + t[0] + '-' + t[1] + '" style="width:' + (tw + 4) + 'px">' +
+              '" data-i="' + i + '" aria-label="' + t[0] + '-' + t[1] + '" style="width:' + (tw + pad) + 'px">' +
               '<svg viewBox="0 0 52 28" width="' + tw + '" height="' + th + '">' +
               tile(1, 1, 50, 26, t[0], t[1], false, {}) +
               "</svg></button>";
     }
     if (!list.length) html = '<span class="dh-empty">إيدك فاضية</span>';
+    // نحافظ على مكان السحب في اليد بعد كل إعادة رسم (الرسم بيحصل كل ثانية ونص)
+    var prevScroll = container.scrollLeft || 0;
     container.innerHTML = html;
+    container.scrollLeft = prevScroll;
+    // لو الورقة اللي تنزل برة الشاشة، نزوّح لها عشان التوهّج يبان
+    var okEl = container.querySelector(".dh-tile.is-ok");
+    if (okEl && okEl.getBoundingClientRect) {
+      var cb = container.getBoundingClientRect(), tb = okEl.getBoundingClientRect();
+      if (tb.left < cb.left + 2 || tb.right > cb.right - 2) {
+        try { okEl.scrollIntoView({ block: "nearest", inline: "center" }); } catch (e) {}
+      }
+    }
     var btns = container.querySelectorAll(".dh-tile");
     for (var k = 0; k < btns.length; k++) {
       btns[k].addEventListener("click", function () {
@@ -184,11 +196,31 @@
     }
   }
 
+  // ورقة جاهزة للعرض برة البورد (شاشة نهاية الجولة)
+  function tileHtml(a, b, w) {
+    w = w || 44;
+    var h = Math.round(w * 28 / 52);
+    return '<span class="dh-tile is-plain"><svg viewBox="0 0 52 28" width="' + w + '" height="' + h + '">' +
+           tile(1, 1, 50, 26, a, b, false, {}) + "</svg></span>";
+  }
+
+  // ورقة مقلوبة (ورق الخصم لما ميكونش مكشوف)
+  function backHtml(w) {
+    w = w || 44;
+    var h = Math.round(w * 28 / 52);
+    return '<span class="dh-tile is-back"><svg viewBox="0 0 52 28" width="' + w + '" height="' + h + '">' +
+           '<rect x="1" y="1" width="50" height="26" rx="6" fill="#123c2b" stroke="#8d7b57" stroke-width="1.2"/>' +
+           '<circle cx="26" cy="14" r="6" fill="none" stroke="#ffffff" stroke-opacity="0.22" stroke-width="2"/>' +
+           "</svg></span>";
+  }
+
   window.Domino = {
     mount: mount,
     sync: sync,
     hand: hand,
     hasMove: hasMove,
-    sidesFor: sidesFor
+    sidesFor: sidesFor,
+    tileHtml: tileHtml,
+    backHtml: backHtml
   };
 })();
