@@ -11,7 +11,7 @@
 <title>دورك</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23132033'/%3E%3Crect x='16' y='16' width='32' height='32' rx='9' fill='%23ffc53d'/%3E%3Ccircle cx='26' cy='26' r='3.4' fill='%233a2600'/%3E%3Ccircle cx='38' cy='38' r='3.4' fill='%233a2600'/%3E%3Ccircle cx='32' cy='32' r='3.4' fill='%233a2600'/%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="icon-512.png">
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles.css?v=00d784a008">
 </head>
 <body>
 
@@ -135,10 +135,16 @@
         <span class="hud-av" id="hud-av">د</span>
         <span class="hud-name" id="hud-name">لاعب</span>
       </button>
-      <div class="coins">
+      <button class="icon-btn hud-fr" id="friends-btn" type="button" aria-label="الأصدقاء">
+        <svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.4" fill="currentColor"/><path d="M2.5 20c0-3.3 2.9-5.4 6.5-5.4s6.5 2.1 6.5 5.4z" fill="currentColor"/><circle cx="17.5" cy="9" r="2.6" fill="currentColor" opacity=".65"/><path d="M15 14.4c3.1 0 6 1.7 6 4.6h-5.2c0-1.9-.8-3.5-2.2-4.4.5-.1.9-.2 1.4-.2z" fill="currentColor" opacity=".65"/></svg>
+      </button>
+      <button class="coins" id="wallet-btn" type="button" aria-label="رصيدك">
         <span class="coin-ico" aria-hidden="true"></span>
         <b id="coins">0</b>
-      </div>
+        <span class="bal-sep" aria-hidden="true"></span>
+        <span class="gem-ico" aria-hidden="true"></span>
+        <b id="gems">0</b>
+      </button>
     </header>
 
     <div class="season-banner">
@@ -264,6 +270,7 @@
     <div class="room-mid" id="room-mid">
       <button class="btn btn-big btn-start" id="room-start" type="button" hidden>ابدأ اللعبة</button>
       <button class="btn btn-big" id="room-ready" type="button">أنا جاهز</button>
+      <button class="btn btn-ghost" id="room-invite" type="button" hidden>شارك مع أصدقائك</button>
       <p class="note" id="room-note">الغرفة والشات شغالين. الهوست يبدأ اللعبة لما كل اللاعبين يبقوا جاهزين.</p>
     </div>
 
@@ -466,11 +473,143 @@
 
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
-<script src="config.js"></script>
-<script src="art.js"></script>
-<script src="ludo.js"></script>
-<script src="chess.js"></script>
-<script src="domino.js"></script>
-<script src="app.js"></script>
+  <!-- الرصيد والتحويل -->
+  <div class="sheet" id="wallet-sheet" hidden>
+    <div class="sheet-back" id="wallet-back"></div>
+    <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="wallet-title">
+      <div class="sheet-head">
+        <b id="wallet-title">رصيدك</b>
+        <button class="sheet-x" id="wallet-close" type="button" aria-label="قفل">✕</button>
+      </div>
+
+      <div class="bal-grid">
+        <div class="bal-box">
+          <span class="coin-ico" aria-hidden="true"></span>
+          <span class="bal-txt"><b id="w-coins">0</b><small>كوينز</small></span>
+        </div>
+        <div class="bal-box">
+          <span class="gem-ico" aria-hidden="true"></span>
+          <span class="bal-txt"><b id="w-gems">0</b><small>جواهر</small></span>
+        </div>
+      </div>
+
+      <div class="conv">
+        <div class="conv-head">
+          <b>حوّل جواهر لكوينز</b>
+          <span class="rate" id="conv-rate">كل جوهرة = 60 كوين</span>
+        </div>
+        <div class="conv-row">
+          <button class="step-btn" id="conv-minus" type="button" aria-label="أقل">−</button>
+          <span class="conv-val"><b id="conv-gems">1</b><small>جوهرة</small></span>
+          <button class="step-btn" id="conv-plus" type="button" aria-label="أكتر">+</button>
+        </div>
+        <div class="chips conv-chips" id="conv-quick">
+          <button class="chip" type="button" data-q="1">1</button>
+          <button class="chip" type="button" data-q="5">5</button>
+          <button class="chip" type="button" data-q="10">10</button>
+          <button class="chip" type="button" data-q="all">الكل</button>
+        </div>
+        <div class="conv-out">هتاخد <b id="conv-coins">60</b> كوين</div>
+        <p class="err" id="wallet-err" hidden></p>
+        <button class="btn" id="conv-go" type="button">حوّل</button>
+      </div>
+
+      <button class="btn btn-ghost" id="wallet-charge" type="button">اشحن رصيد</button>
+    </div>
+  </div>
+
+  <!-- الرصيد مش كافي -->
+  <div class="sheet" id="need-sheet" hidden>
+    <div class="sheet-back" id="need-back"></div>
+    <div class="sheet-card nc-card" role="dialog" aria-modal="true" aria-labelledby="nc-title">
+      <span class="coin-ico nc-ico" aria-hidden="true"></span>
+      <b class="nc-title" id="nc-title">مش معاك كفاية</b>
+      <p class="nc-text" id="nc-text"></p>
+      <button class="btn" id="nc-charge" type="button">اشحن رصيد</button>
+      <button class="btn btn-ghost" id="nc-ok" type="button">تمام</button>
+    </div>
+  </div>
+
+  <!-- المتجر / الشحن -->
+  <div class="sheet" id="shop-sheet" hidden>
+    <div class="sheet-back" id="shop-back"></div>
+    <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="shop-title">
+      <div class="sheet-head">
+        <b id="shop-title">اشحن رصيدك</b>
+        <button class="sheet-x" id="shop-close" type="button" aria-label="قفل">✕</button>
+      </div>
+
+      <div id="shop-body">
+        <p class="muted small center">بنجهز الباقات...</p>
+      </div>
+
+      <div id="shop-pay" hidden>
+        <div class="pay-box">
+          <div class="pay-row"><span>حوّل</span><b id="pay-amount">0</b><span>جنيه على</span></div>
+          <div class="pay-phone" id="shop-phone" dir="ltr">—</div>
+          <p class="pay-hint">فودافون كاش / إنستاباي — وبعد التحويل ارفع صورة التحويل هنا.</p>
+        </div>
+
+        <label class="shot-pick" id="shot-label">
+          <input type="file" id="shot-file" accept="image/*" hidden>
+          <span id="shot-txt">ارفع صورة التحويل</span>
+        </label>
+        <img id="shot-prev" class="shot-prev" alt="" hidden>
+
+        <label class="field">
+          <span class="field-label">رقم العملية (اختياري)</span>
+          <input id="topup-ref" type="text" inputmode="numeric" maxlength="24" dir="ltr" placeholder="مثال 123456789">
+        </label>
+
+        <p class="err" id="shop-err" hidden></p>
+        <button class="btn" id="shop-send" type="button">ابعت الطلب</button>
+      </div>
+
+      <div class="shop-hist" id="shop-hist" hidden></div>
+    </div>
+  </div>
+
+  <!-- الأصدقاء -->
+  <div class="sheet" id="friends-sheet" hidden>
+    <div class="sheet-back" id="friends-back"></div>
+    <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="friends-title">
+      <div class="sheet-head">
+        <b id="friends-title">شارك الغرفة مع أصدقائك</b>
+        <button class="sheet-x" id="friends-close" type="button" aria-label="قفل">✕</button>
+      </div>
+      <div id="friends-body"><p class="muted small center">بنجهز...</p></div>
+      <p class="err" id="friends-err" hidden></p>
+      <div class="fr-add">
+        <input id="friend-user" type="text" maxlength="16" dir="ltr" autocomplete="off" placeholder="اسم المستخدم">
+        <button class="btn" id="friend-add" type="button">ضيف صاحب</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- الغرفة ممتلئة -->
+  <div class="sheet" id="full-sheet" hidden>
+    <div class="sheet-back" id="full-back"></div>
+    <div class="sheet-card nc-card" role="dialog" aria-modal="true" aria-labelledby="full-title">
+      <span class="full-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3.5h10.5a1.5 1.5 0 011.5 1.5v15.5H6z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><circle cx="13.6" cy="12" r="1.25" fill="currentColor"/><path d="M3.5 20.5h17" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>
+      <b class="nc-title" id="full-title">الغرفة ممتلئة</b>
+      <p class="nc-text" id="full-text">واحد تاني سبقك ودخل. جرب غرفة تانية أو اعمل واحدة.</p>
+      <button class="btn" id="full-ok" type="button">تمام</button>
+    </div>
+  </div>
+
+  <!-- شريط الدعوة -->
+  <div class="invite-bar" id="invite-bar" hidden>
+    <span class="ib-av" id="ib-av">د</span>
+    <span class="ib-txt"><b id="ib-name">—</b><small id="ib-sub">بعتلك دعوة للعب</small></span>
+    <button class="btn" id="ib-go" type="button">ادخل الغرفة</button>
+    <button class="sheet-x ib-x" id="ib-x" type="button" aria-label="قفل">✕</button>
+  </div>
+
+<script src="config.js?v=243ecf41b6"></script>
+<script src="art.js?v=4f8512b3e9"></script>
+<script src="ludo.js?v=17347703cc"></script>
+<script src="chess.js?v=864835c67f"></script>
+<script src="domino.js?v=f83b5d974f"></script>
+<script src="app.js?v=10a04b3669"></script>
 </body>
 </html>
