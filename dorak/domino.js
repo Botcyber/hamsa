@@ -155,9 +155,9 @@
     var avail = container.clientWidth || 332;
     var gap = 8;                       // نفس gap بتاع الـCSS
     var pad = 10;                      // border 1 + padding 4 في كل ناحية
-    var tw = Math.floor((avail - (n - 1) * gap - 4) / n) - pad;
+    var tw = Math.floor((avail - (n - 1) * gap - 10) / n) - pad;
     if (tw > 52) tw = 52;
-    if (tw < 26) tw = 26;
+    if (tw < 22) tw = 22;
     var th = Math.round(tw * 28 / 52);
     var html = "";
     for (var i = 0; i < list.length; i++) {
@@ -180,7 +180,7 @@
     if (okEl && okEl.getBoundingClientRect) {
       var cb = container.getBoundingClientRect(), tb = okEl.getBoundingClientRect();
       if (tb.left < cb.left + 2 || tb.right > cb.right - 2) {
-        try { okEl.scrollIntoView({ block: "nearest", inline: "center" }); } catch (e) {}
+        try { okEl.scrollIntoView({ block: "nearest", inline: "nearest" }); } catch (e) {}
       }
     }
     var btns = container.querySelectorAll(".dh-tile");
