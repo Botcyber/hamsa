@@ -2368,3 +2368,233 @@ body.is-sheet { overflow: hidden; }
   color: #241a06;
   background: linear-gradient(180deg, #ffd76a, #ffab1f);
 }
+
+
+/* ------------------------------------------------ الرصيد والجواهر (جديد) */
+button.coins {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+button.coins:active { transform: scale(0.97); }
+.bal-sep {
+  width: 1px;
+  height: 18px;
+  margin: 0 2px;
+  background: rgba(255, 255, 255, 0.16);
+}
+.gem-ico {
+  width: 17px;
+  height: 17px;
+  flex: 0 0 auto;
+  display: inline-block;
+  background: linear-gradient(160deg, #b7f2ff 0%, #4d8dff 55%, #7b3ff2 100%);
+  clip-path: polygon(50% 0%, 100% 38%, 50% 100%, 0% 38%);
+  filter: drop-shadow(0 1px 3px rgba(77, 141, 255, 0.5));
+}
+.bal-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.bal-box {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+}
+.bal-txt { display: flex; flex-direction: column; min-width: 0; }
+.bal-txt b { font-size: 20px; font-weight: 900; color: var(--gold); font-variant-numeric: tabular-nums; }
+.bal-box:last-child .bal-txt b { color: #a9d4ff; }
+.bal-txt small { font-size: 11.5px; color: var(--muted); }
+.conv {
+  padding: 12px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.conv-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.conv-head b { font-size: 14px; font-weight: 800; }
+.conv-head .rate { font-size: 11.5px; color: var(--muted); }
+.conv-row { display: flex; align-items: center; justify-content: center; gap: 16px; }
+.step-btn {
+  width: 44px; height: 44px;
+  border-radius: 15px;
+  font: inherit;
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--ink);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.06);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.step-btn:active { transform: scale(0.95); }
+.step-btn[disabled] { opacity: 0.32; }
+.conv-val { text-align: center; min-width: 84px; }
+.conv-val b { display: block; font-size: 26px; font-weight: 900; color: var(--gold); font-variant-numeric: tabular-nums; }
+.conv-val small { font-size: 11.5px; color: var(--muted); }
+.conv-chips { justify-content: center; }
+.conv-chips .chip { min-width: 54px; justify-content: center; }
+.conv-out { text-align: center; font-size: 13px; color: var(--muted); }
+.conv-out b { color: var(--gold); font-size: 16px; font-weight: 900; }
+.nc-card { align-items: center; text-align: center; padding-top: 20px; }
+.nc-ico { width: 54px; height: 54px; margin-bottom: 4px; }
+.nc-title { font-size: 18px; font-weight: 900; }
+.nc-text { margin: 0; font-size: 14px; line-height: 1.75; color: var(--muted); }
+.nc-card .btn { width: 100%; }
+
+/* ------------------------------------------------ المتجر / الشحن (جديد) */
+.shop-tabs { display: flex; gap: 8px; margin-bottom: 10px; }
+.shop-tabs .chip { flex: 1; justify-content: center; }
+.packs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.pack {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 12px 8px;
+  border-radius: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.pack:active { transform: scale(0.97); }
+.pack.is-on { border-color: rgba(255, 197, 61, 0.65); background: rgba(255, 197, 61, 0.12); }
+.pack b { font-size: 16px; font-weight: 900; color: var(--gold); }
+.pack .pk-amt { font-size: 12.5px; color: var(--muted); }
+.pack .pk-gem { display: inline-flex; align-items: center; gap: 5px; }
+.pack .pk-gem .gem-ico { width: 14px; height: 14px; }
+.pay-box {
+  margin: 10px 0;
+  padding: 12px;
+  border-radius: 18px;
+  background: rgba(255, 197, 61, 0.08);
+  border: 1px solid rgba(255, 197, 61, 0.28);
+}
+.pay-row { display: flex; align-items: baseline; gap: 6px; justify-content: center; font-size: 13px; color: var(--muted); }
+.pay-row b { font-size: 20px; font-weight: 900; color: var(--gold); }
+.pay-phone {
+  margin: 6px 0 4px;
+  text-align: center;
+  font-size: 22px;
+  font-weight: 900;
+  letter-spacing: 1.5px;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.pay-hint { margin: 0; text-align: center; font-size: 11.5px; color: var(--muted); }
+.shot-pick {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  margin-bottom: 10px;
+  border-radius: 16px;
+  border: 1px dashed rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.03);
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.shot-pick.is-on { border-color: rgba(61, 220, 151, 0.6); color: var(--green); }
+.shot-prev { width: 100%; max-height: 160px; object-fit: contain; border-radius: 14px; margin-bottom: 10px; background: rgba(0,0,0,0.3); }
+.shop-hist { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+.hist-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 9px 12px; border-radius: 14px; font-size: 12.5px;
+  background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.07);
+}
+.hist-row .st { font-weight: 800; }
+.st-pending { color: var(--gold); }
+.st-approved { color: var(--green); }
+.st-rejected { color: #ff8a8a; }
+
+/* ------------------------------------------------ الأصدقاء والدعوات (جديد) */
+.fr-head { margin: 10px 2px 6px; font-size: 12px; font-weight: 800; color: var(--muted); }
+.fr-row {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 10px; margin-bottom: 6px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+}
+.fr-av {
+  position: relative;
+  width: 36px; height: 36px; flex: 0 0 36px;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 50%;
+  font-weight: 900;
+  background: rgba(255, 197, 61, 0.16);
+  color: var(--gold);
+}
+.fr-av.on::after {
+  content: ""; position: absolute; inset-inline-end: -1px; bottom: -1px;
+  width: 11px; height: 11px; border-radius: 50%;
+  background: var(--green); border: 2px solid #131c30;
+}
+.fr-name { flex: 1; min-width: 0; display: flex; flex-direction: column; font-weight: 800; font-size: 14px; }
+.fr-name small { font-weight: 500; font-size: 11.5px; color: var(--muted); }
+.fr-send, .fr-ok { min-height: 36px; padding: 0 16px; font-size: 13px; }
+.fr-add { display: flex; gap: 8px; margin-top: 10px; }
+.fr-add input {
+  flex: 1; min-width: 0; min-height: 46px; padding: 0 14px;
+  border-radius: 16px; border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.05); color: var(--ink); font: inherit; font-size: 14px;
+}
+.full-ico { display: block; width: 46px; height: 46px; margin: 0 auto 2px; color: var(--gold); }
+.full-ico svg { width: 100%; height: 100%; display: block; }
+.invite-bar {
+  position: fixed;
+  inset-inline: 8px;
+  bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+  z-index: 70;
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 12px;
+  border-radius: 20px;
+  background: linear-gradient(180deg, #22304c, #16203a);
+  border: 1px solid rgba(255, 197, 61, 0.4);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.55);
+  animation: sheetUp 0.24s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.ib-av {
+  width: 40px; height: 40px; flex: 0 0 40px;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 50%; font-weight: 900;
+  background: rgba(255, 197, 61, 0.18); color: var(--gold);
+}
+.ib-txt { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.ib-txt b {
+  font-size: 13.5px; font-weight: 900; line-height: 1.3;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.ib-txt small {
+  font-size: 11.5px; color: var(--muted); line-height: 1.3;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+/* الزرار جوه الشريط: بعرض محتواه بس (الـ.btn الافتراضي width:100%) */
+.invite-bar .btn {
+  width: auto;
+  flex: 0 0 auto;
+  min-height: 40px;
+  padding: 0 14px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.invite-bar { gap: 8px; padding: 8px 10px; }
+.ib-av { width: 40px; height: 40px; flex: 0 0 40px; font-size: 15px; }
+.ib-x { width: 30px; height: 30px; flex: 0 0 30px; font-size: 12px; }
+
+.hud-fr { flex: 0 0 auto; margin-inline-start: auto; margin-inline-end: 6px; }
+.hud { gap: 6px; }
+.hud-fr svg { width: 22px; height: 22px; }
+.fr-hint { margin: 8px 2px 0; font-size: 12px; color: var(--muted); text-align: center; }
