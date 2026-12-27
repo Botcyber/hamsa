@@ -369,7 +369,9 @@
         }
         if (!data || data.ok !== true) {
           var msg = (data && data.error) || "حصلت مشكلة، جرب تاني";
-          throw new ApiError(msg, 200, /تسجل دخول|الجلسة|موقوف/.test(msg));
+          var apiErr = new ApiError(msg, 200, /تسجل دخول|الجلسة|موقوف/.test(msg));
+          apiErr.data = data || null;
+          throw apiErr;
         }
         return data;
       });
@@ -573,6 +575,8 @@
   }
 
   function refreshLobby() {
+    invitesTimer++;
+    if (invitesTimer % 2 === 1) setTimeout(checkInvites, 300);
     if (!state.token) return Promise.resolve();
     return rpc("dorak_lobby", { p_token: state.token })
       .then(function (res) {
@@ -584,11 +588,466 @@
       });
   }
 
+  /* ---------------------------------------------------- الرصيد والتحويل */
+
+  var GEM_RATE = 60;
+  var convGems = 1;
+
+  function wallet() {
+    var l = state.lobby || {};
+    var a = state.account || {};
+    return {
+      coins: Number(l.coins != null ? l.coins : (a.coins || 0)) || 0,
+      gems: Number(l.gems != null ? l.gems : (a.gems || 0)) || 0
+    };
+  }
+
+  function renderWallet() {
+    var w = wallet();
+    if (state.lobby && state.lobby.gems_to_coins) GEM_RATE = Number(state.lobby.gems_to_coins) || 60;
+
+    el("w-coins").textContent = ar(w.coins);
+    el("w-gems").textContent = ar(w.gems);
+    el("conv-rate").textContent = "كل جوهرة = " + ar(GEM_RATE) + " كوين";
+
+    if (convGems > w.gems) convGems = w.gems;
+    if (convGems < 1) convGems = 1;
+
+    el("conv-gems").textContent = ar(convGems);
+    el("conv-coins").textContent = ar(convGems * GEM_RATE);
+
+    var none = w.gems < 1;
+    el("conv-minus").disabled = none || convGems <= 1;
+    el("conv-plus").disabled = none || convGems >= w.gems;
+    el("conv-go").disabled = none;
+  }
+
+  function openWallet() {
+    convGems = 1;
+    setErr("wallet-err", "");
+    renderWallet();
+    el("need-sheet").hidden = true;
+    el("wallet-sheet").hidden = false;
+    document.body.classList.add("is-sheet");
+    Sound.play("tap");
+  }
+
+  function closeWallet() {
+    el("wallet-sheet").hidden = true;
+    if (el("need-sheet").hidden) document.body.classList.remove("is-sheet");
+  }
+
+  function doConvert() {
+    var w = wallet();
+    if (w.gems < 1) { setErr("wallet-err", "معندكش جواهر كفاية"); return; }
+    var btn = el("conv-go");
+    btn.disabled = true;
+    setErr("wallet-err", "");
+    rpc("dorak_gem_convert", { p_token: state.token, p_gems: convGems })
+      .then(function (res) {
+        state.lobby = state.lobby || {};
+        if (res.coins != null) { state.lobby.coins = res.coins; el("coins").textContent = ar(res.coins); }
+        if (res.gems != null) { state.lobby.gems = res.gems; if (el("gems")) el("gems").textContent = ar(res.gems); }
+        convGems = 1;
+        renderWallet();
+        Sound.play("join");
+        toast("اتحوّلت — بقى معاك " + ar(state.lobby.coins) + " كوين");
+      })
+      .catch(function (e) { setErr("wallet-err", e.message); })
+      .then(function () { btn.disabled = false; renderWallet(); });
+  }
+
+  function showNeedCoins(d) {
+    var fee = Number((d && d.fee) || 0);
+    var need = Number((d && d.need) || 0);
+    var who = String((d && d.who) || "").trim();
+    var me = (state.account && (state.account.display_name || state.account.username)) || "";
+    var mine = !!who && who === me;
+    var w = wallet();
+
+    el("nc-title").textContent = mine ? "رصيدك مش كافي" : ("رصيد «" + who + "» مش كافي");
+    if (mine) {
+      el("nc-text").textContent = "الدخول بـ" + ar(fee) + " كوين ومعاك " + ar(w.coins) +
+        ". محتاج " + ar(need > 0 ? need : Math.max(0, fee - w.coins)) + " كوين كمان — حوّل جواهر أو اشحن رصيدك.";
+    } else {
+      el("nc-text").textContent = "«" + who + "» محتاج " + ar(need > 0 ? need : fee) +
+        " كوين عشان يدفع رسوم الدخول (" + ar(fee) + " كوين).";
+    }
+    el("nc-charge").hidden = !mine;
+    el("wallet-sheet").hidden = true;
+    el("need-sheet").hidden = false;
+    document.body.classList.add("is-sheet");
+  }
+
+  function closeNeed() {
+    el("need-sheet").hidden = true;
+    document.body.classList.remove("is-sheet");
+  }
+
+  function needCoinsFrom(e) {
+    return !!(e && e.data && e.data.code === "need_coins");
+  }
+
+  /* -------------------------------------------------------- المتجر والشحن */
+
+  var shop = { packs: [], pack: null, shotId: null, shotData: null, tab: "coins", busy: false };
+
+  function openShop() {
+    el("wallet-sheet").hidden = true;
+    el("need-sheet").hidden = true;
+    el("shop-sheet").hidden = false;
+    document.body.classList.add("is-sheet");
+    shop.pack = null;
+    shop.shotId = null;
+    shop.shotData = null;
+    el("shop-pay").hidden = true;
+    el("shop-hist").hidden = true;
+    setErr("shop-err", "");
+    el("shot-file").value = "";
+    el("shot-txt").textContent = "ارفع صورة التحويل";
+    el("shot-label").classList.remove("is-on");
+    el("shot-prev").hidden = true;
+    el("topup-ref").value = "";
+    el("shop-body").innerHTML = '<p class="muted small center">بنجهز الباقات...</p>';
+    rpc("dorak_config", {})
+      .then(function (r) {
+        shop.packs = r.packs || [];
+        el("shop-phone").textContent = r.wallet_phone || "";
+        renderShop();
+        loadTopupHistory();
+      })
+      .catch(function (e) {
+        el("shop-body").innerHTML = '<p class="err">' + esc(e.message) + "</p>";
+      });
+  }
+
+  function closeShop() {
+    el("shop-sheet").hidden = true;
+    document.body.classList.remove("is-sheet");
+  }
+
+  function renderShop() {
+    var coins = shop.packs.filter(function (p) { return p.kind === "coins"; });
+    var gems = shop.packs.filter(function (p) { return p.kind === "gems"; });
+    var list = shop.tab === "gems" ? gems : coins;
+
+    var html = '<div class="shop-tabs">' +
+      '<button class="chip' + (shop.tab === "coins" ? " is-on" : "") + '" type="button" data-tab="coins">كوينز</button>' +
+      '<button class="chip' + (shop.tab === "gems" ? " is-on" : "") + '" type="button" data-tab="gems">جواهر</button>' +
+      "</div><div class=\"packs\">" +
+      list.map(function (p) {
+        var on = shop.pack && shop.pack.code === p.code ? " is-on" : "";
+        var body = p.kind === "gems"
+          ? '<span class="pk-gem"><span class="gem-ico"></span><b>' + ar(p.gems) + "</b></span>"
+          : "<b>" + ar(p.coins + (p.bonus || 0)) + "</b><span>كوين</span>";
+        return '<button class="pack' + on + '" type="button" data-pack="' + esc(p.code) + '">' +
+               body + '<span class="pk-amt">' + ar(p.egp) + " جنيه</span></button>";
+      }).join("") + "</div>";
+
+    el("shop-body").innerHTML = html;
+  }
+
+  function pickPack(code) {
+    var list = shop.packs || [];
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].code === code) { shop.pack = list[i]; break; }
+    }
+    renderShop();
+    if (shop.pack) {
+      el("pay-amount").textContent = ar(shop.pack.egp);
+      el("shop-pay").hidden = false;
+      setErr("shop-err", "");
+      Sound.play("tap");
+    }
+  }
+
+  function loadTopupHistory() {
+    rpc("dorak_topup_list", { p_token: state.token })
+      .then(function (r) {
+        var rows = (r.requests || []).slice(0, 4);
+        if (!rows.length) { el("shop-hist").hidden = true; return; }
+        var names = { pending: "مستني المراجعة", approved: "اتقبل", rejected: "مرفوض" };
+        el("shop-hist").innerHTML = rows.map(function (x) {
+          return '<div class="hist-row"><span>' + ar(x.coins || 0) + " كوين" +
+                 (x.gems ? " + " + ar(x.gems) + " جوهرة" : "") + "</span>" +
+                 '<span class="st st-' + esc(x.status) + '">' + esc(names[x.status] || x.status) + "</span></div>";
+        }).join("");
+        el("shop-hist").hidden = false;
+      })
+      .catch(function () {});
+  }
+
+  function compressShot(file) {
+    return new Promise(function (resolve, reject) {
+      var reader = new FileReader();
+      reader.onerror = function () { reject(new Error("مش قادر أقرا الصورة")); };
+      reader.onload = function () {
+        var img = new Image();
+        img.onerror = function () { reject(new Error("الصورة مش واضحة")); };
+        img.onload = function () {
+          var max = 900;
+          var w = img.width, h = img.height;
+          if (w > max || h > max) {
+            var k = Math.min(max / w, max / h);
+            w = Math.round(w * k); h = Math.round(h * k);
+          }
+          var cv = document.createElement("canvas");
+          cv.width = w; cv.height = h;
+          cv.getContext("2d").drawImage(img, 0, 0, w, h);
+          resolve(cv.toDataURL("image/jpeg", 0.72));
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function onShotPick(input) {
+    var f = input.files && input.files[0];
+    if (!f) return;
+    shop.shotId = null;
+    shop.shotData = null;
+    el("shot-txt").textContent = "بنجهز الصورة...";
+    compressShot(f)
+      .then(function (dataUrl) {
+        shop.shotData = dataUrl;
+        el("shot-prev").src = dataUrl;
+        el("shot-prev").hidden = false;
+        el("shot-txt").textContent = "الصورة جاهزة — دوس ابعت";
+        el("shot-label").classList.add("is-on");
+      })
+      .catch(function (e) {
+        el("shot-txt").textContent = "ارفع صورة التحويل";
+        setErr("shop-err", e.message);
+      });
+  }
+
+  function uploadShot() {
+    return rpc("dorak_shot_upload", { p_token: state.token, p_data: shop.shotData })
+      .then(function (r) { shop.shotId = r.shot_id; return r.shot_id; });
+  }
+
+  function requestTopup(attempt) {
+    return rpc("dorak_topup_request", {
+      p_token: state.token,
+      p_amount: Number(shop.pack.egp),
+      p_shot_id: shop.shotId,
+      p_pack: shop.pack.code,
+      p_ref: (el("topup-ref").value || "").trim() || null
+    }).catch(function (e) {
+      // باج معروف: أول نداء بعد الرفع بيرجع «ارفع صورة التحويل الأول» — بنعيد مرة واحدة
+      if (attempt < 1 && /ارفع صورة/.test(e.message || "")) {
+        return new Promise(function (res) { setTimeout(res, 900); }).then(function () {
+          return requestTopup(attempt + 1);
+        });
+      }
+      throw e;
+    });
+  }
+
+  function sendTopup() {
+    if (shop.busy) return;
+    if (!shop.pack) { setErr("shop-err", "اختار باقة الأول"); return; }
+    if (!shop.shotData) { setErr("shop-err", "ارفع صورة التحويل الأول"); return; }
+
+    shop.busy = true;
+    var btn = el("shop-send");
+    btn.disabled = true;
+    btn.textContent = "بنبعت...";
+    setErr("shop-err", "");
+
+    var p = shop.shotId ? Promise.resolve(shop.shotId) : uploadShot();
+    p.then(function () { return requestTopup(0); })
+      .then(function (r) {
+        var pending = r.status !== "approved";
+        toast(pending ? "وصل الطلب — هنراجعه ونضيف الرصيد" : "الرصيد اتضاف");
+        el("shop-pay").hidden = true;
+        shop.pack = null;
+        shop.shotId = null;
+        shop.shotData = null;
+        el("shot-file").value = "";
+        el("shot-txt").textContent = "ارفع صورة التحويل";
+        el("shot-label").classList.remove("is-on");
+        el("shot-prev").hidden = true;
+        el("topup-ref").value = "";
+        renderShop();
+        loadTopupHistory();
+        Sound.play("join");
+      })
+      .catch(function (e) { setErr("shop-err", e.message); })
+      .then(function () {
+        shop.busy = false;
+        btn.disabled = false;
+        btn.textContent = "ابعت الطلب";
+      });
+  }
+
+  /* -------------------------------------------------- الأصدقاء والدعوات */
+
+  var invitesTimer = 0;
+  var currentInvite = null;
+
+  function openFriends() {
+    el("friends-sheet").hidden = false;
+    document.body.classList.add("is-sheet");
+    setErr("friends-err", "");
+    el("friends-body").innerHTML = '<p class="muted small center">بنجهز...</p>';
+    rpc("dorak_friends_list", { p_token: state.token })
+      .then(renderFriends)
+      .catch(function (e) {
+        el("friends-body").innerHTML = '<p class="err">' + esc(e.message) + "</p>";
+      });
+  }
+
+  function closeFriends() {
+    el("friends-sheet").hidden = true;
+    if (el("wallet-sheet").hidden && el("need-sheet").hidden && el("shop-sheet").hidden) {
+      document.body.classList.remove("is-sheet");
+    }
+  }
+
+  function renderFriends(r) {
+    var fr = r.friends || [];
+    var inc = r.incoming || [];
+    var inRoom = !!(state.room && state.room.room && state.room.room.status === "waiting");
+    var html = "";
+
+    if (inc.length) {
+      html += '<div class="fr-head">طلبات صداقة</div>' + inc.map(function (f) {
+        return '<div class="fr-row">' +
+          '<span class="fr-av">' + esc(firstChar(f.name)) + "</span>" +
+          '<span class="fr-name">' + esc(f.name) + "<small>@" + esc(f.username) + "</small></span>" +
+          '<button class="btn fr-ok" type="button" data-acc="' + esc(f.id) + '">قبول</button>' +
+          "</div>";
+      }).join("");
+    }
+
+    if (!fr.length) {
+      html += '<p class="muted small center">لسه مفيش أصدقاء — ضيف صاحبك باسم المستخدم تحت.</p>';
+    } else {
+      html += '<div class="fr-head">أصدقاؤك</div>' + fr.map(function (f) {
+        return '<div class="fr-row">' +
+          '<span class="fr-av' + (f.online ? " on" : "") + '">' + esc(firstChar(f.name)) + "</span>" +
+          '<span class="fr-name">' + esc(f.name) +
+            "<small>@" + esc(f.username) + (f.online ? " · متصل" : "") + "</small></span>" +
+          (inRoom ? '<button class="btn fr-send" type="button" data-inv="' + esc(f.id) + '">إرسال</button>' : "") +
+          "</div>";
+      }).join("");
+    }
+    if (!inRoom && fr.length) {
+      html += '<p class="fr-hint">افتح غرفة الأول عشان تبعتلهم دعوة.</p>';
+    }
+    el("friends-body").innerHTML = html;
+  }
+
+  function sendInvite(id, btn) {
+    if (!state.room || !state.room.room) return;
+    if (btn) { btn.disabled = true; btn.textContent = "بنبعت..."; }
+    rpc("dorak_invite_send", {
+      p_token: state.token, p_account_id: id, p_room_id: state.room.room.id
+    }).then(function (r) {
+      toast("اتبعتت لـ«" + r.to + "» — هيوصله كود الغرفة");
+      Sound.play("join");
+      if (btn) { btn.textContent = "اتبعتت ✓"; }
+      setTimeout(function () { if (btn) { btn.disabled = false; btn.textContent = "إرسال"; } }, 2200);
+    }).catch(function (e) {
+      toast(e.message);
+      if (btn) { btn.disabled = false; btn.textContent = "إرسال"; }
+    });
+  }
+
+  function addFriend() {
+    var u = (el("friend-user").value || "").trim().toLowerCase();
+    setErr("friends-err", "");
+    if (!u) { setErr("friends-err", "اكتب اسم المستخدم"); return; }
+    var btn = el("friend-add");
+    btn.disabled = true;
+    rpc("dorak_friend_request", { p_token: state.token, p_username: u })
+      .then(function (r) {
+        el("friend-user").value = "";
+        toast(r.status === "ok" ? "بقيتم أصحاب ✓" : "وصل الطلب — مستني موافقته");
+        return rpc("dorak_friends_list", { p_token: state.token }).then(renderFriends);
+      })
+      .catch(function (e) { setErr("friends-err", e.message); })
+      .then(function () { btn.disabled = false; });
+  }
+
+  function acceptFriend(id, btn) {
+    if (btn) btn.disabled = true;
+    rpc("dorak_friend_answer", { p_token: state.token, p_account_id: id, p_accept: true })
+      .then(function () {
+        toast("بقيتوا أصحاب ✓");
+        return rpc("dorak_friends_list", { p_token: state.token }).then(renderFriends);
+      })
+      .catch(function (e) { toast(e.message); if (btn) btn.disabled = false; });
+  }
+
+  function showInviteBar(inv) {
+    if (!inv) { el("invite-bar").hidden = true; currentInvite = null; return; }
+    if (currentInvite && currentInvite.id === inv.id && !el("invite-bar").hidden) return;
+    currentInvite = inv;
+    el("ib-av").textContent = firstChar(inv.from_name);
+    el("ib-name").textContent = inv.from_name + " بعتلك دعوة";
+    el("ib-sub").textContent = gameName(inv.game) + " · " + ar(inv.players) + "/" + ar(inv.max_players) + " لاعبين";
+    el("invite-bar").hidden = false;
+  }
+
+  function checkInvites() {
+    if (!state.token || state.screen !== "lobby") return;
+    rpc("dorak_invites_list", { p_token: state.token })
+      .then(function (r) {
+        var list = r.invites || [];
+        showInviteBar(list.length ? list[0] : null);
+      })
+      .catch(function () {});
+  }
+
+  function closeInvite() {
+    var inv = currentInvite;
+    el("invite-bar").hidden = true;
+    currentInvite = null;
+    if (inv) rpc("dorak_invite_close", { p_token: state.token, p_invite_id: inv.id }).catch(function () {});
+  }
+
+  function joinFromInvite() {
+    var inv = currentInvite;
+    if (!inv) return;
+    var btn = el("ib-go");
+    btn.disabled = true;
+    btn.textContent = "بندخل...";
+    rpc("dorak_room_join", { p_token: state.token, p_code: inv.code })
+      .then(function (res) {
+        el("invite-bar").hidden = true;
+        currentInvite = null;
+        enterRoom(res.snapshot);
+      })
+      .catch(function (e) {
+        el("invite-bar").hidden = true;
+        currentInvite = null;
+        if (e.data && e.data.code === "room_full") showRoomFull();
+        else toast(e.message);
+      })
+      .then(function () { btn.disabled = false; btn.textContent = "ادخل الغرفة"; });
+  }
+
+  function showRoomFull() {
+    el("full-text").textContent = "الغرفة بقت مليانة — حد تاني سبقك ودخل. جرب غرفة تانية أو اعمل واحدة.";
+    el("full-sheet").hidden = false;
+    document.body.classList.add("is-sheet");
+  }
+
+  function closeRoomFull() {
+    el("full-sheet").hidden = true;
+    document.body.classList.remove("is-sheet");
+  }
+
   function renderLobby(res) {
     var a = state.account || {};
     el("hud-av").innerHTML = avHtml(a.id, a.avatar, a.display_name || a.username);
     el("hud-name").textContent = a.display_name || a.username || "لاعب";
     el("coins").textContent = ar(res.coins != null ? res.coins : (a.coins || 0));
+    if (el("gems")) el("gems").textContent = ar(res.gems != null ? res.gems : (a.gems || 0));
+    if (el("bag-coins")) el("bag-coins").textContent = ar(res.coins != null ? res.coins : (a.coins || 0));
 
     var s = res.season || {};
     el("season-name").textContent = s.name || "الموسم";
@@ -714,7 +1173,10 @@
         el("join-code").value = "";
         enterRoom(res.snapshot);
       })
-      .catch(function (e) { setErr("join-err", e.message); })
+      .catch(function (e) {
+        if (e.data && e.data.code === "room_full") { closeGameModal(); showRoomFull(); return; }
+        setErr("join-err", e.message);
+      })
       .then(function () { busy(btn, false); });
   }
 
@@ -905,6 +1367,10 @@
     var me = snap.me || {};
 
     el("room-code").innerHTML = esc(r.code) + "<small>كود الغرفة</small>";
+    if (el("room-invite")) {
+      var hostMe = !!(r.is_host || (me && me.is_host));
+      el("room-invite").hidden = !(hostMe && r.status === "waiting");
+    }
 
     var max = r.max_players || 2;
     var players = snap.players || [];
@@ -1719,9 +2185,10 @@
         Sound.play("join");
       })
       .catch(function (e) {
-        toast(e.message);
         btn.textContent = "ابدأ اللعبة";
         renderRoom();
+        if (needCoinsFrom(e)) { showNeedCoins(e.data); return; }
+        toast(e.message);
       });
   }
 
@@ -1964,6 +2431,55 @@
   el("game-modal-close").addEventListener("click", closeGameModal);
   el("game-modal-back").addEventListener("click", closeGameModal);
 
+  el("wallet-btn").addEventListener("click", openWallet);
+  el("wallet-close").addEventListener("click", closeWallet);
+  el("wallet-back").addEventListener("click", closeWallet);
+  el("conv-minus").addEventListener("click", function () {
+    if (convGems > 1) { convGems--; renderWallet(); }
+  });
+  el("conv-plus").addEventListener("click", function () {
+    if (convGems < wallet().gems) { convGems++; renderWallet(); }
+  });
+  el("conv-quick").addEventListener("click", function (e) {
+    var b = e.target.closest ? e.target.closest("[data-q]") : null;
+    if (!b) return;
+    var q = b.getAttribute("data-q");
+    var w = wallet();
+    convGems = (q === "all") ? Math.max(1, w.gems) : Math.min(Number(q) || 1, Math.max(1, w.gems));
+    renderWallet();
+  });
+  el("conv-go").addEventListener("click", doConvert);
+  el("wallet-charge").addEventListener("click", openShop);
+  el("shop-close").addEventListener("click", closeShop);
+  el("shop-back").addEventListener("click", closeShop);
+  el("shop-body").addEventListener("click", function (e) {
+    var t = e.target.closest ? e.target.closest("[data-tab]") : null;
+    if (t) { shop.tab = t.getAttribute("data-tab"); renderShop(); return; }
+    var p = e.target.closest ? e.target.closest("[data-pack]") : null;
+    if (p) pickPack(p.getAttribute("data-pack"));
+  });
+  el("shot-file").addEventListener("change", function () { onShotPick(this); });
+  el("room-invite").addEventListener("click", openFriends);
+  el("friends-btn").addEventListener("click", openFriends);
+  el("friends-close").addEventListener("click", closeFriends);
+  el("friends-back").addEventListener("click", closeFriends);
+  el("friend-add").addEventListener("click", addFriend);
+  el("friend-user").addEventListener("keydown", function (e) { if (e.key === "Enter") addFriend(); });
+  el("friends-body").addEventListener("click", function (e) {
+    var a = e.target.closest ? e.target.closest("[data-inv]") : null;
+    if (a) { sendInvite(a.getAttribute("data-inv"), a); return; }
+    var b = e.target.closest ? e.target.closest("[data-acc]") : null;
+    if (b) acceptFriend(b.getAttribute("data-acc"), b);
+  });
+  el("ib-go").addEventListener("click", joinFromInvite);
+  el("ib-x").addEventListener("click", closeInvite);
+  el("full-ok").addEventListener("click", closeRoomFull);
+  el("full-back").addEventListener("click", closeRoomFull);
+  el("shop-send").addEventListener("click", sendTopup);
+  el("nc-ok").addEventListener("click", closeNeed);
+  el("need-back").addEventListener("click", closeNeed);
+  el("nc-charge").addEventListener("click", function () { closeNeed(); openWallet(); });
+
   el("join-toggle").addEventListener("click", function () {
     var panel = el("join-panel");
     panel.hidden = !panel.hidden;
@@ -2105,7 +2621,7 @@
           Sound.play("join");
         }
       })
-      .catch(function () {});
+      .catch(function (e) { if (needCoinsFrom(e)) showNeedCoins(e.data); });
   }
 
   // ندخل الغرفة اللي السيرفر حطّنا فيها (نفس المسار للطرفين)
