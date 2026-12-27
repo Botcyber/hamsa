@@ -1,6 +1,6 @@
 {
  "android": {
-  "force": true,
+  "force": false,
   "minVersionCode": 28,
   "apkUrl": "https://hamsaapp.duckdns.org/app/hamsa-latest.apk",
   "version": "1.9.15",
