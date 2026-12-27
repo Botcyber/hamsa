@@ -1540,7 +1540,9 @@
     if (state.finished && !state.resultShown) {
       state.resultShown = true;
       // الدومينو عنده شاشته (الورق ينزل + العداد + إعادة المباراة) — مش محتاج الكارت العام
+      // إلا لو مفيش كارت ظاهر خالص (زي خروج الخصم من غير winner_seat) → الكارت العام fallback
       if (r.game !== "domino") showFinishResult(snap);
+      else if (!document.querySelector(".result")) showFinishResult(snap);
     }
   }
 
@@ -1830,6 +1832,9 @@
     var cmv = el("chess-moves");
     if (cmv) cmv.hidden = true;
 
+    // الخصم خرج والماتش مش هيكمل — مفيش winner_seat، فمفيش شاشة نهاية
+    if (domFoeGone()) { renderDominoQuit(st, seat); return; }
+
     // الجولة خلصت: البورد يختفي والورق ينزل والعداد يعد
     if (st.winner_seat != null) { renderDominoEnd(g, st, host, seat); return; }
 
@@ -2009,6 +2014,74 @@
       for (var j = 0; j < n; j++) out += Domino.backHtml(42);
     }
     return out || '<span class="dh-empty">مفيش ورق</span>';
+  }
+
+  // الخصم خرج؟ (أقل من لاعبين على المقاعد)
+  function domFoeGone() {
+    var ps = (state.room && state.room.players) || [];
+    var n = 0;
+    for (var i = 0; i < ps.length; i++) if (ps[i] && ps[i].seat != null) n++;
+    return n < 2;
+  }
+
+  // كارت «الخصم خرج من الماتش» — مفيش إعادة مباراة، زرار خروج بس
+  function renderDominoQuit(st, seat) {
+    var host = el("board"); if (host) host.hidden = true;
+    var hb = el("domino-hand"); if (hb) hb.hidden = true;
+    var sb = el("domino-side"); if (sb) sb.hidden = true;
+    var dr = el("dice-row"); if (dr) dr.hidden = true;
+    var tr = el("timer-ring"); if (tr) tr.hidden = true;
+    var sc0 = el("dom-score"); if (sc0) sc0.hidden = true;
+    var endBox = el("dom-end"); if (endBox) endBox.hidden = true;
+    stopTimer();
+    domStopWait();
+    domRematchBusy = false;
+    var won = (st.winner_seat != null && st.winner_seat === seat);
+
+    // الكارت موجود خلاص؟ لو السيرفر منح الفوز بعدين، بنكمّل سطر المكسب بس
+    var existing = document.querySelector('.result[data-kind="quit"]');
+    if (existing) { if (won) domQuitGain(existing); return; }
+    if (document.querySelector(".result")) return;
+    var wrap = document.createElement("div");
+    wrap.className = "result";
+    wrap.setAttribute("data-kind", "quit");
+    wrap.innerHTML =
+      '<div class="result-card">' +
+        '<div class="result-ico' + (won ? "" : " is-loss") + '">' +
+          '<svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="1.7"/><line x1="12" y1="6.5" x2="12" y2="17.5" stroke="currentColor" stroke-width="1.6"/><circle cx="7.2" cy="9.6" r="1.3" fill="currentColor"/><circle cx="7.2" cy="14.4" r="1.3" fill="currentColor"/><circle cx="16.8" cy="9.6" r="1.3" fill="currentColor"/><circle cx="16.8" cy="14.4" r="1.3" fill="currentColor"/></svg>' +
+        "</div>" +
+        "<h2>الخصم خرج من الماتش</h2>" +
+        '<p id="rm-note" hidden></p>' +
+        '<button class="btn" id="rm-no" type="button">خروج</button>' +
+      "</div>";
+    document.body.appendChild(wrap);
+    wrap.querySelector("#rm-no").onclick = function () { wrap.remove(); exitRoom(); };
+
+    if (won) domQuitGain(wrap);
+  }
+
+  // سطر المكسب في كارت الخروج — بيتقرا من اللوبي، وبيتحدّث لو الفوز جه متأخر
+  function domQuitGain(wrap) {
+    if (!wrap || wrap.getAttribute("data-gain") === "1") return;
+    var note = wrap.querySelector("#rm-note");
+    if (!note) return;
+    rpc("dorak_lobby", { p_token: state.token })
+      .then(function (res) {
+        if (!document.body.contains(note)) return;
+        var dp = (state.ptsAtStart != null && res.my_points != null)
+          ? Math.max(0, Number(res.my_points) - state.ptsAtStart) : null;
+        var dc = (state.coinsAtStart != null && res.coins != null)
+          ? Math.max(0, Number(res.coins) - state.coinsAtStart) : null;
+        var bits = [];
+        if (dp != null && dp > 0) bits.push("+" + arN(dp) + " نقطة");
+        if (dc != null && dc > 0) bits.push("+" + arN(dc) + " كوين");
+        if (bits.length) {
+          wrap.setAttribute("data-gain", "1");
+          note.hidden = false;
+          note.textContent = "كسبت " + bits.join(" و");
+        }
+      })
+      .catch(function () {});
   }
 
   function renderDominoEnd(g, st, host, seat) {
