@@ -3605,6 +3605,10 @@ class SupabaseAPI {
       body: { p_username: username, p_code: code, p_new: password } });
   }
   async signOut(){ try { await this._req('/auth/v1/logout?scope=local', { method: 'POST' }); } catch(e){} this._write(null); }
+  async amIBlocked(username){
+    try { return !!(await this._req('/rest/v1/rpc/am_i_blocked', { method: 'POST', body: { p_username: String(username || '') } })); }
+    catch(e){ return false; }
+  }
   async getProfile(username){
     const sel = '&select=id,username,display_name,bio,avatar_url,tier,theme,equipped_title,equipped_frame,equipped_photo_frame,equipped_name_frame,username_color,verified';
     const url = '/rest/v1/profiles?username=eq.' + encodeURIComponent(String(username || '').toLowerCase()) + sel;
@@ -4977,14 +4981,16 @@ function resizeImage(file, max, q){
     img.src = src;
   });
 }
-function socialButtons(p, rel, following){
+function socialButtons(p, rel, following, locked){
   const u = esc(p.username);
-  const msg = '<button class="btn small" onclick="A.chatWith(\'' + u + '\')">رسالة</button>';
+  const dis = locked ? ' disabled aria-disabled="true" style="opacity:.45;pointer-events:none"' : '';
+  const msg = '<button class="btn small"' + dis + ' onclick="A.chatWith(\'' + u + '\')">رسالة</button>';
   let fr;
   if (rel === 'friends') fr = '<button class="btn small soft" onclick="A.social(\'unfriend\',\'' + u + '\')">إزالة صديق</button>';
   else if (rel === 'asked') fr = '<button class="btn small soft" onclick="A.social(\'decline\',\'' + u + '\')">طلب مرسل</button>';
   else if (rel === 'incoming') fr = '<button class="btn small" onclick="A.social(\'accept\',\'' + u + '\')">قبول الصداقة</button>';
   else fr = '<button class="btn small soft" onclick="A.social(\'ask\',\'' + u + '\')">إضافة صديق</button>';
+  if (locked) fr = '<button class="btn small soft" disabled aria-disabled="true" style="opacity:.45;pointer-events:none">إضافة صديق</button>';
   const fol = (following || rel === 'following')
     ? '<button class="btn small ghost" onclick="A.social(\'unfollow\',\'' + u + '\')">إلغاء المتابعة</button>'
     : '<button class="btn small ghost" onclick="A.social(\'follow\',\'' + u + '\')">متابعة</button>';
@@ -6529,7 +6535,7 @@ function sendFormCard(p){
 }
 
 /* صفحة حساب حد تاني للي داخل بحسابه: تفاصيل كاملة زي الأول */
-function viewProfileOther(p, sent, soc, pwall, info){
+function viewProfileOther(p, sent, soc, pwall, info, blockedByThem){
   const brand = topbar('<button class="icon-btn" onclick="if(history.length>1){history.back()}else{A.go(\'#/\')}">‹</button>');
   const rel = (soc && soc.relation) || null;
   const wallCard = (pwall && pwall.length)
@@ -6562,7 +6568,7 @@ function viewProfileOther(p, sent, soc, pwall, info){
         '</div>' : '') +
       (info && info.created_at ? '<p class="muted" style="margin-top:10px;font-size:12px">معانا من ' + esc(monthYear(info.created_at)) + '</p>' : '') +
       (soc
-        ? '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px">' + socialButtons(p, rel, soc.is_following) +
+        ? '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px">' + socialButtons(p, rel, soc.is_following, blockedByThem) +
           '<button class="btn small soft" onclick="A.chatWith(\'' + esc(p.username) + '\')">شات</button>' +
           '</div>' +
           (soc.can_see_lists === false ? '<p class="muted" style="margin-top:8px;font-size:12px">القوائم مخفية صاحب الصفحة.</p>' : '')
@@ -6624,6 +6630,13 @@ async function viewPublic(username){
     try { soc = await api.socialInfo(p.username); } catch(e){ soc = null; }
     try { pwall = await api.profileWall(p.username); } catch(e){ pwall = []; }
   }
+  let blockedByThem = false;
+  if (p && !isMine && S.me) { try { blockedByThem = await api.amIBlocked(p.username); } catch(e){ blockedByThem = false; } }
+  if (p && blockedByThem) {
+    p.display_name = 'مستخدم مجهول'; p.avatar_url = null; p.bio = '';
+    p.equipped_title = null; p.equipped_frame = null; p.equipped_photo_frame = null; p.equipped_name_frame = null;
+    p.username_color = null; p.verified = false;
+  }
   if (!S.warnLoaded) { S.warnLoaded = true; try { S.warn = await api.deviceWarnings(device()); } catch(e){ S.warn = []; } }
   if (!p) return '<div class="screen">' + topbar('<button class="icon-btn" onclick="A.go(\'#/\')">✕</button>') +
     '<div class="card empty"><div class="big">🤷</div><h2>مفيش حد بالاسم ده</h2><p class="muted">يمكن اللينك قديم أو مكتوب غلط.</p><button class="btn" onclick="A.go(\'#/\')">رجوع</button></div></div>';
@@ -6631,7 +6644,7 @@ async function viewPublic(username){
   const sent = S.publicSent === p.username;
   const themed = themeClass(p);
   S.viewTheme = themed;
-  if (!mine) return S.me ? viewProfileOther(p, sent, soc, pwall, info) : viewPublicVisitor(p, sent);
+  if (!mine) return S.me ? viewProfileOther(p, sent, soc, pwall, info, blockedByThem) : viewPublicVisitor(p, sent);
   const brand = topbar('<button class="icon-btn" onclick="A.go(\'#/inbox\')">' + IC.chat + '</button>');
   return '<div class="screen">' + brand +
     '<div class="card tint center" style="padding:26px 18px">' +
@@ -6659,7 +6672,7 @@ async function viewPublic(username){
         socStats(soc, p.username, soc.can_see_lists !== false) +
         (soc.can_see_lists === false ? '<p class="muted" style="margin-top:8px;font-size:12px">القوائم مخفية صاحب الصفحة.</p>' : '') +
         (mine ? '' : (S.me
-          ? '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px">' + socialButtons(p, soc.relation, soc.is_following) +
+          ? '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px">' + socialButtons(p, soc.relation, soc.is_following, blockedByThem) +
             (S.me && S.me.username !== p.username ? '<button class="btn small ghost" onclick="A.chatWith(\'' + esc(p.username) + '\')">شات</button>' : '') + '</div>'
           : '<p class="muted" style="margin-top:10px;font-size:12px">اعمل حسابك عشان تضيفه صديق أو تتابعه.</p>')) +
         '</div>'
@@ -9851,6 +9864,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='my598wh4';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/build.json?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.id&&j.id!==window.__BUILD){location.replace(location.pathname+'?v='+j.id+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1200)});document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')chk()});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='my59bxnh';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/build.json?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.id&&j.id!==window.__BUILD){location.replace(location.pathname+'?v='+j.id+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1200)});document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')chk()});})()</script>
 </body>
 </html>
