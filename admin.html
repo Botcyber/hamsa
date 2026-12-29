@@ -111,18 +111,24 @@ button.x{background:#FDECEF;color:var(--bad);padding:4px 9px;border-radius:9px;f
     <div id="setupErr" class="err"></div>
   </div>
 
-  <div id="loginBox" class="card hidden">
-    <label>إيميل الإدارة</label>
-    <input id="email" type="email" inputmode="email" dir="ltr" autocomplete="username" placeholder="you@gmail.com">
-    <label>كلمة السر</label>
-    <input id="pass" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()">
-    <div class="row" style="margin-top:14px"><button onclick="doLogin()">دخول</button></div>
+  <form id="loginBox" class="card hidden" method="post" autocomplete="on" onsubmit="event.preventDefault();doLogin();return false;">
+    <label for="email">إيميل الإدارة</label>
+    <input id="email" name="username" type="email" inputmode="email" dir="ltr" autocomplete="username" placeholder="you@gmail.com">
+    <label for="pass">كلمة السر</label>
+    <input id="pass" name="password" type="password" autocomplete="current-password">
+    <div class="row" style="margin-top:14px"><button type="submit">دخول</button></div>
     <div id="loginErr" class="err"></div>
+  </form>
+
+  <div id="pinBox" class="card hidden">
+    <p class="muted" style="margin:0 0 6px">الجلسة انتهت. اكتب الـPIN وهتدخل على طول — من غير إيميل ولا باسورد.</p>
+    <label for="resumePin">PIN الأدمن</label>
+    <input id="resumePin" type="password" inputmode="numeric" autocomplete="off" maxlength="8" onkeydown="if(event.key==='Enter')doResume()">
+    <div class="row" style="margin-top:14px"><button onclick="doResume()">دخول بالـPIN</button><button class="ghost" onclick="showLoginScreen()">إيميل وباسورد</button></div>
+    <div id="pinErr" class="err"></div>
   </div>
 
   <div id="panel" class="hidden">
-    <div class="card"><div class="row"><div class="grow"><b>تطبيق الأندرويد</b><div class="muted">«إدارة همسة» على تليفونك</div></div>
-      <a href="/app/hamsa-admin.apk" style="text-decoration:none"><button class="ghost small">حمّل</button></a></div></div>
     <div id="t-overview"></div>
     <div id="t-reports" class="hidden"></div>
     <div id="t-frames" class="hidden"></div>
@@ -167,11 +173,18 @@ button.x{background:#FDECEF;color:var(--bad);padding:4px 9px;border-radius:9px;f
 </div>
 
 <script>
-const KEY='hamsa_admin_token', AKEY='hamsa_admin_email';
+const KEY='hamsa_admin_token', AKEY='hamsa_admin_email', EXPK='hamsa_admin_exp', REMK='hamsa_admin_remember';
 const API='https://nhwxyyqwpvpimobqpmaa.supabase.co';
 const ANON='sb_publishable_B0_HFSZiJOO9bxDJj5LBeg_qfJTHk7j';
 const $=(id)=>document.getElementById(id);
-let token=localStorage.getItem(KEY)||'';
+let token='';
+try{ token=localStorage.getItem(KEY)||''; }catch(e){ token=''; }
+function saveSession(t,email){ token=t; try{ localStorage.setItem(KEY,t); localStorage.setItem(EXPK,String(Date.now()+7*3600*1000)); if(email) localStorage.setItem(AKEY,email); }catch(e){} touchIdle(); }
+function clearSession(){ token=''; try{ localStorage.removeItem(KEY); localStorage.removeItem(EXPK); }catch(e){} clearTimeout(_idleT); }
+function sessionFresh(){ try{ const x=Number(localStorage.getItem(EXPK)||0); return !!token && x>Date.now(); }catch(e){ return false; } }
+let _idleT=null;
+function touchIdle(){ clearTimeout(_idleT); if(!token) return; _idleT=setTimeout(function(){ clearSession(); show(localStorage.getItem(REMK)?'pin':'login'); },5100000); }
+['click','keydown','touchstart','scroll'].forEach(function(ev){ document.addEventListener(ev,touchIdle,{passive:true}); });
 const TITLES={msg_10:'مشهور',msg_100:'نجم',msg_500:'أسطورة',age_6m:'معانا ٦ شهور',age_1y:'سنة معانا',age_2y:'سنتين معانا',age_5y:'خمس سنين',tier_silver:'فضي',tier_gold:'ذهبي',tier_plat:'بلاتيني',y2027:'٢٠٢٧'};
 const COLORS={uc_a:'بنفسجي',uc_b:'وردي',uc_c:'تركواز',uc_d:'ذهبي',uc_e:'أسود'};
 const KIND={photo:'إطار صورة',name:'إطار اسم',color:'لون يوزرنيم'};
@@ -179,7 +192,7 @@ const CTMAP={uc_a:'a',uc_b:'b',uc_c:'c',uc_d:'d',uc_e:'e'};
 let CATALOG=[], CUSTOM=[], CURUSER=null;
 
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-const GATED=['admin_wall_add','admin_wall_update','admin_wall_del','admin_wall_move','admin_ban_user','admin_ban_device','admin_delete_account','admin_broadcast_send','admin_set_tier','admin_streak_add','admin_streak_del','admin_grant_item','admin_revoke_item','admin_unban_user','admin_unban_device','admin_title_delete','admin_trash_restore','admin_ban_device_hash','admin_unban_device_hash','admin_set_verified'];
+const GATED=['admin_wall_add','admin_wall_update','admin_wall_del','admin_wall_move','admin_ban_user','admin_ban_device','admin_delete_account','admin_broadcast_send','admin_set_tier','admin_streak_add','admin_streak_del','admin_grant_item','admin_revoke_item','admin_unban_user','admin_unban_device','admin_title_delete','admin_trash_restore','admin_ban_device_hash','admin_unban_device_hash','admin_app_update_set','admin_title_create','admin_title_grant','admin_title_revoke','admin_unrevoke_item','admin_group_verify','admin_set_verified'];
 async function pinState(){ try{ return await rpcRaw('admin_pin_state',{p_token:token}); }catch(e){ return null; } }
 async function ensurePin(){
   let st=null;
@@ -204,12 +217,13 @@ async function rpc(name,body){
 async function rpcRaw(name,body){
   const res=await fetch(API+'/rest/v1/rpc/'+name,{method:'POST',headers:{apikey:ANON,'Content-Type':'application/json',Authorization:'Bearer '+ANON},body:JSON.stringify(body||{})});
   const txt=await res.text(); let data=null; try{data=txt?JSON.parse(txt):null;}catch(e){data=txt;}
-  if(!res.ok) throw new Error((data&&(data.message||data.msg))||'خطأ '+res.status);
+  if(!res.ok){ const m=(data&&(data.message||data.msg))||('خطأ '+res.status); if(String(m).indexOf('مش مسموح')>=0 && token) doLogout(); throw new Error(m); }
   return data;
 }
 function show(which){
   $('setupBox').classList.toggle('hidden',which!=='setup');
   $('loginBox').classList.toggle('hidden',which!=='login');
+  $('pinBox').classList.toggle('hidden',which!=='pin');
   $('panel').classList.toggle('hidden',which!=='panel');
   $('tabs').classList.toggle('hidden',which!=='panel');
   $('outBtn').classList.toggle('hidden',which!=='panel');
@@ -217,7 +231,8 @@ function show(which){
 async function boot(){
   paintMode();
   try{ const r=await rpc('admin_login',{p_email:'',p_password:''}); if(r&&r.error==='setup'){show('setup');return;} }catch(e){}
-  if(token){ try{ await loadAll(); show('panel'); return; }catch(e){ token=''; localStorage.removeItem(KEY); } }
+  if(token && sessionFresh()){ try{ await loadAll(); show('panel'); return; }catch(e){ clearSession(); } }
+  if(localStorage.getItem(REMK)){ show('pin'); const rp=$('resumePin'); if(rp) rp.focus(); return; }
   const em=localStorage.getItem(AKEY); if(em) $('email').value=em;
   show('login');
 }
@@ -235,12 +250,34 @@ async function doLogin(){
     const e=$('email').value.trim();
     const r=await rpc('admin_login',{p_email:e,p_password:$('pass').value});
     if(!r||!r.ok) throw new Error(r&&r.error==='setup'?'مفيش كلمة سر متسجلة، اعمل حساب جديد':(r&&r.error==='locked'?'محاولات دخول كتير — الباب مقفول ربع ساعة، استنى وجرب تاني':'الإيميل أو كلمة السر غلط'));
-    token=r.token; localStorage.setItem(KEY,token); localStorage.setItem(AKEY,e);
+    saveSession(r.token,e);
+    try{ const rm=await rpcRaw('admin_remember_issue',{p_token:token}); if(rm&&rm.remember) localStorage.setItem(REMK,rm.remember); }catch(_e){}
     $('whoami').textContent=e;
     await loadAll(); show('panel');
   }catch(err){$('loginErr').textContent=err.message;}
 }
-function logout(){ token=''; localStorage.removeItem(KEY); show('login'); }
+function doLogout(){ const t=token; clearSession(); show(localStorage.getItem(REMK)?'pin':'login'); if(t){ try{ fetch(API+'/rest/v1/rpc/admin_logout',{method:'POST',headers:{apikey:ANON,'Content-Type':'application/json',Authorization:'Bearer '+ANON},body:JSON.stringify({p_token:t})}); }catch(e){} } }
+function showLoginScreen(){ show('login'); const em=localStorage.getItem(AKEY); if(em) $('email').value=em; const p=$('pass'); if(p) p.focus(); }
+async function doResume(){
+  const el=$('resumePin'), err=$('pinErr');
+  const pin=((el&&el.value)||'').trim();
+  if(err) err.textContent='';
+  if(!pin){ if(err) err.textContent='اكتب الـPIN'; return; }
+  try{
+    const r=await rpcRaw('admin_resume',{p_remember:localStorage.getItem(REMK),p_pin:pin});
+    if(!r||!r.ok){
+      const e=r&&r.error;
+      if(e==='bad'){ localStorage.removeItem(REMK); showLoginScreen(); if(err) err.textContent='الجلسة دي مش معروفة — ادخل بالإيميل والباسورد'; return; }
+      if(err) err.textContent = e==='locked'?'محاولات كتير — الباب مقفول ربع ساعة':(e==='bad_pin'?'PIN غلط':'مش قادرين ندخل دلوقتي');
+      return;
+    }
+    if(el) el.value='';
+    saveSession(r.token, r.email);
+    $('whoami').textContent = r.email || '';
+    await loadAll(); show('panel');
+  }catch(e){ if(err) err.textContent=e.message; }
+}
+function logout(){ if(!confirm('تخرج من لوحة الإدارة؟')) return; doLogout(); }
 function toggleMode(){
   const dark = document.documentElement.dataset.mode === 'dark';
   const next = dark ? 'light' : 'dark';
@@ -786,6 +823,7 @@ async function loadBans(){
     '<div class="row" style="margin-top:12px"><button class="danger" onclick="banUser()">احظر الحساب</button>'+
     '<button class="ghost" onclick="banDevice()">احظر الجهاز</button></div>'+
     '<p class="muted" style="margin-top:10px">حظر الجهاز بيمنع أي حساب جديد يتعمل أو يتفتح من نفس الجهاز.</p></div>'+
+    '<div class="card"><h2>الأجهزة وأسماء المستخدمين</h2><p class="muted">كل جهاز والأسماء اللي اتفتحت عليه — شوفهم قبل ما تحظر.</p><input id="devq" placeholder="دوّر بيوزرنيم أو hash" oninput="debounceDevs()"><div id="devList" class="muted" style="margin-top:10px">بيتحمّل…</div></div>'+
     '<div class="card"><h2>الحسابات المحظورة</h2><div id="bUsers" class="muted">بيتحمّل…</div></div>'+
     '<div class="card"><h2>الأجهزة المحظورة</h2><div id="bDevices" class="muted">بيتحمّل…</div></div>';
   try{
@@ -799,6 +837,42 @@ async function loadBans(){
       '<div class="u-sub" dir="ltr">'+esc(String(d.hash||d.device||'').slice(0,18))+'…</div>'+(d.reason?'<div class="muted">السبب: '+esc(d.reason)+'</div>':'')+'</div>'+
       '<button class="small ghost" onclick="unbanDeviceHash(\''+esc(d.hash||d.device)+'\')">فك حظر الجهاز</button></div>').join('') : '<p class="muted">مفيش أجهزة محظورة.</p>';
   }catch(e){ $('bUsers').textContent='مش عارفين نحمّل: '+e.message; }
+  loadDevices();
+}
+let _devT=null;
+function debounceDevs(){ clearTimeout(_devT); _devT=setTimeout(function(){ loadDevices(); },350); }
+async function loadDevices(){
+  const box=$('devList'); if(!box) return;
+  const q=(($('devq')||{}).value||'').trim();
+  try{
+    const rows=await rpcRaw('admin_device_users',{p_token:token,p_search:q||null})||[];
+    if(!rows.length){ box.innerHTML='<p class="muted">مفيش أجهزة'+(q?' بالبحث ده':'')+'.</p>'; return; }
+    const devName=function(d){
+      if(d.label && d.label!==d.hash) return d.label;
+      const mm=[d.manufacturer,d.model].filter(Boolean).join(' ');
+      return mm||'جهاز قديم';
+    };
+    const devRow=function(d){
+      const us=(d.users||[]).map(function(u){ return '@'+esc(u.username)+(u.name&&u.name!==u.username?' ('+esc(u.name)+')':''); }).join(' · ');
+      const mm=[d.manufacturer,d.model].filter(Boolean).join(' ');
+      const nm=devName(d);
+      const banned=d.banned_at?'<span class="pill">محظور</span>':'';
+      return '<div class="user"><div class="grow"><div class="u-name">'+esc(nm)+' '+banned+'</div>'+
+        (mm&&nm!==mm?'<div class="muted">'+esc(mm)+'</div>':'')+
+        '<div class="u-sub" dir="ltr" style="font-size:11px;opacity:.7">'+esc(String(d.hash||'').slice(0,16))+'…</div>'+
+        '<div class="muted">'+(us||'مفيش حساب مرتبط بالجهاز')+'</div></div>'+
+        (d.banned_at? '<button class="small ghost" onclick="unbanDeviceHash(\''+esc(d.hash)+'\')">فك الحظر</button>'
+                    : '<button class="small danger" onclick="banDeviceHash(\''+esc(d.hash)+'\')">احظر الجهاز</button>')+
+        '</div>';
+    };
+    const withU=rows.filter(function(d){ return (d.users||[]).length>0; });
+    const noU=rows.filter(function(d){ return !(d.users||[]).length; });
+    let html='';
+    if(withU.length){ html+='<div class="muted" style="margin-bottom:6px">'+withU.length+' جهاز عليه حسابات</div>'+withU.slice(0,60).map(devRow).join(''); }
+    else { html+='<p class="muted">مفيش أجهزة عليها حسابات'+(q?' بالبحث ده':'')+'.</p>'; }
+    if(noU.length){ html+='<details style="margin-top:10px"><summary class="muted" style="cursor:pointer">أجهزة من غير حساب ('+noU.length+')</summary>'+noU.slice(0,40).map(devRow).join('')+'</details>'; }
+    box.innerHTML=html;
+  }catch(e){ box.textContent='مش عارفين نحمّل الأجهزة: '+e.message; }
 }
 async function banUser(){
   const u=($('banUser').value||'').trim().replace('@','');
