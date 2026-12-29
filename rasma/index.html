@@ -3551,7 +3551,7 @@ function drawWholeStroke(s){ paintStroke(ctx, s, cw, ch); }
 function traceShapeObj(){
   var ic = traceShapeData();
   if (!ic) return null;
-  return { d: ic.d, bb: null };
+  return ic;   /* v90: بصندوق الحبر — التقييم يرسم نفس اللي اللاعب شافه */
 }
 function traceShapeData(){
   if (!session || session.mode !== 'trace' || !session.traceShape) return null;
@@ -3565,7 +3565,8 @@ function traceShapeData(){
 function traceDots(){
   var ic = traceShapeData();
   if (!ic) return [];
-  if (traceDots.cache && traceDots.cache.id === session.traceShape) return traceDots.cache.pts;
+  var __sz = Math.round(Math.min(myHalfRect().w, myHalfRect().h) * 0.86);
+  if (traceDots.cache && traceDots.cache.id === session.traceShape && traceDots.cache.size === __sz) return traceDots.cache.pts;
   var NS = 'http://www.w3.org/2000/svg';
   var svg = document.createElementNS(NS, 'svg');
   svg.setAttribute('width', '0'); svg.setAttribute('height', '0');
@@ -3575,16 +3576,22 @@ function traceDots(){
   svg.appendChild(path);
   document.body.appendChild(svg);
   var out = [];
+  var r = myHalfRect(), size = Math.min(r.w, r.h) * 0.86;
   try {
+    var n = shapeNorm(ic);
     var len = path.getTotalLength() || 0;
-    var step = Math.max(2.2, len / 420);
+    /* v90: مسافة النقط ثابتة بالبكسل (≈9px) مهما كان حجم الشكل */
+    var pxPerUnit = Math.max(0.0001, (size / 100) * n.sc);
+    var gap = 9 / pxPerUnit;
+    var count = Math.max(8, Math.min(1500, Math.round(len / gap)));
+    var step = len / count;
     for (var t = 0; t <= len; t += step){
       var pt = path.getPointAtLength(t);
-      out.push([pt.x / 72, pt.y / 72]);
+      out.push([(pt.x * n.sc + n.tx) / 100, (pt.y * n.sc + n.ty) / 100]);
     }
   } catch(e){ out = []; }
   document.body.removeChild(svg);
-  traceDots.cache = { id: session.traceShape, pts: out };
+  traceDots.cache = { id: session.traceShape, size: Math.round(size), pts: out };
   return out;
 }
 function drawTraceLayer(){
@@ -3593,30 +3600,36 @@ function drawTraceLayer(){
     ensureShapes().then(function(){ traceDots.cache = null; renderAll(); }).catch(function(){});
     return;
   }
+  var ic = traceShapeData();
+  if (!ic) return;
   var pts = traceDots();
   if (!pts || !pts.length) return;
   var r = myHalfRect();
   var size = Math.min(r.w, r.h) * 0.86;
   var ox = r.x + (r.w - size) / 2, oy = r.y + (r.h - size) / 2;
+  var k = size / 100;
   ctx.save();
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  /* خط خفيف متقطّع للشكل كله + نقط أوضح */
+  /* v90: الخط المتقطّع من نفس مسار shapePath اللي النقط بتتحسب منه — نقط على المسار بالظبط */
   try {
-    var p2 = new Path2D();
-    var k = size / 100;
-    var m = new DOMMatrix();
-    m.a = k; m.d = k; m.e = ox; m.f = oy;
-    p2.addPath(new Path2D(traceShapeData().d), m);
-    ctx.strokeStyle = 'rgba(20,23,38,.16)';
-    ctx.lineWidth = 1.4; ctx.setLineDash([4, 5]);
-    ctx.stroke(p2);
-    ctx.setLineDash([]);
+    var p2 = shapePath(ic);
+    if (p2){
+      ctx.save();
+      ctx.translate(ox, oy); ctx.scale(k, k);
+      ctx.strokeStyle = 'rgba(20,23,38,.16)';
+      ctx.lineWidth = Math.max(0.6, 1.4 / k);
+      ctx.setLineDash([4 / k, 5 / k]);
+      ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+      ctx.stroke(p2);
+      ctx.restore();
+    }
   } catch(e){}
   ctx.fillStyle = 'rgba(20,23,38,.42)';
+  var dotR = 1.5;
   for (var i = 0; i < pts.length; i++){
     var x = ox + pts[i][0] * size, y = oy + pts[i][1] * size;
     ctx.beginPath();
-    ctx.arc(x, y, 1.5, 0, Math.PI * 2);
+    ctx.arc(x, y, dotR, 0, Math.PI * 2);
     ctx.fill();
   }
   ctx.restore();
@@ -6328,21 +6341,43 @@ function shapeInkBB(d){
   __inkBbCache[key] = bb;
   return bb;
 }
+var __rawBBCache = {};
+/* v90: صندوق الحبر الحقيقي من المسار نفسه — مش رقم ثابت، عشان مفيش شكل يتقص */
+function shapeRawBB(d){
+  var key = String(d).length + ':' + String(d).slice(0, 48);
+  if (__rawBBCache[key] !== undefined) return __rawBBCache[key];
+  var NS = 'http://www.w3.org/2000/svg';
+  var svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('width', '0'); svg.setAttribute('height', '0');
+  svg.style.position = 'absolute'; svg.style.opacity = '0'; svg.style.pointerEvents = 'none';
+  var p = document.createElementNS(NS, 'path');
+  p.setAttribute('d', d);
+  svg.appendChild(p);
+  document.body.appendChild(svg);
+  var bb = null;
+  try {
+    var b = p.getBBox();
+    if (b && b.width > 0 && b.height > 0) bb = [b.x, b.y, b.x + b.width, b.y + b.height];
+  } catch(e){ bb = null; }
+  document.body.removeChild(svg);
+  __rawBBCache[key] = bb;
+  return bb;
+}
 function shapeAt(i){
   if (i < SHAPE_ICON_N){
     var ic = SHAPE_ICONS[i];
     if (!ic) return null;
-    return { id: i + 1, n: ic.n, c: ic.c, e: ic.e, lv: 'e', d: ic.d, bb: [0,0,72,72] };
+    return { id: i + 1, n: ic.n, c: ic.c, e: ic.e, lv: 'e', d: ic.d, bb: shapeRawBB(ic.d) || [0,0,72,72] };
   }
   if (i >= SHAPE_ICON_N + SHAPE_META.length + SHAPES_3D.length){
     var xe = SHAPE_EXTRA[i - SHAPE_ICON_N - SHAPE_META.length - SHAPES_3D.length];
     if (!xe) return null;
-    return { id: i + 1, n: xe.n, c: xe.c, e: xe.e, lv: 'm', d: xe.d, bb: shapeInkBB(xe.d) || [0,0,100,100] };
+    return { id: i + 1, n: xe.n, c: xe.c, e: xe.e, lv: 'm', d: xe.d, bb: shapeRawBB(xe.d) || shapeInkBB(xe.d) || [0,0,100,100] };
   }
   if (i >= SHAPE_ICON_N + SHAPE_META.length){
     var x3 = SHAPES_3D[i - SHAPE_ICON_N - SHAPE_META.length];
     if (!x3) return null;
-    return { id: i + 1, n: x3.n, c: 'ثلاثي الأبعاد', e: x3.e, lv: 'm', d: x3.d, bb: [0,0,100,100] };
+    return { id: i + 1, n: x3.n, c: 'ثلاثي الأبعاد', e: x3.e, lv: 'm', d: x3.d, bb: shapeRawBB(x3.d) || [0,0,100,100] };
   }
   var m = SHAPE_META[i - SHAPE_ICON_N];
   if (!m) return null;
@@ -6350,7 +6385,7 @@ function shapeAt(i){
   if (!__shapeCache[key]){
     var fam = m[0], seed = m[1];
     var r = SHAPE_FN[fam](seed);
-    var bbGen = shapeInkBB(r.d) || [0, 0, 100, 100];
+    var bbGen = shapeRawBB(r.d) || shapeInkBB(r.d) || [0, 0, 100, 100];
     __shapeCache[key] = { id: i + 1, n: SHAPE_CATS[fam] + ' ' + (i + 1), c: SHAPE_CATS[fam], lv: r.lv, d: r.d, bb: bbGen };
   }
   return __shapeCache[key];
@@ -6359,7 +6394,7 @@ function shapeAll(){ return SHAPE_ICON_N + SHAPE_META.length + SHAPES_3D.length 
 /* ===== v86: تكرار بصري — الشكل اللي بيتشاف زي التاني بيتشال ===== */
 var __sigCv = null, __sigCtx = null, __sigOut = null, __sigOutCtx = null;
 var SHAPE_MAD = 0.065;          /* أقل من كده في متوسط فرق البكسل = نفس الشكل بالعين */
-var SHAPE_SIG_KEY = 'rasma:shapesuniq:v87b';
+var SHAPE_SIG_KEY = 'rasma:shapesuniq:v90a';   /* v90: بصمة جديدة — صندوق الحبر بقى حقيقي */
 var __shapeUniq = null, __sigCache = {};
 function shapeSigInit(){
   if (__sigCv) return;
@@ -6439,7 +6474,7 @@ function sigMad(a, b){
 /* التكرار البصري بيتحسب للمولّد (ماندالا/لوتس/هندسي/نجوم/موج) — الأيقونات المرسومة بتتنضف ببصمة المسار */
 function shapeIsGenerated(i){ return i >= SHAPE_ICON_N; }
 function shapeUniqueMap(){
-  var stamp = (SHAPE_ICONS ? SHAPE_ICONS.length : 0) + ':' + SHAPE_ICON_N + ':' + SHAPE_MAD;
+  var stamp = (SHAPE_ICONS ? SHAPE_ICONS.length : 0) + ':' + SHAPE_ICON_N + ':' + SHAPE_MAD + ':v90a';
   if (__shapeUniq && __shapeUniq.stamp === stamp) return __shapeUniq;
   var total = shapeAll(), keep = {}, order = [], dups = [], pairs = [], reps = [];
   var cached = null;
@@ -6532,18 +6567,23 @@ function shapeGeom(sh, rect){
   var ox = rect.x + (rect.w - size)/2, oy = rect.y + (rect.h - size)/2;
   return { ox: ox, oy: oy, k: k, size: size };
 }
+/* v90: تحويل واحد لكل الأشكال — من صندوق الحبر الحقيقي لصندوق ٠..١٠٠، متمركز ومحافظ على النسبة */
+function shapeNorm(sh){
+  var bb = sh && sh.bb;
+  if (!bb || !isFinite(bb[0]) || !isFinite(bb[2]) || !isFinite(bb[1]) || !isFinite(bb[3])) return { sc:1, tx:0, ty:0 };
+  var w = bb[2]-bb[0], h = bb[3]-bb[1];
+  if (w <= 0 || h <= 0) return { sc:1, tx:0, ty:0 };
+  var m = Math.max(w, h), sc = 100 / m;
+  return { sc: sc, tx: (100 - w*sc)/2 - bb[0]*sc, ty: (100 - h*sc)/2 - bb[1]*sc };
+}
 function shapePath(sh){
   if (!sh) return null;
   var p;
   try { p = new Path2D(sh.d); } catch(e){ return null; }
-  var bb = sh.bb;
-  if (!bb || !isFinite(bb[0]) || !isFinite(bb[2])) return p;
-  var w = bb[2]-bb[0], h = bb[3]-bb[1];
-  if (w <= 0 || h <= 0) return p;
-  var m = Math.max(w, h), sc = 100 / m;
-  var tx = (100 - w*sc)/2 - bb[0]*sc, ty = (100 - h*sc)/2 - bb[1]*sc;
+  var n = shapeNorm(sh);
+  if (n.sc === 1 && n.tx === 0 && n.ty === 0) return p;
   var out = new Path2D();
-  try { out.addPath(p, new DOMMatrix([sc, 0, 0, sc, tx, ty])); } catch(e){ return p; }
+  try { out.addPath(p, new DOMMatrix([n.sc, 0, 0, n.sc, n.tx, n.ty])); } catch(e){ return p; }
   return out;
 }
 function shapeSpace(c2, g, mirror){
