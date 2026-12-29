@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>تأكيد الأمر — همسة</title>
+<style>
+  :root{--bg:#f4f2fb;--card:#fff;--ink:#1f1b2e;--muted:#6b6480;--acc:#6d4aff;--bad:#b42318;--ok:#0f7b4f;--line:#e6e2f2}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;
+       min-height:100vh;display:flex;align-items:center;justify-content:center;padding:18px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;width:100%;max-width:440px;
+        box-shadow:0 10px 30px rgba(31,27,46,.08)}
+  h1{font-size:19px;margin:0 0 14px}
+  .row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line)}
+  .row:last-of-type{border-bottom:0}
+  .lbl{color:var(--muted);font-size:14px}
+  .val{font-weight:600;font-size:15px}
+  .pill{background:#efeaff;color:var(--acc);border-radius:999px;padding:4px 10px;font-size:13px;font-weight:600}
+  .pill.ok{background:#e7f6ee;color:var(--ok)}
+  .pill.bad{background:#fdeceb;color:var(--bad)}
+  label{display:block;margin:16px 0 6px;font-size:14px;color:var(--muted)}
+  input{width:100%;padding:13px;border:1px solid var(--line);border-radius:12px;font-size:17px;letter-spacing:4px;
+        text-align:center;background:#fbfaff;color:var(--ink)}
+  button{width:100%;margin-top:14px;padding:14px;border:0;border-radius:12px;background:var(--acc);color:#fff;
+         font-size:16px;font-weight:700;cursor:pointer}
+  button:disabled{opacity:.5;cursor:default}
+  .msg{margin-top:14px;font-size:14px;line-height:1.8}
+  .err{color:var(--bad)}
+  .ok{color:var(--ok)}
+  .muted{color:var(--muted);font-size:13px;margin-top:14px;line-height:1.7}
+  .hidden{display:none}
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>🔐 تأكيد الأمر</h1>
+
+  <div id="loading" class="msg muted">بيتحمّل…</div>
+
+  <div id="body" class="hidden">
+    <div class="row"><span class="lbl">الأمر</span><span class="val" id="summary">—</span></div>
+    <div class="row"><span class="lbl">الحساب</span><span class="val" id="target">—</span></div>
+    <div class="row"><span class="lbl">الصلاحية</span><span class="pill" id="left">—</span></div>
+    <div class="row"><span class="lbl">الحالة</span><span class="pill" id="status">—</span></div>
+
+    <form id="f" onsubmit="go(event)">
+      <label for="pin">PIN الأدمن</label>
+      <input id="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="••••">
+      <button id="btn" type="submit">تأكيد وتنفيذ</button>
+    </form>
+    <div id="msg" class="msg"></div>
+    <p class="muted">غلطة PIN واحدة بتلغي الطلب خالص — هتحتاج تطلب الأمر من الأول. الطلب بيشتغل مرة واحدة بس.</p>
+  </div>
+</div>
+
+<script>
+const API='https://nhwxyyqwpvpimobqpmaa.supabase.co';
+const ANON='sb_publishable_B0_HFSZiJOO9bxDJj5LBeg_qfJTHk7j';
+const T=new URLSearchParams(location.search).get('t')||'';
+let timer=null, left=0;
+
+async function rpc(name,body){
+  const res=await fetch(API+'/rest/v1/rpc/'+name,{method:'POST',
+    headers:{apikey:ANON,'Content-Type':'application/json',Authorization:'Bearer '+ANON},
+    body:JSON.stringify(body||{})});
+  const txt=await res.text(); let data=null; try{data=txt?JSON.parse(txt):null;}catch(e){data=txt;}
+  if(!res.ok) throw new Error((data&&(data.message||data.msg))||('خطأ '+res.status));
+  return data;
+}
+function $(id){return document.getElementById(id);}
+
+const STATUS={pending:'مستني تأكيد',done:'اتنفذ',burned:'اتلغى (PIN غلط)',expired:'انتهت صلاحيته'};
+
+function tick(){
+  if(left<=0){ clearInterval(timer); $('left').textContent='انتهت'; return; }
+  const m=Math.floor(left/60), s=left%60;
+  $('left').textContent=(m>0? m+' د ':'')+s+' ث';
+  left--;
+}
+
+async function load(){
+  if(!T){ $('loading').textContent='اللينك ناقص التوكن.'; return; }
+  try{
+    const st=await rpc('ai_confirm_state',{p_token:T});
+    if(!st||!st.ok){ $('loading').textContent='الطلب مش موجود أو انتهت صلاحيته.'; return; }
+    $('loading').classList.add('hidden');
+    $('body').classList.remove('hidden');
+    $('summary').textContent=st.summary||st.action;
+    $('target').textContent='@'+(st.target||'');
+    $('status').textContent=STATUS[st.status]||st.status;
+    $('status').className='pill '+(st.status==='pending'?'':(st.status==='done'?'ok':'bad'));
+    left=st.seconds_left||0; tick(); clearInterval(timer); timer=setInterval(tick,1000);
+    if(st.status!=='pending'){
+      $('f').classList.add('hidden');
+      $('msg').innerHTML='<span class="err">الطلب ده '+ (STATUS[st.status]||st.status) +' — مينفعش يتنفذ.</span>';
+    }
+  }catch(e){ $('loading').textContent='مش عارفين نحمّل الطلب: '+e.message; }
+}
+
+async function go(ev){
+  ev.preventDefault();
+  const pin=($('pin').value||'').trim();
+  if(!pin){ $('msg').innerHTML='<span class="err">اكتب الـPIN الأول.</span>'; return; }
+  $('btn').disabled=true;
+  try{
+    const r=await rpc('ai_confirm_execute',{p_token:T,p_pin:pin});
+    if(r&&r.ok){
+      $('f').classList.add('hidden');
+      $('msg').innerHTML='<span class="ok">اتنفذ ✓ — '+ (r.action==='set_verified'
+        ? ((r.verified?'اتمنح':'اتسحب')+' التوثيق لـ @'+r.target)
+        : 'تم') +'</span>';
+      $('status').textContent='اتنفذ'; $('status').className='pill ok';
+    } else {
+      const e=(r&&r.error)||'bad';
+      const map={burned:'الطلب اتلغى خلاص (PIN غلط قبل كده) — اطلب الأمر من الأول.',
+                 used:'الطلب ده اتنفذ قبل كده — مينفعش تاني.',
+                 expired:'انتهت صلاحية الطلب — اطلب الأمر من الأول.',
+                 locked:'محاولات كتير — الباب مقفول ربع ساعة.',
+                 no_pin:'مفيش PIN متعيّن للإدارة.',
+                 not_found:'الطلب مش موجود.',
+                 not_owner:'الطلب مش بتاع الحساب ده.'};
+      $('f').classList.add('hidden');
+      $('msg').innerHTML='<span class="err">'+(map[e]||('فشل: '+e))+'</span>';
+      $('status').textContent=STATUS[e]||e; $('status').className='pill bad';
+    }
+  }catch(e){
+    $('msg').innerHTML='<span class="err">'+e.message+'</span>';
+    $('btn').disabled=false;
+  }
+}
+load();
+</script>
+</body>
+</html>
