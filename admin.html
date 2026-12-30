@@ -116,12 +116,13 @@ button.x{background:#FDECEF;color:var(--bad);padding:4px 9px;border-radius:9px;f
     <input id="email" name="username" type="email" inputmode="email" dir="ltr" autocomplete="username" placeholder="you@gmail.com">
     <label for="pass">كلمة السر</label>
     <input id="pass" name="password" type="password" autocomplete="current-password">
+    <label for="rem" style="display:flex;align-items:center;gap:8px;font-weight:600;margin-top:12px;cursor:pointer"><input id="rem" type="checkbox" style="width:auto;margin:0"> افتكرني على الجهاز ده (١٤ يوم)</label>
     <div class="row" style="margin-top:14px"><button type="submit">دخول</button></div>
     <div id="loginErr" class="err"></div>
   </form>
 
   <div id="pinBox" class="card hidden">
-    <p class="muted" style="margin:0 0 6px">الجلسة انتهت. اكتب الـPIN وهتدخل على طول — من غير إيميل ولا باسورد.</p>
+    <p class="muted" style="margin:0 0 6px">الجلسة انتهت. الجهاز ده متسجل «افتكرني» — اكتب الـPIN وهتدخل. لو مش عايز الجهاز يفتكرك، دوس «إيميل وباسورد».</p>
     <label for="resumePin">PIN الأدمن</label>
     <input id="resumePin" type="password" inputmode="numeric" autocomplete="off" maxlength="8" onkeydown="if(event.key==='Enter')doResume()">
     <div class="row" style="margin-top:14px"><button onclick="doResume()">دخول بالـPIN</button><button class="ghost" onclick="showLoginScreen()">إيميل وباسورد</button></div>
@@ -251,12 +252,14 @@ async function doLogin(){
     const r=await rpc('admin_login',{p_email:e,p_password:$('pass').value});
     if(!r||!r.ok) throw new Error(r&&r.error==='setup'?'مفيش كلمة سر متسجلة، اعمل حساب جديد':(r&&r.error==='locked'?'محاولات دخول كتير — الباب مقفول ربع ساعة، استنى وجرب تاني':'الإيميل أو كلمة السر غلط'));
     saveSession(r.token,e);
-    try{ const rm=await rpcRaw('admin_remember_issue',{p_token:token}); if(rm&&rm.remember) localStorage.setItem(REMK,rm.remember); }catch(_e){}
+    if($('rem') && $('rem').checked){
+      try{ const rm=await rpcRaw('admin_remember_issue',{p_token:token}); if(rm&&rm.remember) localStorage.setItem(REMK,rm.remember); }catch(_e){}
+    }else{ try{ localStorage.removeItem(REMK); }catch(_e){} }
     $('whoami').textContent=e;
     await loadAll(); show('panel');
   }catch(err){$('loginErr').textContent=err.message;}
 }
-function doLogout(){ const t=token; clearSession(); show(localStorage.getItem(REMK)?'pin':'login'); if(t){ try{ fetch(API+'/rest/v1/rpc/admin_logout',{method:'POST',headers:{apikey:ANON,'Content-Type':'application/json',Authorization:'Bearer '+ANON},body:JSON.stringify({p_token:t})}); }catch(e){} } }
+function doLogout(){ const t=token; clearSession(); try{ localStorage.removeItem(REMK); }catch(e){} show('login'); if(t){ try{ fetch(API+'/rest/v1/rpc/admin_forget',{method:'POST',headers:{apikey:ANON,'Content-Type':'application/json',Authorization:'Bearer '+ANON},body:JSON.stringify({p_token:t})}); }catch(e){} } }
 function showLoginScreen(){ show('login'); const em=localStorage.getItem(AKEY); if(em) $('email').value=em; const p=$('pass'); if(p) p.focus(); }
 async function doResume(){
   const el=$('resumePin'), err=$('pinErr');
