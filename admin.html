@@ -97,7 +97,8 @@ button.x{background:#FDECEF;color:var(--bad);padding:4px 9px;border-radius:9px;f
 <div class="wrap">
   <div class="head"><div class="logo"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.6C4 4.16 5.16 3 6.6 3h10.8C18.84 3 20 4.16 20 5.6v8.1c0 1.44-1.16 2.6-2.6 2.6H10.2l-4.1 3.5c-.62.53-1.6.09-1.6-.73V5.6z" fill="#fff"/></svg></div><div class="grow"><h1 style="margin:0">إدارة همسة</h1><div class="muted" id="whoami">لوحة تحكم التطبيق</div></div>
     <button class="ghost small" onclick="toggleMode()" id="modeBtn" aria-label="الوضع الليلي">ليلي</button>
-    <button class="ghost small hidden" id="outBtn" onclick="logout()">خروج</button></div>
+    <button class="ghost small hidden" id="outBtn" onclick="logout()">خروج</button>
+    <button class="ghost small hidden" id="outAllBtn" onclick="logoutAll()">خروج من كل الأجهزة</button></div>
 
   <div id="setupBox" class="card hidden">
     <p class="muted" style="margin:0 0 6px">أول مرة: اكتب إيميلك وكلمة السر بتاعتك. بتتحفظ مشفّرة على السيرفر، ومحدش يشوفها.</p>
@@ -228,6 +229,7 @@ function show(which){
   $('panel').classList.toggle('hidden',which!=='panel');
   $('tabs').classList.toggle('hidden',which!=='panel');
   $('outBtn').classList.toggle('hidden',which!=='panel');
+  var oa=$('outAllBtn'); if(oa) oa.classList.toggle('hidden',which!=='panel');
 }
 async function boot(){
   paintMode();
@@ -259,7 +261,7 @@ async function doLogin(){
     await loadAll(); show('panel');
   }catch(err){$('loginErr').textContent=err.message;}
 }
-function doLogout(){ const t=token; clearSession(); try{ localStorage.removeItem(REMK); }catch(e){} show('login'); if(t){ try{ fetch(API+'/rest/v1/rpc/admin_forget',{method:'POST',headers:{apikey:ANON,'Content-Type':'application/json',Authorization:'Bearer '+ANON},body:JSON.stringify({p_token:t})}); }catch(e){} } }
+function doLogout(){ const t=token, rm=localStorage.getItem(REMK); clearSession(); try{ localStorage.removeItem(REMK); }catch(e){} show('login'); if(t){ try{ fetch(API+'/rest/v1/rpc/admin_forget',{method:'POST',headers:{apikey:ANON,'Content-Type':'application/json',Authorization:'Bearer '+ANON},body:JSON.stringify({p_token:t,p_remember:rm})}); }catch(e){} } }
 function showLoginScreen(){ show('login'); const em=localStorage.getItem(AKEY); if(em) $('email').value=em; const p=$('pass'); if(p) p.focus(); }
 async function doResume(){
   const el=$('resumePin'), err=$('pinErr');
@@ -281,6 +283,9 @@ async function doResume(){
   }catch(e){ if(err) err.textContent=e.message; }
 }
 function logout(){ if(!confirm('تخرج من لوحة الإدارة؟')) return; doLogout(); }
+function logoutAll(){ if(!confirm('تخرج من كل الأجهزة؟ كل جهاز «افتكرني» هيلزمه إيميل وباسورد تاني.')) return;
+  const t=token; clearSession(); try{ localStorage.removeItem(REMK); }catch(e){} show('login');
+  if(t){ try{ fetch(API+'/rest/v1/rpc/admin_forget',{method:'POST',headers:{apikey:ANON,'Content-Type':'application/json',Authorization:'Bearer '+ANON},body:JSON.stringify({p_token:t})}); }catch(e){} } }
 function toggleMode(){
   const dark = document.documentElement.dataset.mode === 'dark';
   const next = dark ? 'light' : 'dark';
