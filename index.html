@@ -1383,6 +1383,24 @@ html[data-mode="dark"] .ss-sec{border-color:rgba(255,255,255,.1)}
 .nfi-8{border-image-source:url(https://nhwxyyqwpvpimobqpmaa.supabase.co/storage/v1/object/public/avatars/frames/name_8.png) !important}
 .name-frame.nfi.nf-lg{font-size:15px !important}
 .name-frame.nfi.nf-xl{font-size:12.5px !important}
+
+/* ---------- تهنئة السنة الجديدة ---------- */
+.nyg-back{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;padding:18px;background:radial-gradient(circle at 50% 24%,rgba(126,10,26,.55),rgba(8,6,14,.88) 68%);animation:nygFade .3s ease both}
+.nyg-card{position:relative;width:100%;max-width:330px;max-height:90vh;overflow:auto;border-radius:26px;padding:20px 18px 18px;text-align:center;color:#fff;background:linear-gradient(168deg,#8a1626 0%,#5a0d18 44%,#221f30 100%);border:1px solid rgba(255,206,112,.5);box-shadow:0 22px 54px rgba(0,0,0,.55),0 0 40px rgba(255,190,80,.16),inset 0 0 0 1px rgba(255,206,112,.1);animation:nygIn .5s cubic-bezier(.2,.9,.25,1.05) both}
+.nyg-card:before{content:"";position:absolute;left:-40%;right:-40%;top:-28%;height:52%;background:radial-gradient(ellipse at 50% 0,rgba(255,206,112,.24),transparent 70%);pointer-events:none}
+.nyg-stars{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.nyg-stars i{position:absolute;width:4px;height:4px;border-radius:50%;background:#ffd98a;opacity:0;animation:nygTw 3s ease-in-out infinite}
+.nyg-pill{position:relative;display:inline-block;font-size:11.5px;padding:5px 12px;border-radius:999px;color:#ffe6b0;background:rgba(255,206,112,.12);border:1px solid rgba(255,206,112,.34);animation:nygUp .5s .06s both}
+.nyg-yr{position:relative;font-size:48px;font-weight:900;letter-spacing:6px;line-height:1.08;margin:6px 0 2px;background:linear-gradient(180deg,#fff6d2,#ffd76a 38%,#c9932f 72%,#ffeaa6);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;filter:drop-shadow(0 2px 6px rgba(255,190,80,.45));animation:nygPop .62s .12s cubic-bezier(.2,1.35,.4,1) both}
+.nyg-txt{position:relative;font-size:13.5px;line-height:1.95;color:#ffeccd;margin:10px 0 16px;white-space:pre-wrap;animation:nygUp .5s .24s both}
+.nyg-txt b{color:#fff}
+.nyg-b{position:relative;width:100%;border:0;border-radius:15px;padding:13px 10px;font-size:14px;font-weight:800;font-family:inherit;cursor:pointer;color:#3b1606;background:linear-gradient(180deg,#ffe9a8,#f0c163);box-shadow:0 6px 16px rgba(240,193,99,.32);animation:nygUp .5s .34s both}
+@keyframes nygFade{from{opacity:0}to{opacity:1}}
+@keyframes nygIn{from{opacity:0;transform:translateY(22px) scale(.94)}to{opacity:1;transform:none}}
+@keyframes nygPop{from{opacity:0;transform:scale(.55)}to{opacity:1;transform:none}}
+@keyframes nygUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes nygTw{0%,100%{opacity:0;transform:scale(.6)}50%{opacity:.85;transform:scale(1)}}
+@media (prefers-reduced-motion: reduce){.nyg-back,.nyg-card,.nyg-yr,.nyg-pill,.nyg-txt,.nyg-b{animation:none}.nyg-stars i{animation:none;opacity:.5}}
 </style>
 </head>
 <body>
@@ -10798,6 +10816,28 @@ function bcastBox(b){
     '<button class="btn" onclick="A.bcastDone(' + Number(b.id) + ')">تمام</button></div>';
   document.body.appendChild(box);
 }
+/* ---------- تهنئة السنة الجديدة (نفس رسالة الإدارة، بشكل احتفالي) ---------- */
+const NY_GREET_ID = 6;
+function nyGreetBox(b){
+  const old = document.getElementById('bcastBox'); if (old) old.remove();
+  let stars = '';
+  for (let i = 0; i < 8; i++) {
+    stars += '<i style="left:' + (5 + Math.random() * 90).toFixed(1) + '%;top:' + (3 + Math.random() * 34).toFixed(1) +
+      '%;animation-delay:' + (Math.random() * 2.2).toFixed(2) + 's"></i>';
+  }
+  const box = document.createElement('div');
+  box.id = 'bcastBox'; box.className = 'nyg-back';
+  box.innerHTML = '<div class="nyg-card" role="dialog" aria-modal="true" aria-label="سنة جديدة سعيدة">' +
+      '<div class="nyg-stars" aria-hidden="true">' + stars + '</div>' +
+      '<div class="nyg-pill">' + esc(b.subject || 'سنة جديدة سعيدة') + '</div>' +
+      '<div class="nyg-yr">2027</div>' +
+      '<div class="nyg-txt">' + boldify(b.body || '') + '</div>' +
+      '<button class="nyg-b" type="button" onclick="A.bcastDone(' + Number(b.id) + ')">تمام</button>' +
+    '</div>';
+  box.addEventListener('click', function(ev){ if (ev.target === box) A.bcastDone(Number(b.id)); });
+  document.body.appendChild(box);
+}
+
 const BCAST_KEY = 'hamsa_bcast_seen_v1';
 function bcastSeenId(){ try { return Number(localStorage.getItem(BCAST_KEY) || 0) || 0; } catch(e){ return 0; } }
 function bcastMarkSeen(id){ try { const n = Number(id)||0; if (n > bcastSeenId()) localStorage.setItem(BCAST_KEY, String(n)); } catch(e){} }
@@ -10810,7 +10850,7 @@ async function checkBroadcast(){
     const b = await api.broadcastLatest();
     if (b && b.id && Number(b.id) > bcastSeenId() && !document.getElementById('bcastBox')) {
       bcastMarkSeen(b.id);
-      bcastBox(b);
+      if (Number(b.id) === NY_GREET_ID) nyGreetBox(b); else bcastBox(b);
       try { await api.broadcastAck(b.id); } catch(e){}
     } else if (b && b.id && Number(b.id) <= bcastSeenId()) {
       try { await api.broadcastAck(b.id); } catch(e){}
@@ -11117,6 +11157,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='myc34ee8';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/build.json?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.id&&j.id!==window.__BUILD){location.replace(location.pathname+'?v='+j.id+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1200)});document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')chk()});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='myc5ldp1';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/build.json?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.id&&j.id!==window.__BUILD){location.replace(location.pathname+'?v='+j.id+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1200)});document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')chk()});})()</script>
 </body>
 </html>
