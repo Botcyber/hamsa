@@ -3245,7 +3245,59 @@
   el("form-login").addEventListener("submit", onLogin);
   el("form-signup").addEventListener("submit", onSignup);
   el("form-profile").addEventListener("submit", onSaveProfile);
+
+  /* ---------------------------------------------------- تغيير كلمة السر */
+
+  function openPw() {
+    el("pw-err").hidden = true;
+    el("pw-ok").hidden = true;
+    el("pw-new").value = "";
+    el("pw-conf").value = "";
+    el("pw-sheet").hidden = false;
+    document.body.classList.add("is-sheet");
+    setTimeout(function () { try { el("pw-new").focus(); } catch (e) {} }, 60);
+  }
+
+  function closePw() {
+    el("pw-sheet").hidden = true;
+    document.body.classList.remove("is-sheet");
+  }
+
+  function onPwSubmit(ev) {
+    ev.preventDefault();
+    var a = el("pw-new").value;
+    var b = el("pw-conf").value;
+    var btn = el("pw-btn");
+
+    setErr("pw-err", "");
+    el("pw-ok").hidden = true;
+
+    if (a.length < 8) { setErr("pw-err", "كلمة السر لازم ٨ حروف على الأقل"); return; }
+    if (a !== b) { setErr("pw-err", "كلمتين السر مش متطابقتين"); return; }
+
+    busy(btn, true, "بنغيّر...");
+    rpc("dorak_set_password", { p_token: state.token, p_password: a })
+      .then(function (res) {
+        el("pw-new").value = "";
+        el("pw-conf").value = "";
+        var n = Number(res && res.sessions_closed) || 0;
+        el("pw-ok").textContent = n > 0
+          ? (n === 1
+              ? "اتغيّرت ✓ وقفلنا جهاز تاني كان مفتوح."
+              : "اتغيّرت ✓ وقفلنا " + arN(n) + " أجهزة تانية كانت مفتوحة.")
+          : "اتغيّرت ✓ — مفيش أجهزة تانية كانت مفتوحة.";
+        el("pw-ok").hidden = false;
+        toast("كلمة السر اتغيّرت");
+      })
+      .catch(function (e) { setErr("pw-err", e.message); })
+      .then(function () { busy(btn, false); });
+  }
+
   el("logout-btn").addEventListener("click", logout);
+  if (el("pf-go-pass")) el("pf-go-pass").addEventListener("click", openPw);
+  if (el("pw-back")) el("pw-back").addEventListener("click", closePw);
+  if (el("pw-x")) el("pw-x").addEventListener("click", closePw);
+  if (el("pw-form")) el("pw-form").addEventListener("submit", onPwSubmit);
 
   if (el("pf-go-bag")) el("pf-go-bag").addEventListener("click", function () {
     stopPoll();
