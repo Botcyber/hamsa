@@ -734,9 +734,6 @@ body.theme-midnight .cmsg .rx.add{background:#3A4066;border-color:#4A5183;color:
 .nfi-6{background-image:url('https://nhwxyyqwpvpimobqpmaa.supabase.co/storage/v1/object/public/avatars/frames/name_6.png')}
 .nfi-7{background-image:url('https://nhwxyyqwpvpimobqpmaa.supabase.co/storage/v1/object/public/avatars/frames/name_7.png')}
 .nfi-8{background-image:url('https://nhwxyyqwpvpimobqpmaa.supabase.co/storage/v1/object/public/avatars/frames/name_8.png')}
-.avf.fx-pf_14{aspect-ratio:0.7862;top:-56.9%;width:132%;left:-16%}
-.fx-pf_14 .avatar{transform:scale(0.3985)}
-.nfi-9{background-image:url('frames/name_9.png')}
 
 /* ---------- مساعد همسة ---------- */
 .topbar{position:relative}
@@ -5828,7 +5825,6 @@ const PHOTO_FRAMES = {
   pf_11: { label: 'إطار 11', cls: 'pfi pfi-11', url: FRAME_BASE + 'av_11.png' },
   pf_12: { label: 'إطار 12', cls: 'pfi pfi-12', url: FRAME_BASE + 'av_12.png' },
   pf_13: { label: 'إطار 13', cls: 'pfi pfi-13', url: FRAME_BASE + 'av_13.png' },
-  pf_14: { label: 'كريسماس ٢٠٢٧', cls: 'pfx', url: 'frames/av_14.png', grant: true, premium: true, hidden: true },
   pfx_1: { label: 'إطار تركواز 1', cls: 'pfi pfx', url: FRAME_BASE + 'hd/f_01.webp', grant: true },
   pfx_2: { label: 'إطار ليموني 1', cls: 'pfi pfx', url: FRAME_BASE + 'hd/f_02.webp', grant: true },
   pfx_3: { label: 'إطار فضي 1', cls: 'pfi pfx', url: FRAME_BASE + 'hd/f_03.webp', grant: true },
@@ -5921,7 +5917,6 @@ const NAME_FRAMES = {
   nf_6: { label: 'إطار 6', cls: 'nfi nfi-6', url: FRAME_BASE + 'name_6.png' },
   nf_7: { label: 'إطار 7', cls: 'nfi nfi-7', url: FRAME_BASE + 'name_7.png' },
   nf_8: { label: 'إطار 8', cls: 'nfi nfi-8', url: FRAME_BASE + 'name_8.png' }
-  nf_9: { label: 'كريسماس ٢٠٢٧', cls: 'nfi nfi-9', url: 'frames/name_9.png' }
 };
 const USER_COLORS = {
   uc_a: { label: 'بنفسجي', cls: 'uc-a' },
@@ -5944,7 +5939,6 @@ const FRAME_HOW = {
   pf_11:'جايزة خاصة',
   pf_12:'جايزة خاصة',
   pf_13:'جايزة خاصة',
-  pf_14:'جايزة خاصة',
   nf_1:'جايزة خاصة',
   nf_2:'جايزة خاصة',
   nf_3:'جايزة خاصة',
@@ -11120,79 +11114,6 @@ window.__fullRefresh = fullRefresh;
 window.__rerender = () => render();
 window.A = A;
 window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
-/* ---------- تهنئة رأس السنة ٢٠٢٧ ---------- */
-function ny2027(){
-  var NY_USERS = ['shehab1862006','shehab','xmasqa2027'];
-  var me = (S && S.me) || null;
-  if (!me || !me.username) return false;
-  var u = String(me.username).toLowerCase();
-  var isGift = (me.equipped_photo_frame === 'pf_14');
-  if (!isGift && NY_USERS.indexOf(u) < 0) return false;
-  if (document.getElementById('ny27back')) return true;
-  if (sessionStorage.getItem('ny2027_seen') === '1') return true;
-  sessionStorage.setItem('ny2027_seen','1');
-  var nm = me.display_name || me.username;
-  var av = me.avatar_url || '';
-  var FID = me.equipped_photo_frame || 'pf_14';
-  var NID = me.equipped_name_frame || 'nf_9';
-  var stars = '';
-  for (var i=0;i<14;i++){ stars += '<i style="left:' + (3+Math.random()*94).toFixed(1) + '%;top:' + (Math.random()*100).toFixed(1) + '%;animation-delay:' + (Math.random()*2.4).toFixed(2) + 's;font-size:' + (7+Math.random()*8).toFixed(0) + 'px">✦</i>'; }
-  var back = document.createElement('div');
-  back.id = 'ny27back';
-  back.className = 'ny27-back';
-  back.innerHTML = NY27_CSS +
-    '<div class="ny27-card" role="dialog" aria-modal="true">' +
-      '<div class="ny27-stars">' + stars + '</div>' +
-      '<div class="ny27-pill">هدية السنة الجديدة</div>' +
-      '<div class="ny27-avwrap fwrap ' + (PHOTO_FRAMES[FID] && PHOTO_FRAMES[FID].grant ? 'fx-' + FID : '') + '">' +
-        avHtml(nm, av, 'avatar') + frameOverlay(FID) +
-      '</div>' +
-      '<div class="ny27-namewrap"><span class="ny27-name" style="background-image:url(\'frames/name_9.png\');background-size:100% 100%;background-repeat:no-repeat">' + esc(nm) + '</span></div>' +
-      '<p class="ny27-txt">كل سنة وانت طيب 🎄<br>سنة جديدة سعيدة، وهمسة معاك فيها.<br>إطار كريسماس ٢٠٢٧ بقى على حسابك — شوف شكله من الحقيبة.</p>' +
-      '<div class="ny27-btns">' +
-        '<button class="ny27-b ny27-b1" id="ny27go">تفاصيل حقيبتك</button>' +
-        '<button class="ny27-b ny27-b2" id="ny27no">إلغاء</button>' +
-      '</div>' +
-    '</div>';
-  document.body.appendChild(back);
-  var nf = back.querySelector('.ny27-name');
-  if (nf && NAME_FRAMES[NID]) { nf.classList.add(NAME_FRAMES[NID].cls); try { nf.style.setProperty('background-image', "url('" + NAME_FRAMES[NID].url + "')", 'important'); nf.style.setProperty('background-size','100% 100%','important'); nf.style.setProperty('background-repeat','no-repeat','important'); } catch(e){} }
-  var close = function(){ var b = document.getElementById('ny27back'); if (b) b.remove(); };
-  back.addEventListener('click', function(e){ if (e.target === back) close(); });
-  var g = document.getElementById('ny27go');
-  if (g) g.onclick = function(){ close(); try { if (window.A && A.go) A.go('#/bag'); else location.hash = '#/bag'; } catch(e){} };
-  var n = document.getElementById('ny27no');
-  if (n) n.onclick = close;
-  return true;
-}
-var NY27_CSS = '<style>' +
-'.ny27-back{position:fixed;inset:0;z-index:400;display:grid;place-items:center;padding:16px;background:radial-gradient(circle at 50% 28%,rgba(126,10,26,.62),rgba(8,6,14,.90) 66%);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);animation:ny27fade .32s ease both}' +
-'.ny27-card{position:relative;width:100%;max-width:330px;border-radius:26px;padding:16px 18px 18px;text-align:center;color:#fff;background:linear-gradient(168deg,#8a1626 0%,#5a0d18 42%,#221f30 100%);border:1px solid rgba(255,206,112,.55);box-shadow:0 24px 60px rgba(0,0,0,.6),0 0 46px rgba(255,190,80,.20),inset 0 0 0 1px rgba(255,206,112,.12);overflow:hidden;animation:ny27in .66s cubic-bezier(.2,.9,.25,1.06) both}' +
-'.ny27-card:before{content:"";position:absolute;left:-40%;right:-40%;top:-30%;height:56%;background:radial-gradient(ellipse at 50% 0,rgba(255,206,112,.28),transparent 72%);pointer-events:none}' +
-'.ny27-stars{position:absolute;inset:0;pointer-events:none;overflow:hidden}' +
-'.ny27-stars i{position:absolute;color:#ffd98a;opacity:.0;font-style:normal;animation:ny27tw 3.4s ease-in-out infinite}' +
-'.ny27-pill{position:relative;display:inline-block;font-size:11px;letter-spacing:.4px;padding:4px 11px;border-radius:999px;color:#ffe6b0;background:rgba(255,206,112,.13);border:1px solid rgba(255,206,112,.35);animation:ny27pop .6s .08s both}' +
-'.ny27-yr{position:relative;font-family:"Cinzel Decorative",Georgia,serif;font-size:42px;font-weight:900;letter-spacing:4px;line-height:1.12;margin-top:6px;background:linear-gradient(180deg,#fff6d2,#ffd76a 38%,#c9932f 72%,#ffeaa6);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;filter:drop-shadow(0 2px 7px rgba(255,190,80,.5));animation:ny27pop .72s .16s both}' +
-'.ny27-avwrap{position:relative;width:150px;height:150px;margin:74px auto 0;animation:ny27pop .8s .28s both}' +
-'.ny27-avwrap .avatar{width:150px;height:150px;border-radius:42px}' +
-'.ny27-namewrap{position:relative;margin:12px auto 10px;animation:ny27pop .7s .42s both;display:flex;justify-content:center}' +
-'.ny27-name{display:inline-block;max-width:250px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:900;font-size:15px;line-height:34px;padding:0 34px;border-radius:10px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.45)}' +
-'.ny27-txt{position:relative;font-size:12.5px;line-height:1.85;color:#ffeccd;margin:4px 0 14px;animation:ny27pop .7s .5s both}' +
-'.ny27-btns{position:relative;display:grid;gap:8px;animation:ny27pop .7s .58s both}' +
-'.ny27-b{border:0;border-radius:14px;padding:12px 10px;font-size:13.5px;font-weight:800;font-family:inherit;cursor:pointer}' +
-'.ny27-b1{color:#3b1606;background:linear-gradient(180deg,#ffe9a8,#f0c163);box-shadow:0 6px 18px rgba(240,193,99,.35)}' +
-'.ny27-b2{color:#ffdca6;background:rgba(255,255,255,.08);border:1px solid rgba(255,206,112,.32)}' +
-'@keyframes ny27fade{from{opacity:0}to{opacity:1}}' +
-'@keyframes ny27in{0%{opacity:0;transform:translateY(26px) scale(.9) rotate(-1.4deg)}60%{opacity:1}100%{opacity:1;transform:none}}' +
-'@keyframes ny27pop{0%{opacity:0;transform:translateY(10px) scale(.94)}100%{opacity:1;transform:none}}' +
-'@keyframes ny27tw{0%,100%{opacity:0;transform:scale(.7)}50%{opacity:.85;transform:scale(1)}}' +
-'</style>';
-(function(){ var _mb = api.myBag.bind(api);
-  api.myBag = async function(){ var b = await _mb(); try { var u = String((S.me && S.me.username) || '').toLowerCase();
-    if (u === 'shehab1862006' || u === 'shehab') { b.photo_frames = (b.photo_frames || []).concat(['pf_14']); b.name_frames = (b.name_frames || []).concat(['nf_9']); } } catch(e){} return b; }; })();
-window.__ny27 = window.__ny27 || {err:null, runs:0};
-setTimeout(function(){ try{ window.__ny27.runs++; ny2027(); }catch(e){ window.__ny27.err = String(e && e.stack || e); } }, 2200);
-setTimeout(function(){ try{ ny2027(); }catch(e){} }, 6000);
 boot();
 })();
 </script>
