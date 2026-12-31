@@ -3861,7 +3861,8 @@ function onDown(e){
     return;
   }
   if (session && session.over) return;
-  if (replaying || !session || (!session.partner && !session.training)) return;
+  /* v92: الرسم في غرفة لوحدك بقى شغال (خربشة حرّة) — كان بيقفل الكانفس ويبان كأن التطبيق واقف */
+  if (replaying || !session) return;
   if (e.button != null && e.button > 0) return;
   e.preventDefault();
   ptrs[e.pointerId] = { x: e.clientX, y: e.clientY };
@@ -5847,7 +5848,7 @@ function boot(){
   }
   if (tok){
     /* v82: نحمّل الأشكال بدري عشان شكل التخطيط ما يتأخرش وقت الماتش */
-    try { setTimeout(function(){ ensureShapes().catch(function(){}); }, 900); } catch(e){}
+    try { setTimeout(function(){ ensureShapes().then(function(){ dailyWarmUp(); }).catch(function(){}); }, 900); } catch(e){}
     /* keep the splash until we know the session is good */
     show('scr-splash');
     var settled = false;
@@ -6317,6 +6318,7 @@ var SHAPE_EXTRA = [
 var SHAPE_FN = [genMandala, genLotus, genSacred, genGeometric, genWaves];
 /* ===== v91: ٥٠ شكل جديد كل يوم — نفس الحساب على كل جهاز، من غير نشر ===== */
 var SHAPE_STATIC_N = SHAPE_ICON_N + SHAPE_META.length + SHAPES_3D.length + SHAPE_EXTRA.length;
+var DAILY_ON = false;   /* v92-hotfix: الأشكال اليومية متعطّلة مؤقتًا لحد ما نحل التجميد */
 var DAILY_N = 64, DAILY_GEN = 64, DAILY_DAYS = 3, DAILY_ID_BASE = 1000000;
 var DAILY_QUOTA = [10, 18, 22, 16];
 var DAILY_TPL_N = [12, 17, 12, 12];
@@ -6870,94 +6872,118 @@ function dailyStoreWrite(serial, list){
   try { localStorage.setItem(DAILY_STORE_KEY, JSON.stringify({ day: serial, list: list })); } catch(e){}
 }
 function dailyBatch(serial){
+  if (!DAILY_ON) return [];
   if (__dailyCache[serial]) return __dailyCache[serial];
   if (serial === cairoTodaySerial()){
     var saved0 = dailyStoreRead(serial);
     if (saved0){ __dailyCache[serial] = saved0; return saved0; }
   }
+  /* v92: التوليد بقى على أجزاء — مفيش تاسك واحد بيقفل الشاشة */
+  if (!__dailyJobs[serial]){
+    __dailyJobs[serial] = { serial: serial, started: false, done: false };
+  }
+  if (!__dailyJobs[serial].started){
+    __dailyJobs[serial].started = true;
+    setTimeout(function(){ dailyJobRun(serial); }, 0);
+  }
+  return __dailyCache[serial] || [];
+}
+function dailyJobInit(job){
+  var serial = job.serial;
   var seed = ((serial * 2654435761) % 4294967296) >>> 0;
-  var rnd = mulberry32(seed);
-  var fam, ti, si, slot, slots = [], tplUse = {}, out = [], seen = {}, sigs = [];
-  /* v91c: طابور خانات — كل قالب له سقف ثابت في اليوم، والترتيب مخلوط.
-     كده أول صف في كل قسم بياخد قوالب مختلفة، ومفيش قالب بياخد القسم كله. */
-  for (fam = 0; fam < DAILY_FN.length; fam++)
+  job.rnd = mulberry32(seed);
+  job.slots = []; job.tplUse = {}; job.out = []; job.seen = {}; job.sigs = [];
+  job.famCount = []; job.famCap = DAILY_QUOTA.slice(0); job.byFam = [[], [], [], []];
+  job.si = 0; job.tries = 0; job.nTries = 0; job.phase = 'gen';
+  var fam, ti, si;
+  for (fam = 0; fam < DAILY_FN.length; fam++){
     for (ti = 0; ti < DAILY_TPL_N[fam]; ti++){
       var capOne = DAILY_TPL_CAPX[fam + ':' + ti] || DAILY_TPL_CAP[fam] || 1;
-      for (si = 0; si < capOne; si++) slots.push([fam, ti]);
+      for (si = 0; si < capOne; si++) job.slots.push([fam, ti]);
     }
-  for (si = slots.length - 1; si > 0; si--){ var j = Math.floor(rnd() * (si + 1)), tmp = slots[si]; slots[si] = slots[j]; slots[j] = tmp; }
-  var nTries = 0;
-  var famCount = [], famCap = DAILY_QUOTA.slice(0);
-  for (fam = 0; fam < DAILY_FN.length; fam++) famCount.push(0);
-  var byFam = [[], [], [], []];
-  for (si = 0; si < slots.length && out.length < DAILY_GEN; si++){
-    slot = slots[si]; fam = slot[0]; ti = slot[1];
-    if (famCount[fam] >= famCap[fam]) continue;
-    var got = null, tries;
-    for (tries = 0; tries < 60 && !got; tries++){
-      nTries++;
-      var d = '';
-      try { d = DAILY_FN[fam](rnd, ti); } catch(e){ d = ''; }
-      if (!d) continue;
-      var key = d.replace(/\s+/g, '');
-      if (seen[key]) continue;
-      var sg = null;
-      try { sg = sigForShape({ d: d, bb: shapeRawBB(d) || [0,0,100,100] }); } catch(e){ sg = null; }
-      if (sg){
-        var okAdd = true, t;
-        for (t = 0; t < sigs.length; t++){ if (sigMad(sg, sigs[t].fine) < DAILY_BATCH_MAD){ okAdd = false; break; } }
-        if (okAdd){ try { if (dailyTooClose({ fine: sg, coarse: sigCoarse(sg) }, dailyStaticRefs())) okAdd = false; } catch(e){} }
-        if (!okAdd) continue;
-        sigs.push({ fine: sg, coarse: sigCoarse(sg) });
-      }
-      got = { tpl: ti, d: d, key: key };
-    }
-    if (!got) continue;
-    seen[got.key] = 1;
-    famCount[fam]++;
-    var tk = fam + ':' + ti;
-    tplUse[tk] = (tplUse[tk] || 0) + 1;
-    byFam[fam].push({ tpl: ti, d: got.d });
+    job.famCount.push(0);
   }
-  /* ترتيب كل قسم: دوران على القوالب — كل كارت جنبه قالب مختلف */
-  var out2 = [], f2, k2;
-  for (f2 = 0; f2 < byFam.length; f2++){
-    var groups = {}, gkeys = [], ii, jj;
-    for (ii = 0; ii < byFam[f2].length; ii++){
-      var gk = byFam[f2][ii].tpl;
+  for (si = job.slots.length - 1; si > 0; si--){ var j = Math.floor(job.rnd() * (si + 1)), tmp = job.slots[si]; job.slots[si] = job.slots[j]; job.slots[j] = tmp; }
+}
+function dailyJobRun(serial){
+  var job = __dailyJobs[serial];
+  if (!job || job.done) return;
+  if (!job.rnd) dailyJobInit(job);
+  var t0 = (window.performance && performance.now) ? performance.now() : Date.now();
+  function now(){ return (window.performance && performance.now) ? performance.now() : Date.now(); }
+  var rnd = job.rnd;
+  while (job.phase === 'gen'){
+    if (job.si >= job.slots.length || job.out.length >= DAILY_GEN){ job.phase = 'order'; break; }
+    var slot = job.slots[job.si], fam = slot[0], ti = slot[1];
+    if (job.famCount[fam] >= job.famCap[fam]){ job.si++; job.tries = 0; continue; }
+    if (job.tries >= 28){ job.si++; job.tries = 0; continue; }
+    job.tries++; job.nTries++;
+    var d = '';
+    try { d = DAILY_FN[fam](rnd, ti); } catch(e){ d = ''; }
+    if (d){
+      var key = d.replace(/\s+/g, '');
+      if (!job.seen[key]){
+        var sg = null;
+        try { sg = sigForShape({ d: d, bb: shapeRawBB(d) || [0,0,100,100] }); } catch(e){ sg = null; }
+        var okAdd = true, t;
+        if (sg){
+          for (t = 0; t < job.sigs.length; t++){ if (sigMad(sg, job.sigs[t].fine) < DAILY_BATCH_MAD){ okAdd = false; break; } }
+          if (okAdd){ try { if (dailyTooClose({ fine: sg, coarse: sigCoarse(sg) }, dailyStaticRefs())) okAdd = false; } catch(e){} }
+          if (!okAdd){ /* قريب — نجرب تاني */ }
+        }
+        if (okAdd){
+          if (sg) job.sigs.push({ fine: sg, coarse: sigCoarse(sg) });
+          job.seen[key] = 1;
+          job.famCount[fam]++;
+          var tk = fam + ':' + ti;
+          job.tplUse[tk] = (job.tplUse[tk] || 0) + 1;
+          job.byFam[fam].push({ tpl: ti, d: d });
+          job.si++; job.tries = 0;
+        }
+      }
+    }
+    if ((job.nTries & 15) === 0 && now() - t0 > 12){ setTimeout(function(){ dailyJobRun(serial); }, 0); return; }
+  }
+  /* ترتيب كل قسم: دوران على القوالب */
+  var out = [], f2, ii;
+  for (f2 = 0; f2 < job.byFam.length; f2++){
+    var groups = {}, gkeys = [];
+    for (ii = 0; ii < job.byFam[f2].length; ii++){
+      var gk = job.byFam[f2][ii].tpl;
       if (!groups[gk]){ groups[gk] = []; gkeys.push(gk); }
-      groups[gk].push(byFam[f2][ii]);
+      groups[gk].push(job.byFam[f2][ii]);
     }
     var lastT = -1;
     while (true){
-      var best = -1, bestN = 0;
-      for (ii = 0; ii < gkeys.length; ii++){
-        var gg = groups[gkeys[ii]];
-        if (!gg.length || gkeys[ii] === lastT) continue;
-        if (gg.length > bestN){ bestN = gg.length; best = ii; }
+      var best = -1, bestN = 0, kk;
+      for (kk = 0; kk < gkeys.length; kk++){
+        var gg = groups[gkeys[kk]];
+        if (!gg.length || gkeys[kk] === lastT) continue;
+        if (gg.length > bestN){ bestN = gg.length; best = kk; }
       }
-      if (best < 0){
-        for (ii = 0; ii < gkeys.length; ii++) if (groups[gkeys[ii]].length){ best = ii; break; }
-        if (best < 0) break;
-      }
+      if (best < 0){ for (kk = 0; kk < gkeys.length; kk++) if (groups[gkeys[kk]].length){ best = kk; break; } }
+      if (best < 0) break;
       var pickIt = groups[gkeys[best]].shift();
       lastT = gkeys[best];
-      out2.push({ _f: f2, _t: pickIt.tpl, d: pickIt.d });
+      out.push({ _f: f2, _t: pickIt.tpl, d: pickIt.d });
     }
   }
-  out = out2;
-  var nums = [];
-  for (si = 0; si < out.length; si++){
-    fam = out[si]._f;
-    nums[fam] = (nums[fam] || 0) + 1;
-    out[si] = { n: DAILY_CATS[fam] + ' ' + nums[fam], c: DAILY_CATS[fam], e: '', d: out[si].d };
+  var nums = [], si2;
+  for (si2 = 0; si2 < out.length; si2++){
+    var fam2 = out[si2]._f;
+    nums[fam2] = (nums[fam2] || 0) + 1;
+    out[si2] = { n: DAILY_CATS[fam2] + ' ' + nums[fam2], c: DAILY_CATS[fam2], e: '', d: out[si2].d };
   }
-  out._stat = { slots: slots.length, tries: nTries, byFam: famCount.slice(0), tpls: slots.length };
-  out._tpl = tplUse;
+  out._stat = { slots: job.slots.length, tries: job.nTries, byFam: job.famCount.slice(0), tpls: job.slots.length };
+  out._tpl = job.tplUse;
   __dailyCache[serial] = out;
+  job.done = true;
   if (serial === cairoTodaySerial()) dailyStoreWrite(serial, out);
-  return out;
+  /* خريطة التمييز بقت قديمة — نعيد حسابها على أجزاء برضه */
+  try { __shapeUniq = null; __uniqJob = null; } catch(e){}
+  try { if (typeof renderShapeGrid === 'function' && document.getElementById('sp-grid')) renderShapeGrid(); } catch(e){}
 }
+var __dailyJobs = {};
 function dailyShapeAt(idx){
   var today = cairoTodaySerial();
   var back = Math.floor(idx / DAILY_N), i = idx % DAILY_N;
@@ -7051,7 +7077,7 @@ function shapeAt(i){
   }
   return __shapeCache[key];
 }
-function shapeAll(){ return SHAPE_STATIC_N + DAILY_N * DAILY_DAYS; }
+function shapeAll(){ return SHAPE_STATIC_N + (DAILY_ON ? DAILY_N * DAILY_DAYS : 0); }
 /* ===== v86: تكرار بصري — الشكل اللي بيتشاف زي التاني بيتشال ===== */
 var __sigCv = null, __sigCtx = null, __sigOut = null, __sigOutCtx = null;
 var SHAPE_MAD = 0.065;          /* أقل من كده في متوسط فرق البكسل = نفس الشكل بالعين */
@@ -7139,56 +7165,84 @@ function sigMad(a, b){
 }
 /* التكرار البصري بيتحسب للمولّد (ماندالا/لوتس/هندسي/نجوم/موج) — الأيقونات المرسومة بتتنضف ببصمة المسار */
 function shapeIsGenerated(i){ return i >= SHAPE_ICON_N; }
+var __uniqJob = null;
 function shapeUniqueMap(){
-  var stamp = (SHAPE_ICONS ? SHAPE_ICONS.length : 0) + ':' + SHAPE_ICON_N + ':' + SHAPE_MAD + ':v91:' + DAILY_N + ':' + cairoTodaySerial();
+  var stamp = (SHAPE_ICONS ? SHAPE_ICONS.length : 0) + ':' + SHAPE_ICON_N + ':' + SHAPE_MAD + ':v91:' + DAILY_N + ':' + (DAILY_ON ? 1 : 0) + ':' + cairoTodaySerial();
   if (__shapeUniq && __shapeUniq.stamp === stamp) return __shapeUniq;
-  var total = shapeAll(), keep = {}, order = [], dups = [], pairs = [], reps = [];
-  var cached = null;
+  var total = shapeAll(), cached = null;
   try {
     var raw = localStorage.getItem(SHAPE_SIG_KEY);
     if (raw){ var o = JSON.parse(raw); if (o && o.stamp === stamp && o.order && o.order.length) cached = o.order; }
   } catch(e){}
   if (cached){
-    for (var ci = 0; ci < cached.length; ci++){ keep[cached[ci]] = 1; order.push(cached[ci]); }
-    __shapeUniq = { keep: keep, order: order, dups: [], pairs: [], total: total, unique: order.length, stamp: stamp, cached: true };
+    var keepC = {}, orderC = [];
+    for (var ci = 0; ci < cached.length; ci++){ keepC[cached[ci]] = 1; orderC.push(cached[ci]); }
+    __shapeUniq = { keep: keepC, order: orderC, dups: [], pairs: [], total: total, unique: orderC.length, stamp: stamp, cached: true };
     return __shapeUniq;
   }
-  var t0 = (window.performance && performance.now) ? performance.now() : 0;
-  var exact = {}, i, t;
-  for (i = 0; i < total; i++){
-    var s = shapeAt(i);
-    if (!s) continue;
-    var fp = String(s.d || '').replace(/,/g, ' ').replace(/\s+/g, ' ').trim();
-    if (exact[fp] !== undefined){ dups.push(i); pairs.push({ gone: i, kept: exact[fp], diff: 0 }); continue; }
-    exact[fp] = i;
-    if (shapeIsGenerated(i)){
-      var sig = shapeSig(i);
-      if (!sig) { keep[i] = 1; order.push(i); continue; }
-      var hit = -1, best = 0;
-      for (t = 0; t < reps.length; t++){
-        var dd = sigMad(sig, reps[t].sig);
-        if (dd < SHAPE_MAD){ hit = t; best = dd; break; }
-      }
-      if (hit >= 0){
-        var oldIdx = reps[hit].idx;
-        var nNew = String(s.n || '').length, nOld = String((shapeAt(oldIdx) || {}).n || '').length;
-        if (nNew < nOld){
-          delete keep[oldIdx]; keep[i] = 1;
-          for (t = 0; t < order.length; t++) if (order[t] === oldIdx) order[t] = i;
-          reps[hit] = { idx: i, sig: sig };
-          dups.push(oldIdx);
-          pairs.push({ gone: oldIdx, kept: i, diff: Math.round(best * 1000) / 1000 });
-        } else { dups.push(i); pairs.push({ gone: i, kept: oldIdx, diff: Math.round(best * 1000) / 1000 }); }
-        continue;
-      }
-      reps.push({ idx: i, sig: sig });
-    }
-    keep[i] = 1; order.push(i);
+  /* v92: الحساب بقى على أجزاء — أول ما تفتح المنتقي بتشوف اللي جاهز فورًا */
+  if (!__uniqJob || __uniqJob.stamp !== stamp){
+    __uniqJob = { stamp: stamp, total: total, i: 0, keep: {}, order: [], dups: [], pairs: [], reps: [], exact: {}, started: false, t0: 0 };
+    __shapeUniq = { keep: __uniqJob.keep, order: __uniqJob.order, dups: [], pairs: [], total: total, unique: 0, stamp: stamp, partial: true };
   }
-  var ms = t0 ? Math.round(((window.performance && performance.now ? performance.now() : 0) - t0)) : 0;
-  __shapeUniq = { keep: keep, order: order, dups: dups, pairs: pairs, total: total, unique: order.length, stamp: stamp, ms: ms, cached: false };
-  try { localStorage.setItem(SHAPE_SIG_KEY, JSON.stringify({ stamp: stamp, order: order })); } catch(e){}
+  if (!__uniqJob.started){
+    __uniqJob.started = true;
+    setTimeout(function(){ uniqRun(__uniqJob); }, 0);
+  }
   return __shapeUniq;
+}
+function uniqRun(job){
+  if (!job || job.done) return;
+  var t0 = (window.performance && performance.now) ? performance.now() : Date.now();
+  function now(){ return (window.performance && performance.now) ? performance.now() : Date.now(); }
+  var total = job.total, i, s, t;
+  while (job.i < total){
+    i = job.i;
+    s = shapeAt(i);
+    if (s){
+      var fp = String(s.d || '').replace(/,/g, ' ').replace(/\s+/g, ' ').trim();
+      if (job.exact[fp] !== undefined){
+        job.dups.push(i); job.pairs.push({ gone: i, kept: job.exact[fp], diff: 0 });
+      } else {
+        job.exact[fp] = i;
+        if (shapeIsGenerated(i)){
+          var sig = shapeSig(i);
+          if (sig){
+            var hit = -1, best = 0;
+            for (t = 0; t < job.reps.length; t++){
+              var mm = sigMad(sig, job.reps[t].sig);
+              if (mm < SHAPE_MAD && mm > best){ best = mm; hit = t; }
+            }
+            if (hit >= 0){
+              var oldIdx = job.reps[hit].idx;
+              var nNew = String(s.n || '').length, nOld = String((shapeAt(oldIdx) || {}).n || '').length;
+              if (nNew < nOld){
+                delete job.keep[oldIdx]; job.keep[i] = 1;
+                for (t = 0; t < job.order.length; t++) if (job.order[t] === oldIdx) job.order[t] = i;
+                job.reps[hit] = { idx: i, sig: sig };
+                job.dups.push(oldIdx);
+                job.pairs.push({ gone: oldIdx, kept: i, diff: Math.round(best * 1000) / 1000 });
+              } else {
+                job.dups.push(i); job.pairs.push({ gone: i, kept: oldIdx, diff: Math.round(best * 1000) / 1000 });
+              }
+              job.i++;
+              if (now() - t0 > 12){ setTimeout(function(){ uniqRun(job); }, 0); return; }
+              continue;
+            }
+            job.reps.push({ idx: i, sig: sig });
+          }
+        }
+        job.keep[i] = 1; job.order.push(i);
+      }
+    }
+    job.i++;
+    if (now() - t0 > 12){ setTimeout(function(){ uniqRun(job); }, 0); return; }
+  }
+  job.done = true;
+  __shapeUniq = { keep: job.keep, order: job.order, dups: job.dups, pairs: job.pairs, total: total, unique: job.order.length, stamp: job.stamp, cached: false };
+  try { localStorage.setItem(SHAPE_SIG_KEY, JSON.stringify({ stamp: job.stamp, order: job.order })); } catch(e){}
+  try { if (typeof renderShapeGrid === 'function' && document.getElementById('sp-grid')) renderShapeGrid(); } catch(e){}
+  try { if (typeof refreshGalleryCount === 'function') refreshGalleryCount(); } catch(e){}
 }
 function shapeKept(i){ return !!shapeUniqueMap().keep[i]; }
 function shapeDupStats(){
@@ -7216,7 +7270,7 @@ function shapesByLevel(lv){
 function shapeTotal(){ return shapeUniqueMap().unique; }
 
 var SHAPE_ICON_CATS = ['حيوانات','طبيعة','فواكه وأكل','مركبات','أماكن','مناسبات وأعياد','رياضة ولعب','حاجات بسيطة'];
-var COLOR_CATS = ['الكل'].concat(SHAPE_ICON_CATS).concat(SHAPE_CATS).concat(['ثلاثي الأبعاد']).concat(DAILY_CATS);
+var COLOR_CATS = ['الكل'].concat(SHAPE_ICON_CATS).concat(SHAPE_CATS).concat(['ثلاثي الأبعاد']).concat(DAILY_ON ? DAILY_CATS : []);
 var colorTool = 'brush', colorPick = '#FF4D6D', gradA = '#FFD60A', gradB = '#3A86FF';
 var colorCat = 'الكل', colorSel = null, colorReadyMe = false, colorReadyThem = false;
 var spQuery = '', spSort = 'def';
@@ -7565,6 +7619,14 @@ function colorPointerUp(){
   colorRenderAll();
 }
 /* ---------- اختيار الشكل ---------- */
+function dailyWarmUp(){
+  /* v92: نبدأ تجهيز دفعة اليوم بدري، على أجزاء، عشان المنتقي ميدفعش التمن */
+  if (!DAILY_ON) return;
+  try {
+    var today = cairoTodaySerial();
+    if (!__dailyCache[today]) dailyBatch(today);
+  } catch(e){}
+}
 function openShapePicker(){
   var picker = document.getElementById('shape-picker');
   if (!picker) return;
@@ -7596,6 +7658,7 @@ function openShapePicker(){
     var so = document.getElementById('sp-sort');
     if (so) so.addEventListener('change', function(){ spSort = so.value; renderShapeGrid(); });
   }
+  dailyWarmUp();
   renderShapeGrid();
 }
 var __spRender = 0;
