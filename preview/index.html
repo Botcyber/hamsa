@@ -11011,9 +11011,9 @@ boot();
 <script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='myaybmgt';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/build.json?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.id&&j.id!==window.__BUILD){location.replace(location.pathname+'?v='+j.id+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1200)});document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')chk()});})()</script>
 <style>.nfi-9{background-image:url('frames/name_9.png') !important;background-size:100% 100% !important;background-repeat:no-repeat !important}</style>
 <script>
-(function(){function fix(){document.querySelectorAll('.nfi-9').forEach(function(e){if(!e.style.backgroundImage){e.style.backgroundImage="url('frames/name_9.png')";e.style.backgroundSize='100% 100%';e.style.backgroundRepeat='no-repeat';e.style.backgroundPosition='center';}});}
+(function(){function fix(){document.querySelectorAll('.nfi-9').forEach(function(e){if(e.getAttribute('data-nf')!=='1'){e.setAttribute('data-nf','1');e.style.setProperty('background-image',"url('frames/name_9.png')",'important');e.style.setProperty('background-size','100% 100%','important');e.style.setProperty('background-repeat','no-repeat','important');e.style.setProperty('background-position','center','important');}});}
 try{new MutationObserver(fix).observe(document.body,{childList:true,subtree:true});}catch(e){}
-document.addEventListener('DOMContentLoaded',fix);setTimeout(fix,800);setTimeout(fix,2500);})();
+document.addEventListener('DOMContentLoaded',fix);setTimeout(fix,600);setTimeout(fix,1800);setTimeout(fix,3500);})();
 </script>
 </body>
 </html>
