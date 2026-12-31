@@ -6487,7 +6487,7 @@ function waInviteShow(d){
 
 /* ---------- تهنئة رأس السنة ٢٠٢٧ ---------- */
 /* القايمة دي بتتقلّص وقت التعميم (نشيل xmasqa2027 وأي حساب تجريبي) */
-const NY_USERS = ['shehab1862006', 'shehab', 'xmasqa2027', 'user_d1beb914'];
+const NY_USERS = ['shehab1862006', 'shehab', 'xmasqa2027'];
 function ny2027(){
   const me = (S && S.me) || null;
   if (!me || !me.username) return false;
@@ -8278,14 +8278,14 @@ async function viewBag(){
     const unset = (inlineUnset && cur === id) ? '<span class="bag-unset" onclick="event.stopPropagation();A.equipItem(\'' + kind + '\',\'\')">شيله</span>' : '';
     return '<button class="bagitem' + (cur === id ? ' on' : '') + '" onclick="A.equipItem(\'' + kind + '\',\'' + id + '\')">' + prev + lbl + note + unset + '</button>';
   };
-  const frameSection = function(kind, map, have, cur, premium){
+  const frameSection = function(kind, map, have, cur, premium, heading){
     const ids = have || [];
     const isPrem = function(id){ return !!(map[id] && map[id].premium); };
     const mine = ids.filter(id => map[id] && isPrem(id) === !!premium);
     const locked = Object.keys(map).filter(id => !ids.includes(id) && isPrem(id) === !!premium && !(map[id] && map[id].hidden));
     if (premium) {
       const all = mine.concat(locked);
-      return '<div class="card"><h3>إطارات مميزة</h3>' +
+      return '<div class="card"><h3>' + (heading || 'إطارات مميزة') + '</h3>' +
         (all.length
           ? '<div class="bag-grid">' + all.map(function(id){ return cell(kind, id, map, cur, ids.indexOf(id) < 0, true); }).join('') + '</div>'
           : '<p class="muted">الإطارات المميزة بتتفتح من الإدارة</p>') +
@@ -8342,7 +8342,8 @@ async function viewBag(){
   else if (tab === 'name') body = frameSection('name', NAME_FRAMES, b.name_frames, b.equipped_name_frame);
   else if (tab === 'color') body = colorSection();
   else if (tab === 'title') body = titleSection();
-  else body = frameSection('photo', PHOTO_FRAMES, b.photo_frames, b.equipped_photo_frame, true);
+  else body = frameSection('photo', PHOTO_FRAMES, b.photo_frames, b.equipped_photo_frame, true, 'إطارات الصورة المميزة') +
+              frameSection('name', NAME_FRAMES, b.name_frames, b.equipped_name_frame, true, 'إطارات الاسم المميزة');
   return '<div class="screen">' + topbar('<button class="icon-btn" onclick="A.go(\'#/me\')">‹</button>') +
     '<h1 style="font-size:24px">حقيبتك</h1>' +
     '<p class="muted">كل اللي معاك في مكان واحد. اختار اللي يعجبك، والباقي بيتفتح مع باقتك.</p>' +
@@ -11201,6 +11202,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='myc265la';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/build.json?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.id&&j.id!==window.__BUILD){location.replace(location.pathname+'?v='+j.id+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1200)});document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')chk()});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='myc2d3bw';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/build.json?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.id&&j.id!==window.__BUILD){location.replace(location.pathname+'?v='+j.id+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1200)});document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')chk()});})()</script>
 </body>
 </html>
