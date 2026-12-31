@@ -2970,3 +2970,8 @@ button.coins:active { transform: scale(0.97); }
 /* صفوف التصنيف بتفتح كارت اللاعب */
 .board-row.is-tap{cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .15s}
 .board-row.is-tap:active{background:rgba(255,255,255,.06)}
+
+/* ---------- تغيير كلمة السر ---------- */
+.pw-ok { color: var(--ok); font-size: 13px; font-weight: 700; margin: 2px 2px 0; }
+#pw-form { display: flex; flex-direction: column; gap: 10px; }
+#pw-sheet .sheet-card { padding-bottom: calc(18px + env(safe-area-inset-bottom, 0px)); }
