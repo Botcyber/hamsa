@@ -261,6 +261,7 @@ textarea.input{resize:vertical;min-height:104px;line-height:1.7}
 .link-hero .share-row{margin-top:12px;gap:8px}
 .link-hero .share-row .btn{flex:1;padding:11px 8px;font-size:13.5px}
 .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.tiles.four{grid-template-columns:repeat(2,1fr)}
 .tile{display:flex;flex-direction:column;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);
   border-radius:18px;padding:14px 8px;box-shadow:var(--shadow-sm);cursor:pointer;font-family:inherit}
 .tile .ti{width:38px;height:38px;border-radius:13px;display:grid;place-items:center;background:var(--brand-soft);color:var(--brand)}
@@ -686,6 +687,12 @@ body.theme-midnight .cmsg .rx.add{background:#3A4066;border-color:#4A5183;color:
 .cav.fwrap{display:block;position:relative;width:fit-content;margin:0 8px;flex:none}
 .cav.fwrap .avatar{width:46px;height:46px;font-size:18px}
 .crow{padding-inline:20px}
+/* الإطارات في الشاتات: مساحة محفوظة + تصغير بسيط فالإطار يفضل كامل وميتجاوزش حدوده وميغطيش اللي فوقه */
+.row .av-wrap, .chat-head .av-wrap{margin-top:16px;margin-bottom:6px}
+.chat-head .av-wrap{margin-inline:8px}
+.row .av-wrap .avf, .chat-head .av-wrap .avf{transform:scale(.8);transform-origin:center center}
+.row .av-wrap .avf.pfa1, .chat-head .av-wrap .avf.pfa1{transform:scale(.6)}
+
 .csender{align-items:center;flex-wrap:wrap;row-gap:3px;min-height:32px;column-gap:5px}
 .csender>*{flex:none}
 .fwrap .avatar{border-radius:50% !important}
@@ -727,9 +734,6 @@ body.theme-midnight .cmsg .rx.add{background:#3A4066;border-color:#4A5183;color:
 .nfi-6{background-image:url('https://nhwxyyqwpvpimobqpmaa.supabase.co/storage/v1/object/public/avatars/frames/name_6.png')}
 .nfi-7{background-image:url('https://nhwxyyqwpvpimobqpmaa.supabase.co/storage/v1/object/public/avatars/frames/name_7.png')}
 .nfi-8{background-image:url('https://nhwxyyqwpvpimobqpmaa.supabase.co/storage/v1/object/public/avatars/frames/name_8.png')}
-.avf.fx-pf_14{aspect-ratio:0.7862;top:-56.9%;width:132%;left:-16%}
-.fx-pf_14 .avatar{transform:scale(0.3985)}
-.nfi-9{background-image:url('frames/name_9.png')}
 
 /* ---------- مساعد همسة ---------- */
 .topbar{position:relative}
@@ -1379,13 +1383,43 @@ html[data-mode="dark"] .ss-sec{border-color:rgba(255,255,255,.1)}
 .nfi-8{border-image-source:url(https://nhwxyyqwpvpimobqpmaa.supabase.co/storage/v1/object/public/avatars/frames/name_8.png) !important}
 .name-frame.nfi.nf-lg{font-size:15px !important}
 .name-frame.nfi.nf-xl{font-size:12.5px !important}
+
+/* ---------- كريسماس ٢٠٢٧: إطار الصورة وإطار الاسم ---------- */
+.avf.fx-pf_14{aspect-ratio:0.7862;top:-56.9%;width:132%;left:-16%}
+.fx-pf_14 .avatar{transform:scale(0.3985)}
+.card .av-wrap.fwrap.fx-pf_14{margin-top:32px !important}
+.nfi-9{background-image:url('https://hamsaapp.duckdns.org/frames/name_9.png')}
+.nfi-9{border-image-source:url(https://hamsaapp.duckdns.org/frames/name_9.png) !important}
+.name-frame.nfi.nfi-9{border-image-slice:14% 17% 14% 17% fill !important;border-width:14px 44px !important;border-image-width:14px 44px !important;padding:6px 4px !important}
+
+/* ---------- بوب أب السنة الجديدة ٢٠٢٧ ---------- */
+.ny27-back{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;padding:16px;background:radial-gradient(circle at 50% 28%,rgba(126,10,26,.62),rgba(8,6,14,.90) 66%);animation:ny27fade .32s ease both}
+.ny27-card{position:relative;width:100%;max-width:334px;max-height:94vh;overflow:auto;border-radius:26px;padding:16px 18px 18px;text-align:center;color:#fff;background:linear-gradient(168deg,#8a1626 0%,#5a0d18 42%,#221f30 100%);border:1px solid rgba(255,206,112,.55);box-shadow:0 24px 60px rgba(0,0,0,.6),0 0 46px rgba(255,190,80,.2),inset 0 0 0 1px rgba(255,206,112,.12);animation:ny27in .66s cubic-bezier(.2,.9,.25,1.06) both}
+.ny27-card:before{content:"";position:absolute;left:-40%;right:-40%;top:-30%;height:56%;background:radial-gradient(ellipse at 50% 0,rgba(255,206,112,.28),transparent 72%);pointer-events:none}
+.ny27-stars{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.ny27-stars i{position:absolute;color:#ffd98a;opacity:0;font-style:normal;animation:ny27tw 3.4s ease-in-out infinite}
+.ny27-pill{position:relative;display:inline-block;font-size:11px;letter-spacing:.4px;padding:4px 11px;border-radius:999px;color:#ffe6b0;background:rgba(255,206,112,.13);border:1px solid rgba(255,206,112,.35);animation:ny27pop .6s .08s both}
+.ny27-yr{position:relative;font-size:44px;font-weight:900;letter-spacing:5px;line-height:1.1;margin-top:4px;background:linear-gradient(180deg,#fff6d2,#ffd76a 38%,#c9932f 72%,#ffeaa6);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;filter:drop-shadow(0 2px 7px rgba(255,190,80,.5));animation:ny27pop .72s .16s both}
+.ny27-avwrap{position:relative;width:132px;height:132px;margin:74px auto 0;animation:ny27pop .8s .28s both}
+.ny27-avwrap .avatar{width:132px;height:132px;border-radius:38px}
+.ny27-namewrap{position:relative;margin:14px auto 10px;display:flex;justify-content:center;animation:ny27pop .7s .42s both}
+.ny27-namewrap .name-frame.nfi{min-width:206px;max-width:270px;font-size:14px !important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ny27-txt{position:relative;font-size:12.5px;line-height:1.85;color:#ffeccd;margin:4px 0 14px;animation:ny27pop .7s .5s both}
+.ny27-btns{position:relative;display:grid;gap:8px;animation:ny27pop .7s .58s both}
+.ny27-b{border:0;border-radius:14px;padding:12px 10px;font-size:13.5px;font-weight:800;font-family:inherit;cursor:pointer}
+.ny27-b1{color:#3b1606;background:linear-gradient(180deg,#ffe9a8,#f0c163);box-shadow:0 6px 18px rgba(240,193,99,.35)}
+.ny27-b2{color:#ffdca6;background:rgba(255,255,255,.08);border:1px solid rgba(255,206,112,.32)}
+@keyframes ny27fade{from{opacity:0}to{opacity:1}}
+@keyframes ny27in{0%{opacity:0;transform:translateY(26px) scale(.9) rotate(-1.4deg)}60%{opacity:1}100%{opacity:1;transform:none}}
+@keyframes ny27pop{0%{opacity:0;transform:translateY(10px) scale(.94)}100%{opacity:1;transform:none}}
+@keyframes ny27tw{0%,100%{opacity:0;transform:scale(.7)}50%{opacity:.85;transform:scale(1)}}
 </style>
 </head>
 <body>
 <div id="app" class="app"></div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <script>window.HAMSA_CONFIG = {"appName":"همسة","supabaseUrl":"https://nhwxyyqwpvpimobqpmaa.supabase.co","supabaseAnonKey":"sb_publishable_B0_HFSZiJOO9bxDJj5LBeg_qfJTHk7j","publicBase":"https://hamsaapp.duckdns.org","vapidPublic":"BJqC2hdiZAJ9OjqtnS-BRUBb1t7dKmKjKP-yNqoUiBB3aapJLKWDHVKR1M0z_YIcTaAgSv9kkVJtX_q-TvRAxLU"};</script>
-<script>window.HAMSA_FACTS={"titles":{"msg_10":{"label":"مشهور","how":"١٠ حسابات"},"msg_100":{"label":"نجم","how":"100 رسالة"},"msg_500":{"label":"أسطورة","how":"500 رسالة"},"age_6m":{"label":"معانا ٦ شهور","how":"٦ شهور"},"age_1y":{"label":"سنة معانا","how":"سنة"},"age_2y":{"label":"سنتين معانا","how":"سنتين"},"age_5y":{"label":"خمس سنين","how":"٥ سنين"},"tier_silver":{"label":"فضي","how":"باقة فضية"},"tier_gold":{"label":"ذهبي","how":"باقة ذهبية"},"tier_plat":{"label":"بلاتيني","how":"باقة بلاتينية"},"y2027":{"label":"٢٠٢٧","how":"تدخل في ٢٠٢٧"}},"colors":{"uc_a":{"label":"بنفسجي"},"uc_b":{"label":"وردي"},"uc_c":{"label":"تركواز"},"uc_d":{"label":"ذهبي"},"uc_e":{"label":"أسود"}},"photoFrames":95,"nameFrames":8,"frameHow":{"pf_1":"جايزة خاصة","pf_2":"جايزة خاصة","pf_3":"جايزة خاصة","pf_4":"جايزة خاصة","pf_5":"جايزة خاصة","pf_6":"جايزة خاصة","pf_7":"جايزة خاصة","pf_8":"جايزة خاصة","pf_9":"جايزة خاصة","pf_10":"جايزة خاصة","pf_11":"جايزة خاصة","pf_12":"جايزة خاصة","pf_13":"جايزة خاصة","nf_1":"جايزة خاصة","nf_2":"جايزة خاصة","nf_3":"جايزة خاصة","nf_4":"جايزة خاصة","nf_5":"جايزة خاصة","nf_6":"جايزة خاصة","nf_7":"جايزة خاصة","nf_8":"جايزة خاصة","uc_a":"بالباقة الفضية","uc_b":"بالباقة الذهبية","uc_c":"بالباقة الذهبية","uc_d":"بالباقة البلاتينية","uc_e":"بالباقة البلاتينية"},"themes":[{"id":"default","label":"الأساسي"},{"id":"rose","label":"وردي"},{"id":"mint","label":"نعناعي"},{"id":"sand","label":"رملي"}],"tierMax":{"free":500,"silver":800,"gold":1200,"platinum":2000},"grpMax":{"free":1,"silver":3,"gold":4,"platinum":10},"tiers":{"free":{"label":"مجاني"},"silver":{"label":"فضي"},"gold":{"label":"ذهبي"},"platinum":{"label":"بلاتيني"}},"labels":{"bag":"حقيبتك","bagTitle":"حقيبتك","leaveGroup":"خروج من المجموعة","leaveReport":"خروج وبلاغ","addMembers":"ضيف أعضاء","newInvite":"لينك جديد","kick":"طرد","reportGroup":"بلّغ عن المجموعة","statusFrom":"تنزيل ستوري","publishMsg":"انشرها في صفحتك","forgot":"نسيت كلمة السر؟","recoveryCode":"كود الاستعادة","sendAnon":"ابعت من غير اسم","wallOptIn":"اوافق تظهر رسالتي في حائط همسة","delQuiz":"امسح الاختبار","delCouple":"امسح الدعوة","perks":"مزايا باقتك","removeItem":"شيله","removeTitle":"شيل اللقب","subscribeBtn":"اشتراك","editBtn":"تعديل بياناتك","feedback":"للاقتراحات والشكاوي","privacyToggle":"اسمح للناس تشوف قوائمي","reports":"الإبلاغات والحجب","wall":"حائط همسة","story":"الستوري","blocked":"أجهزة محظورة","loginBtn":"دخول","joinBtn":"اعمل حسابك"},"limits":{"statusMax":20,"notifDays":7,"imageMaxMB":8}};
+<script>window.HAMSA_FACTS={"titles":{"msg_10":{"label":"مشهور","how":"١٠ حسابات"},"msg_100":{"label":"نجم","how":"100 رسالة"},"msg_500":{"label":"أسطورة","how":"500 رسالة"},"age_6m":{"label":"معانا ٦ شهور","how":"٦ شهور"},"age_1y":{"label":"سنة معانا","how":"سنة"},"age_2y":{"label":"سنتين معانا","how":"سنتين"},"age_5y":{"label":"خمس سنين","how":"٥ سنين"},"tier_silver":{"label":"فضي","how":"باقة فضية"},"tier_gold":{"label":"ذهبي","how":"باقة ذهبية"},"tier_plat":{"label":"بلاتيني","how":"باقة بلاتينية"},"y2027":{"label":"٢٠٢٧","how":"تدخل في ٢٠٢٧"}},"colors":{"uc_a":{"label":"بنفسجي"},"uc_b":{"label":"وردي"},"uc_c":{"label":"تركواز"},"uc_d":{"label":"ذهبي"},"uc_e":{"label":"أسود"}},"photoFrames":96,"nameFrames":9,"frameHow":{"pf_1":"جايزة خاصة","pf_2":"جايزة خاصة","pf_3":"جايزة خاصة","pf_4":"جايزة خاصة","pf_5":"جايزة خاصة","pf_6":"جايزة خاصة","pf_7":"جايزة خاصة","pf_8":"جايزة خاصة","pf_9":"جايزة خاصة","pf_10":"جايزة خاصة","pf_11":"جايزة خاصة","pf_12":"جايزة خاصة","pf_13":"جايزة خاصة","nf_1":"جايزة خاصة","nf_2":"جايزة خاصة","nf_3":"جايزة خاصة","nf_4":"جايزة خاصة","nf_5":"جايزة خاصة","nf_6":"جايزة خاصة","nf_7":"جايزة خاصة","nf_8":"جايزة خاصة","pf_14":"هدية السنة الجديدة","nf_9":"هدية السنة الجديدة","uc_a":"بالباقة الفضية","uc_b":"بالباقة الذهبية","uc_c":"بالباقة الذهبية","uc_d":"بالباقة البلاتينية","uc_e":"بالباقة البلاتينية"},"themes":[{"id":"default","label":"الأساسي"},{"id":"rose","label":"وردي"},{"id":"mint","label":"نعناعي"},{"id":"sand","label":"رملي"}],"tierMax":{"free":500,"silver":800,"gold":1200,"platinum":2000},"grpMax":{"free":1,"silver":3,"gold":4,"platinum":10},"tiers":{"free":{"label":"مجاني"},"silver":{"label":"فضي"},"gold":{"label":"ذهبي"},"platinum":{"label":"بلاتيني"}},"labels":{"bag":"حقيبتك","bagTitle":"حقيبتك","leaveGroup":"خروج من المجموعة","leaveReport":"خروج وبلاغ","addMembers":"ضيف أعضاء","newInvite":"لينك جديد","kick":"طرد","reportGroup":"بلّغ عن المجموعة","statusFrom":"تنزيل ستوري","publishMsg":"انشرها في صفحتك","forgot":"نسيت كلمة السر؟","recoveryCode":"كود الاستعادة","sendAnon":"ابعت من غير اسم","wallOptIn":"اوافق تظهر رسالتي في حائط همسة","delQuiz":"امسح الاختبار","delCouple":"امسح الدعوة","perks":"مزايا باقتك","removeItem":"شيله","removeTitle":"شيل اللقب","subscribeBtn":"اشتراك","editBtn":"تعديل بياناتك","feedback":"للاقتراحات والشكاوي","privacyToggle":"اسمح للناس تشوف قوائمي","reports":"الإبلاغات والحجب","wall":"حائط همسة","story":"الستوري","blocked":"أجهزة محظورة","loginBtn":"دخول","joinBtn":"اعمل حسابك"},"limits":{"statusMax":20,"notifDays":7,"imageMaxMB":8}};
 /* ---------- مساعد همسة: مساعد مكتوب، بيجاوب من ملف المعرفة ده بس ---------- */
 const AI_KB = [
   { id:'start', t:'أبدأ منين', r:{l:'افتح حسابي',u:'#/me'},
@@ -4378,6 +4412,12 @@ class LocalAPI {
   async react(){ }
   async groupSetTheme(){ }
   async groupList(){ return []; }
+  async groupPublicList(){ return []; }
+  async groupPublicInfo(){ throw new Error('الجروبات محتاجة اتصال بالسيرفر'); }
+  async groupJoinRequest(){ throw new Error('الجروبات محتاجة اتصال بالسيرفر'); }
+  async groupJoinRequests(){ return []; }
+  async groupJoinDecide(){ throw new Error('الجروبات محتاجة اتصال بالسيرفر'); }
+  async groupPublicReport(){ throw new Error('الجروبات محتاجة اتصال بالسيرفر'); }
   async groupCreate(){ throw new Error('الجروبات محتاجة اتصال بالسيرفر'); }
   async groupInfo(){ throw new Error('الجروبات محتاجة اتصال بالسيرفر'); }
   async groupAdd(){ return 0; }
@@ -4825,6 +4865,12 @@ class SupabaseAPI {
   async react(scope, id, emoji){ return await this._req('/rest/v1/rpc/react', { method: 'POST', body: { p_scope: scope, p_message_id: id, p_emoji: emoji } }); }
   async groupSetTheme(id, theme){ return await this._req('/rest/v1/rpc/group_set_theme', { method: 'POST', body: { p_group: id, p_theme: theme } }); }
   async groupList(){ try { return (await this._req('/rest/v1/rpc/group_list', { method: 'POST', body: {} })) || []; } catch(e){ return []; } }
+  async groupPublicList(){ try { return (await this._req('/rest/v1/rpc/group_public_list', { method: 'POST', body: {} })) || []; } catch(e){ return []; } }
+  async groupPublicInfo(id){ return await this._req('/rest/v1/rpc/group_public_info', { method: 'POST', body: { p_group: id } }); }
+  async groupJoinRequest(id){ return await this._req('/rest/v1/rpc/group_join_request', { method: 'POST', body: { p_group: id } }); }
+  async groupJoinRequests(id){ try { return (await this._req('/rest/v1/rpc/group_join_requests_list', { method: 'POST', body: { p_group: id } })) || []; } catch(e){ return []; } }
+  async groupJoinDecide(req, accept){ return await this._req('/rest/v1/rpc/group_join_decide', { method: 'POST', body: { p_request: req, p_accept: !!accept } }); }
+  async groupPublicReport(id){ return await this._req('/rest/v1/rpc/group_public_report', { method: 'POST', body: { p_group: id } }); }
   async groupCreate(name, photo, users){ return await this._req('/rest/v1/rpc/group_create', { method: 'POST', body: { p_name: name, p_photo: photo || null, p_usernames: users || [] } }); }
   async groupInfo(id){ return await this._req('/rest/v1/rpc/group_info', { method: 'POST', body: { p_group: id } }); }
   async groupAdd(id, users){ return await this._req('/rest/v1/rpc/group_add', { method: 'POST', body: { p_group: id, p_usernames: users } }); }
@@ -4888,7 +4934,8 @@ class SupabaseAPI {
     try { await this._req('/rest/v1/rpc/bag_ack', { method: 'POST', body: {} }); } catch(e){}
   }
   async socialList(username, kind){
-    const d = await this._req('/rest/v1/rpc/social_list', { method: 'POST', auth: false, body: { p_username: username, p_kind: kind } });
+    /* بالتوكن بتاع صاحب الحساب: السيرفر يقفل القوائم على الناس التانية بس، وصاحبها يفضل شايفها */
+    const d = await this._req('/rest/v1/rpc/social_list', { method: 'POST', body: { p_username: username, p_kind: kind } });
     return d || { ok: false, items: [] };
   }
   async setListsPublic(value){
@@ -5808,7 +5855,7 @@ const PHOTO_FRAMES = {
   pf_11: { label: 'إطار 11', cls: 'pfi pfi-11', url: FRAME_BASE + 'av_11.png' },
   pf_12: { label: 'إطار 12', cls: 'pfi pfi-12', url: FRAME_BASE + 'av_12.png' },
   pf_13: { label: 'إطار 13', cls: 'pfi pfi-13', url: FRAME_BASE + 'av_13.png' },
-  pf_14: { label: 'كريسماس ٢٠٢٧', cls: 'pfx', url: 'frames/av_14.png', grant: true, premium: true, hidden: true },
+  pf_14: { label: 'كريسماس ٢٠٢٧', cls: 'pfx', url: 'https://hamsaapp.duckdns.org/frames/av_14.png', grant: true, premium: true, hidden: true },
   pfx_1: { label: 'إطار تركواز 1', cls: 'pfi pfx', url: FRAME_BASE + 'hd/f_01.webp', grant: true },
   pfx_2: { label: 'إطار ليموني 1', cls: 'pfi pfx', url: FRAME_BASE + 'hd/f_02.webp', grant: true },
   pfx_3: { label: 'إطار فضي 1', cls: 'pfi pfx', url: FRAME_BASE + 'hd/f_03.webp', grant: true },
@@ -5901,7 +5948,7 @@ const NAME_FRAMES = {
   nf_6: { label: 'إطار 6', cls: 'nfi nfi-6', url: FRAME_BASE + 'name_6.png' },
   nf_7: { label: 'إطار 7', cls: 'nfi nfi-7', url: FRAME_BASE + 'name_7.png' },
   nf_8: { label: 'إطار 8', cls: 'nfi nfi-8', url: FRAME_BASE + 'name_8.png' },
-  nf_9: { label: 'كريسماس ٢٠٢٧', cls: 'nfi nfi-9', url: 'frames/name_9.png' }
+  nf_9: { label: 'كريسماس ٢٠٢٧', cls: 'nfi nfi-9', url: 'https://hamsaapp.duckdns.org/frames/name_9.png', grant: true, premium: true, hidden: true }
 };
 const USER_COLORS = {
   uc_a: { label: 'بنفسجي', cls: 'uc-a' },
@@ -5924,8 +5971,6 @@ const FRAME_HOW = {
   pf_11:'جايزة خاصة',
   pf_12:'جايزة خاصة',
   pf_13:'جايزة خاصة',
-  pf_14:'جايزة خاصة',
-  nf_9:'جايزة خاصة',
   nf_1:'جايزة خاصة',
   nf_2:'جايزة خاصة',
   nf_3:'جايزة خاصة',
@@ -5934,6 +5979,8 @@ const FRAME_HOW = {
   nf_6:'جايزة خاصة',
   nf_7:'جايزة خاصة',
   nf_8:'جايزة خاصة',
+  pf_14:'هدية السنة الجديدة',
+  nf_9:'هدية السنة الجديدة',
   uc_a:'بالباقة الفضية',
   uc_b:'بالباقة الذهبية',
   uc_c:'بالباقة الذهبية',
@@ -6016,9 +6063,8 @@ function socStats(soc, username, canSee){
   return '<div class="stats" style="margin-top:14px">' +
     cell('friends', 'أصدقاء', soc.friends) + cell('followers', 'متابعين', soc.followers) + cell('following', 'بيتابع', soc.following) + '</div>';
 }
-function photoFrameClass(p){ const id = (p && p.equipped_photo_frame) || 'pf_14'; const f = id && PHOTO_FRAMES[id]; if (!f) return ''; return f.grant ? ' fwrap fx-' + id : ' fwrap fw-' + id.split('_')[1]; }
+function photoFrameClass(p){ const id = p && p.equipped_photo_frame; const f = id && PHOTO_FRAMES[id]; if (!f) return ''; return f.grant ? ' fwrap fx-' + id : ' fwrap fw-' + id.split('_')[1]; }
 function frameOverlay(id){
-  id = id || 'pf_14';
   const f = id && PHOTO_FRAMES[id];
   if (!f) return '';
   if (f.grant) return '<span class="avf ' + (f.cls || 'pfx') + ' fx-' + id + (f.premium ? ' pfm' : '') + '" style="background-image:url(\'' + f.url + '\')"></span>';
@@ -6026,7 +6072,7 @@ function frameOverlay(id){
 }
 function photoFrameSvg(p){ return frameOverlay(p && p.equipped_photo_frame); }
 function nameSizeClass(name){ const n = String(name || '').trim().length; return n > 24 ? ' nf-xl' : (n > 15 ? ' nf-lg' : ''); }
-function nameFrameClass(p){ const id = (p && p.equipped_name_frame) || 'nf_9'; return id && NAME_FRAMES[id] ? ' ' + NAME_FRAMES[id].cls : frameClass(p); }
+function nameFrameClass(p){ const id = p && p.equipped_name_frame; return id && NAME_FRAMES[id] ? ' ' + NAME_FRAMES[id].cls : frameClass(p); }
 function userColorClass(p){ const id = p && p.username_color; return id && USER_COLORS[id] ? ' ' + USER_COLORS[id].cls : ''; }
 const CT = {};
 const CT_CLS = { uc_a: 'ct-a', uc_b: 'ct-b', uc_c: 'ct-c', uc_d: 'ct-d', uc_e: 'ct-e' };
@@ -6205,6 +6251,7 @@ const IC = {
   star: SVG('<path d="M12 3.6l2.5 5.1 5.6.8-4 3.9 1 5.6-5.1-2.7-5.1 2.7 1-5.6-4-3.9 5.6-.8Z"/>'),
   user: SVG('<circle cx="12" cy="8.2" r="3.7"/><path d="M4.8 20.2c.6-3.4 3.6-5.6 7.2-5.6s6.6 2.2 7.2 5.6"/>'),
   users: SVG('<circle cx="9" cy="8.4" r="3.2"/><path d="M3.4 19.6c.5-3 3-4.9 5.6-4.9s5.1 1.9 5.6 4.9"/><circle cx="16.8" cy="9.4" r="2.6"/><path d="M15.6 14.9c2.3.1 4.3 1.8 4.8 4.5"/>'),
+  group: SVG('<rect x="3.6" y="3.6" width="7" height="7" rx="2.2"/><rect x="13.4" y="3.6" width="7" height="7" rx="2.2"/><rect x="3.6" y="13.4" width="7" height="7" rx="2.2"/><rect x="13.4" y="13.4" width="7" height="7" rx="2.2"/>'),
   mail: SVG('<rect x="3.2" y="5.6" width="17.6" height="12.8" rx="3.2"/><path d="M4.4 7.4 12 13l7.6-5.6"/>'),
   heart: SVG('<path d="M12 20.2s-7.6-4.4-7.6-9.4a4.4 4.4 0 0 1 7.6-3.1 4.4 4.4 0 0 1 7.6 3.1c0 5-7.6 9.4-7.6 9.4Z"/>'),
   pencil: SVG('<path d="M4 20h4l10.5-10.5a2.8 2.8 0 0 0-4-4L4 16v4Z"/><path d="M13.6 6.4l4 4"/>'),
@@ -6225,7 +6272,9 @@ function route(){
   if (parts[0] === 'login') return { name: 'login' };
   if (parts[0] === 'inbox') return { name: 'inbox' };
   if (parts[0] === 'join-group' && parts[1]) return { name: 'joinGroup', code: decodeURIComponent(parts[1]) };
+  if (parts[0] === 'groups') return { name: 'groups' };
   if (parts[0] === 'g' && parts[1] === 'new') return { name: 'groupNew' };
+  if (parts[0] === 'g' && parts[1] && parts[2] === 'pinfo') return { name: 'groupPubInfo', id: parts[1] };
   if (parts[0] === 'g' && parts[1] && parts[2] === 'info') return { name: 'groupInfo', id: parts[1] };
   if (parts[0] === 'g' && parts[1]) return { name: 'groupThread', id: parts[1] };
   if (parts[0] === 'chat' && parts[1]) return { name: 'chatThread', id: parts[1] };
@@ -6336,7 +6385,7 @@ async function render(){
   if (S.me && apkOnlyHere()) { app.className = 'app no-nav'; app.innerHTML = appOnlyView(); return; }
   if (S.offline && !S.me && api.session) { app.className = 'app no-nav'; app.innerHTML = offlineView(); return; }
   if (S.me && !S.me.is_system && !String(S.me.contact_email || '').trim()) { app.className = 'app no-nav'; app.innerHTML = emailGateView(); return; }
-  const needAuth = ['inbox', 'chat', 'chatThread', 'groupNew', 'groupThread', 'groupInfo', 'joinGroup', 'safety', 'code', 'tests', 'testNew', 'testBank', 'testOwner', 'me', 'couples', 'coupleNew', 'coupleOwner', 'friends'].includes(r.name);
+  const needAuth = ['inbox', 'chat', 'chatThread', 'groupNew', 'groupThread', 'groupInfo', 'groups', 'groupPubInfo', 'joinGroup', 'safety', 'code', 'tests', 'testNew', 'testBank', 'testOwner', 'me', 'couples', 'coupleNew', 'coupleOwner', 'friends'].includes(r.name);
   if (needAuth && !S.me) { location.hash = '#/login'; return; }
   if (SOON[r.name]) { app.className = 'app no-nav'; app.innerHTML = viewSoon(r.name); return; }
   app.className = 'app' + (NAV_ROUTES.includes(r.name) ? '' : ' no-nav') + ((r.name === 'chatThread' || r.name === 'groupThread') ? ' chat-route' : '');
@@ -6351,6 +6400,8 @@ async function render(){
       case 'groupNew': html = await viewGroupNew(); break;
       case 'groupThread': html = await viewGroupThread(r.id); break;
       case 'groupInfo': html = await viewGroupInfo(r.id); break;
+      case 'groups': html = await viewGroups(); break;
+      case 'groupPubInfo': html = await viewGroupPubInfo(r.id); break;
       case 'joinGroup': html = await viewJoinGroup(r.code); break;
       case 'chatThread': html = await viewChatThread(r.id); break;
       case 'public': html = await viewPublic(r.username); break;
@@ -6429,6 +6480,43 @@ function waInviteShow(d){
     '</div>';
   document.body.appendChild(wrap);
   document.body.style.overflow = 'hidden';
+}
+
+/* ---------- تهنئة رأس السنة ٢٠٢٧ ---------- */
+/* القايمة دي بتتقلّص وقت التعميم (نشيل xmasqa2027 وأي حساب تجريبي) */
+const NY_USERS = ['shehab1862006', 'shehab', 'xmasqa2027'];
+function ny2027(){
+  const me = (S && S.me) || null;
+  if (!me || !me.username) return false;
+  const u = String(me.username).toLowerCase();
+  if (NY_USERS.indexOf(u) < 0) return false;
+  if (document.getElementById('ny27back')) return true;
+  try { if (sessionStorage.getItem('ny2027_seen') === '1') return true; sessionStorage.setItem('ny2027_seen', '1'); } catch(e){}
+  const nm = me.display_name || me.username;
+  const FID = PHOTO_FRAMES[me.equipped_photo_frame] ? me.equipped_photo_frame : 'pf_14';
+  const NID = NAME_FRAMES[me.equipped_name_frame] ? me.equipped_name_frame : 'nf_9';
+  let stars = '';
+  for (let i = 0; i < 14; i++) {
+    stars += '<i style="left:' + (3 + Math.random() * 94).toFixed(1) + '%;top:' + (Math.random() * 100).toFixed(1) +
+      '%;animation-delay:' + (Math.random() * 2.4).toFixed(2) + 's;font-size:' + (7 + Math.random() * 8).toFixed(0) + 'px">✦</i>';
+  }
+  const back = document.createElement('div');
+  back.id = 'ny27back'; back.className = 'ny27-back';
+  back.innerHTML = '<div class="ny27-card" role="dialog" aria-modal="true" aria-label="سنة جديدة سعيدة">' +
+      '<div class="ny27-stars" aria-hidden="true">' + stars + '</div>' +
+      '<div class="ny27-pill">هدية السنة الجديدة</div>' +
+      '<div class="ny27-yr">2027</div>' +
+      '<div class="ny27-avwrap fwrap ' + (PHOTO_FRAMES[FID].grant ? 'fx-' + FID : '') + '">' +
+        avHtml(nm, me.avatar_url, 'avatar') + frameOverlay(FID) + '</div>' +
+      '<div class="ny27-namewrap"><span class="name-frame nfi ' + NAME_FRAMES[NID].cls + '">' + esc(nm) + '</span></div>' +
+      '<p class="ny27-txt">كل سنة وانت طيب 🎄<br>سنة جديدة سعيدة، وأهلاً بيك في ٢٠٢٧.<br>إطار كريسماس ٢٠٢٧ بقى في حقيبتك — شوف شكله من هناك.</p>' +
+      '<div class="ny27-btns">' +
+        '<button class="ny27-b ny27-b1" type="button" onclick="A.nyGo()">تفاصيل حقيبتك</button>' +
+        '<button class="ny27-b ny27-b2" type="button" onclick="A.nyClose()">إلغاء</button>' +
+      '</div></div>';
+  document.body.appendChild(back);
+  back.addEventListener('click', function(e){ if (e.target === back) A.nyClose(); });
+  return true;
 }
 
 /* keeps the open thread fresh: asks the server for anything newer than the last id */
@@ -6794,7 +6882,7 @@ async function viewHome(){
     '<div class="tiles">' +
       tile('#/friends', IC.users, 'الأصدقاء', reqN ? reqN + ' طلب صداقة جديد' : 'أصدقاؤك وطلباتك', 'g1') +
       tile('#/tests', IC.star, 'الاختبارات', 'صداقة، أهل، شلة وأكتر', 'g2') +
-      tile('#/couples', IC.heart, 'المرتبطين', 'اختبار للاتنين', 'g3') +
+      tile('#/groups', IC.group, 'الجروبات', 'كل جروبات همسة وطلب الانضمام', 'g3') +
     '</div>' +
     '<div class="section-title"><h2>أحدث الرسايل</h2><span class="link" onclick="A.go(\'#/inbox\')">كل الرسايل</span></div>' +
     (latest.length ? latest.map(m => msgCard(m, true)).join('') : '<div class="card flat empty"><div class="big">📭</div><div>لسه مفيش رسايل. ابعت اللينك لصحابك الأول.</div></div>') +
@@ -7146,6 +7234,48 @@ function groupAvatar(g, cls){
   return g && g.photo ? '<span class="' + s + '">' + imgTag(g.photo) + '</span>'
     : avHtml(g ? (g.name || 'جروب') : 'جروب', null, s);
 }
+async function viewGroups(){
+  let rows = [];
+  try { rows = await api.groupPublicList(); } catch(e){ rows = []; }
+  S.glist = rows;
+  const act = (g) => {
+    if (g.is_member) return '<button class="btn small" onclick="event.stopPropagation();A.go(\'#/g/' + g.id + '\')">افتح</button>';
+    if (g.request === 'pending') return '<span class="pill gray">طلبك مستني</span>';
+    return '<button class="btn small" onclick="event.stopPropagation();A.gJoin(\'' + g.id + '\')">انضمام</button>';
+  };
+  return '<div class="screen">' + topbar('<button class="icon-btn" onclick="A.go(\'#/chat\')">✕</button>') +
+    '<h1 style="font-size:24px">الجروبات</h1>' +
+    '<p class="muted" style="margin:-4px 0 12px">كل جروبات همسة. دوس على صورة الجروب تشوف معلوماته، أو اطلب انضمام وهيستنى موافقة الأدمن.</p>' +
+    (rows.length ? '<div class="card" style="padding:4px 14px">' + rows.map(g =>
+      '<div class="row" style="padding:10px 0;gap:10px;align-items:center">' +
+        '<a href="#/g/' + g.id + '/pinfo" style="display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit;flex:1;min-width:0" aria-label="معلومات المجموعة">' +
+          groupAvatar(g) +
+          '<div class="grow" style="margin-inline-start:2px;min-width:0"><div class="title">' + esc(g.name) + (g.verified ? vBadge({verified:true}) : '') + '</div>' +
+          '<div class="sub">' + (g.members || 0) + ' عضو</div></div></a>' +
+        act(g) +
+      '</div>').join('') + '</div>'
+      : '<div class="card flat empty"><div class="big">👥</div><div>مفيش جروبات لسه.</div></div>') +
+    '</div>';
+}
+async function viewGroupPubInfo(id){
+  let g = null;
+  try { g = await api.groupPublicInfo(id); } catch(e){ g = null; }
+  if (!g || !g.id) return '<div class="screen">' + topbar('<button class="icon-btn" onclick="A.go(\'#/groups\')">✕</button>') +
+    '<div class="card empty"><div class="big">👥</div><h2>المجموعة مش موجودة</h2></div></div>';
+  S.gpub = g;
+  const made = new Date(g.created_at).toLocaleDateString('ar-EG', { day: 'numeric', month: 'long', year: 'numeric' });
+  return '<div class="screen">' + topbar('<button class="icon-btn" onclick="A.go(\'#/groups\')">✕</button>') +
+    '<div class="card" style="text-align:center">' + groupAvatar(g, 'avatar lg') +
+      '<h2 class="gtitle" style="margin:10px 0 4px">' + esc(g.name) + (g.verified ? vBadge({verified:true}) : '') + '</h2>' +
+      '<div class="sub">اتعملت في ' + esc(made) + '</div></div>' +
+    (g.owner ? (function(){ const ow = chatWho(g.owner); return '<div class="card"><h3>صاحب الجروب</h3>' +
+      '<a href="#/u/' + encodeURIComponent(ow.username || '') + '" style="display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit">' +
+        chatAvatar(ow) +
+        '<div class="grow" style="margin-inline-start:10px;min-width:0"><div class="title">' + chatName(ow) + '</div>' +
+        '<div class="sub" dir="ltr">@' + esc(ow.username || '') + '</div></div></a></div>'; })() : '') +
+    '<div class="card"><h3>بلاغ</h3><p class="muted" style="margin:0 0 10px;font-size:12px">لو المجموعة مخالفة، بلّغ عنها والإدارة هتراجعها.</p>' +
+      '<button class="btn ghost" onclick="A.gPubReport()">🚩 بلّغ عن المجموعة</button></div></div>';
+}
 async function viewGroupNew(){
   let friends = [];
   try { const d = await api.socialList(S.me.username, 'friends'); friends = (d && d.items) || []; } catch(e){ friends = []; }
@@ -7188,8 +7318,24 @@ function pollCard(p, canPurge){
 async function viewGroupThread(id){
   let d = null;
   try { d = await api.groupFetch(id, null); } catch(e){ d = null; }
-  if (!d || !d.id) return '<div class="screen">' + topbar('<button class="icon-btn" onclick="A.go(\'#/chat\')">✕</button>') +
-    '<div class="card empty"><div class="big">👥</div><h2>الجروب مش موجود</h2></div></div>';
+  if (!d || !d.id) {
+    /* مش عضو؟ نعرضله بطاقة الانضمام بدل «الجروب مش موجود» */
+    let pg = null;
+    try { pg = await api.groupPublicInfo(id); } catch(e){ pg = null; }
+    if (pg && pg.id) return '<div class="screen">' + topbar('<button class="icon-btn" onclick="A.go(\'#/chat\')">✕</button>') +
+      '<div class="card" style="text-align:center">' + groupAvatar(pg, 'avatar lg') +
+        '<h2 class="gtitle" style="margin:10px 0 2px">' + esc(pg.name) + (pg.verified ? vBadge({verified:true}) : '') + '</h2>' +
+        '<div class="sub">إنت مش عضو في المجموعة دي</div></div>' +
+      '<div class="card"><h3>الدخول</h3>' +
+        (pg.request === 'pending'
+          ? '<p class="muted" style="margin:0">طلبك اتبعت ومستني موافقة الأدمن.</p>'
+          : (pg.request === 'rejected'
+            ? '<p class="muted" style="margin:0 0 10px">طلبك اترفض قبل كده. تقدر تطلب تاني.</p><button class="btn" onclick="A.gJoin(\'' + id + '\')">اطلب الانضمام تاني</button>'
+            : '<p class="muted" style="margin:0 0 10px">محدش بيدخل المجموعة غير بموافقة الأدمن.</p><button class="btn" onclick="A.gJoin(\'' + id + '\')">اطلب الانضمام</button>')) +
+        '<button class="btn ghost" style="margin-top:10px" onclick="A.go(\'#/g/' + id + '/pinfo\')">معلومات المجموعة</button></div></div>';
+    return '<div class="screen">' + topbar('<button class="icon-btn" onclick="A.go(\'#/chat\')">✕</button>') +
+      '<div class="card empty"><div class="big">👥</div><h2>الجروب مش موجود</h2></div></div>';
+  }
   S.group = { id: id, messages: d.messages || [], lastId: (d.messages && d.messages.length) ? d.messages[d.messages.length - 1].id : 0 };
   S.group.me = chatWho(d.me || (S.me || {}));
   S.group.official = !!d.official; S.group.isOwner = !!d.is_owner; S.group.canPurge = !!d.can_purge;
@@ -7229,6 +7375,8 @@ async function viewGroupInfo(id){
   if (!g || !g.id) return '<div class="screen">' + topbar('<button class="icon-btn" onclick="A.go(\'#/chat\')">✕</button>') +
     '<div class="card empty"><div class="big">👥</div><h2>الجروب مش موجود</h2></div></div>';
   S.ginfo = g;
+  let reqs = [];
+  if (g.is_admin) { try { reqs = await api.groupJoinRequests(id); } catch(e){ reqs = []; } }
   const link = 'https://hamsaapp.duckdns.org/#/join-group/' + g.invite_code;
   const ROLE = { owner: 'صاحب الجروب', admin: 'أدمن', member: 'عضو' };
   return '<div class="screen">' + topbar('<button class="icon-btn" onclick="A.go(\'#/g/' + id + '\')">✕</button>') +
@@ -7248,6 +7396,15 @@ async function viewGroupInfo(id){
     (g.is_admin ? '<div class="card"><h3>ثيم الجروب</h3><div class="chip-list">' +
       THEMES.map(t => '<button class="chip ' + ((g.theme || 'default') === t.id ? 'on' : '') + '" onclick="A.gTheme(\'' + t.id + '\')">' + t.label + '</button>').join('') +
       '</div></div>' : '') +
+    (g.is_admin ? '<div class="card"><h3>طلبات الانضمام' + (reqs.length ? ' (' + reqs.length + ')' : '') + '</h3>' +
+      (reqs.length ? reqs.map(r =>
+        '<div class="row" style="border:0;padding:8px 0;gap:8px;align-items:center">' +
+          avHtml(r.name || r.username, r.avatar, 'avatar sm') +
+          '<div class="grow" style="margin-inline-start:10px;min-width:0"><div class="title">' + esc(r.name || r.username) + '</div>' +
+          '<div class="sub">@' + esc(r.username) + '</div></div>' +
+          '<button class="btn small" onclick="A.gReqDecide(\'' + r.id + '\',true)" aria-label="موافقة">✓</button>' +
+          '<button class="btn small ghost" style="margin-inline-start:6px" onclick="A.gReqDecide(\'' + r.id + '\',false)" aria-label="رفض">✕</button></div>').join('')
+        : '<p class="muted" style="margin:0">مفيش طلبات مستنية.</p>') + '</div>' : '') +
     '<div class="card"><h3>الأعضاء</h3>' +
       (g.official
         ? '<div class="row" style="border:0;padding:8px 0"><div class="avatar sm">✦</div><div class="grow" style="margin-inline-start:10px"><div class="title">فريق همسة ' + vBadge({verified:true}) + '</div><div class="sub">الحساب الرسمي — إعلانات وتحديثات همسة</div></div></div>'
@@ -8177,11 +8334,11 @@ async function viewBag(){
   };
   const tabs = [['photo', 'الصورة'], ['name', 'الاسم'], ['color', 'اليوزرنيم'], ['title', 'الألقاب'], ['premium', 'مميز']];
   let body = '';
-  if (tab === 'photo') body = frameSection('photo', PHOTO_FRAMES, (b.photo_frames||[]).concat(['pf_14']), b.equipped_photo_frame);
-  else if (tab === 'name') body = frameSection('name', NAME_FRAMES, (b.name_frames||[]).concat(['nf_9']), b.equipped_name_frame);
+  if (tab === 'photo') body = frameSection('photo', PHOTO_FRAMES, b.photo_frames, b.equipped_photo_frame);
+  else if (tab === 'name') body = frameSection('name', NAME_FRAMES, b.name_frames, b.equipped_name_frame);
   else if (tab === 'color') body = colorSection();
   else if (tab === 'title') body = titleSection();
-  else body = frameSection('photo', PHOTO_FRAMES, (b.photo_frames||[]).concat(['pf_14']), b.equipped_photo_frame, true);
+  else body = frameSection('photo', PHOTO_FRAMES, b.photo_frames, b.equipped_photo_frame, true);
   return '<div class="screen">' + topbar('<button class="icon-btn" onclick="A.go(\'#/me\')">‹</button>') +
     '<h1 style="font-size:24px">حقيبتك</h1>' +
     '<p class="muted">كل اللي معاك في مكان واحد. اختار اللي يعجبك، والباقي بيتفتح مع باقتك.</p>' +
@@ -8420,6 +8577,11 @@ function viewAbout(){
 /* ---------- actions ---------- */
 const A = {
   go(h){ if (location.hash === h) render(); else location.hash = h; },
+  nyClose(){
+    const b = document.getElementById('ny27back'); if (b) b.remove();
+    document.body.style.overflow = '';
+  },
+  nyGo(){ A.nyClose(); A.go('#/bag'); },
   async waDone(){
     const w = document.getElementById('waOvl');
     if (w) w.remove();
@@ -9725,6 +9887,29 @@ const A = {
     try { await api.groupReport(S.ginfo.id, kind, null); S.grep = false; toast('وصل البلاغ، شكرًا'); render(); }
     catch(e){ toast(e.message || 'مش عارفين نبلّغ'); }
   },
+  async gJoin(id){
+    try {
+      const r = await api.groupJoinRequest(id);
+      if (r && r.status === 'member') { toast('إنت عضو في المجموعة خلاص'); A.go('#/g/' + id); return; }
+      toast('تم إرسال طلب الانضمام');
+      render();
+    } catch(e){ toast(e.message || 'مش عارفين نبعت الطلب'); }
+  },
+  async gReqDecide(req, accept){
+    if (!S.ginfo) return;
+    try {
+      await api.groupJoinDecide(req, accept);
+      toast(accept ? 'اتقبل الطلب' : 'اترفض الطلب');
+      render();
+    } catch(e){ toast(e.message || 'مش عارفين ننفّذ الطلب'); }
+  },
+  async gPubReport(){
+    if (!S.gpub) return;
+    const ok = await confirmBox({ icon: '🚩', title: 'تبلّغ عن «' + S.gpub.name + '»؟', body: 'البلاغ بيوصل للإدارة وبيتراجع.', ok: 'بلّغ' });
+    if (!ok) return;
+    try { const r = await api.groupPublicReport(S.gpub.id); toast(r && r.already ? 'إنت بلّغت عنه قبل كده' : 'وصل البلاغ، شكرًا'); }
+    catch(e){ toast(e.message || 'مش عارفين نبلّغ'); }
+  },
   grow(el){
     if (!el || el.tagName !== 'TEXTAREA') return;
     el.style.height = 'auto';
@@ -10667,6 +10852,7 @@ async function boot(){
   });
   await render();
   setTimeout(checkBroadcast, 800);
+  if (S.me && !S.banned) setTimeout(function(){ try { ny2027(); } catch(e){ window.__ny27err = String(e && e.stack || e); } }, 1600);
 }
 Object.assign(A, (window.COUPLES && window.COUPLES.actions) || {});
 window.HAMSA_API = api;
@@ -11008,12 +11194,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='myaybmgt';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/build.json?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.id&&j.id!==window.__BUILD){location.replace(location.pathname+'?v='+j.id+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1200)});document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')chk()});})()</script>
-<style>.nfi-9{background-image:url('frames/name_9.png') !important;background-size:100% 100% !important;background-repeat:no-repeat !important}</style>
-<script>
-(function(){function fix(){document.querySelectorAll('.nfi-9').forEach(function(e){if(e.getAttribute('data-nf')!=='1'){e.setAttribute('data-nf','1');e.style.setProperty('background-image',"url('frames/name_9.png')",'important');e.style.setProperty('background-size','100% 100%','important');e.style.setProperty('background-repeat','no-repeat','important');e.style.setProperty('background-position','center','important');}});}
-try{new MutationObserver(fix).observe(document.body,{childList:true,subtree:true});}catch(e){}
-document.addEventListener('DOMContentLoaded',fix);setTimeout(fix,600);setTimeout(fix,1800);setTimeout(fix,3500);})();
-</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='myc1x08n';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/build.json?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.id&&j.id!==window.__BUILD){location.replace(location.pathname+'?v='+j.id+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1200)});document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')chk()});})()</script>
 </body>
 </html>
