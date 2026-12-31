@@ -1384,50 +1384,30 @@ html[data-mode="dark"] .ss-sec{border-color:rgba(255,255,255,.1)}
 .name-frame.nfi.nf-lg{font-size:15px !important}
 .name-frame.nfi.nf-xl{font-size:12.5px !important}
 
-/* ---------- كريسماس ٢٠٢٧: إطار الصورة وإطار الاسم ---------- */
-.avf.fx-pf_14{aspect-ratio:0.7862;top:-189%;width:300%;left:-113%}
-.fx-pf_14 .avatar{transform:scale(0.97)}
-.card .av-wrap.fwrap.fx-pf_14{margin-top:160px !important;margin-bottom:78px !important}
-.nfi-9{background-image:url('https://hamsaapp.duckdns.org/frames/name_9.png')}
-.nfi-9{border-image-source:url(https://hamsaapp.duckdns.org/frames/name_9.png) !important}
-.name-frame.nfi.nfi-9{border-image-slice:12% 15% 12% 15% fill !important;border-width:15px 40px !important;border-image-width:15px 40px !important;padding:2px 0 !important;min-width:196px !important;min-height:58px !important;font-size:20px !important;letter-spacing:.4px}
-
-/* ---------- بوب أب السنة الجديدة ٢٠٢٧ ---------- */
-.ny27-back{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;padding:16px;background:radial-gradient(circle at 50% 28%,rgba(126,10,26,.62),rgba(8,6,14,.90) 66%);animation:ny27fade .32s ease both}
-.ny27-card{position:relative;width:100%;max-width:334px;max-height:94vh;overflow:auto;border-radius:26px;padding:16px 18px 18px;text-align:center;color:#fff;background:linear-gradient(168deg,#8a1626 0%,#5a0d18 42%,#221f30 100%);border:1px solid rgba(255,206,112,.55);box-shadow:0 24px 60px rgba(0,0,0,.6),0 0 46px rgba(255,190,80,.2),inset 0 0 0 1px rgba(255,206,112,.12);animation:ny27in .66s cubic-bezier(.2,.9,.25,1.06) both}
-.ny27-card:before{content:"";position:absolute;left:-40%;right:-40%;top:-30%;height:56%;background:radial-gradient(ellipse at 50% 0,rgba(255,206,112,.28),transparent 72%);pointer-events:none}
-.ny27-stars{position:absolute;inset:0;pointer-events:none;overflow:hidden}
-.ny27-stars i{position:absolute;color:#ffd98a;opacity:0;font-style:normal;animation:ny27tw 3.4s ease-in-out infinite}
-.ny27-pill{position:relative;display:inline-block;font-size:11px;letter-spacing:.4px;padding:4px 11px;border-radius:999px;color:#ffe6b0;background:rgba(255,206,112,.13);border:1px solid rgba(255,206,112,.35);animation:ny27pop .6s .08s both}
-.ny27-yr{position:relative;font-size:44px;font-weight:900;letter-spacing:5px;line-height:1.1;margin-top:4px;background:linear-gradient(180deg,#fff6d2,#ffd76a 38%,#c9932f 72%,#ffeaa6);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;filter:drop-shadow(0 2px 7px rgba(255,190,80,.5));animation:ny27pop .72s .16s both}
-.ny27-avwrap{position:relative;width:100px;height:100px;margin:66px auto 0;animation:ny27pop .8s .28s both}
-.ny27-avwrap .avatar{width:100px;height:100px;border-radius:30px}
-.ny27-avwrap.fx-pf_14 .avf{width:250%;left:-86%;top:-149%}
-.ny27-avwrap.fx-pf_14 .avatar{transform:scale(.83)}
-.ny27-avwrap .avf.fx-pf_14{clip-path:inset(28% 0 0 0)}
-
-.ny27-namewrap{position:relative;margin:14px auto 10px;display:flex;justify-content:center;animation:ny27pop .7s .42s both}
-.ny27-namewrap .name-frame.nfi{min-width:206px;max-width:270px;font-size:14px !important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ny27-txt{position:relative;font-size:12.5px;line-height:1.85;color:#ffeccd;margin:4px 0 14px;animation:ny27pop .7s .5s both}
-.ny27-btns{position:relative;display:grid;gap:8px;animation:ny27pop .7s .58s both}
-.ny27-b{border:0;border-radius:14px;padding:12px 10px;font-size:13.5px;font-weight:800;font-family:inherit;cursor:pointer}
-.ny27-b1{color:#3b1606;background:linear-gradient(180deg,#ffe9a8,#f0c163);box-shadow:0 6px 18px rgba(240,193,99,.35)}
-.ny27-b2{color:#ffdca6;background:rgba(255,255,255,.08);border:1px solid rgba(255,206,112,.32)}
-@keyframes ny27fade{from{opacity:0}to{opacity:1}}
-@keyframes ny27in{0%{opacity:0;transform:translateY(26px) scale(.9) rotate(-1.4deg)}60%{opacity:1}100%{opacity:1;transform:none}}
-@keyframes ny27pop{0%{opacity:0;transform:translateY(10px) scale(.94)}100%{opacity:1;transform:none}}
-@keyframes ny27tw{0%,100%{opacity:0;transform:scale(.7)}50%{opacity:.85;transform:scale(1)}}
-/* في الصفوف والهيدر الضيق: نقصّ شريط ٢٠٢٧ العلوي عشان الإطار ميتقطعش ولا يغطي اللي فوقه */
-.row .av-wrap .avf.fx-pf_14, .chat-head .av-wrap .avf.fx-pf_14, .cav.fx-pf_14 .avf{clip-path:inset(28% 0 0 0);transform:scale(.615)}
-/* هيدر الشات ضيق: الإطار يتصغّر شوية عشان الوايث يبان كامل مش متقطع */
-.chat-head .cav.fx-pf_14 .avf{transform:scale(.54);transform-origin:center center}
+/* ---------- تهنئة السنة الجديدة ---------- */
+.nyg-back{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;padding:18px;background:radial-gradient(circle at 50% 24%,rgba(126,10,26,.55),rgba(8,6,14,.88) 68%);animation:nygFade .3s ease both}
+.nyg-card{position:relative;width:100%;max-width:330px;max-height:90vh;overflow:auto;border-radius:26px;padding:20px 18px 18px;text-align:center;color:#fff;background:linear-gradient(168deg,#8a1626 0%,#5a0d18 44%,#221f30 100%);border:1px solid rgba(255,206,112,.5);box-shadow:0 22px 54px rgba(0,0,0,.55),0 0 40px rgba(255,190,80,.16),inset 0 0 0 1px rgba(255,206,112,.1);animation:nygIn .5s cubic-bezier(.2,.9,.25,1.05) both}
+.nyg-card:before{content:"";position:absolute;left:-40%;right:-40%;top:-28%;height:52%;background:radial-gradient(ellipse at 50% 0,rgba(255,206,112,.24),transparent 70%);pointer-events:none}
+.nyg-stars{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.nyg-stars i{position:absolute;width:4px;height:4px;border-radius:50%;background:#ffd98a;opacity:0;animation:nygTw 3s ease-in-out infinite}
+.nyg-pill{position:relative;display:inline-block;font-size:11.5px;padding:5px 12px;border-radius:999px;color:#ffe6b0;background:rgba(255,206,112,.12);border:1px solid rgba(255,206,112,.34);animation:nygUp .5s .06s both}
+.nyg-yr{position:relative;font-size:48px;font-weight:900;letter-spacing:6px;line-height:1.08;margin:6px 0 2px;background:linear-gradient(180deg,#fff6d2,#ffd76a 38%,#c9932f 72%,#ffeaa6);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;filter:drop-shadow(0 2px 6px rgba(255,190,80,.45));animation:nygPop .62s .12s cubic-bezier(.2,1.35,.4,1) both}
+.nyg-txt{position:relative;font-size:13.5px;line-height:1.95;color:#ffeccd;margin:10px 0 16px;white-space:pre-wrap;animation:nygUp .5s .24s both}
+.nyg-txt b{color:#fff}
+.nyg-b{position:relative;width:100%;border:0;border-radius:15px;padding:13px 10px;font-size:14px;font-weight:800;font-family:inherit;cursor:pointer;color:#3b1606;background:linear-gradient(180deg,#ffe9a8,#f0c163);box-shadow:0 6px 16px rgba(240,193,99,.32);animation:nygUp .5s .34s both}
+@keyframes nygFade{from{opacity:0}to{opacity:1}}
+@keyframes nygIn{from{opacity:0;transform:translateY(22px) scale(.94)}to{opacity:1;transform:none}}
+@keyframes nygPop{from{opacity:0;transform:scale(.55)}to{opacity:1;transform:none}}
+@keyframes nygUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes nygTw{0%,100%{opacity:0;transform:scale(.6)}50%{opacity:.85;transform:scale(1)}}
+@media (prefers-reduced-motion: reduce){.nyg-back,.nyg-card,.nyg-yr,.nyg-pill,.nyg-txt,.nyg-b{animation:none}.nyg-stars i{animation:none;opacity:.5}}
 </style>
 </head>
 <body>
 <div id="app" class="app"></div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <script>window.HAMSA_CONFIG = {"appName":"همسة","supabaseUrl":"https://nhwxyyqwpvpimobqpmaa.supabase.co","supabaseAnonKey":"sb_publishable_B0_HFSZiJOO9bxDJj5LBeg_qfJTHk7j","publicBase":"https://hamsaapp.duckdns.org","vapidPublic":"BJqC2hdiZAJ9OjqtnS-BRUBb1t7dKmKjKP-yNqoUiBB3aapJLKWDHVKR1M0z_YIcTaAgSv9kkVJtX_q-TvRAxLU"};</script>
-<script>window.HAMSA_FACTS={"titles":{"msg_10":{"label":"مشهور","how":"١٠ حسابات"},"msg_100":{"label":"نجم","how":"100 رسالة"},"msg_500":{"label":"أسطورة","how":"500 رسالة"},"age_6m":{"label":"معانا ٦ شهور","how":"٦ شهور"},"age_1y":{"label":"سنة معانا","how":"سنة"},"age_2y":{"label":"سنتين معانا","how":"سنتين"},"age_5y":{"label":"خمس سنين","how":"٥ سنين"},"tier_silver":{"label":"فضي","how":"باقة فضية"},"tier_gold":{"label":"ذهبي","how":"باقة ذهبية"},"tier_plat":{"label":"بلاتيني","how":"باقة بلاتينية"},"y2027":{"label":"٢٠٢٧","how":"تدخل في ٢٠٢٧"}},"colors":{"uc_a":{"label":"بنفسجي"},"uc_b":{"label":"وردي"},"uc_c":{"label":"تركواز"},"uc_d":{"label":"ذهبي"},"uc_e":{"label":"أسود"}},"photoFrames":96,"nameFrames":9,"frameHow":{"pf_1":"جايزة خاصة","pf_2":"جايزة خاصة","pf_3":"جايزة خاصة","pf_4":"جايزة خاصة","pf_5":"جايزة خاصة","pf_6":"جايزة خاصة","pf_7":"جايزة خاصة","pf_8":"جايزة خاصة","pf_9":"جايزة خاصة","pf_10":"جايزة خاصة","pf_11":"جايزة خاصة","pf_12":"جايزة خاصة","pf_13":"جايزة خاصة","nf_1":"جايزة خاصة","nf_2":"جايزة خاصة","nf_3":"جايزة خاصة","nf_4":"جايزة خاصة","nf_5":"جايزة خاصة","nf_6":"جايزة خاصة","nf_7":"جايزة خاصة","nf_8":"جايزة خاصة","pf_14":"هدية السنة الجديدة","nf_9":"هدية السنة الجديدة","uc_a":"بالباقة الفضية","uc_b":"بالباقة الذهبية","uc_c":"بالباقة الذهبية","uc_d":"بالباقة البلاتينية","uc_e":"بالباقة البلاتينية"},"themes":[{"id":"default","label":"الأساسي"},{"id":"rose","label":"وردي"},{"id":"mint","label":"نعناعي"},{"id":"sand","label":"رملي"}],"tierMax":{"free":500,"silver":800,"gold":1200,"platinum":2000},"grpMax":{"free":1,"silver":3,"gold":4,"platinum":10},"tiers":{"free":{"label":"مجاني"},"silver":{"label":"فضي"},"gold":{"label":"ذهبي"},"platinum":{"label":"بلاتيني"}},"labels":{"bag":"حقيبتك","bagTitle":"حقيبتك","leaveGroup":"خروج من المجموعة","leaveReport":"خروج وبلاغ","addMembers":"ضيف أعضاء","newInvite":"لينك جديد","kick":"طرد","reportGroup":"بلّغ عن المجموعة","statusFrom":"تنزيل ستوري","publishMsg":"انشرها في صفحتك","forgot":"نسيت كلمة السر؟","recoveryCode":"كود الاستعادة","sendAnon":"ابعت من غير اسم","wallOptIn":"اوافق تظهر رسالتي في حائط همسة","delQuiz":"امسح الاختبار","delCouple":"امسح الدعوة","perks":"مزايا باقتك","removeItem":"شيله","removeTitle":"شيل اللقب","subscribeBtn":"اشتراك","editBtn":"تعديل بياناتك","feedback":"للاقتراحات والشكاوي","privacyToggle":"اسمح للناس تشوف قوائمي","reports":"الإبلاغات والحجب","wall":"حائط همسة","story":"الستوري","blocked":"أجهزة محظورة","loginBtn":"دخول","joinBtn":"اعمل حسابك"},"limits":{"statusMax":20,"notifDays":7,"imageMaxMB":8}};
+<script>window.HAMSA_FACTS={"titles":{"msg_10":{"label":"مشهور","how":"١٠ حسابات"},"msg_100":{"label":"نجم","how":"100 رسالة"},"msg_500":{"label":"أسطورة","how":"500 رسالة"},"age_6m":{"label":"معانا ٦ شهور","how":"٦ شهور"},"age_1y":{"label":"سنة معانا","how":"سنة"},"age_2y":{"label":"سنتين معانا","how":"سنتين"},"age_5y":{"label":"خمس سنين","how":"٥ سنين"},"tier_silver":{"label":"فضي","how":"باقة فضية"},"tier_gold":{"label":"ذهبي","how":"باقة ذهبية"},"tier_plat":{"label":"بلاتيني","how":"باقة بلاتينية"},"y2027":{"label":"٢٠٢٧","how":"تدخل في ٢٠٢٧"}},"colors":{"uc_a":{"label":"بنفسجي"},"uc_b":{"label":"وردي"},"uc_c":{"label":"تركواز"},"uc_d":{"label":"ذهبي"},"uc_e":{"label":"أسود"}},"photoFrames":95,"nameFrames":8,"frameHow":{"pf_1":"جايزة خاصة","pf_2":"جايزة خاصة","pf_3":"جايزة خاصة","pf_4":"جايزة خاصة","pf_5":"جايزة خاصة","pf_6":"جايزة خاصة","pf_7":"جايزة خاصة","pf_8":"جايزة خاصة","pf_9":"جايزة خاصة","pf_10":"جايزة خاصة","pf_11":"جايزة خاصة","pf_12":"جايزة خاصة","pf_13":"جايزة خاصة","nf_1":"جايزة خاصة","nf_2":"جايزة خاصة","nf_3":"جايزة خاصة","nf_4":"جايزة خاصة","nf_5":"جايزة خاصة","nf_6":"جايزة خاصة","nf_7":"جايزة خاصة","nf_8":"جايزة خاصة","uc_a":"بالباقة الفضية","uc_b":"بالباقة الذهبية","uc_c":"بالباقة الذهبية","uc_d":"بالباقة البلاتينية","uc_e":"بالباقة البلاتينية"},"themes":[{"id":"default","label":"الأساسي"},{"id":"rose","label":"وردي"},{"id":"mint","label":"نعناعي"},{"id":"sand","label":"رملي"}],"tierMax":{"free":500,"silver":800,"gold":1200,"platinum":2000},"grpMax":{"free":1,"silver":3,"gold":4,"platinum":10},"tiers":{"free":{"label":"مجاني"},"silver":{"label":"فضي"},"gold":{"label":"ذهبي"},"platinum":{"label":"بلاتيني"}},"labels":{"bag":"حقيبتك","bagTitle":"حقيبتك","leaveGroup":"خروج من المجموعة","leaveReport":"خروج وبلاغ","addMembers":"ضيف أعضاء","newInvite":"لينك جديد","kick":"طرد","reportGroup":"بلّغ عن المجموعة","statusFrom":"تنزيل ستوري","publishMsg":"انشرها في صفحتك","forgot":"نسيت كلمة السر؟","recoveryCode":"كود الاستعادة","sendAnon":"ابعت من غير اسم","wallOptIn":"اوافق تظهر رسالتي في حائط همسة","delQuiz":"امسح الاختبار","delCouple":"امسح الدعوة","perks":"مزايا باقتك","removeItem":"شيله","removeTitle":"شيل اللقب","subscribeBtn":"اشتراك","editBtn":"تعديل بياناتك","feedback":"للاقتراحات والشكاوي","privacyToggle":"اسمح للناس تشوف قوائمي","reports":"الإبلاغات والحجب","wall":"حائط همسة","story":"الستوري","blocked":"أجهزة محظورة","loginBtn":"دخول","joinBtn":"اعمل حسابك"},"limits":{"statusMax":20,"notifDays":7,"imageMaxMB":8}};
 /* ---------- مساعد همسة: مساعد مكتوب، بيجاوب من ملف المعرفة ده بس ---------- */
 const AI_KB = [
   { id:'start', t:'أبدأ منين', r:{l:'افتح حسابي',u:'#/me'},
@@ -5863,7 +5843,6 @@ const PHOTO_FRAMES = {
   pf_11: { label: 'إطار 11', cls: 'pfi pfi-11', url: FRAME_BASE + 'av_11.png' },
   pf_12: { label: 'إطار 12', cls: 'pfi pfi-12', url: FRAME_BASE + 'av_12.png' },
   pf_13: { label: 'إطار 13', cls: 'pfi pfi-13', url: FRAME_BASE + 'av_13.png' },
-  pf_14: { label: 'كريسماس ٢٠٢٧', cls: 'pfx', url: 'https://hamsaapp.duckdns.org/frames/av_14.png', grant: true, premium: true, hidden: true },
   pfx_1: { label: 'إطار تركواز 1', cls: 'pfi pfx', url: FRAME_BASE + 'hd/f_01.webp', grant: true },
   pfx_2: { label: 'إطار ليموني 1', cls: 'pfi pfx', url: FRAME_BASE + 'hd/f_02.webp', grant: true },
   pfx_3: { label: 'إطار فضي 1', cls: 'pfi pfx', url: FRAME_BASE + 'hd/f_03.webp', grant: true },
@@ -5955,8 +5934,7 @@ const NAME_FRAMES = {
   nf_5: { label: 'إطار 5', cls: 'nfi nfi-5', url: FRAME_BASE + 'name_5.png' },
   nf_6: { label: 'إطار 6', cls: 'nfi nfi-6', url: FRAME_BASE + 'name_6.png' },
   nf_7: { label: 'إطار 7', cls: 'nfi nfi-7', url: FRAME_BASE + 'name_7.png' },
-  nf_8: { label: 'إطار 8', cls: 'nfi nfi-8', url: FRAME_BASE + 'name_8.png' },
-  nf_9: { label: 'كريسماس ٢٠٢٧', cls: 'nfi nfi-9', url: 'https://hamsaapp.duckdns.org/frames/name_9.png', grant: true, premium: true, hidden: true }
+  nf_8: { label: 'إطار 8', cls: 'nfi nfi-8', url: FRAME_BASE + 'name_8.png' }
 };
 const USER_COLORS = {
   uc_a: { label: 'بنفسجي', cls: 'uc-a' },
@@ -5987,8 +5965,6 @@ const FRAME_HOW = {
   nf_6:'جايزة خاصة',
   nf_7:'جايزة خاصة',
   nf_8:'جايزة خاصة',
-  pf_14:'هدية السنة الجديدة',
-  nf_9:'هدية السنة الجديدة',
   uc_a:'بالباقة الفضية',
   uc_b:'بالباقة الذهبية',
   uc_c:'بالباقة الذهبية',
@@ -6488,44 +6464,6 @@ function waInviteShow(d){
     '</div>';
   document.body.appendChild(wrap);
   document.body.style.overflow = 'hidden';
-}
-
-/* ---------- تهنئة رأس السنة ٢٠٢٧ ---------- */
-/* القايمة دي بتتقلّص وقت التعميم (نشيل xmasqa2027 وأي حساب تجريبي) */
-const NY_USERS = ['shehab1862006', 'shehab', 'xmasqa2027'];
-function ny2027(){
-  const me = (S && S.me) || null;
-  if (!me || !me.username) return false;
-  const u = String(me.username).toLowerCase();
-  if (NY_USERS.indexOf(u) < 0) return false;
-  if (document.getElementById('ny27back')) return true;
-  if (document.getElementById('waOvl') || document.getElementById('bcastBox')) return false; // مش بنركب فوق مودال تاني
-  try { if (sessionStorage.getItem('ny2027_seen') === '1') return true; sessionStorage.setItem('ny2027_seen', '1'); } catch(e){}
-  const nm = me.display_name || me.username;
-  const FID = PHOTO_FRAMES[me.equipped_photo_frame] ? me.equipped_photo_frame : 'pf_14';
-  const NID = NAME_FRAMES[me.equipped_name_frame] ? me.equipped_name_frame : 'nf_9';
-  let stars = '';
-  for (let i = 0; i < 14; i++) {
-    stars += '<i style="left:' + (3 + Math.random() * 94).toFixed(1) + '%;top:' + (Math.random() * 100).toFixed(1) +
-      '%;animation-delay:' + (Math.random() * 2.4).toFixed(2) + 's;font-size:' + (7 + Math.random() * 8).toFixed(0) + 'px">✦</i>';
-  }
-  const back = document.createElement('div');
-  back.id = 'ny27back'; back.className = 'ny27-back';
-  back.innerHTML = '<div class="ny27-card" role="dialog" aria-modal="true" aria-label="سنة جديدة سعيدة">' +
-      '<div class="ny27-stars" aria-hidden="true">' + stars + '</div>' +
-      '<div class="ny27-pill">هدية السنة الجديدة</div>' +
-      '<div class="ny27-yr">2027</div>' +
-      '<div class="ny27-avwrap fwrap ' + (PHOTO_FRAMES[FID].grant ? 'fx-' + FID : '') + '">' +
-        avHtml(nm, me.avatar_url, 'avatar') + frameOverlay(FID) + '</div>' +
-      '<div class="ny27-namewrap"><span class="name-frame nfi ' + NAME_FRAMES[NID].cls + '">' + esc(nm) + '</span></div>' +
-      '<p class="ny27-txt">كل سنة وانت طيب 🎄<br>سنة جديدة سعيدة، وأهلاً بيك في ٢٠٢٧.<br>إطار كريسماس ٢٠٢٧ بقى في حقيبتك — شوف شكله من هناك.</p>' +
-      '<div class="ny27-btns">' +
-        '<button class="ny27-b ny27-b1" type="button" onclick="A.nyGo()">تفاصيل حقيبتك</button>' +
-        '<button class="ny27-b ny27-b2" type="button" onclick="A.nyClose()">إلغاء</button>' +
-      '</div></div>';
-  document.body.appendChild(back);
-  back.addEventListener('click', function(e){ if (e.target === back) A.nyClose(); });
-  return true;
 }
 
 /* keeps the open thread fresh: asks the server for anything newer than the last id */
@@ -8283,14 +8221,14 @@ async function viewBag(){
     const unset = (inlineUnset && cur === id) ? '<span class="bag-unset" onclick="event.stopPropagation();A.equipItem(\'' + kind + '\',\'\')">شيله</span>' : '';
     return '<button class="bagitem' + (cur === id ? ' on' : '') + '" onclick="A.equipItem(\'' + kind + '\',\'' + id + '\')">' + prev + lbl + note + unset + '</button>';
   };
-  const frameSection = function(kind, map, have, cur, premium, heading){
+  const frameSection = function(kind, map, have, cur, premium){
     const ids = have || [];
     const isPrem = function(id){ return !!(map[id] && map[id].premium); };
     const mine = ids.filter(id => map[id] && isPrem(id) === !!premium);
     const locked = Object.keys(map).filter(id => !ids.includes(id) && isPrem(id) === !!premium && !(map[id] && map[id].hidden));
     if (premium) {
       const all = mine.concat(locked);
-      return '<div class="card"><h3>' + (heading || 'إطارات مميزة') + '</h3>' +
+      return '<div class="card"><h3>إطارات مميزة</h3>' +
         (all.length
           ? '<div class="bag-grid">' + all.map(function(id){ return cell(kind, id, map, cur, ids.indexOf(id) < 0, true); }).join('') + '</div>'
           : '<p class="muted">الإطارات المميزة بتتفتح من الإدارة</p>') +
@@ -8347,8 +8285,7 @@ async function viewBag(){
   else if (tab === 'name') body = frameSection('name', NAME_FRAMES, b.name_frames, b.equipped_name_frame);
   else if (tab === 'color') body = colorSection();
   else if (tab === 'title') body = titleSection();
-  else body = frameSection('photo', PHOTO_FRAMES, b.photo_frames, b.equipped_photo_frame, true, 'إطارات الصورة المميزة') +
-              frameSection('name', NAME_FRAMES, b.name_frames, b.equipped_name_frame, true, 'إطارات الاسم المميزة');
+  else body = frameSection('photo', PHOTO_FRAMES, b.photo_frames, b.equipped_photo_frame, true);
   return '<div class="screen">' + topbar('<button class="icon-btn" onclick="A.go(\'#/me\')">‹</button>') +
     '<h1 style="font-size:24px">حقيبتك</h1>' +
     '<p class="muted">كل اللي معاك في مكان واحد. اختار اللي يعجبك، والباقي بيتفتح مع باقتك.</p>' +
@@ -8587,11 +8524,6 @@ function viewAbout(){
 /* ---------- actions ---------- */
 const A = {
   go(h){ if (location.hash === h) render(); else location.hash = h; },
-  nyClose(){
-    const b = document.getElementById('ny27back'); if (b) b.remove();
-    document.body.style.overflow = '';
-  },
-  nyGo(){ A.nyClose(); A.go('#/bag'); },
   async waDone(){
     const w = document.getElementById('waOvl');
     if (w) w.remove();
@@ -10862,10 +10794,6 @@ async function boot(){
   });
   await render();
   setTimeout(checkBroadcast, 800);
-  if (S.me && !S.banned) {
-    const _ny = function(){ try { ny2027(); } catch(e){ window.__ny27err = String(e && e.stack || e); } };
-    [1600, 6000, 12000].forEach(function(t){ setTimeout(_ny, t); });
-  }
 }
 Object.assign(A, (window.COUPLES && window.COUPLES.actions) || {});
 window.HAMSA_API = api;
@@ -10888,6 +10816,28 @@ function bcastBox(b){
     '<button class="btn" onclick="A.bcastDone(' + Number(b.id) + ')">تمام</button></div>';
   document.body.appendChild(box);
 }
+/* ---------- تهنئة السنة الجديدة (نفس رسالة الإدارة، بشكل احتفالي) ---------- */
+const NY_GREET_ID = 6;
+function nyGreetBox(b){
+  const old = document.getElementById('bcastBox'); if (old) old.remove();
+  let stars = '';
+  for (let i = 0; i < 10; i++) {
+    stars += '<i style="left:' + (4 + Math.random() * 92).toFixed(1) + '%;top:' + (Math.random() * 100).toFixed(1) +
+      '%;animation-delay:' + (Math.random() * 2.2).toFixed(2) + 's"></i>';
+  }
+  const box = document.createElement('div');
+  box.id = 'bcastBox'; box.className = 'nyg-back';
+  box.innerHTML = '<div class="nyg-card" role="dialog" aria-modal="true" aria-label="سنة جديدة سعيدة">' +
+      '<div class="nyg-stars" aria-hidden="true">' + stars + '</div>' +
+      '<div class="nyg-pill">' + esc(b.subject || 'سنة جديدة سعيدة') + '</div>' +
+      '<div class="nyg-yr">2027</div>' +
+      '<div class="nyg-txt">' + boldify(b.body || '') + '</div>' +
+      '<button class="nyg-b" type="button" onclick="A.bcastDone(' + Number(b.id) + ')">تمام</button>' +
+    '</div>';
+  box.addEventListener('click', function(ev){ if (ev.target === box) A.bcastDone(Number(b.id)); });
+  document.body.appendChild(box);
+}
+
 const BCAST_KEY = 'hamsa_bcast_seen_v1';
 function bcastSeenId(){ try { return Number(localStorage.getItem(BCAST_KEY) || 0) || 0; } catch(e){ return 0; } }
 function bcastMarkSeen(id){ try { const n = Number(id)||0; if (n > bcastSeenId()) localStorage.setItem(BCAST_KEY, String(n)); } catch(e){} }
@@ -10900,7 +10850,7 @@ async function checkBroadcast(){
     const b = await api.broadcastLatest();
     if (b && b.id && Number(b.id) > bcastSeenId() && !document.getElementById('bcastBox')) {
       bcastMarkSeen(b.id);
-      bcastBox(b);
+      if (Number(b.id) === NY_GREET_ID) nyGreetBox(b); else bcastBox(b);
       try { await api.broadcastAck(b.id); } catch(e){}
     } else if (b && b.id && Number(b.id) <= bcastSeenId()) {
       try { await api.broadcastAck(b.id); } catch(e){}
@@ -11207,6 +11157,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='myc2ytyx';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/build.json?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.id&&j.id!==window.__BUILD){location.replace(location.pathname+'?v='+j.id+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1200)});document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')chk()});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='myc5jrr6';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/build.json?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.id&&j.id!==window.__BUILD){location.replace(location.pathname+'?v='+j.id+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1200)});document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')chk()});})()</script>
 </body>
 </html>
