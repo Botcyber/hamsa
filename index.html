@@ -687,6 +687,12 @@ body.theme-midnight .cmsg .rx.add{background:#3A4066;border-color:#4A5183;color:
 .cav.fwrap{display:block;position:relative;width:fit-content;margin:0 8px;flex:none}
 .cav.fwrap .avatar{width:46px;height:46px;font-size:18px}
 .crow{padding-inline:20px}
+/* الإطارات في الشاتات: مساحة محفوظة + تصغير بسيط فالإطار يفضل كامل وميتجاوزش حدوده وميغطيش اللي فوقه */
+.row .av-wrap, .chat-head .av-wrap{margin-top:16px;margin-bottom:6px}
+.chat-head .av-wrap{margin-inline:8px}
+.row .av-wrap .avf, .chat-head .av-wrap .avf{transform:scale(.8);transform-origin:center center}
+.row .av-wrap .avf.pfa1, .chat-head .av-wrap .avf.pfa1{transform:scale(.6)}
+
 .csender{align-items:center;flex-wrap:wrap;row-gap:3px;min-height:32px;column-gap:5px}
 .csender>*{flex:none}
 .fwrap .avatar{border-radius:50% !important}
@@ -4898,7 +4904,8 @@ class SupabaseAPI {
     try { await this._req('/rest/v1/rpc/bag_ack', { method: 'POST', body: {} }); } catch(e){}
   }
   async socialList(username, kind){
-    const d = await this._req('/rest/v1/rpc/social_list', { method: 'POST', auth: false, body: { p_username: username, p_kind: kind } });
+    /* بالتوكن بتاع صاحب الحساب: السيرفر يقفل القوائم على الناس التانية بس، وصاحبها يفضل شايفها */
+    const d = await this._req('/rest/v1/rpc/social_list', { method: 'POST', body: { p_username: username, p_kind: kind } });
     return d || { ok: false, items: [] };
   }
   async setListsPublic(value){
@@ -7190,6 +7197,11 @@ async function viewGroupPubInfo(id){
     '<div class="card" style="text-align:center">' + groupAvatar(g, 'avatar lg') +
       '<h2 class="gtitle" style="margin:10px 0 4px">' + esc(g.name) + (g.verified ? vBadge({verified:true}) : '') + '</h2>' +
       '<div class="sub">اتعملت في ' + esc(made) + '</div></div>' +
+    (g.owner ? (function(){ const ow = chatWho(g.owner); return '<div class="card"><h3>صاحب الجروب</h3>' +
+      '<a href="#/u/' + encodeURIComponent(ow.username || '') + '" style="display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit">' +
+        chatAvatar(ow) +
+        '<div class="grow" style="margin-inline-start:10px;min-width:0"><div class="title">' + chatName(ow) + '</div>' +
+        '<div class="sub" dir="ltr">@' + esc(ow.username || '') + '</div></div></a></div>'; })() : '') +
     '<div class="card"><h3>بلاغ</h3><p class="muted" style="margin:0 0 10px;font-size:12px">لو المجموعة مخالفة، بلّغ عنها والإدارة هتراجعها.</p>' +
       '<button class="btn ghost" onclick="A.gPubReport()">🚩 بلّغ عن المجموعة</button></div></div>';
 }
@@ -11105,6 +11117,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='myc114he';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/build.json?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.id&&j.id!==window.__BUILD){location.replace(location.pathname+'?v='+j.id+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1200)});document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')chk()});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='myc1kuh0';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/build.json?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.id&&j.id!==window.__BUILD){location.replace(location.pathname+'?v='+j.id+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1200)});document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')chk()});})()</script>
 </body>
 </html>
