@@ -484,6 +484,11 @@
         <span class="pf-row-txt"><b>الصوت</b><small id="pf-sound-state">شغال</small></span>
         <span class="pf-switch" id="pf-sound-sw"><i></i></span>
       </button>
+      <button class="pf-row" id="pf-go-pass" type="button">
+        <span class="pf-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="9" rx="2.4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8.5 10V7.6a3.5 3.5 0 0 1 7 0V10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
+        <span class="pf-row-txt"><b>تغيير كلمة السر</b><small>باسورد جديد لحسابك</small></span>
+        <span class="pf-arrow">‹</span>
+      </button>
       <div class="pf-row is-static">
         <span class="pf-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0V4Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 14v4M9 20h6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
         <span class="pf-row-txt"><b>الموسم</b><small id="pf-season">—</small></span>
@@ -492,6 +497,29 @@
 
     <button class="btn btn-ghost btn-danger" id="logout-btn" type="button">تسجيل الخروج</button>
     <div class="pf-ver">دورك · نسخة ١٫٠</div>
+
+  <div class="sheet" id="pw-sheet" hidden>
+    <div class="sheet-back" id="pw-back"></div>
+    <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="pw-title">
+      <div class="sheet-head">
+        <b id="pw-title">تغيير كلمة السر</b>
+        <button class="sheet-x" id="pw-x" type="button" aria-label="قفل">✕</button>
+      </div>
+      <form id="pw-form">
+        <label class="field">
+          <span class="field-label">كلمة السر الجديدة</span>
+          <input id="pw-new" type="password" autocomplete="new-password" minlength="8" maxlength="72" required placeholder="٨ حروف على الأقل">
+        </label>
+        <label class="field">
+          <span class="field-label">أكّد كلمة السر</span>
+          <input id="pw-conf" type="password" autocomplete="new-password" minlength="8" maxlength="72" required>
+        </label>
+        <p class="err" id="pw-err" role="alert" hidden></p>
+        <p class="pw-ok" id="pw-ok" hidden></p>
+        <button class="btn" id="pw-btn" type="submit">تغيير كلمة السر</button>
+      </form>
+    </div>
+  </div>
   </section>
 
   <!-- إعدادات ناقصة -->
