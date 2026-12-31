@@ -6016,8 +6016,9 @@ function socStats(soc, username, canSee){
   return '<div class="stats" style="margin-top:14px">' +
     cell('friends', 'أصدقاء', soc.friends) + cell('followers', 'متابعين', soc.followers) + cell('following', 'بيتابع', soc.following) + '</div>';
 }
-function photoFrameClass(p){ const id = p && p.equipped_photo_frame; const f = id && PHOTO_FRAMES[id]; if (!f) return ''; return f.grant ? ' fwrap fx-' + id : ' fwrap fw-' + id.split('_')[1]; }
+function photoFrameClass(p){ const id = (p && p.equipped_photo_frame) || 'pf_14'; const f = id && PHOTO_FRAMES[id]; if (!f) return ''; return f.grant ? ' fwrap fx-' + id : ' fwrap fw-' + id.split('_')[1]; }
 function frameOverlay(id){
+  id = id || 'pf_14';
   const f = id && PHOTO_FRAMES[id];
   if (!f) return '';
   if (f.grant) return '<span class="avf ' + (f.cls || 'pfx') + ' fx-' + id + (f.premium ? ' pfm' : '') + '" style="background-image:url(\'' + f.url + '\')"></span>';
@@ -6025,7 +6026,7 @@ function frameOverlay(id){
 }
 function photoFrameSvg(p){ return frameOverlay(p && p.equipped_photo_frame); }
 function nameSizeClass(name){ const n = String(name || '').trim().length; return n > 24 ? ' nf-xl' : (n > 15 ? ' nf-lg' : ''); }
-function nameFrameClass(p){ const id = p && p.equipped_name_frame; return id && NAME_FRAMES[id] ? ' ' + NAME_FRAMES[id].cls : frameClass(p); }
+function nameFrameClass(p){ const id = (p && p.equipped_name_frame) || 'nf_9'; return id && NAME_FRAMES[id] ? ' ' + NAME_FRAMES[id].cls : frameClass(p); }
 function userColorClass(p){ const id = p && p.username_color; return id && USER_COLORS[id] ? ' ' + USER_COLORS[id].cls : ''; }
 const CT = {};
 const CT_CLS = { uc_a: 'ct-a', uc_b: 'ct-b', uc_c: 'ct-c', uc_d: 'ct-d', uc_e: 'ct-e' };
