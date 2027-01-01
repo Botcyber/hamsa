@@ -5801,7 +5801,7 @@ class SupabaseAPI {
 }
 function translate(msg){
   const m = String(msg);
-  if (/already registered|already exists/i.test(m)) return 'الاسم ده محجوز، جرّب غيره';
+  if (/already registered|already exists/i.test(m)) return 'مش قادرين نعمل الحساب بالبيانات دي — جرّب اسم مستخدم أو إيميل تاني، أو اعمل دخول لو عندك حساب.';
   if (/invalid login credentials/i.test(m)) return 'الاسم أو كلمة السر غلط';
   if (/password should be/i.test(m)) return 'كلمة السر قصيرة، لازم ٨ حروف على الأقل';
   if (/rate limit|too many/i.test(m)) return 'محاولات كتير، استنى دقيقة وجرب تاني';
@@ -11985,6 +11985,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mydc1iki';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/build.json?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.id&&j.id!==window.__BUILD){location.replace(location.pathname+'?v='+j.id+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1200)});document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')chk()});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mydg87h0';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/build.json?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.id&&j.id!==window.__BUILD){location.replace(location.pathname+'?v='+j.id+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1200)});document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')chk()});})()</script>
 </body>
 </html>
