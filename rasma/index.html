@@ -740,6 +740,16 @@ html[data-theme="dark"] .seg{background:rgba(255,255,255,.05)}
   background:linear-gradient(135deg,#10B5A6,#7C5CFF);color:#fff;white-space:nowrap;flex:none;letter-spacing:.2px}
 .id-title.gold{background:linear-gradient(135deg,#FFD60A,#FF8A3D);color:#241a00}
 .who-pill .id-title{margin-inline-start:2px}
+/* v98: صندوق هوية همسة فوق في صفحة الحساب */
+#hamsa-box{display:none;align-items:center;gap:12px;background:linear-gradient(135deg,rgba(16,181,166,.16),rgba(124,92,255,.14));
+  border:1px solid rgba(16,181,166,.35);border-radius:18px;padding:14px;margin:0 0 12px}
+#hamsa-box.on{display:flex}
+#hamsa-box .hb-av{width:56px;height:56px;border-radius:50%;object-fit:cover;background:var(--ink3);flex:none}
+#hamsa-box .hb-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+#hamsa-box .hb-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#hamsa-box .hb-name{font-weight:900;font-size:16px;color:var(--text)}
+#hamsa-box .hb-user{font-size:12.5px;color:var(--muted);direction:ltr;text-align:start}
+#hamsa-box .hb-src{font-size:11px;font-weight:800;color:#10B5A6;white-space:nowrap}
 .who-pill .vbadge,.sf-me .vbadge,.sf-them .vbadge{overflow:visible;text-overflow:clip;flex:none;width:15px;height:15px}
 .who-pill .vbadge svg,.sf-me .vbadge svg,.sf-them .vbadge svg{width:15px;height:15px}
 .who-pill .nm{min-width:0;flex:1 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1762,46 +1772,26 @@ html[data-theme="light"] .fr-row button.neutral{background:rgba(11,14,28,.04);bo
     <h2>حسابي</h2>
   </div>
   <div class="profile-body">
+    <div id="hamsa-box">
+      <img class="hb-av" id="hb-avatar" alt="" />
+      <div class="hb-main">
+        <div class="hb-top"><span class="hb-name" id="hb-name">—</span><span id="hb-badge"></span><span class="id-title" id="hb-title" hidden></span></div>
+        <div class="hb-user" id="hb-user">@—</div>
+      </div>
+      <span class="hb-src">من همسة</span>
+    </div>
     <div class="profile-card">
-      <div class="profile-head">
-        <div class="avatar-big" id="prof-avatar"></div>
-        <div style="flex:1;min-width:0">
-          <h3 id="prof-title">—</h3>
-          <div class="handle" id="prof-handle">@—</div>
-        </div>
-        <label class="btn ghost photo-label" id="prof-photo" for="prof-avatar-file">أضف صورة</label>
-        <button class="btn ghost" id="prof-edit" type="button">تعديل</button>
-      </div>
-      <div class="row" style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 4px">
-        <button class="btn ghost" id="prof-frames" type="button">الإطارات</button>
-        <button class="btn ghost" id="prof-recovery" type="button">كود الاسترجاع</button>
-        <button class="btn primary" id="prof-prime" type="button">اشتراك</button>
-        <button class="btn ghost" id="prof-primes-admin" type="button" hidden>الاشتراكات</button>
-        <button class="btn ghost" id="prof-ann" type="button" hidden>التحديثات</button>
-      </div>
-      <input type="file" id="prof-avatar-file" accept="image/*" class="file-hidden" />
-      <div id="prof-form" style="display:none">
-        <div class="field"><label>الاسم</label><input id="prof-name" maxlength="24" /></div>
-        <div class="field"><label>نبذة قصيرة</label><input id="prof-bio" maxlength="80" placeholder="مثال: بحب أرسم كرتون" /></div>
-        <div class="field"><label>اسم المستخدم</label><input id="prof-user" dir="ltr" disabled /></div>
-        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:6px">
-          <button class="btn primary" id="prof-save" type="button">حفظ</button>
-          <button class="btn ghost" id="prof-cancel" type="button">إلغاء</button>
-        </div>
-      </div>
-      <div class="stat-row">
+      <div class="stat-row" style="margin-top:2px">
         <div class="stat"><b id="prof-draws">0</b><span>رسمة</span></div>
         <div class="stat"><b id="prof-partners">0</b><span>حد رسمت معاه</span></div>
         <div class="stat"><b id="prof-feat-count">0</b><span>مميزة</span></div>
       </div>
-      <h4 style="margin:10px 0 4px;font-size:14px;color:var(--muted)">الرسومات المميزة (اللي بتظهر للناس)</h4>
-      <div class="featured-grid" id="prof-featured"></div>
-      <div class="tiny" id="prof-feat-hint" style="text-align:start;margin:4px 0 0">اختار رسمة من «رسوماتي» ودوس ★ عشان تظهر في بروفايلك.</div>
       <div class="profile-actions">
         <button class="btn ghost" id="prof-gallery" type="button">رسوماتي</button>
         <button class="btn ghost" id="prof-settings" type="button">الإعدادات</button>
         <button class="btn ghost" id="prof-logout" type="button">خروج</button>
       </div>
+    </div>
     </div>
   </div>
 </section>
@@ -2603,6 +2593,13 @@ function show(id){
   closeRoomOverlays();
   var el = $('#'+id); if (el) el.classList.add('on');
   updateNav(id);
+  try { syncGameOrientation(id); } catch(e){}
+}
+/* v98: الغرفة/البحث بالعرض من لحظة الضغط، والرجوع للوبي طولي فورًا */
+function syncGameOrientation(id){
+  var inGame = (id === 'scr-search' || id === 'scr-room');
+  notifyParentRoom(inGame);
+  setTimeout(function(){ try { resizeCanvas(); checkOrientation(); } catch(e){} }, 80);
 }
 function on(sel, ev, fn){ var el = $(sel); if (el) el.addEventListener(ev, fn); }
 function toast(title, text, actions){
@@ -3348,6 +3345,7 @@ function setPartner(p){
   }
   session.partner = { id: p.id, name: p.name || 'حد', avatar: p.avatar || initialsAvatar(p.name || 'ح'), username: p.username || null, frame: p.frame || null, verified: p.verified === true, title: p.title || null, titleColor: p.titleColor || null };
   try { paintPartnerTitle(); } catch(e){}
+  try { hamsaPartnerIdentity(session.partner.username); } catch(e){}
   lastPartnerAt = Date.now();
 }
 function sendSync(to){
@@ -4689,6 +4687,8 @@ function renderMyProfileHead(){
 function openProfile(){
   if (!me) return;
   show('scr-profile');
+  /* v98: هوية همسة فوق، متزامنة من البروفايل كل ما الصفحة تفتح */
+  try { paintHamsaBox(); hamsaLink().then(function(){ paintHamsaBox(); }); } catch(e){}
   syncPhotoLabel();
   renderMyProfileHead();
   loadPrime().then(function(){
@@ -4698,9 +4698,9 @@ function openProfile(){
   });
   $('#prof-handle').textContent = '@' + me.username;
   $('#prof-name').value = me.name;
-  $('#prof-user').value = me.username;
-  $('#prof-bio').value = me.bio || '';
-  $('#prof-form').style.display = 'none';
+  var pu = $('#prof-user'); if (pu) pu.value = me.username;
+  var pb = $('#prof-bio'); if (pb) pb.value = me.bio || '';
+  var pfrm = $('#prof-form'); if (pfrm) pfrm.style.display = 'none';
   rpc('list_drawings', { p_token: me.token }).then(function(rows){
     rows = Array.isArray(rows) ? rows : [];
     var partners = {};
@@ -4710,6 +4710,7 @@ function openProfile(){
     $('#prof-partners').textContent = Object.keys(partners).length;
     $('#prof-feat-count').textContent = feat.length;
     var box = $('#prof-featured');
+    if (box){
     box.innerHTML = '';
     if (!feat.length){ box.innerHTML = '<div class="feat-empty">مفيش رسومات مميزة لسه.</div>'; }
     feat.forEach(function(d){
@@ -4719,7 +4720,8 @@ function openProfile(){
       img.onclick = function(){ openGallery(); };
       box.appendChild(img);
     });
-    $('#prof-feat-hint').textContent = feat.length >= 6 ? 'وصلت الحد (٦ رسومات). شيل واحدة عشان تضيف غيرها.' : 'اختار رسمة من «رسوماتي» ودوس ★ عشان تظهر في بروفايلك.';
+    var fh = $('#prof-feat-hint'); if (fh) fh.textContent = feat.length >= 6 ? 'وصلت الحد (٦ رسومات). شيل واحدة عشان تضيف غيرها.' : 'اختار رسمة من «رسوماتي» ودوس ★ عشان تظهر في بروفايلك.';
+    }
   }).catch(function(){});
 }
 function saveProfile(){
@@ -4773,6 +4775,23 @@ function openUser(username){
     var acts = $('#u-actions'); acts.innerHTML = '';
     var scrU = $('#scr-user');
     if (scrU) scrU.classList.toggle('asst', !!p.is_assistant);
+    /* v98: بروفايل الحساب الرسمي/الموثّق — صورة واسم ولقب ووصف بس */
+    var official = (p.verified === true) || p.is_assistant === true;
+    if (scrU) scrU.classList.toggle('official', official);
+    if (official){
+      var statRow = scrU ? scrU.querySelector('.stat-row') : null;
+      if (statRow) statRow.style.display = 'none';
+      var featHead = scrU ? scrU.querySelector('.profile-card h4') : null;
+      if (featHead) featHead.style.display = 'none';
+      var featBox = $('#u-featured'); if (featBox) featBox.style.display = 'none';
+      acts.innerHTML = '';
+      if (p.is_assistant){
+        var tg = document.createElement('span');
+        tg.className = 'asst-tag'; tg.textContent = 'مساعد رسمة';
+        $('#u-bio').appendChild(tg);
+      }
+      return;
+    }
     function addBtn(label, cls, fn){
       var b = document.createElement('button'); b.className = 'btn ' + (cls||'ghost'); b.type='button'; b.textContent = label; b.onclick = fn; acts.appendChild(b);
     }
@@ -4933,12 +4952,10 @@ function requestOrientationLock(){
       screen.orientation.lock('landscape').catch(function(){});
     }
   } catch(e){}
-  notifyParentRoom(true);
   setTimeout(checkOrientation, 60);
 }
 function releaseOrientationLock(){
   try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch(e){}
-  notifyParentRoom(false);
   setTimeout(checkOrientation, 60);
 }
 
@@ -5375,7 +5392,7 @@ function initUI(){
     toast('اتنسخ', 'ابعت اللينك لصاحبك.');
   });
   /* profile */
-  on('#prof-edit', 'click', function(){ $('#prof-form').style.display = ''; });
+  on('#prof-edit', 'click', function(){ var f=$('#prof-form'); if (f) f.style.display = ''; });
   on('#prof-avatar-file', 'click', function(){ try { this.value = ''; } catch(e){} });
   on('#prof-avatar-file', 'change', function(e){
     var f = e.target.files && e.target.files[0];
@@ -8389,9 +8406,13 @@ function maybeShowAnn(){
   $('#ann-sheet').classList.add('on');
   var ok = document.getElementById('ann-ok');
   if (ok) ok.onclick = function(){ ackAnn(); };
+  /* v98: يفضل ٥ ثواني بالظبط وبعدين يقفل لوحده ويتسجل على الحساب — مايظهرش تاني */
+  try { if (ANN.timer) clearTimeout(ANN.timer); } catch(e){}
+  ANN.timer = setTimeout(function(){ try { if (ANN.open) ackAnn(); } catch(e){} }, 5000);
 }
 function ackAnn(){
   var v = ANN.version;
+  try { if (ANN.timer){ clearTimeout(ANN.timer); ANN.timer = null; } } catch(e){}
   $('#ann-sheet').classList.remove('on');
   ANN.seen = v; ANN.open = false;
   if (me && me.token) rpc('ann_seen', { p_token: me.token, p_version: v }).catch(function(){});
@@ -8495,31 +8516,61 @@ function hamsaJwtSub(t){
 function hamsaEmbedded(){
   try { return !!(window.parent && window.parent !== window); } catch(e){ return false; }
 }
+function hamsaRpc(fn, body, token){
+  var base = (typeof SB_BASE !== 'undefined' ? SB_BASE : 'https://nhwxyyqwpvpimobqpmaa.supabase.co');
+  var H = { apikey: SB_KEY, Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' };
+  return fetch(base + '/rest/v1/rpc/' + fn, { method: 'POST', headers: H, body: JSON.stringify(body || {}) })
+    .then(function(r){ return r.ok ? r.json() : null; })
+    .catch(function(){ return null; });
+}
+function hamsaIdFromRow(r){
+  if (!r) return null;
+  return { sub: r.id || null, username: r.username || null, name: r.display_name || r.username || null,
+           avatar: r.avatar_url || null, verified: r.verified === true,
+           title: r.title_label || null, titleColor: r.title_color || null,
+           frame: r.equipped_photo_frame || r.equipped_frame || null,
+           nameFrame: r.equipped_name_frame || null, tier: r.tier || null };
+}
 function hamsaLink(){
   /* هوية همسة بتتطبق جوّه همسة بس — الويب المستقل بيفضل بهوية رسمة */
   if (!hamsaEmbedded()) return Promise.resolve(null);
   var t = hamsaToken(); if (!t) return Promise.resolve(null);
   var sub = hamsaJwtSub(t); if (!sub) return Promise.resolve(null);
-  var H = { apikey: SB_KEY, Authorization: 'Bearer ' + t };
-  var base = (typeof SB_BASE !== 'undefined' ? SB_BASE : 'https://nhwxyyqwpvpimobqpmaa.supabase.co');
-  var pUrl = base + '/rest/v1/profiles?id=eq.' + encodeURIComponent(sub) + '&select=username,display_name,avatar_url,equipped_frame,equipped_title,verified';
-  /* البروفايل مقروء للعامة — لو التوكن منتهي بنكمّل بالـapikey بس بدل ما نفشل */
-  return fetch(pUrl, { headers: H })
-    .then(function(r){ if (r.ok) return r.json(); return fetch(pUrl, { headers: { apikey: SB_KEY } }).then(function(r2){ return r2.ok ? r2.json() : []; }); })
-    .then(function(rows){
-      var p = rows && rows[0]; if (!p) return null;
-      HAMSA_ID = { sub: sub, username: p.username || null, name: p.display_name || p.username || null,
-                   avatar: p.avatar_url || null, verified: p.verified === true,
-                   title: null, titleColor: null, frame: p.equipped_frame || null };
-      var tid = (p.equipped_title && String(p.equipped_title).indexOf('ct:') === 0) ? String(p.equipped_title).slice(3) : null;
-      if (!tid) return applyHamsaIdentity();
-      return fetch(base + '/rest/v1/custom_titles?id=eq.' + encodeURIComponent(tid) + '&select=name,color', { headers: H })
-        .then(function(r){ return r.ok ? r.json() : []; })
-        .then(function(rs){ var ct = rs && rs[0]; if (ct){ HAMSA_ID.title = ct.name || null; HAMSA_ID.titleColor = ct.color || null; } })
-        .catch(function(){})
-        .then(function(){ return applyHamsaIdentity(); });
-    })
-    .catch(function(){ return null; });
+  /* v98: الهوية الكاملة من RPC همسة (اللقب والإطار جاهزين) */
+  return hamsaRpc('my_identity', {}, t).then(function(row){
+    var ident = hamsaIdFromRow(row);
+    if (ident && ident.username){ ident.sub = sub; HAMSA_ID = ident; return applyHamsaIdentity(); }
+    /* fallback: البروفايل العام */
+    var base = (typeof SB_BASE !== 'undefined' ? SB_BASE : 'https://nhwxyyqwpvpimobqpmaa.supabase.co');
+    var pUrl = base + '/rest/v1/profiles?id=eq.' + encodeURIComponent(sub) + '&select=username,display_name,avatar_url,equipped_frame,equipped_title,verified';
+    return fetch(pUrl, { headers: { apikey: SB_KEY, Authorization: 'Bearer ' + t } })
+      .then(function(r){ if (r.ok) return r.json(); return fetch(pUrl, { headers: { apikey: SB_KEY } }).then(function(r2){ return r2.ok ? r2.json() : []; }); })
+      .then(function(rows){ var p = rows && rows[0]; if (!p) return null;
+        HAMSA_ID = { sub: sub, username: p.username || null, name: p.display_name || p.username || null, avatar: p.avatar_url || null,
+                     verified: p.verified === true, title: null, titleColor: null, frame: p.equipped_frame || null };
+        return applyHamsaIdentity(); })
+      .catch(function(){ return null; });
+  });
+}
+function hamsaPartnerIdentity(username){
+  if (!hamsaEmbedded() || !username) return Promise.resolve(null);
+  var t = hamsaToken(); if (!t) return Promise.resolve(null);
+  return hamsaRpc('public_identity', { p_username: username }, t).then(function(row){
+    var id = hamsaIdFromRow(row);
+    if (!id || !session || !session.partner) return null;
+    if (String(session.partner.username || '') !== String(username)) return null;
+    if (id.name) session.partner.name = id.name;
+    if (id.avatar) session.partner.avatar = id.avatar;
+    session.partner.verified = id.verified === true;
+    session.partner.title = id.title || null;
+    session.partner.titleColor = id.titleColor || null;
+    try {
+      var pn = document.getElementById('partner-name'); if (pn) pn.innerHTML = nameHTML(session.partner.name, session.partner.verified, session.partner.username);
+      var pa2 = document.getElementById('partner-avatar'); if (pa2) pa2.src = session.partner.avatar || initialsAvatar(session.partner.name);
+      paintPartnerTitle();
+    } catch(e){}
+    return id;
+  });
 }
 function applyHamsaIdentity(){
   if (!HAMSA_ID || !me) return;
@@ -8545,6 +8596,22 @@ function paintHamsaTitle(){
   if (!t){ el.hidden = true; el.textContent = ''; return; }
   el.hidden = false; el.textContent = t;
   el.className = 'id-title' + (String(HAMSA_ID.titleColor || '').indexOf('uc_b') === 0 ? ' gold' : '');
+}
+function paintHamsaBox(){
+  var box = document.getElementById('hamsa-box');
+  if (!box) return;
+  if (!HAMSA_ID){ box.classList.remove('on'); return; }
+  box.classList.add('on');
+  var av = document.getElementById('hb-avatar');
+  if (av) av.src = HAMSA_ID.avatar || initialsAvatar(HAMSA_ID.name || HAMSA_ID.username || '?');
+  var nm = document.getElementById('hb-name'); if (nm) nm.textContent = HAMSA_ID.name || HAMSA_ID.username || '—';
+  var bd = document.getElementById('hb-badge'); if (bd) bd.innerHTML = vBadgeHTML(HAMSA_ID.verified === true);
+  var un = document.getElementById('hb-user'); if (un) un.textContent = '@' + (HAMSA_ID.username || '—');
+  var tt = document.getElementById('hb-title');
+  if (tt){
+    if (HAMSA_ID.title){ tt.hidden = false; tt.textContent = HAMSA_ID.title; tt.className = 'id-title' + (String(HAMSA_ID.titleColor || '').indexOf('uc_b') === 0 ? ' gold' : ''); }
+    else { tt.hidden = true; tt.textContent = ''; }
+  }
 }
 function paintPartnerTitle(){
   var el = document.getElementById('partner-title');
