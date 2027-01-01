@@ -144,6 +144,7 @@ button.x{background:#FDECEF;color:var(--bad);padding:4px 9px;border-radius:9px;f
     <div id="t-rasma" class="hidden"></div>
     <div id="t-update" class="hidden"></div>
     <div id="t-versions" class="hidden"></div>
+    <div id="t-redeem" class="hidden"></div>
   </div>
 </div>
 
@@ -174,6 +175,7 @@ button.x{background:#FDECEF;color:var(--bad);padding:4px 9px;border-radius:9px;f
   <button data-t="rasma" onclick="tab('rasma')">رسمة</button>
   <button data-t="update" onclick="tab('update')">تحديث</button>
   <button data-t="versions" onclick="tab('versions')">إصدارات</button>
+  <button data-t="redeem" onclick="tab('redeem')">أكواد</button>
 </div>
 
 <script>
@@ -302,7 +304,7 @@ function paintMode(){
 }
 
 function tab(t){
-  ['overview','reports','users','frames','titles','bans','groups','broadcast','streak','wall','rasma','update','versions'].forEach(k=>$('t-'+k).classList.toggle('hidden',k!==t));
+  ['overview','reports','users','frames','titles','bans','groups','broadcast','streak','wall','rasma','update','versions','redeem'].forEach(k=>$('t-'+k).classList.toggle('hidden',k!==t));
   document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
   if(t==='overview') loadOverview();
   if(t==='reports') loadReports();
@@ -317,7 +319,72 @@ function tab(t){
   if(t==='rasma') loadRasma();
   if(t==='update') loadAppUpdate();
   if(t==='versions') loadVersions();
+  if(t==='redeem') loadRedeem();
 }
+
+/* ---------- redeem codes ---------- */
+async function loadRedeem(){
+  const box=$('t-redeem');
+  box.innerHTML='<div class="card"><h2>🎟️ أكواد الاستبدال</h2>'+
+    '<p class="muted">الكود بيدي هدية واحدة لحساب واحد، وبيتوقف في التاريخ اللي تحدده. الأكواد بتتولد هنا على السيرفر ومش بتتكرر.</p>'+
+    '<label>نوع الهدية</label>'+
+    '<select id="rcKind" onchange="rcKindChange()"><option value="photo">إطار صورة</option><option value="name">إطار اسم</option><option value="color">لون يوزرنيم</option><option value="title">لقب</option></select>'+
+    '<div id="rcGiftWrap"></div>'+
+    '<label style="margin-top:8px">اسم الهدية في الرسالة (اختياري)</label><input id="rcLabel" placeholder="مثال: إطار رمضان" maxlength="60">'+
+    '<label style="margin-top:8px">مدة الانتهاء بالأيام (0 = بدون انتهاء)</label><input id="rcDays" type="number" min="0" max="365" value="30">'+
+    '<button class="btn" style="margin-top:12px" onclick="genRedeem()">ولّد كود</button>'+
+    '<div id="rcNew" class="muted" style="margin-top:10px"></div></div>'+
+    '<div class="card"><h2>الأكواد</h2><div id="rcList" class="muted">بيتحمّل…</div></div>';
+  await rcKindChange();
+  renderRedeemList();
+}
+async function rcKindChange(){
+  const k=$('rcKind').value; const w=$('rcGiftWrap'); if(!w) return;
+  if(k==='title'){
+    if(!CUSTOM.length){ try{ CUSTOM=await rpc('admin_titles',{p_token:token}); }catch(e){ CUSTOM=[]; } }
+    w.innerHTML='<label>اللقب</label><select id="rcTitle">'+CUSTOM.map(t=>'<option value="'+t.id+'">'+esc(t.name)+'</option>').join('')+'</select>'+
+      (CUSTOM.length?'':'<p class="muted">مفيش ألقاب مخصصة — اعمل لقب من تبويب «ألقاب» الأول.</p>');
+    return;
+  }
+  if(k==='color'){
+    w.innerHTML='<label>اللون</label><select id="rcItem">'+Object.keys(COLORS).map(c=>'<option value="'+c+'">'+esc(COLORS[c])+'</option>').join('')+'</select>';
+    return;
+  }
+  if(!CATALOG.length){ try{ CATALOG=await rpc('admin_frames',{p_token:token}); }catch(e){ CATALOG=[]; } }
+  const items=CATALOG.filter(c=>c.kind===k);
+  w.innerHTML='<label>الهدية</label><select id="rcItem">'+items.map(c=>'<option value="'+esc(c.item)+'">'+esc(c.label)+' ('+esc(c.item)+')</option>').join('')+'</select>'+
+    (items.length?'':'<p class="muted">مفيش عناصر من النوع ده.</p>');
+}
+async function genRedeem(){
+  const k=$('rcKind').value;
+  const days=parseInt($('rcDays').value||'0',10);
+  const label=($('rcLabel').value||'').trim();
+  const itemEl=$('rcItem'), titleEl=$('rcTitle');
+  $('rcNew').textContent='بولد…';
+  try{
+    const r=await rpc('admin_redeem_create',{p_token:token,p_kind:k,p_item:itemEl?itemEl.value:null,p_title:titleEl?titleEl.value:null,p_label:label||null,p_days:isNaN(days)?0:days});
+    $('rcNew').innerHTML='الكود: <b style="direction:ltr;display:inline-block;font-size:18px">'+esc(r.code)+'</b> · '+esc(r.gift_label||'')+
+      (r.expires_at?(' · ينتهي '+new Date(r.expires_at).toLocaleString('ar-EG')):' · بدون انتهاء');
+    renderRedeemList();
+  }catch(e){ $('rcNew').textContent=e.message||'مش قادر أولد كود'; }
+}
+async function renderRedeemList(){
+  const box=$('rcList'); if(!box) return;
+  try{
+    const rows=await rpc('admin_redeem_list',{p_token:token});
+    if(!rows||!rows.length){ box.innerHTML='<div class="muted">مفيش أكواد لسه.</div>'; return; }
+    const st={active:'فعّال',expired:'منتهي',used:'مستخدم'};
+    box.innerHTML=rows.map(r=>'<div class="user"><div class="grow"><b style="direction:ltr;display:inline-block">'+esc(r.code)+'</b> · '+esc(r.label||r.item||'')+
+      '<div class="muted" style="font-size:12px">'+(st[r.status]||r.status)+(r.expires_at?(' · ينتهي '+new Date(r.expires_at).toLocaleString('ar-EG')):' · بدون انتهاء')+
+      (r.used_at?(' · استخدمه @'+esc(r.used_by||'؟')+' في '+new Date(r.used_at).toLocaleString('ar-EG')):'')+'</div></div>'+
+      (r.status==='active'?'<button class="small ghost" style="color:var(--bad)" onclick="revokeRedeem(\''+esc(r.code)+'\')">إلغاء</button>':'')+'</div>').join('');
+  }catch(e){ box.innerHTML='<div class="muted">'+esc(e.message||'مش قادر أجيب الأكواد')+'</div>'; }
+}
+async function revokeRedeem(code){
+  if(!confirm('تلغي الكود '+code+'؟')) return;
+  try{ await rpc('admin_redeem_revoke',{p_token:token,p_code:code}); renderRedeemList(); }catch(e){ alert(e.message||'مش قادر'); }
+}
+
 function loadWall(){
   const box=$('t-wall');
   box.innerHTML='<div class="card"><h2>📌 حائط همسة</h2>'+
