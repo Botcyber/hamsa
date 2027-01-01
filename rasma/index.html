@@ -1642,6 +1642,8 @@ html[data-theme="light"] #web-block{background:rgba(238,241,248,.98)}
 .pcard{display:flex;flex-direction:column;align-items:center;--av:64px;--plate-fs:13px;--plate-pad:6px 16px}
 .pcard .pcard-av{position:relative;width:calc(var(--av) * 1.16);height:calc(var(--av) * 1.16);display:grid;place-items:center;flex:none}
 .pcard .pcard-img{width:var(--av);height:var(--av);border-radius:50%;object-fit:cover;object-position:center;display:block;background:rgba(255,255,255,.14)}
+/* v116: الصورة بتتقاس على فتحة الإطار (--fd = قطر الفتحة/عرض الصندوق، --fcx/--fcy = مركز الفتحة) */
+.pcard .pcard-av>.pcard-img{position:absolute;margin:0;left:calc(var(--fcx,.5)*100% - var(--fd,.8621)*50%);top:calc(var(--fcy,.5)*100% - var(--fd,.8621)*50%);width:calc(var(--fd,.8621)*100%);height:calc(var(--fd,.8621)*100%)}
 .pcard .pcard-ph{display:grid;place-items:center;font-weight:900;color:#fff;font-size:calc(var(--av) * .4);background:linear-gradient(135deg,#6C4CF1,#F19AC0)}
 .pcard .pcard-av .avf{position:absolute!important;inset:0!important;left:0!important;top:0!important;width:100%!important;height:100%!important;
   max-width:none!important;max-height:none!important;transform:none!important;background-size:100% 100%!important;
@@ -9302,6 +9304,10 @@ const PHOTO_FRAMES = {
   pm_2: { label: 'إطار التاج الذهبي', cls: 'pfi pfx pfm', url: FRAME_BASE + 'premium/pm_2_v3.webp', grant: true, premium: true },
   pfx_anim1: { label: 'إطار متحرك', cls: 'pfi pfa1', url: 'https://hamsaapp.duckdns.org/frames/anim_1.webp', grant: true, premium: true, hidden: true },
 };
+/* v116: فتحة كل إطار (المنطقة الشفافة اللي الصورة بتظهر منها) مقاسة من قناة الألفا بتاعة الصورة نفسها،
+   بإحداثيات نسبية [x0,y0,x1,y1] من عرض/ارتفاع صورة الإطار. مقاسة مرة واحدة لكل إطار وبتتخزن هنا. */
+var FRAME_HOLES = {pfx_1:[0.476,0.452,0.392],pfx_10:[0.475,0.48,0.4547],pfx_11:[0.495,0.47,0.3685],pfx_12:[0.49,0.475,0.345],pfx_13:[0.525,0.457,0.2901],pfx_14:[0.52,0.48,0.3842],pfx_15:[0.465,0.475,0.4626],pfx_16:[0.46,0.47,0.3606],pfx_17:[0.48,0.465,0.3606],pfx_18:[0.492,0.481,0.3998],pfx_19:[0.51,0.5,0.3293],pfx_2:[0.47,0.47,0.3685],pfx_20:[0.51,0.46,0.4155],pfx_21:[0.438,0.437,0.1882],pfx_22:[0.46,0.48,0.4077],pfx_23:[0.495,0.525,0.3136],pfx_24:[0.465,0.51,0.345],pfx_25:[0.488,0.457,0.4312],pfx_26:[0.458,0.511,0.392],pfx_28:[0.547,0.444,0.3136],pfx_29:[0.486,0.456,0.3371],pfx_3:[0.48,0.54,0.2744],pfx_30:[0.49,0.48,0.4234],pfx_31:[0.445,0.459,0.2352],pfx_32:[0.465,0.495,0.4547],pfx_33:[0.553,0.443,0.3293],pfx_34:[0.525,0.47,0.2744],pfx_35:[0.52,0.475,0.3528],pfx_36:[0.46,0.505,0.3528],pfx_37:[0.473,0.481,0.4234],pfx_38:[0.484,0.491,0.3685],pfx_39:[0.48,0.47,0.3136],pfx_4:[0.513,0.456,0.2901],pfx_40:[0.519,0.462,0.3058],pfx_41:[0.515,0.475,0.2195],pfx_42:[0.53,0.453,0.2117],pfx_43:[0.46,0.485,0.2587],pfx_44:[0.513,0.456,0.0941],pfx_45:[0.453,0.546,0.3998],pfx_46:[0.478,0.452,0.3293],pfx_47:[0.51,0.52,0.439],pfx_48:[0.535,0.465,0.3998],pfx_49:[0.465,0.495,0.3842],pfx_5:[0.498,0.456,0.2979],pfx_50:[0.5,0.452,0.2901],pfx_51:[0.487,0.492,0.4234],pfx_52:[0.463,0.456,0.3136],pfx_53:[0.475,0.449,0.3371],pfx_54:[0.505,0.465,0.3685],pfx_55:[0.509,0.452,0.4234],pfx_56:[0.448,0.461,0.3058],pfx_57:[0.505,0.456,0.2352],pfx_58:[0.499,0.517,0.3842],pfx_59:[0.5,0.456,0.3371],pfx_6:[0.523,0.457,0.4704],pfx_60:[0.48,0.5,0.4547],pfx_61:[0.435,0.555,0.2666],pfx_62:[0.556,0.556,0.1882],pfx_63:[0.535,0.54,0.196],pfx_64:[0.46,0.54,0.1882],pfx_65:[0.52,0.535,0.2195],pfx_66:[0.468,0.544,0.2117],pfx_67:[0.5,0.452,0.392],pfx_68:[0.465,0.46,0.3998],pfx_69:[0.48,0.505,0.243],pfx_7:[0.455,0.452,0.3528],pfx_70:[0.46,0.5,0.2587],pfx_71:[0.5,0.48,0.2509],pfx_72:[0.493,0.456,0.3293],pfx_73:[0.5,0.51,0.4234],pfx_74:[0.456,0.457,0.345],pfx_75:[0.525,0.465,0.3606],pfx_76:[0.483,0.548,0.2117],pfx_77:[0.46,0.505,0.243],pfx_78:[0.528,0.448,0.2744],pfx_79:[0.467,0.506,0.3371],pfx_8:[0.475,0.495,0.3371],pfx_80:[0.48,0.525,0.3528],pfx_9:[0.509,0.466,0.3842],pfx_anim1:[0.479,0.51,0.3528],pm_1:[0.495,0.495,0.3058],pm_2:[0.495,0.51,0.4704]};
+
 
 
 const NAME_FRAMES = {
@@ -9454,7 +9460,20 @@ function paintCard(card, p, size){
       (url ? ' style="background-image:url(\'' + url + '\')"' : '') + '>' + esc(nm) + vb + '</div>' +
     chip;
   var av = card.querySelector('.pcard-av');
-  if (av){ var fo = ''; try { fo = frameOverlay(p.frame); } catch(e){} if (fo) av.insertAdjacentHTML('beforeend', fo); }
+  if (av){
+    var fo = ''; try { fo = frameOverlay(p.frame); } catch(e){}
+    if (fo) av.insertAdjacentHTML('beforeend', fo);
+    /* v116: الصورة تتحط جوه فتحة الإطار بالظبط (مركزها = مركز الفتحة، وقطرها = أصغر بُعد للفتحة) */
+    try {
+      /* FRAME_HOLES[id] = [مركز الفتحة x, مركز الفتحة y, قطر الفتحة] — كلها نسب من صندوق الإطار */
+      var hh = p.frame ? FRAME_HOLES[p.frame] : null;
+      if (hh && hh.length === 3 && isFinite(hh[2]) && hh[2] > 0.05){
+        av.style.setProperty('--fd', String(hh[2]));
+        av.style.setProperty('--fcx', String(hh[0]));
+        av.style.setProperty('--fcy', String(hh[1]));
+      }
+    } catch(e){}
+  }
 }
 function chipName(nameEl, titleEl, p, fallbackName, fallbackVerified, fallbackUser){
   if (nameEl){
