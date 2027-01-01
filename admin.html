@@ -223,7 +223,9 @@ async function rpc(name,body){
 async function rpcRaw(name,body){
   const res=await fetch(API+'/rest/v1/rpc/'+name,{method:'POST',headers:{apikey:ANON,'Content-Type':'application/json',Authorization:'Bearer '+ANON},body:JSON.stringify(body||{})});
   const txt=await res.text(); let data=null; try{data=txt?JSON.parse(txt):null;}catch(e){data=txt;}
-  if(!res.ok){ const m=(data&&(data.message||data.msg))||('خطأ '+res.status); if(String(m).indexOf('مش مسموح')>=0 && token) doLogout(); throw new Error(m); }
+  if(!res.ok){ const m=(data&&(data.message||data.msg))||('خطأ '+res.status); if(String(m).indexOf('مش مسموح')>=0 && token) doLogout();
+    if(String(m).indexOf('PIN مطلوب')>=0 && token){ const ok=await ensurePin(); if(ok) return rpcRaw(name,body); }
+    throw new Error(m); }
   return data;
 }
 function show(which){
