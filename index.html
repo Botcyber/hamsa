@@ -6885,6 +6885,8 @@ async function renderInner(){
   const app = el('app');
   if (r.name === 'reset' && S._route !== 'reset') S.reset = null;
   S._route = r.name;
+  /* v117: المحظور في همسة يقدر يدخل رسمة بس — أي روت تاني بيرجّعه لشاشة الحظر */
+  if (S.banned && r.name === 'rasma') { app.className = 'app no-nav'; app.innerHTML = rasmaFrameHtml(); return; }
   if (S.banned && r.name !== 'support') { app.className = 'app no-nav'; app.innerHTML = bannedView(); return; }
   if (webGateNeeded(r.name)) { app.className = 'app no-nav'; app.innerHTML = webGateView(); return; }
   if (S.offline && !S.me && api.session) { app.className = 'app no-nav'; app.innerHTML = offlineView(); return; }
@@ -7369,6 +7371,9 @@ function viewRasma(){
   }
   /* التطبيق مقفول على الوضع الطولي، ورسمة محتاجة عرض. فبنلف الـiframe ٩٠ درجة
      ونديله مقاس عرض/طول مبدّلين — النتيجة إن اللوحة تبان عرض والموبايل في إيده طولي. */
+  return rasmaFrameHtml();
+}
+function rasmaFrameHtml(){
   return '<div class="rasma-wrap">' +
     '<div class="rasma-rot">' +
       '<iframe class="rasma-frame" src="/rasma/index.html" title="رسمة" allow="clipboard-write; fullscreen"></iframe>' +
@@ -11285,7 +11290,9 @@ function bannedView(){
     '<div class="big">🚫</div><h2>مش قادرين نكمل</h2>' +
     '<p class="muted" style="line-height:1.8;margin-top:10px">' + esc(S.banned || 'حسابك محظور في همسة') + '</p>' +
     '<p class="muted" style="line-height:1.8">لو في حاجة غلط، كلّم فريق همسة وهنراجع الموضوع.</p>' +
-    '<button class="btn" style="margin-top:14px" onclick="A.go(\'#/support\')">تواصل مع فريق همسة</button></div></div>';
+    '<p class="muted" style="line-height:1.8">الحظر في همسة بس — تقدر تدخل رسمة وترسم عادي.</p>' +
+    '<button class="btn" style="margin-top:14px" onclick="A.go(\'#/support\')">تواصل مع فريق همسة</button>' +
+    '<button class="btn ghost" style="margin-top:10px" onclick="A.go(\'#/rasma\')">ادخل رسمة</button></div></div>';
 }
 /* ---------- تسجيل نسخة التطبيق اللي المستخدم داخل بيها ---------- */
 function encSemver(str){
@@ -11814,6 +11821,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mycurvcs';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/build.json?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.id&&j.id!==window.__BUILD){location.replace(location.pathname+'?v='+j.id+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1200)});document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')chk()});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='myd26gn5';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/build.json?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.id&&j.id!==window.__BUILD){location.replace(location.pathname+'?v='+j.id+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1200)});document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')chk()});})()</script>
 </body>
 </html>
