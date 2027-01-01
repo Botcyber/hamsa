@@ -1565,14 +1565,32 @@ html[data-theme="light"] #web-block{background:rgba(238,241,248,.98)}
 #recover-sheet .sheet-body input{width:100%;box-sizing:border-box;padding:13px 14px;border-radius:14px;border:1px solid var(--line);background:var(--ink3);color:var(--text);font:inherit;font-size:15px}
 #recover-sheet .sheet-body input:focus{outline:none;border-color:var(--brand)}
 /* v105: الصورة بإطارها وتحتها الاسم من غير پلاك + التوثيق واللقب */
-.hb-name{display:inline-flex;align-items:center;gap:6px;font-weight:900;font-size:17px;line-height:1.35;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;color:var(--text)}
+.hb-name{display:flex;align-items:center;gap:6px;font-weight:900;font-size:17px;line-height:1.35;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;color:var(--text)}
 .hb-name .vbadge{width:17px;height:17px;flex:none}
 .hb-name .vbadge svg{width:17px;height:17px}
 .hb-id .hb-name{font-size:13px;gap:4px}
 #partner-chip .hb-name{font-size:13.5px;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.5)}
-.hb-av::before{content:'';position:absolute;inset:-4px;border-radius:inherit;pointer-events:none;background:conic-gradient(from 140deg,var(--brand),var(--brand2),var(--brand3),var(--brand));z-index:0}
+.hb-av::before{content:none}
 .hb-av .avatar{position:relative;z-index:1;border:3px solid var(--ink2)}
 .hb-av .avf{z-index:2}
+/* v106b: الصورة دايرة تمامًا والاسم تحتها في التدفق الطبيعي — في كل الشاشات */
+#hb-hamsa .av-wrap.hb-av{display:block!important;width:96px!important;height:96px!important;margin:0 auto 16px!important;position:relative}
+#hb-hamsa .av-wrap.hb-av .avatar,#hb-hamsa .av-wrap.hb-av .avatar.lg{width:96px!important;height:96px!important;min-width:96px!important;min-height:96px!important;border-radius:50%!important;aspect-ratio:1/1!important;overflow:hidden!important;padding:0!important;box-sizing:border-box}
+#hb-hamsa .av-wrap.hb-av .avatar img{width:100%!important;height:100%!important;object-fit:cover!important;object-position:center!important;display:block!important;border-radius:50%!important}
+.hb-name{display:flex!important;align-items:center;justify-content:center;gap:6px;font-weight:900;font-size:18px;line-height:1.4;color:var(--text);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+#hb-hamsa .hb-name{margin:0 0 4px!important}
+.hb-id .hb-name,#partner-chip .hb-name{font-size:13.5px}
+/* صور الطرفين في الغرفة والانتظار والبحث: مربعة ومقصوصة في دايرة */
+#partner-chip .av-wrap,#room-me-avatar,#wait-me-avatar,#wait-avatar{aspect-ratio:1/1}
+#partner-chip .av-wrap img,#wait-me-avatar,#wait-avatar,#room-me-avatar,#sf-them-av,#search-av{object-fit:cover!important;object-position:center!important}
+#partner-chip .av-wrap{width:36px!important;height:36px!important;border-radius:50%;overflow:visible}
+#partner-chip .av-wrap img{width:36px!important;height:36px!important;border-radius:50%!important}
+#wait-me-avatar,#wait-avatar{width:100%!important;height:100%!important;border-radius:50%!important;display:block}
+#scr-waiting .ring,#scr-search .sf-av{aspect-ratio:1/1;border-radius:50%;overflow:hidden}
+/* v106b: avatar-big دايرة تمامًا ومقصوصة */
+.avatar-big{aspect-ratio:1/1!important;border-radius:50%!important;overflow:hidden!important;position:relative;background:var(--ink3);flex:none}
+.avatar-big img{width:100%!important;height:100%!important;object-fit:cover!important;object-position:center!important;display:block;border-radius:50%}
+.avatar-big .avf{position:absolute;left:-9px;top:-9px;width:calc(100% + 18px);height:calc(100% + 18px);background-size:100% 100%;background-repeat:no-repeat;background-position:center;pointer-events:none}
 </style>
 </head>
 <body>
@@ -2727,7 +2745,7 @@ function show(id){
 /* v98: الغرفة/البحث بالعرض من لحظة الضغط، والرجوع للوبي طولي فورًا */
 function syncGameOrientation(id){
   /* v105: اللف للغرفة بس — كل الشاشات التانية طولي (قاعدة شيكو) */
-  var inGame = (id === 'scr-room');
+  var inGame = (id === 'scr-search' || id === 'scr-room');
   notifyParentRoom(inGame);
   setTimeout(function(){ try { resizeCanvas(); checkOrientation(); } catch(e){} }, 80);
 }
@@ -3077,8 +3095,9 @@ function fillSearchMe(){
   applyAvatarFrame(av && av.parentElement, (typeof MYPRIME !== 'undefined' && MYPRIME.frame) || null);
   if (nm) nm.innerHTML = nameHTML(me.name || me.username, me.verified, me.username);
   var w1 = $('#wait-me-name'), w2 = $('#wait-partner-name');
-  if (w1) w1.innerHTML = nameHTML(me.name || me.username, me.verified, me.username);
-  if (w2 && session && session.partner) w2.innerHTML = nameHTML(session.partner.name, session.partner.verified, session.partner.username);
+  try { paintSelfChips(); } catch(e){}
+  if (w1 && !w1.classList.contains('hb-name')) w1.innerHTML = nameHTML(me.name || me.username, me.verified, me.username);
+  if (w2 && session && session.partner && !w2.classList.contains('hb-name')) w2.innerHTML = nameHTML(session.partner.name, session.partner.verified, session.partner.username);
   var wa = $('#wait-me-avatar'); if (wa && me) wa.src = me.avatar || initialsAvatar(me.name || me.username || '?');
   var wb = $('#wait-avatar'); if (wb && session && session.partner) wb.src = session.partner.avatar || initialsAvatar(session.partner.name || '?');
   var tav0 = $('#sf-them-av'); if (tav0) applyAvatarFrame(tav0.parentElement, (session && session.partner && session.partner.frame) || null);
@@ -3508,7 +3527,8 @@ function enterRoom(){
   session.allowThem = false;
   session.theyAllow = false;
   paintPerm();
-  $('#room-me-name').innerHTML = nameHTML(me.name, me.verified, me.username);
+  try { paintSelfChips(); } catch(e){}
+  if (!$('#room-me-name').classList.contains('hb-name')) $('#room-me-name').innerHTML = nameHTML(me.name, me.verified, me.username);
   $('#room-me-avatar').src = me.avatar || initialsAvatar(me.name);
   applyFrameImg($('#room-me-avatar'), (typeof MYPRIME !== 'undefined' && MYPRIME.frame) || null);
   try { paintHamsaTitle(); paintPartnerTitle(); } catch(e){}
@@ -4799,18 +4819,31 @@ function myVerified(){
 }
 function renderMyProfileHead(){
   if (!me) return;
+  /* v106: هوية همسة أولًا — إطار الصورة الحقيقي (pfx_*) والاسم والتوثيق، والبرايم fallback بس */
+  var hp = null; try { hp = hamsaSelf(); } catch(e){ hp = null; }
   var box = $('#prof-avatar');
   if (box){
     var img = document.createElement('img');
-    img.src = me.avatar || initialsAvatar(me.name);
+    img.src = (hp && hp.avatar_url) || me.avatar || initialsAvatar(me.name);
     img.alt = '';
     box.className = 'avatar-big';
     box.innerHTML = '';
     box.appendChild(img);
-    applyFrameImg(img, (typeof MYPRIME !== 'undefined' && MYPRIME.frame) || null);
+    var hf = hp && hp.equipped_photo_frame ? hp.equipped_photo_frame : null;
+    if (hf){
+      var fo = ''; try { fo = frameOverlay(hf); } catch(e){ fo = ''; }
+      if (fo) box.insertAdjacentHTML('beforeend', fo);
+    } else {
+      applyFrameImg(img, (typeof MYPRIME !== 'undefined' && MYPRIME.frame) || null);
+    }
   }
   var t = $('#prof-title');
-  if (t) t.innerHTML = nameHTML(me.name, myVerified(), me.username);
+  if (t){
+    var nm = (hp && hp.display_name) || me.name;
+    var vb = ''; if (hp) { try { vb = vBadge(hp); } catch(e){ vb = ''; } }
+    t.className = 'hb-name';
+    t.innerHTML = esc(nm) + vb;
+  }
 }
 function openProfile(){
   if (!me) return;
@@ -5143,6 +5176,23 @@ function hamsaRpcUser(fn, body){
     headers: { 'apikey': SB_PUB, 'Authorization': 'Bearer ' + t, 'Content-Type': 'application/json' },
     body: JSON.stringify(body || {})
   }).then(function(r){ return r.ok ? r.json() : Promise.reject(new Error('http_' + r.status)); });
+}
+/* v106: استرجاع الحساب القديم — لازم يتنده بتوكن همسة (مش anon) */
+function recoverAccount(u, p){
+  var t = null; try { t = hamsaToken(); } catch(e){}
+  if (!t || !looksJwt(t)) return Promise.reject(new Error('no_session'));
+  function post(profile){
+    var h = { 'apikey': SB_PUB, 'Authorization': 'Bearer ' + t, 'Content-Type': 'application/json' };
+    if (profile) h['Content-Profile'] = profile;
+    return fetch(SB_BASE + '/rest/v1/rpc/recover_account', {
+      method: 'POST', headers: h, body: JSON.stringify({ p_username: u, p_pass: p })
+    }).then(function(r){ return r.ok ? r.json() : { error: 'http_' + r.status }; })
+      .catch(function(){ return { error: 'offline' }; });
+  }
+  return post('rasma').then(function(res){
+    if (res && res.error && /^http_40[0-9]$/.test(res.error)) return post(null);
+    return res;
+  }).catch(function(){ return { error: 'offline' }; });
 }
 function loadFriends(){
   if (!me) return;
@@ -6160,7 +6210,7 @@ function recoverGo(){
   u = String(u).trim(); p = String(p);
   if (!u || !p){ if (m){ m.style.color = '#e05b5b'; m.textContent = 'اكتب اليوزرنيم والباسورد.'; } return; }
   if (m){ m.style.color = 'var(--muted)'; m.textContent = 'بنجرّب…'; }
-  rpc('recover_account', { p_username: u, p_pass: p }).then(function(res){
+  recoverAccount(u, p).then(function(res){
     if (res && res.ok){
       if (m){ m.style.color = 'var(--ok)'; m.textContent = 'تم النقل — هنحدّث بياناتك.'; }
       setTimeout(function(){ try { location.reload(); } catch(e){} }, 900);
@@ -6172,7 +6222,9 @@ function recoverGo(){
       m.textContent = code === 'bad_pass' ? 'الباسورد غلط.'
         : code === 'no_user' ? 'مفيش حساب رسمة قديم باليوزرنيم ده.'
         : code === 'already_merged' ? 'الحساب ده اتنقل قبل كده.'
-        : 'مش متاح دلوقتي — جرّب تاني بعد شوية.';
+        : (code === 'no_session' ? 'لازم تكون داخل بحساب همسة الأول.'
+        : (String(code || '').indexOf('http_401') === 0 ? 'الجلسة مش مقبولة — اقفل همسة وافتحها تاني.'
+        : 'مش متاح دلوقتي — جرّب تاني بعد شوية.'));
     }
   });
 }
@@ -8843,7 +8895,7 @@ function hamsaRpc(fn, body, token){
 }
 var HAMSA_RAW = null;
 function hamsaIdFromRow(r){
-  if (r) HAMSA_RAW = r;
+  /* v106: HAMSA_RAW بتاعتي أنا بس — مش بتتكتب من صفوف الناس التانية */
   if (!r) return null;
   return { sub: r.id || null, username: r.username || null, name: r.display_name || r.username || null,
            avatar: r.avatar_url || null, verified: r.verified === true,
@@ -8858,6 +8910,7 @@ function hamsaLink(){
   var sub = hamsaJwtSub(t); if (!sub) return Promise.resolve(null);
   /* v98: الهوية الكاملة من RPC همسة (اللقب والإطار جاهزين) */
   return hamsaRpc('my_identity', {}, t).then(function(row){
+    try { if (row && row.display_name) HAMSA_RAW = row; } catch(e){}
     var ident = hamsaIdFromRow(row);
     if (ident && ident.username){ ident.sub = sub; HAMSA_ID = ident; return applyHamsaIdentity(); }
     /* fallback: البروفايل العام */
@@ -8895,6 +8948,7 @@ function hamsaPartnerIdentity(username){
 }
 function applyHamsaIdentity(){
   if (!HAMSA_ID || !me) return;
+  try { setTimeout(function(){ try { paintSelfChips(); } catch(e){} }, 0); } catch(e){}
   if (HAMSA_ID.name) me.name = HAMSA_ID.name;
   if (HAMSA_ID.avatar) me.avatar = HAMSA_ID.avatar;
   me.verified = HAMSA_ID.verified === true;
@@ -9208,6 +9262,60 @@ function paintHamsaBox(){
     (tc ? '<div style="margin-top:8px">' + tc + '</div>' : '') +
     '<div class="muted" style="margin-top:6px"><span dir="ltr" class="uname' + uc + '">@' + esc(p.username) + '</span></div>';
 }
+/* v106: نفس هوية همسة على كارت «أنا» في الغرفة وشاشة الانتظار */
+function hamsaSelf(){
+  try {
+    if (HAMSA_RAW && HAMSA_RAW.display_name) return HAMSA_RAW;
+    if (HAMSA_ID) return { display_name: HAMSA_ID.name, username: HAMSA_ID.username, avatar_url: HAMSA_ID.avatar,
+      verified: HAMSA_ID.verified === true, equipped_photo_frame: HAMSA_ID.frame, equipped_name_frame: HAMSA_ID.nameFrame,
+      username_color: HAMSA_ID.nameColor, equipped_title: HAMSA_ID.titleRaw || null, title_label: HAMSA_ID.title || null,
+      title_color: HAMSA_ID.titleColor || null };
+  } catch(e){}
+  return null;
+}
+function chipFrame(imgEl, frameId){
+  if (!imgEl) return;
+  var host = imgEl.parentElement; if (!host) return;
+  var wrap = host.querySelector('.av-wrap');
+  if (!wrap){
+    wrap = document.createElement('span');
+    wrap.className = 'av-wrap';
+    host.insertBefore(wrap, imgEl);
+    wrap.appendChild(imgEl);
+  }
+  wrap.className = 'av-wrap hb-av' + (frameId ? ' fwrap fx-' + frameId : '');
+  var oldF = wrap.querySelector('.avf'); if (oldF) oldF.parentNode.removeChild(oldF);
+  var fo = ''; try { fo = frameOverlay(frameId); } catch(e){}
+  if (fo) wrap.insertAdjacentHTML('beforeend', fo);
+}
+function chipName(nameEl, titleEl, p, fallbackName, fallbackVerified, fallbackUser){
+  if (nameEl){
+    nameEl.className = 'hb-name';
+    var nm = (p && p.display_name) ? p.display_name : (fallbackName || fallbackUser || '');
+    var vb = '';
+    if (p) { try { vb = vBadge(p); } catch(e){ vb = ''; } }
+    nameEl.innerHTML = esc(nm) + vb;
+  }
+  if (titleEl){
+    var lab = p && p.title_label ? p.title_label : '';
+    if (lab){
+      titleEl.hidden = false;
+      titleEl.className = 'ttchip ct-' + String(p.title_color || 'uc_b').replace(/^uc_/, '');
+      titleEl.textContent = lab;
+    } else { titleEl.hidden = true; titleEl.textContent = ''; }
+  }
+}
+function paintSelfChips(){
+  var p = hamsaSelf(); if (!p) return;
+  try {
+    chipName(document.getElementById('room-me-name'), document.getElementById('room-me-title'), p, me && me.name, false, me && me.username);
+    var ra = document.getElementById('room-me-avatar');
+    if (ra){ if (p.avatar_url) ra.src = p.avatar_url; chipFrame(ra, p.equipped_photo_frame); }
+    chipName(document.getElementById('wait-me-name'), null, p, me && me.name, false, me && me.username);
+    var wa = document.getElementById('wait-me-avatar');
+    if (wa){ if (p.avatar_url) wa.src = p.avatar_url; chipFrame(wa, p.equipped_photo_frame); }
+  } catch(e){}
+}
 /* v105: إطار صورة الطرف التاني + پلاك اسمه + لقبه — بيظهر للطرفين في الغرفة */
 function paintPartnerIdentity(){
   var p = session && session.partner; if (!p) return;
@@ -9233,6 +9341,13 @@ function paintPartnerIdentity(){
     nm.style.backgroundImage = '';
     nm.innerHTML = nameHTML(p.name || p.username, p.verified === true, p.username);
   }
+  try {
+    var _pid = { display_name: p.name, username: p.username, verified: p.verified === true,
+      equipped_photo_frame: p.frame, title_label: p.title, title_color: p.titleColor };
+    chipName(document.getElementById('wait-partner-name'), null, _pid, p.name, false, p.username);
+    var _wp = document.getElementById('wait-avatar');
+    if (_wp){ if (p.avatar) _wp.src = p.avatar; chipFrame(_wp, p.frame); }
+  } catch(e){}
   paintPartnerTitle();
 }
 function paintPartnerTitle(){
