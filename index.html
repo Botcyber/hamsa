@@ -1535,6 +1535,12 @@ html[data-mode="dark"] .ss-sec{border-color:rgba(255,255,255,.1)}
 .crow .cav.fwrap.fx-pfx_9, .chat-head .cav.fwrap.fx-pfx_9, .row[data-kind="chat"] .cav.fwrap.fx-pfx_9{ --fs: 0.693; }
 .crow .cav.fwrap.fx-pm_1, .chat-head .cav.fwrap.fx-pm_1, .row[data-kind="chat"] .cav.fwrap.fx-pm_1{ --fs: 0.598; }
 .crow .cav.fwrap.fx-pm_2, .chat-head .cav.fwrap.fx-pm_2, .row[data-kind="chat"] .cav.fwrap.fx-pm_2{ --fs: 0.724; }
+
+/* صفوف الليستات: إطار الاسم واللقب يلفّوا بدل ما يتقطعوا */
+.card .row .title{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-width:0}
+.card .row .title .cname{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.card .row .title .nfi{max-width:100%;min-width:0;box-sizing:border-box}
+.card .row .title .ttchip{flex:none}
 </style>
 </head>
 <body>
@@ -11387,6 +11393,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mycb1ice';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/build.json?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.id&&j.id!==window.__BUILD){location.replace(location.pathname+'?v='+j.id+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1200)});document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')chk()});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mycb37sn';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/build.json?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.id&&j.id!==window.__BUILD){location.replace(location.pathname+'?v='+j.id+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1200)});document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')chk()});})()</script>
 </body>
 </html>
