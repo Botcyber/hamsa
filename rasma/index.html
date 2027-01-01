@@ -133,7 +133,16 @@ input,textarea{font-family:inherit}
 #join-sheet .jc-err{margin-top:6px;color:#e05b5b;font-size:13px;font-weight:700;text-align:center}
 #join-sheet .jc-go{margin-top:10px;width:100%}
 .lobby-side{display:flex;flex-direction:column;gap:14px}
-.panel{background:rgba(18,23,43,.85);border:1px solid var(--line);border-radius:22px;padding:18px;transition:.18s}
+.panel{background:#12172B;border:1px solid var(--line);border-radius:22px;padding:18px;transition:.18s}
+html[data-theme="light"] .panel{background:#fff;border-color:rgba(24,30,60,.12)}
+/* v100: منع تراكب كروت اللوبي مع الهيرو في الوضع الطولي + خلفية معتمة للكروت */
+@media (orientation:portrait){
+  .home-body{grid-template-columns:1fr;grid-template-rows:none;grid-auto-rows:min-content;align-content:start}
+  .lobby-hero{grid-column:1;grid-row:auto;align-self:start;height:auto;max-height:none}
+  .lobby-side{grid-column:1;grid-row:auto;align-self:start}
+}
+.lobby-side, .panel{isolation:isolate}
+
 .panel:hover{border-color:var(--line2)}
 .panel h3{margin:0 0 10px;font-size:15px;display:flex;align-items:center;gap:8px}
 .panel ol{margin:0;padding-inline-start:20px;color:var(--muted);font-size:14px;line-height:2}
