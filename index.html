@@ -7821,7 +7821,7 @@ async function viewSearch(q){
     ? '<div class="sec-head"><h3 style="margin:0">حسابات مقترحة</h3></div>' +
       '<div class="sugg-strip">' + sugg.map(p =>
         '<button class="sugg-item" onclick="A.openProfile(\'' + esc(p.username) + '\')">' +
-          '<div class="av-wrap' + photoFrameClass(p) + '" style="margin:0 auto">' + avHtml(p.display_name, p.avatar_url, 'avatar') + '</div>' +
+          '<div class="av-wrap' + photoFrameClass(p) + '" style="margin:0 auto">' + avHtml(p.display_name, p.avatar_url, 'avatar') + photoFrameSvg(p) + '</div>' +
           '<div class="sugg-name">' + '<span class="cname' + nameFrameClass(p) + userColorClass(p) + '">' + esc(p.display_name) + '</span>' + vBadge(p) + titleChip(p) + '</div>' +
           '<div class="sugg-sub" dir="ltr">@' + esc(p.username) + '</div>' +
         '</button>').join('') + '</div>'
@@ -7872,7 +7872,7 @@ async function viewList(username, kind){
       ? '<div class="card empty"><div class="big">🔒</div><div>القوائم مخفية</div><p class="muted" style="margin-top:10px">' + esc(p.display_name) + ' قفل القوائم على الناس.</p><button class="btn" onclick="A.go(\'' + back + '\')">رجوع لصفحته</button></div>'
       : (rows.length
         ? rows.map(r => '<div class="card flat" style="margin-bottom:10px;cursor:pointer" onclick="A.go(\'#/u/' + encodeURIComponent(r.username) + '\')">' +
-            '<div class="row" style="border:0;padding:0"><div class="av-wrap' + photoFrameClass(r) + '" style="margin:0">' + avHtml(r.display_name, r.avatar_url, 'avatar sm') + '</div>' +
+            '<div class="row" style="border:0;padding:0"><div class="av-wrap' + photoFrameClass(r) + '" style="margin:0">' + avHtml(r.display_name, r.avatar_url, 'avatar sm') + photoFrameSvg(r) + '</div>' +
             '<div class="grow"><div class="title">' + '<span class="cname' + nameFrameClass(r) + userColorClass(r) + '">' + esc(r.display_name) + '</span>' + vBadge(r) + titleChip(r) + ' ' + tierBadge(r.tier) + '</div>' +
             '<div class="sub" dir="ltr"><span class="uname' + userColorClass(r) + '">@' + esc(r.username) + '</span></div></div><div style="color:var(--ink-3)">‹</div></div></div>').join('')
         : '<div class="card empty"><div class="big">🫥</div><div>لسه مفيش حد هنا</div><p class="muted" style="margin-top:10px">' + (kind === 'friends' ? 'مفيش أصدقاء لسه.' : kind === 'followers' ? 'مفيش حد بيتابعه لسه.' : 'مش متابع حد لسه.') + '</p></div>')) +
@@ -7893,7 +7893,7 @@ async function viewFriends(){
   const personRow = (r, extra) =>
     '<div class="card flat" style="margin-bottom:10px">' +
       '<div class="row" style="border:0;padding:0">' +
-        '<div class="av-wrap' + photoFrameClass(r) + '" style="margin:0;cursor:pointer" onclick="A.go(\'#/u/' + encodeURIComponent(r.username) + '\')">' + avHtml(r.display_name, r.avatar_url, 'avatar sm') + '</div>' +
+        '<div class="av-wrap' + photoFrameClass(r) + '" style="margin:0;cursor:pointer" onclick="A.go(\'#/u/' + encodeURIComponent(r.username) + '\')">' + avHtml(r.display_name, r.avatar_url, 'avatar sm') + photoFrameSvg(r) + '</div>' +
         '<div class="grow" style="cursor:pointer" onclick="A.go(\'#/u/' + encodeURIComponent(r.username) + '\')"><div class="title">' + '<span class="cname' + nameFrameClass(r) + userColorClass(r) + '">' + esc(r.display_name) + '</span>' + vBadge(r) + titleChip(r) + '</div>' +
         '<div class="sub" dir="ltr">@' + esc(r.username) + '</div></div>' +
         (extra || '') +
@@ -7914,7 +7914,7 @@ async function viewFriends(){
       : '';
     return '<div class="card flat" style="margin-bottom:10px">' +
       '<div class="row" style="border:0;padding:0">' +
-        '<div class="av-wrap' + photoFrameClass(r) + '" style="margin:0;cursor:pointer" onclick="A.go(\'#/u/' + encodeURIComponent(u) + '\')">' + avHtml(r.display_name, r.avatar_url, 'avatar sm') + '</div>' +
+        '<div class="av-wrap' + photoFrameClass(r) + '" style="margin:0;cursor:pointer" onclick="A.go(\'#/u/' + encodeURIComponent(u) + '\')">' + avHtml(r.display_name, r.avatar_url, 'avatar sm') + photoFrameSvg(r) + '</div>' +
         '<div class="grow" style="cursor:pointer" onclick="A.go(\'#/u/' + encodeURIComponent(u) + '\')"><div class="title">' + '<span class="cname' + nameFrameClass(r) + userColorClass(r) + '">' + esc(r.display_name) + '</span>' + vBadge(r) + titleChip(r) + '</div>' +
         '<div class="sub" dir="ltr">@' + esc(u) + '</div></div>' +
         '<div class="friend-actions">' + chatBtn + dotsBtn + '</div>' +
@@ -11387,6 +11387,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mycavy70';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/build.json?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.id&&j.id!==window.__BUILD){location.replace(location.pathname+'?v='+j.id+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1200)});document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')chk()});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mycb1ice';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/build.json?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.id&&j.id!==window.__BUILD){location.replace(location.pathname+'?v='+j.id+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1200)});document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')chk()});})()</script>
 </body>
 </html>
