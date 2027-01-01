@@ -1691,7 +1691,7 @@
 
   /* ---------------------------------------------------------- بلياردو */
 
-  var BG = { cv: null, ctx: null, match: null, aiming: false, ax: 0, ay: 0,
+  var BIL = { cv: null, ctx: null, match: null, aiming: false, ax: 0, ay: 0,
              power: 0, busy: false, st: null };
 
   function bgMM() { return (window.DorakPhysics && window.DorakPhysics.MM) || null; }
@@ -1707,7 +1707,7 @@
   }
 
   function bgDraw(st) {
-    var P = window.DorakPhysics, cv = BG.cv, ctx = BG.ctx;
+    var P = window.DorakPhysics, cv = BIL.cv, ctx = BIL.ctx;
     if (!P || !cv || !ctx) return;
     var M = P.MM, VW = M.W + 120, VH = M.H + 120;
     var DPR = Math.min(2, window.devicePixelRatio || 1);
@@ -1744,11 +1744,11 @@
 
     var balls = (st && st.balls) || [];
     var cue = balls[0];
-    if (BG.aiming && cue && cue[3]) {
+    if (BIL.aiming && cue && cue[3]) {
       ctx.strokeStyle = "rgba(255,197,61,.55)"; ctx.lineWidth = 3;
       ctx.setLineDash([14, 10]);
       ctx.beginPath(); ctx.moveTo(cue[1], cue[2]);
-      var dx = cue[1] - BG.ax, dy = cue[2] - BG.ay, m = Math.hypot(dx, dy) || 1;
+      var dx = cue[1] - BIL.ax, dy = cue[2] - BIL.ay, m = Math.hypot(dx, dy) || 1;
       ctx.lineTo(cue[1] + dx / m * 900, cue[2] + dy / m * 900);
       ctx.stroke(); ctx.setLineDash([]);
     }
@@ -1776,14 +1776,14 @@
     ctx.restore();
 
     // شريط القوة — في مساحة الشاشة مش في مساحة الترابيزة
-    if (BG.aiming) {
+    if (BIL.aiming) {
       var cw = cv.width, ch = cv.height;
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       var bh = Math.round(ch * 0.022), by = ch - bh - Math.round(ch * 0.012);
       var bx = Math.round(cw * 0.06), bw = Math.round(cw * 0.88);
       ctx.fillStyle = "rgba(255,255,255,.14)";
       bgRR(ctx, bx, by, bw, bh, bh / 2); ctx.fill();
-      var fw = Math.max(bh, Math.round(bw * BG.power));
+      var fw = Math.max(bh, Math.round(bw * BIL.power));
       var grd = ctx.createLinearGradient(bx, 0, bx + bw, 0);
       grd.addColorStop(0, "#ffc53d"); grd.addColorStop(1, "#ff8a00");
       ctx.fillStyle = grd;
@@ -1803,7 +1803,7 @@
 
   function bgShoot(st, angle, power) {
     var P = window.DorakPhysics;
-    if (!P || BG.busy) return;
+    if (!P || BIL.busy) return;
     var balls = [];
     for (var i = 0; i < st.balls.length; i++) {
       var b = st.balls[i];
@@ -1819,7 +1819,7 @@
       var q = t.balls[j];
       nb.push([q.n, Math.round(q.x * 100) / 100, Math.round(q.y * 100) / 100, q.on]);
     }
-    BG.busy = true;
+    BIL.busy = true;
     bgDraw({ balls: nb, potted: t.potted });
 
     rpc("dorak_billiards_shot", {
@@ -1834,12 +1834,12 @@
       .then(function (r) {
         state.room.game.state = r.state;
         state.room.game.version = (state.room.game.version || 0) + 1;
-        BG.busy = false;
+        BIL.busy = false;
         Sound.play(r.winner != null ? "win" : (r.potted ? "capture" : "move"));
         renderPlay();
       })
       .catch(function (e) {
-        BG.busy = false;
+        BIL.busy = false;
         toast(e.message);
         renderPlay();
       });
@@ -1847,33 +1847,33 @@
 
   function bgAttach(cv) {
     cv.addEventListener("pointerdown", function (ev) {
-      var st = BG.st;
-      if (!st || BG.busy) return;
+      var st = BIL.st;
+      if (!st || BIL.busy) return;
       if (st.turn !== mySeat() || st.status !== "playing") return;
       var p = bgToTable(cv, ev); if (!p) return;
-      BG.aiming = true; BG.ax = p.x; BG.ay = p.y; BG.power = 0;
+      BIL.aiming = true; BIL.ax = p.x; BIL.ay = p.y; BIL.power = 0;
       try { cv.setPointerCapture(ev.pointerId); } catch (e) {}
       bgDraw(st);
     });
     cv.addEventListener("pointermove", function (ev) {
-      if (!BG.aiming) return;
-      var st = BG.st, p = bgToTable(cv, ev);
+      if (!BIL.aiming) return;
+      var st = BIL.st, p = bgToTable(cv, ev);
       if (!st || !p) return;
-      BG.ax = p.x; BG.ay = p.y;
+      BIL.ax = p.x; BIL.ay = p.y;
       var cue = st.balls[0];
-      var d = Math.hypot(cue[1] - BG.ax, cue[2] - BG.ay);
-      BG.power = Math.max(0, Math.min(1, d / 520));
+      var d = Math.hypot(cue[1] - BIL.ax, cue[2] - BIL.ay);
+      BIL.power = Math.max(0, Math.min(1, d / 520));
       bgDraw(st);
     });
     cv.addEventListener("pointerup", function () {
-      if (!BG.aiming) return;
-      BG.aiming = false;
-      var st = BG.st;
-      if (!st || BG.power < 0.05) { bgDraw(st); return; }
+      if (!BIL.aiming) return;
+      BIL.aiming = false;
+      var st = BIL.st;
+      if (!st || BIL.power < 0.05) { bgDraw(st); return; }
       var cue = st.balls[0];
-      var dx = cue[1] - BG.ax, dy = cue[2] - BG.ay, m = Math.hypot(dx, dy);
+      var dx = cue[1] - BIL.ax, dy = cue[2] - BIL.ay, m = Math.hypot(dx, dy);
       if (m < 20) { bgDraw(st); return; }
-      bgShoot(st, Math.atan2(dy, dx), BG.power);
+      bgShoot(st, Math.atan2(dy, dx), BIL.power);
     });
   }
 
@@ -1888,17 +1888,17 @@
     var s1 = el("domino-side"); if (s1) s1.hidden = true;
     var w1 = el("domino-draw"); if (w1) w1.hidden = true;
 
-    BG.st = st;
+    BIL.st = st;
 
     var cv = host.querySelector("canvas.bg-cv");
     if (!cv) {
       host.innerHTML = '<canvas class="bg-cv"></canvas>';
       cv = host.querySelector("canvas.bg-cv");
-      BG.cv = cv; BG.ctx = cv.getContext("2d");
-      BG.aiming = false; BG.power = 0; BG.busy = false;
+      BIL.cv = cv; BIL.ctx = cv.getContext("2d");
+      BIL.aiming = false; BIL.power = 0; BIL.busy = false;
       bgAttach(cv);
     }
-    if (cv.parentElement !== host) { BG.cv = cv; BG.ctx = cv.getContext("2d"); }
+    if (cv.parentElement !== host) { BIL.cv = cv; BIL.ctx = cv.getContext("2d"); }
 
     var mine = (st.turn === mySeat()) && st.status === "playing";
     var tn = el("turn-name");
@@ -1999,9 +1999,9 @@
 
     if (host.getAttribute("data-match") !== String(g.match_id)) {
       host.setAttribute("data-match", String(g.match_id));
-      BG.mount(host, st, seat, onBgMove);
+      window.BG.mount(host, st, seat, onBgMove);
     } else {
-      BG.sync(st, seat);
+      window.BG.sync(st, seat);
     }
 
     var myTurn = (st.turn === seat);
@@ -2048,7 +2048,7 @@
       })
       .catch(function (e) {
         toast(e.message);
-        BG.clear();
+        window.BG.clear();
       });
   }
 
