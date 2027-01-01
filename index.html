@@ -5613,8 +5613,8 @@ class SupabaseAPI {
   async bankPublic(kind){
     return await this._req('/rest/v1/rpc/bank_public', { method: 'POST', body: { p_kind: kind } });
   }
-  async bankSubmit({ kind, name, answers, quiz }){
-    return await this._req('/rest/v1/rpc/bank_submit', { method: 'POST', body: { p_kind: kind, p_name: name, p_answers: answers, p_quiz: quiz || null } });
+  async bankSubmit({ kind, name, answers, quiz, pick }){
+    return await this._req('/rest/v1/rpc/bank_submit', { method: 'POST', body: { p_kind: kind, p_name: name, p_answers: answers, p_quiz: quiz || null, p_pick: pick || null } });
   }
   async bankQuizCreate({ kind, title }){
     return await this._req('/rest/v1/rpc/bank_quiz_create', { method: 'POST', body: { p_kind: kind, p_title: title } });
@@ -10493,7 +10493,7 @@ const A = {
     const bank = (window.HAMSA_BANKS || []).filter(function(b){ return b.id === kind; })[0] || {};
     try {
       const r = await api.bankQuizCreate({ kind: kind, title: 'اختبار ' + (bank.name || '') });
-      if (!r || r.ok === false) { toast('مش عارفين نعمل الاختبار'); return; }
+      if (!r || r.ok === false) { toast(typeof (r && r.error) === 'string' && r.error.length > 3 ? r.error : 'مش عارفين نعمل الاختبار'); return; }
       toast('الاختبار اتنشر 🎉');
       A.go('#/t/' + r.id);
     } catch(e){ toast('مش عارفين نعمل الاختبار'); }
@@ -11207,7 +11207,7 @@ const A = {
     try {
       const bank = (window.HAMSA_BANKS || []).some(function(b){ return b.id === p.quiz.kind; });
       const r = bank
-        ? await api.bankSubmit({ kind: p.quiz.kind, name: p.name, answers: p.answers, quiz: p.id })
+        ? await api.bankSubmit({ kind: p.quiz.kind, name: p.name, answers: p.answers, quiz: p.id, pick: (p.quiz && p.quiz.pick) || null })
         : await api.submitAttempt({ quizId: p.id, name: p.name, answers: p.answers,
             pick: (p.quiz && p.quiz.pick) || null,
             took: p.t0 ? Math.max(1, Math.round((Date.now() - p.t0) / 1000)) : null });
@@ -11785,6 +11785,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mycgjujv';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/build.json?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.id&&j.id!==window.__BUILD){location.replace(location.pathname+'?v='+j.id+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1200)});document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')chk()});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='myctiiyf';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/build.json?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.id&&j.id!==window.__BUILD){location.replace(location.pathname+'?v='+j.id+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1200)});document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')chk()});})()</script>
 </body>
 </html>
