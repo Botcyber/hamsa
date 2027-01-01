@@ -1440,9 +1440,9 @@ html[data-mode="dark"] .ss-sec{border-color:rgba(255,255,255,.1)}
 .rasma-wrap{position:fixed;inset:0;z-index:60;background:#0b0b12}
 .rasma-rot{position:absolute;inset:0}
 .rasma-frame{width:100%;height:100%;border:0;display:block;background:#0b0b12}
-/* على الموبايل الطولي: نلف اللوحة ٩٠° ونديها مقاس عرض كامل */
+/* اللف بيحصل بس لما رسمة تقول إنها جوه غرفة/لعبة (postMessage) وعلى الموبايل الطولي */
 @media (orientation: portrait){
-  .rasma-rot{inset:auto;top:50%;left:50%;width:100vh;height:100vw;
+  .rasma-wrap.rot .rasma-rot{inset:auto;top:50%;left:50%;width:100vh;height:100vw;
     transform:translate(-50%,-50%) rotate(90deg);transform-origin:center center}
 }
 .rasma-x{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));inset-inline-start:10px;z-index:61;
@@ -6994,6 +6994,25 @@ function syncBellBadge(){
 }
 
 /* ---------- home (signed in) ---------- */
+/* رسمة بتبعت postMessage لما تدخل/تخرج من غرفة اللعب — ساعتها بس بنلف الإطار */
+const RASMA_ENTER = /enter|game|room|play|board|landscape/i;
+const RASMA_EXIT = /exit|leave|home|lobby|menu|portrait/i;
+function rasmaMsg(e){
+  try {
+    if (!e || e.origin !== location.origin) return;
+    const w = document.querySelector('.rasma-wrap');
+    if (!w) return;
+    const f = w.querySelector('iframe.rasma-frame');
+    if (!f || e.source !== f.contentWindow) return;
+    const d = e.data;
+    const t = (typeof d === 'string') ? d : String((d && (d.type || d.event || d.action || d.rasma)) || '');
+    if (!t) return;
+    if (RASMA_EXIT.test(t)) { w.classList.remove('rot'); return; }
+    if (RASMA_ENTER.test(t)) { w.classList.add('rot'); }
+  } catch(_){}
+}
+window.addEventListener('message', rasmaMsg);
+
 function viewRasma(){
   if (!S.me || !rasmaOn(S.me)) {
     return '<div class="screen">' + topbar('<button class="icon-btn" onclick="A.go(\'#/\')">✕</button>') +
@@ -11440,6 +11459,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mycblini';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/build.json?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.id&&j.id!==window.__BUILD){location.replace(location.pathname+'?v='+j.id+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1200)});document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')chk()});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mycbmqd0';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/build.json?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.id&&j.id!==window.__BUILD){location.replace(location.pathname+'?v='+j.id+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1200)});document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')chk()});})()</script>
 </body>
 </html>
