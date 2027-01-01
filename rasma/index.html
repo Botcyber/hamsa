@@ -2873,6 +2873,7 @@ function trainFinish(){
 function trainExit(){
   if (session && session.timer) clearInterval(session.timer);
   if (session && session.ping) clearInterval(session.ping);
+  if (session && session.netIv) clearInterval(session.netIv);
   strokes = []; redoStack = []; myUndone = []; ptrs = {}; live = null;
   session = null;
   var room = document.getElementById('scr-room'); if (room) room.classList.remove('training','color-mode','color-waiting');
@@ -3734,12 +3735,8 @@ function setNetBars(){
   if (themB) themB.setAttribute('data-lv', String(thLv));
 }
 function connBadgeText(){
-  var pn = '';
-  try { pn = (session && session.partner && session.partner.name) ? String(session.partner.name) : ''; } catch(e){ pn = ''; }
-  var myBad = !(rt && rt.ready);
-  if (myBad) return 'النت ضعيف عندك… بنحاول نرجع';
-  if (pn) return 'النت ضعيف عند ' + pn + '… بنحاول نرجع';
-  return 'الاتصال ضعيف… بنحاول نرجع';
+  /* v115: الشارة عن اتصال جهازي أنا بس — سكوت الطرف التاني مش دليل على انقطاع */
+  return 'النت ضعيف عندك… بنحاول نرجع';
 }
 function showConnBadge(){
   var b = $('#conn-badge');
@@ -3752,6 +3749,7 @@ function hideConnBadge(){ var b = $('#conn-badge'); if (b) b.classList.remove('o
 var lastTickAt = 0, pingsOut = 0;
 function startPing(){
   if (session.ping) clearInterval(session.ping);
+  if (session.netIv) clearInterval(session.netIv);
   lastTickAt = Date.now(); pingsOut = 0; netMiss = 0; sockDownAt = 0;
   session.ping = setInterval(function(){
     var now = Date.now(), sinceTick = now - lastTickAt;
@@ -3770,12 +3768,7 @@ function startPing(){
     else { sockDownAt = 0; }
     var gap = now - lastPartnerAt;
     if (gap > 5000) netMiss++; else { netMiss = 0; pingsOut = 0; }
-    /* v113: الشارة بمقياس الزمن مش بعدد الدورات:
-       ما بتظهرش غير لو عدّى ٥ ثواني كاملة من غير أي رسالة من الطرف التاني (وبعد ما نكون بعتنا پينج)،
-       أو السوكت نفسه قافل ٥ ثواني. أي رسالة واصلة بترجّع العدّاد صفر وبتشيل الشارة فورًا. */
-    var silent = (rt.ready && gap > 5000 && pingsOut >= 1);
-    var sockDown = !!(sockDownAt && (now - sockDownAt) >= 5000);
-    if (silent || sockDown){ showConnBadge(); } else { hideConnBadge(); }
+    /* v115: قرار البانر بقى في startNetWatch كل ثانية — هنا بندير الپينج والشبكة بس */
     setNetBars();
     if (gap > 60000 && !session.over && !session.leaving){
       session.over = true;
@@ -3784,6 +3777,24 @@ function startPing(){
     }
   }, 4000);
   setNetBars();
+  startNetWatch();
+}
+/* v115: بانر «الاتصال ضعيف» بقى مربوط بالسوكت بتاعي أنا بس، ومقيس بالثانية.
+   السبب: قِسنا على اللايف إن البانر كان بيطلع بعد ما الرسم يقف بكام ثانية والاتصال سليم —
+   پينج الطرف التاني بيتأخر/يتوه، وسكوت الطرف مش دليل على انقطاع (ممكن يكون ساكت أو التاب بتاعه موقوف).
+   السوكت قافل = الحالة الوحيدة اللي بنتأكد منها محليًا. أقل من ٥ ثواني مش بنقول حاجة،
+   وأول ما يرجع السوكت (onReconnect) أو توصل أي رسالة الشارة بتتشال فورًا.
+   سكوت الطرف التاني لسه ظاهر بهدوء في شرطات الشبكة (setNetBars) من غير بانر كدّاب. */
+function startNetWatch(){
+  if (!session) return;
+  if (session.netIv) clearInterval(session.netIv);
+  session.netIv = setInterval(function(){
+    if (!session || !session.partner){ hideConnBadge(); return; }
+    var now = Date.now();
+    if (!rt.ready){ if (!sockDownAt) sockDownAt = now; }
+    else { sockDownAt = 0; }
+    if (sockDownAt && (now - sockDownAt) >= 5000){ showConnBadge(); } else { hideConnBadge(); }
+  }, 1000);
 }
 
 /* ================= canvas ================= */
@@ -4756,6 +4767,7 @@ function partnerLeft(reason){
   if (!session || session.leaving) return;
   session.leaving = true;
   if (session.ping){ clearInterval(session.ping); session.ping = null; }
+  if (session.netIv){ clearInterval(session.netIv); session.netIv = null; }
   if (session.timer){ clearInterval(session.timer); session.timer = null; }
   var had = strokes.length > 0 || !!boardBase;
   var title = reason === 'net' ? 'الإنترنت قطع عن اللي معاك' : 'اللي معاك خرج';
@@ -4780,6 +4792,7 @@ function leaveRoom(silent){
   if (session.topic) rt.leave(session.topic);
   if (session.timer) clearInterval(session.timer);
   if (session.ping) clearInterval(session.ping);
+  if (session.netIv) clearInterval(session.netIv);
   if (session.introIv) clearInterval(session.introIv);
   if (introTimer){ clearTimeout(introTimer); introTimer = null; }
   ptrs = {}; gesture = null;
