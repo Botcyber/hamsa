@@ -9160,7 +9160,7 @@ const A = {
   async auth(ev, mode){
     ev.preventDefault();
     const f = ev.target;
-    S.authErr = ''; S.lastUser = f.username.value.trim();
+    S.authErr = ''; S.authBusy = true; S.lastUser = f.username.value.trim();
     if (mode === 'join') {
       const un = String(f.username.value || '');
       if (/[^a-z0-9_]/i.test(un)) { S.authErr = 'اليوزر بالإنجليزي بس'; render(); return false; }
@@ -9193,9 +9193,10 @@ const A = {
       toast('أهلًا ' + S.me.display_name + ' 💜');
       location.hash = (mode === 'join' && S.newCode) ? '#/code' : back;
       render();
+      S.authBusy = false;
       setTimeout(checkBroadcast, 900);
     } catch(e) {
-      S.authErr = e.message || 'حصلت مشكلة'; btn.disabled = false; render();
+      S.authBusy = false; S.authErr = e.message || 'حصلت مشكلة'; btn.disabled = false; render();
     }
     return false;
   },
@@ -11460,8 +11461,9 @@ function nyGreetBox(b){
 const BCAST_KEY = 'hamsa_bcast_seen_v1';
 function bcastSeenId(){ try { return Number(localStorage.getItem(BCAST_KEY) || 0) || 0; } catch(e){ return 0; } }
 function bcastMarkSeen(id){ try { const n = Number(id)||0; if (n > bcastSeenId()) localStorage.setItem(BCAST_KEY, String(n)); } catch(e){} }
+function inAppShell(){ return !!S.me && !S.authBusy && !/^#\/(login|join|code|reset|recover)/.test(location.hash || ''); }
 async function checkBroadcast(){
-  if (!S.me || S.banned) return;
+  if (!inAppShell() || S.banned) return;
   if (S._bcastBusy) return;
   if (document.getElementById('bcastBox')) return;
   S._bcastBusy = true;
@@ -11776,6 +11778,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mycgddd1';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/build.json?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.id&&j.id!==window.__BUILD){location.replace(location.pathname+'?v='+j.id+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1200)});document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')chk()});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mycghstc';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/build.json?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.id&&j.id!==window.__BUILD){location.replace(location.pathname+'?v='+j.id+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1200)});document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')chk()});})()</script>
 </body>
 </html>
