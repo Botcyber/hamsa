@@ -6361,14 +6361,14 @@ function recoverGo(){
     }
   });
 }
-var APK_URL = 'https://hamsaapp.duckdns.org/app/hamsa-latest.apk';
+var APK_URL = 'https://www.mediafire.com/file/mheubtd7fe7b3tz/hamsa-1.9.18.apk/file';   /* v118: زرار التنزيل في رسمة بقى على صفحة ميديا فاير (قرار شيكو ١ يناير) */
 function migDownload(){
   var ua = ''; try { ua = navigator.userAgent || ''; } catch(e){}
   var isWebView = /;\s*wv\)/i.test(ua) || (/Android/i.test(ua) && /Version\/\d+\.\d+/i.test(ua));
   try {
     if (isWebView){
       /* جوه WebView: بنسلّم الطلب لمتصفح/مدير التنزيل في النظام */
-      var intent = 'intent://hamsaapp.duckdns.org/app/hamsa-latest.apk#Intent;scheme=https;'
+      var intent = 'intent://www.mediafire.com/file/mheubtd7fe7b3tz/hamsa-1.9.18.apk/file#Intent;scheme=https;'
         + 'action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;'
         + 'S.browser_fallback_url=' + encodeURIComponent(APK_URL) + ';end';
       location.href = intent;
@@ -10416,7 +10416,7 @@ else wireColorScreens();
 <section class="screen" id="scr-cresult">
   <div class="cr-wrap" id="cr-body"></div>
 </section>
-<div id="web-block"><div class="mig-card"><div class="mig-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 20h16"/></svg></div><h2>رسمة بقت جوه همسة</h2><p>رسمة مبقاش ليها تطبيق ولا صفحة لوحدها. نزّل تطبيق همسة، وافتح تاب «ارسم» — حسابك ورسوماتك وأصحابك وبوستاتك كلهم هناك.</p><button class="mig-go" id="mig-dl" type="button">نزّل همسة</button><div class="mig-note" id="mig-alt">لو التنزيل مفتحش: <a id="mig-link" href="https://hamsaapp.duckdns.org/app/hamsa-latest.apk" target="_blank" rel="noopener" dir="ltr">اضغط على الرابط ده</a> &middot; <button id="mig-copy" type="button" class="mig-copy">انسخ الرابط</button></div><div class="mig-note" id="mig-copied" hidden>اتنسخ &#10003; الصقه في المتصفح.</div><div class="mig-note">حسابك ورسوماتك محفوظين، ومش هتضيع.</div></div></div>
+<div id="web-block"><div class="mig-card"><div class="mig-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 20h16"/></svg></div><h2>رسمة بقت جوه همسة</h2><p>رسمة مبقاش ليها تطبيق ولا صفحة لوحدها. نزّل تطبيق همسة، وافتح تاب «ارسم» — حسابك ورسوماتك وأصحابك وبوستاتك كلهم هناك.</p><button class="mig-go" id="mig-dl" type="button">نزّل همسة</button><div class="mig-note" id="mig-alt">لو التنزيل مفتحش: <a id="mig-link" href="https://www.mediafire.com/file/mheubtd7fe7b3tz/hamsa-1.9.18.apk/file" target="_blank" rel="noopener" dir="ltr">اضغط على الرابط ده</a> &middot; <button id="mig-copy" type="button" class="mig-copy">انسخ الرابط</button></div><div class="mig-note" id="mig-copied" hidden>اتنسخ &#10003; الصقه في المتصفح.</div><div class="mig-note">حسابك ورسوماتك محفوظين، ومش هتضيع.</div></div></div>
 <div class="sheet" id="recover-sheet">
   <div class="sheet-head"><b>استرجاع حساب رسمة القديم</b><button class="sheet-x" data-close type="button" aria-label="إغلاق">✕</button></div>
   <div class="sheet-body">
