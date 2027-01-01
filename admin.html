@@ -913,14 +913,14 @@ function rsChip(txt,cls){
 function rsEmpty(box,txt){ if(box) box.innerHTML='<p class="muted">'+txt+'</p>'; }
 async function loadRasma(){
   const box=$('t-rasma');
-  box.innerHTML='<div class="card"><h2>🎨 رسمة</h2>'+
+  box.innerHTML='<div class="card"><h2>رسمة</h2>'+
     '<p class="muted">التاب ده بيقرا من سكيما <span dir="ltr">rasma</span> على نفس مشروع همسة، وكل إجراء بيتنفّذ بدوال رسمة نفسها (<span dir="ltr">rasma.report_action</span> · <span dir="ltr">rasma.ban_user</span>) — يعني الحظر والإنذار بيحصلوا فعلاً في رسمة. الحظر وفك الحظر بيتطلبوا PIN.</p>'+
     '<div id="rsCounts" class="muted">بيتحمّل…</div></div>'+
-    '<div class="card"><h2>🚩 بلاغات رسمة</h2><div id="rsReports" class="muted">بيتحمّل…</div></div>'+
-    '<div class="card"><h2>💬 بلاغات التعليقات</h2><div id="rsPost" class="muted">بيتحمّل…</div></div>'+
-    '<div class="card"><h2>🖼️ رسومات مبلّغ عنها</h2><div id="rsDraws" class="muted">بيتحمّل…</div></div>'+
-    '<div class="card"><h2>⛔ المحظورين في رسمة</h2><div id="rsBans" class="muted">بيتحمّل…</div></div>'+
-    '<div class="card"><h2>👥 أحدث مستخدمين في رسمة</h2><div id="rsUsers" class="muted">بيتحمّل…</div></div>';
+    '<div class="card"><h2>بلاغات رسمة</h2><div id="rsReports" class="muted">بيتحمّل…</div></div>'+
+    '<div class="card"><h2>بلاغات التعليقات</h2><div id="rsPost" class="muted">بيتحمّل…</div></div>'+
+    '<div class="card"><h2>رسومات مبلّغ عنها</h2><div id="rsDraws" class="muted">بيتحمّل…</div></div>'+
+    '<div class="card"><h2>المحظورين في رسمة</h2><div id="rsBans" class="muted">بيتحمّل…</div></div>'+
+    '<div class="card"><h2>أحدث مستخدمين في رسمة</h2><div id="rsUsers" class="muted">بيتحمّل…</div></div>';
   let d=null;
   try{ d=await rpc('admin_rasma_overview',{p_token:token}); }
   catch(e){
