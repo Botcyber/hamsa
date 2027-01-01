@@ -123,7 +123,8 @@
     var changed = !!old && old !== stamp;
     report(0.5);
 
-    var bust = (location.search ? '&' : '?') + '_=' + Date.now();
+    // دايمًا '?' — version.json والـpathname مش معاهم query، فـ'&' كان بيكسر الطلب
+    var bust = '?_=' + Date.now();
     var head = function () {
       return fetch(location.pathname + bust, { method: 'HEAD', cache: 'no-store' })
         .then(function () { report(1); })
