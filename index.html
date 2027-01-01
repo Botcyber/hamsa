@@ -1443,193 +1443,98 @@ html[data-mode="dark"] .ss-sec{border-color:rgba(255,255,255,.1)}
   width:38px;height:38px;border-radius:50%;border:0;cursor:pointer;font-size:17px;line-height:1;
   background:rgba(0,0,0,.55);color:#fff;backdrop-filter:blur(6px)}
 .rasma-x:hover{background:rgba(0,0,0,.7)}
-/* ==== الإطارات في الصفوف الضيقة (قايمة الشات/الأصدقاء/هيدر الشات) ====
-   الصورة والإطار بيصغّروا مع بعض بنفس النسبة، فاللي تحته مايتغطاش،
-   واللي من غير إطار بيفضل بمقاسه الطبيعي زي ما هو. */
-.row .cav.fwrap, .crow .cav.fwrap, .row .av-wrap.fwrap, .chat-head .av-wrap.fwrap{
-  --fs: 0.593; transform: scale(var(--fs)); transform-origin: center center; }
-.row .av-wrap .avf, .chat-head .av-wrap .avf{ transform: none; }
-/* الإطارات العادية (pfi-*) عرضها 160% من الأفاتار */
-.row .cav.fwrap[class*="fw-"], .crow .cav.fwrap[class*="fw-"], .row .av-wrap.fwrap[class*="fw-"], .chat-head .av-wrap.fwrap[class*="fw-"]{ --fs: 0.897; }
-/* زرار مقفول */
+/* ==== تصغير الإطار في الشات بس (قايمة المحادثات + هيدر المحادثة + رسايل الشات) ====
+   الصورة والإطار بيصغّروا مع بعض جوه الصف. بره الشات (المتابعين/الأصدقاء/البروفايل/الجروبات)
+   الإطار بيرجع لحجمه الأصلي. */
+.crow .cav.fwrap, .chat-head .cav.fwrap, .row[data-kind="chat"] .cav.fwrap{ --fs: 0.593; transform: scale(var(--fs)); transform-origin: center center; }
+.crow .cav.fwrap[class*="fw-"], .chat-head .cav.fwrap[class*="fw-"], .row[data-kind="chat"] .cav.fwrap[class*="fw-"]{ --fs: 0.897; }
+.chat-head .cav.fwrap{ transform: scale(calc(var(--fs) * 0.94)); }
+/* زرار مقفول (الفعاليات) */
 .tile.locked{opacity:.55;filter:grayscale(.35);cursor:pointer}
 .tile.locked .ti{background:rgba(255,255,255,.12)}
 
-
-.row .cav.fwrap.fw-8, .crow .cav.fwrap.fw-8, .row .av-wrap.fwrap.fw-8, .chat-head .av-wrap.fwrap.fw-8{ --fs: 0.797; }
-.row .cav.fwrap.fx-pfx_1, .crow .cav.fwrap.fx-pfx_1, .row .av-wrap.fwrap.fx-pfx_1, .chat-head .av-wrap.fwrap.fx-pfx_1{ --fs: 0.658; }
-.row .cav.fwrap.fx-pfx_10, .crow .cav.fwrap.fx-pfx_10, .row .av-wrap.fwrap.fx-pfx_10, .chat-head .av-wrap.fwrap.fx-pfx_10{ --fs: 0.71; }
-.row .cav.fwrap.fx-pfx_11, .crow .cav.fwrap.fx-pfx_11, .row .av-wrap.fwrap.fx-pfx_11, .chat-head .av-wrap.fwrap.fx-pfx_11{ --fs: 0.598; }
-.row .cav.fwrap.fx-pfx_12, .crow .cav.fwrap.fx-pfx_12, .row .av-wrap.fwrap.fx-pfx_12, .chat-head .av-wrap.fwrap.fx-pfx_12{ --fs: 0.773; }
-.row .cav.fwrap.fx-pfx_13, .crow .cav.fwrap.fx-pfx_13, .row .av-wrap.fwrap.fx-pfx_13, .chat-head .av-wrap.fwrap.fx-pfx_13{ --fs: 0.739; }
-.row .cav.fwrap.fx-pfx_14, .crow .cav.fwrap.fx-pfx_14, .row .av-wrap.fwrap.fx-pfx_14, .chat-head .av-wrap.fwrap.fx-pfx_14{ --fs: 0.598; }
-.row .cav.fwrap.fx-pfx_15, .crow .cav.fwrap.fx-pfx_15, .row .av-wrap.fwrap.fx-pfx_15, .chat-head .av-wrap.fwrap.fx-pfx_15{ --fs: 0.814; }
-.row .cav.fwrap.fx-pfx_16, .crow .cav.fwrap.fx-pfx_16, .row .av-wrap.fwrap.fx-pfx_16, .chat-head .av-wrap.fwrap.fx-pfx_16{ --fs: 0.598; }
-.row .cav.fwrap.fx-pfx_17, .crow .cav.fwrap.fx-pfx_17, .row .av-wrap.fwrap.fx-pfx_17, .chat-head .av-wrap.fwrap.fx-pfx_17{ --fs: 0.598; }
-.row .cav.fwrap.fx-pfx_18, .crow .cav.fwrap.fx-pfx_18, .row .av-wrap.fwrap.fx-pfx_18, .chat-head .av-wrap.fwrap.fx-pfx_18{ --fs: 0.629; }
-.row .cav.fwrap.fx-pfx_19, .crow .cav.fwrap.fx-pfx_19, .row .av-wrap.fwrap.fx-pfx_19, .chat-head .av-wrap.fwrap.fx-pfx_19{ --fs: 0.598; }
-.row .cav.fwrap.fx-pfx_2, .crow .cav.fwrap.fx-pfx_2, .row .av-wrap.fwrap.fx-pfx_2, .chat-head .av-wrap.fwrap.fx-pfx_2{ --fs: 0.598; }
-.row .cav.fwrap.fx-pfx_20, .crow .cav.fwrap.fx-pfx_20, .row .av-wrap.fwrap.fx-pfx_20, .chat-head .av-wrap.fwrap.fx-pfx_20{ --fs: 0.635; }
-.row .cav.fwrap.fx-pfx_21, .crow .cav.fwrap.fx-pfx_21, .row .av-wrap.fwrap.fx-pfx_21, .chat-head .av-wrap.fwrap.fx-pfx_21{ --fs: 0.635; }
-.row .cav.fwrap.fx-pfx_22, .crow .cav.fwrap.fx-pfx_22, .row .av-wrap.fwrap.fx-pfx_22, .chat-head .av-wrap.fwrap.fx-pfx_22{ --fs: 0.71; }
-.row .cav.fwrap.fx-pfx_23, .crow .cav.fwrap.fx-pfx_23, .row .av-wrap.fwrap.fx-pfx_23, .chat-head .av-wrap.fwrap.fx-pfx_23{ --fs: 0.623; }
-.row .cav.fwrap.fx-pfx_24, .crow .cav.fwrap.fx-pfx_24, .row .av-wrap.fwrap.fx-pfx_24, .chat-head .av-wrap.fwrap.fx-pfx_24{ --fs: 0.652; }
-.row .cav.fwrap.fx-pfx_25, .crow .cav.fwrap.fx-pfx_25, .row .av-wrap.fwrap.fx-pfx_25, .chat-head .av-wrap.fwrap.fx-pfx_25{ --fs: 0.681; }
-.row .cav.fwrap.fx-pfx_26, .crow .cav.fwrap.fx-pfx_26, .row .av-wrap.fwrap.fx-pfx_26, .chat-head .av-wrap.fwrap.fx-pfx_26{ --fs: 0.681; }
-.row .cav.fwrap.fx-pfx_28, .crow .cav.fwrap.fx-pfx_28, .row .av-wrap.fwrap.fx-pfx_28, .chat-head .av-wrap.fwrap.fx-pfx_28{ --fs: 0.727; }
-.row .cav.fwrap.fx-pfx_29, .crow .cav.fwrap.fx-pfx_29, .row .av-wrap.fwrap.fx-pfx_29, .chat-head .av-wrap.fwrap.fx-pfx_29{ --fs: 0.647; }
-.row .cav.fwrap.fx-pfx_3, .crow .cav.fwrap.fx-pfx_3, .row .av-wrap.fwrap.fx-pfx_3, .chat-head .av-wrap.fwrap.fx-pfx_3{ --fs: 0.785; }
-.row .cav.fwrap.fx-pfx_30, .crow .cav.fwrap.fx-pfx_30, .row .av-wrap.fwrap.fx-pfx_30, .chat-head .av-wrap.fwrap.fx-pfx_30{ --fs: 0.704; }
-.row .cav.fwrap.fx-pfx_31, .crow .cav.fwrap.fx-pfx_31, .row .av-wrap.fwrap.fx-pfx_31, .chat-head .av-wrap.fwrap.fx-pfx_31{ --fs: 0.71; }
-.row .cav.fwrap.fx-pfx_32, .crow .cav.fwrap.fx-pfx_32, .row .av-wrap.fwrap.fx-pfx_32, .chat-head .av-wrap.fwrap.fx-pfx_32{ --fs: 0.826; }
-.row .cav.fwrap.fx-pfx_33, .crow .cav.fwrap.fx-pfx_33, .row .av-wrap.fwrap.fx-pfx_33, .chat-head .av-wrap.fwrap.fx-pfx_33{ --fs: 0.675; }
-.row .cav.fwrap.fx-pfx_34, .crow .cav.fwrap.fx-pfx_34, .row .av-wrap.fwrap.fx-pfx_34, .chat-head .av-wrap.fwrap.fx-pfx_34{ --fs: 0.618; }
-.row .cav.fwrap.fx-pfx_35, .crow .cav.fwrap.fx-pfx_35, .row .av-wrap.fwrap.fx-pfx_35, .chat-head .av-wrap.fwrap.fx-pfx_35{ --fs: 0.675; }
-.row .cav.fwrap.fx-pfx_36, .crow .cav.fwrap.fx-pfx_36, .row .av-wrap.fwrap.fx-pfx_36, .chat-head .av-wrap.fwrap.fx-pfx_36{ --fs: 0.658; }
-.row .cav.fwrap.fx-pfx_37, .crow .cav.fwrap.fx-pfx_37, .row .av-wrap.fwrap.fx-pfx_37, .chat-head .av-wrap.fwrap.fx-pfx_37{ --fs: 0.739; }
-.row .cav.fwrap.fx-pfx_38, .crow .cav.fwrap.fx-pfx_38, .row .av-wrap.fwrap.fx-pfx_38, .chat-head .av-wrap.fwrap.fx-pfx_38{ --fs: 0.739; }
-.row .cav.fwrap.fx-pfx_39, .crow .cav.fwrap.fx-pfx_39, .row .av-wrap.fwrap.fx-pfx_39, .chat-head .av-wrap.fwrap.fx-pfx_39{ --fs: 0.598; }
-.row .cav.fwrap.fx-pfx_4, .crow .cav.fwrap.fx-pfx_4, .row .av-wrap.fwrap.fx-pfx_4, .chat-head .av-wrap.fwrap.fx-pfx_4{ --fs: 0.768; }
-.row .cav.fwrap.fx-pfx_40, .crow .cav.fwrap.fx-pfx_40, .row .av-wrap.fwrap.fx-pfx_40, .chat-head .av-wrap.fwrap.fx-pfx_40{ --fs: 0.606; }
-.row .cav.fwrap.fx-pfx_41, .crow .cav.fwrap.fx-pfx_41, .row .av-wrap.fwrap.fx-pfx_41, .chat-head .av-wrap.fwrap.fx-pfx_41{ --fs: 0.598; }
-.row .cav.fwrap.fx-pfx_42, .crow .cav.fwrap.fx-pfx_42, .row .av-wrap.fwrap.fx-pfx_42, .chat-head .av-wrap.fwrap.fx-pfx_42{ --fs: 0.598; }
-.row .cav.fwrap.fx-pfx_43, .crow .cav.fwrap.fx-pfx_43, .row .av-wrap.fwrap.fx-pfx_43, .chat-head .av-wrap.fwrap.fx-pfx_43{ --fs: 0.704; }
-.row .cav.fwrap.fx-pfx_44, .crow .cav.fwrap.fx-pfx_44, .row .av-wrap.fwrap.fx-pfx_44, .chat-head .av-wrap.fwrap.fx-pfx_44{ --fs: 0.67; }
-.row .cav.fwrap.fx-pfx_45, .crow .cav.fwrap.fx-pfx_45, .row .av-wrap.fwrap.fx-pfx_45, .chat-head .av-wrap.fwrap.fx-pfx_45{ --fs: 0.808; }
-.row .cav.fwrap.fx-pfx_46, .crow .cav.fwrap.fx-pfx_46, .row .av-wrap.fwrap.fx-pfx_46, .chat-head .av-wrap.fwrap.fx-pfx_46{ --fs: 0.598; }
-.row .cav.fwrap.fx-pfx_47, .crow .cav.fwrap.fx-pfx_47, .row .av-wrap.fwrap.fx-pfx_47, .chat-head .av-wrap.fwrap.fx-pfx_47{ --fs: 0.779; }
-.row .cav.fwrap.fx-pfx_48, .crow .cav.fwrap.fx-pfx_48, .row .av-wrap.fwrap.fx-pfx_48, .chat-head .av-wrap.fwrap.fx-pfx_48{ --fs: 0.721; }
-.row .cav.fwrap.fx-pfx_49, .crow .cav.fwrap.fx-pfx_49, .row .av-wrap.fwrap.fx-pfx_49, .chat-head .av-wrap.fwrap.fx-pfx_49{ --fs: 0.699; }
-.row .cav.fwrap.fx-pfx_5, .crow .cav.fwrap.fx-pfx_5, .row .av-wrap.fwrap.fx-pfx_5, .chat-head .av-wrap.fwrap.fx-pfx_5{ --fs: 0.598; }
-.row .cav.fwrap.fx-pfx_50, .crow .cav.fwrap.fx-pfx_50, .row .av-wrap.fwrap.fx-pfx_50, .chat-head .av-wrap.fwrap.fx-pfx_50{ --fs: 0.598; }
-.row .cav.fwrap.fx-pfx_51, .crow .cav.fwrap.fx-pfx_51, .row .av-wrap.fwrap.fx-pfx_51, .chat-head .av-wrap.fwrap.fx-pfx_51{ --fs: 0.67; }
-.row .cav.fwrap.fx-pfx_52, .crow .cav.fwrap.fx-pfx_52, .row .av-wrap.fwrap.fx-pfx_52, .chat-head .av-wrap.fwrap.fx-pfx_52{ --fs: 0.598; }
-.row .cav.fwrap.fx-pfx_53, .crow .cav.fwrap.fx-pfx_53, .row .av-wrap.fwrap.fx-pfx_53, .chat-head .av-wrap.fwrap.fx-pfx_53{ --fs: 0.598; }
-.row .cav.fwrap.fx-pfx_54, .crow .cav.fwrap.fx-pfx_54, .row .av-wrap.fwrap.fx-pfx_54, .chat-head .av-wrap.fwrap.fx-pfx_54{ --fs: 0.598; }
-.row .cav.fwrap.fx-pfx_55, .crow .cav.fwrap.fx-pfx_55, .row .av-wrap.fwrap.fx-pfx_55, .chat-head .av-wrap.fwrap.fx-pfx_55{ --fs: 0.802; }
-.row .cav.fwrap.fx-pfx_56, .crow .cav.fwrap.fx-pfx_56, .row .av-wrap.fwrap.fx-pfx_56, .chat-head .av-wrap.fwrap.fx-pfx_56{ --fs: 0.598; }
-.row .cav.fwrap.fx-pfx_57, .crow .cav.fwrap.fx-pfx_57, .row .av-wrap.fwrap.fx-pfx_57, .chat-head .av-wrap.fwrap.fx-pfx_57{ --fs: 0.598; }
-.row .cav.fwrap.fx-pfx_58, .crow .cav.fwrap.fx-pfx_58, .row .av-wrap.fwrap.fx-pfx_58, .chat-head .av-wrap.fwrap.fx-pfx_58{ --fs: 0.716; }
-.row .cav.fwrap.fx-pfx_59, .crow .cav.fwrap.fx-pfx_59, .row .av-wrap.fwrap.fx-pfx_59, .chat-head .av-wrap.fwrap.fx-pfx_59{ --fs: 0.75; }
-.row .cav.fwrap.fx-pfx_6, .crow .cav.fwrap.fx-pfx_6, .row .av-wrap.fwrap.fx-pfx_6, .chat-head .av-wrap.fwrap.fx-pfx_6{ --fs: 0.797; }
-.row .cav.fwrap.fx-pfx_60, .crow .cav.fwrap.fx-pfx_60, .row .av-wrap.fwrap.fx-pfx_60, .chat-head .av-wrap.fwrap.fx-pfx_60{ --fs: 0.837; }
-.row .cav.fwrap.fx-pfx_61, .crow .cav.fwrap.fx-pfx_61, .row .av-wrap.fwrap.fx-pfx_61, .chat-head .av-wrap.fwrap.fx-pfx_61{ --fs: 0.704; }
-.row .cav.fwrap.fx-pfx_62, .crow .cav.fwrap.fx-pfx_62, .row .av-wrap.fwrap.fx-pfx_62, .chat-head .av-wrap.fwrap.fx-pfx_62{ --fs: 0.598; }
-.row .cav.fwrap.fx-pfx_63, .crow .cav.fwrap.fx-pfx_63, .row .av-wrap.fwrap.fx-pfx_63, .chat-head .av-wrap.fwrap.fx-pfx_63{ --fs: 0.635; }
-.row .cav.fwrap.fx-pfx_64, .crow .cav.fwrap.fx-pfx_64, .row .av-wrap.fwrap.fx-pfx_64, .chat-head .av-wrap.fwrap.fx-pfx_64{ --fs: 0.606; }
-.row .cav.fwrap.fx-pfx_65, .crow .cav.fwrap.fx-pfx_65, .row .av-wrap.fwrap.fx-pfx_65, .chat-head .av-wrap.fwrap.fx-pfx_65{ --fs: 0.652; }
-.row .cav.fwrap.fx-pfx_66, .crow .cav.fwrap.fx-pfx_66, .row .av-wrap.fwrap.fx-pfx_66, .chat-head .av-wrap.fwrap.fx-pfx_66{ --fs: 0.647; }
-.row .cav.fwrap.fx-pfx_67, .crow .cav.fwrap.fx-pfx_67, .row .av-wrap.fwrap.fx-pfx_67, .chat-head .av-wrap.fwrap.fx-pfx_67{ --fs: 0.727; }
-.row .cav.fwrap.fx-pfx_68, .crow .cav.fwrap.fx-pfx_68, .row .av-wrap.fwrap.fx-pfx_68, .chat-head .av-wrap.fwrap.fx-pfx_68{ --fs: 0.768; }
-.row .cav.fwrap.fx-pfx_69, .crow .cav.fwrap.fx-pfx_69, .row .av-wrap.fwrap.fx-pfx_69, .chat-head .av-wrap.fwrap.fx-pfx_69{ --fs: 0.598; }
-.row .cav.fwrap.fx-pfx_7, .crow .cav.fwrap.fx-pfx_7, .row .av-wrap.fwrap.fx-pfx_7, .chat-head .av-wrap.fwrap.fx-pfx_7{ --fs: 0.785; }
-.row .cav.fwrap.fx-pfx_70, .crow .cav.fwrap.fx-pfx_70, .row .av-wrap.fwrap.fx-pfx_70, .chat-head .av-wrap.fwrap.fx-pfx_70{ --fs: 0.598; }
-.row .cav.fwrap.fx-pfx_71, .crow .cav.fwrap.fx-pfx_71, .row .av-wrap.fwrap.fx-pfx_71, .chat-head .av-wrap.fwrap.fx-pfx_71{ --fs: 0.598; }
-.row .cav.fwrap.fx-pfx_72, .crow .cav.fwrap.fx-pfx_72, .row .av-wrap.fwrap.fx-pfx_72, .chat-head .av-wrap.fwrap.fx-pfx_72{ --fs: 0.762; }
-.row .cav.fwrap.fx-pfx_73, .crow .cav.fwrap.fx-pfx_73, .row .av-wrap.fwrap.fx-pfx_73, .chat-head .av-wrap.fwrap.fx-pfx_73{ --fs: 0.779; }
-.row .cav.fwrap.fx-pfx_74, .crow .cav.fwrap.fx-pfx_74, .row .av-wrap.fwrap.fx-pfx_74, .chat-head .av-wrap.fwrap.fx-pfx_74{ --fs: 0.635; }
-.row .cav.fwrap.fx-pfx_75, .crow .cav.fwrap.fx-pfx_75, .row .av-wrap.fwrap.fx-pfx_75, .chat-head .av-wrap.fwrap.fx-pfx_75{ --fs: 0.629; }
-.row .cav.fwrap.fx-pfx_76, .crow .cav.fwrap.fx-pfx_76, .row .av-wrap.fwrap.fx-pfx_76, .chat-head .av-wrap.fwrap.fx-pfx_76{ --fs: 0.664; }
-.row .cav.fwrap.fx-pfx_77, .crow .cav.fwrap.fx-pfx_77, .row .av-wrap.fwrap.fx-pfx_77, .chat-head .av-wrap.fwrap.fx-pfx_77{ --fs: 0.598; }
-.row .cav.fwrap.fx-pfx_78, .crow .cav.fwrap.fx-pfx_78, .row .av-wrap.fwrap.fx-pfx_78, .chat-head .av-wrap.fwrap.fx-pfx_78{ --fs: 0.681; }
-.row .cav.fwrap.fx-pfx_79, .crow .cav.fwrap.fx-pfx_79, .row .av-wrap.fwrap.fx-pfx_79, .chat-head .av-wrap.fwrap.fx-pfx_79{ --fs: 0.598; }
-.row .cav.fwrap.fx-pfx_8, .crow .cav.fwrap.fx-pfx_8, .row .av-wrap.fwrap.fx-pfx_8, .chat-head .av-wrap.fwrap.fx-pfx_8{ --fs: 0.733; }
-.row .cav.fwrap.fx-pfx_80, .crow .cav.fwrap.fx-pfx_80, .row .av-wrap.fwrap.fx-pfx_80, .chat-head .av-wrap.fwrap.fx-pfx_80{ --fs: 0.635; }
-.row .cav.fwrap.fx-pfx_9, .crow .cav.fwrap.fx-pfx_9, .row .av-wrap.fwrap.fx-pfx_9, .chat-head .av-wrap.fwrap.fx-pfx_9{ --fs: 0.693; }
-.row .cav.fwrap.fx-pm_1, .crow .cav.fwrap.fx-pm_1, .row .av-wrap.fwrap.fx-pm_1, .chat-head .av-wrap.fwrap.fx-pm_1{ --fs: 0.598; }
-.row .cav.fwrap.fx-pm_2, .crow .cav.fwrap.fx-pm_2, .row .av-wrap.fwrap.fx-pm_2, .chat-head .av-wrap.fwrap.fx-pm_2{ --fs: 0.724; }
-/* ==== الإطارات في الصفوف الضيقة (قايمة الشات/الأصدقاء/هيدر المحادثة) ====
-   الصورة والإطار بيصغّروا مع بعض بنفس النسبة، فاللي تحته مايتغطاش،
-   واللي من غير إطار بيفضل بمقاسه الطبيعي زي ما هو. */
-.row .cav.fwrap, .crow .cav.fwrap, .row .av-wrap.fwrap, .chat-head .av-wrap.fwrap, .chat-head .cav.fwrap{ --fs: 0.593; transform: scale(var(--fs)); transform-origin: center center; }
-.row .av-wrap .avf, .chat-head .av-wrap .avf{ transform: none; }
-.row .cav.fwrap, .crow .cav.fwrap, .row .av-wrap.fwrap, .chat-head .av-wrap.fwrap, .chat-head .cav.fwrap[class*="fw-"]{ --fs: 0.897; }
-
-.row .cav.fwrap, .crow .cav.fwrap, .row .av-wrap.fwrap, .chat-head .av-wrap.fwrap, .chat-head .cav.fwrap.fw-8{ --fs: 0.797; }
-.row .cav.fwrap, .crow .cav.fwrap, .row .av-wrap.fwrap, .chat-head .av-wrap.fwrap, .chat-head .cav.fwrap.fx-pfx_1{ --fs: 0.658; }
-.row .cav.fwrap, .crow .cav.fwrap, .row .av-wrap.fwrap, .chat-head .av-wrap.fwrap, .chat-head .cav.fwrap.fx-pfx_10{ --fs: 0.71; }
-.row .cav.fwrap, .crow .cav.fwrap, .row .av-wrap.fwrap, .chat-head .av-wrap.fwrap, .chat-head .cav.fwrap.fx-pfx_11{ --fs: 0.598; }
-.row .cav.fwrap, .crow .cav.fwrap, .row .av-wrap.fwrap, .chat-head .av-wrap.fwrap, .chat-head .cav.fwrap.fx-pfx_12{ --fs: 0.773; }
-.row .cav.fwrap, .crow .cav.fwrap, .row .av-wrap.fwrap, .chat-head .av-wrap.fwrap, .chat-head .cav.fwrap.fx-pfx_13{ --fs: 0.739; }
-.row .cav.fwrap, .crow .cav.fwrap, .row .av-wrap.fwrap, .chat-head .av-wrap.fwrap, .chat-head .cav.fwrap.fx-pfx_14{ --fs: 0.598; }
-.row .cav.fwrap, .crow .cav.fwrap, .row .av-wrap.fwrap, .chat-head .av-wrap.fwrap, .chat-head .cav.fwrap.fx-pfx_15{ --fs: 0.814; }
-.row .cav.fwrap, .crow .cav.fwrap, .row .av-wrap.fwrap, .chat-head .av-wrap.fwrap, .chat-head .cav.fwrap.fx-pfx_16{ --fs: 0.598; }
-.row .cav.fwrap, .crow .cav.fwrap, .row .av-wrap.fwrap, .chat-head .av-wrap.fwrap, .chat-head .cav.fwrap.fx-pfx_17{ --fs: 0.598; }
-.row .cav.fwrap, .crow .cav.fwrap, .row .av-wrap.fwrap, .chat-head .av-wrap.fwrap, .chat-head .cav.fwrap.fx-pfx_18{ --fs: 0.629; }
-.row .cav.fwrap, .crow .cav.fwrap, .row .av-wrap.fwrap, .chat-head .av-wrap.fwrap, .chat-head .cav.fwrap.fx-pfx_19{ --fs: 0.598; }
-.row .cav.fwrap, .crow .cav.fwrap, .row .av-wrap.fwrap, .chat-head .av-wrap.fwrap, .chat-head .cav.fwrap.fx-pfx_2{ --fs: 0.598; }
-.row .cav.fwrap, .crow .cav.fwrap, .row .av-wrap.fwrap, .chat-head .av-wrap.fwrap, .chat-head .cav.fwrap.fx-pfx_20{ --fs: 0.635; }
-.row .cav.fwrap, .crow .cav.fwrap, .row .av-wrap.fwrap, .chat-head .av-wrap.fwrap, .chat-head .cav.fwrap.fx-pfx_21{ --fs: 0.635; }
-.row .cav.fwrap, .crow .cav.fwrap, .row .av-wrap.fwrap, .chat-head .av-wrap.fwrap, .chat-head .cav.fwrap.fx-pfx_22{ --fs: 0.71; }
-.row .cav.fwrap, .crow .cav.fwrap, .row .av-wrap.fwrap, .chat-head .av-wrap.fwrap, .chat-head .cav.fwrap.fx-pfx_23{ --fs: 0.623; }
-.row .cav.fwrap, .crow .cav.fwrap, .row .av-wrap.fwrap, .chat-head .av-wrap.fwrap, .chat-head .cav.fwrap.fx-pfx_24{ --fs: 0.652; }
-.row .cav.fwrap, .crow .cav.fwrap, .row .av-wrap.fwrap, .chat-head .av-wrap.fwrap, .chat-head .cav.fwrap.fx-pfx_25{ --fs: 0.681; }
-.row .cav.fwrap, .crow .cav.fwrap, .row .av-wrap.fwrap, .chat-head .av-wrap.fwrap, .chat-head .cav.fwrap.fx-pfx_26{ --fs: 0.681; }
-.row .cav.fwrap, .crow .cav.fwrap, .row .av-wrap.fwrap, .chat-head .av-wrap.fwrap, .chat-head .cav.fwrap.fx-pfx_28{ --fs: 0.727; }
-.row .cav.fwrap, .crow .cav.fwrap, .row .av-wrap.fwrap, .chat-head .av-wrap.fwrap, .chat-head .cav.fwrap.fx-pfx_29{ --fs: 0.647; }
-.row .cav.fwrap, .crow .cav.fwrap, .row .av-wrap.fwrap, .chat-head .av-wrap.fwrap, .chat-head .cav.fwrap.fx-pfx_3{ --fs: 0.785; }
-.row .cav.fwrap, .crow .cav.fwrap, .row .av-wrap.fwrap, .chat-head .av-wrap.fwrap, .chat-head .cav.fwrap.fx-pfx_30{ --fs: 0.704; }
-.row .cav.fwrap, .crow .cav.fwrap, .row .av-wrap.fwrap, .chat-head .av-wrap.fwrap, .chat-head .cav.fwrap.fx-pfx_31{ --fs: 0.71; }
-.row .cav.fwrap, .crow .cav.fwrap, .row .av-wrap.fwrap, .chat-head .av-wrap.fwrap, .chat-head .cav.fwrap.fx-pfx_32{ --fs: 0.826; }
-.row .cav.fwrap, .crow .cav.fwrap, .row .av-wrap.fwrap, .chat-head .av-wrap.fwrap, .chat-head .cav.fwrap.fx-pfx_33{ --fs: 0.675; }
-.row .cav.fwrap, .crow .cav.fwrap, .row .av-wrap.fwrap, .chat-head .av-wrap.fwrap, .chat-head .cav.fwrap.fx-pfx_34{ --fs: 0.618; }
-.row .cav.fwrap, .crow .cav.fwrap, .row .av-wrap.fwrap, .chat-head .av-wrap.fwrap, .chat-head .cav.fwrap.fx-pfx_35{ --fs: 0.675; }
-.row .cav.fwrap, .crow .cav.fwrap, .row .av-wrap.fwrap, .chat-head .av-wrap.fwrap, .chat-head .cav.fwrap.fx-pfx_36{ --fs: 0.658; }
-.row .cav.fwrap, .crow .cav.fwrap, .row .av-wrap.fwrap, .chat-head .av-wrap.fwrap, .chat-head .cav.fwrap.fx-pfx_37{ --fs: 0.739; }
-.row .cav.fwrap, .crow .cav.fwrap, .row .av-wrap.fwrap, .chat-head .av-wrap.fwrap, .chat-head .cav.fwrap.fx-pfx_38{ --fs: 0.739; }
-.row .cav.fwrap, .crow .cav.fwrap, .row .av-wrap.fwrap, .chat-head .av-wrap.fwrap, .chat-head .cav.fwrap.fx-pfx_39{ --fs: 0.598; }
-.row .cav.fwrap, .crow .cav.fwrap, .row .av-wrap.fwrap, .chat-head .av-wrap.fwrap, .chat-head .cav.fwrap.fx-pfx_4{ --fs: 0.768; }
-.row .cav.fwrap, .crow .cav.fwrap, .row .av-wrap.fwrap, .chat-head .av-wrap.fwrap, .chat-head .cav.fwrap.fx-pfx_40{ --fs: 0.606; }
-.row .cav.fwrap, .crow .cav.fwrap, .row .av-wrap.fwrap, .chat-head .av-wrap.fwrap, .chat-head .cav.fwrap.fx-pfx_41{ --fs: 0.598; }
-.row .cav.fwrap, .crow .cav.fwrap, .row .av-wrap.fwrap, .chat-head .av-wrap.fwrap, .chat-head .cav.fwrap.fx-pfx_42{ --fs: 0.598; }
-.row .cav.fwrap, .crow .cav.fwrap, .row .av-wrap.fwrap, .chat-head .av-wrap.fwrap, .chat-head .cav.fwrap.fx-pfx_43{ --fs: 0.704; }
-.row .cav.fwrap, .crow .cav.fwrap, .row .av-wrap.fwrap, .chat-head .av-wrap.fwrap, .chat-head .cav.fwrap.fx-pfx_44{ --fs: 0.67; }
-.row .cav.fwrap, .crow .cav.fwrap, .row .av-wrap.fwrap, .chat-head .av-wrap.fwrap, .chat-head .cav.fwrap.fx-pfx_45{ --fs: 0.808; }
-.row .cav.fwrap, .crow .cav.fwrap, .row .av-wrap.fwrap, .chat-head .av-wrap.fwrap, .chat-head .cav.fwrap.fx-pfx_46{ --fs: 0.598; }
-.row .cav.fwrap, .crow .cav.fwrap, .row .av-wrap.fwrap, .chat-head .av-wrap.fwrap, .chat-head .cav.fwrap.fx-pfx_47{ --fs: 0.779; }
-.row .cav.fwrap, .crow .cav.fwrap, .row .av-wrap.fwrap, .chat-head .av-wrap.fwrap, .chat-head .cav.fwrap.fx-pfx_48{ --fs: 0.721; }
-.row .cav.fwrap, .crow .cav.fwrap, .row .av-wrap.fwrap, .chat-head .av-wrap.fwrap, .chat-head .cav.fwrap.fx-pfx_49{ --fs: 0.699; }
-.row .cav.fwrap, .crow .cav.fwrap, .row .av-wrap.fwrap, .chat-head .av-wrap.fwrap, .chat-head .cav.fwrap.fx-pfx_5{ --fs: 0.598; }
-.row .cav.fwrap, .crow .cav.fwrap, .row .av-wrap.fwrap, .chat-head .av-wrap.fwrap, .chat-head .cav.fwrap.fx-pfx_50{ --fs: 0.598; }
-.row .cav.fwrap, .crow .cav.fwrap, .row .av-wrap.fwrap, .chat-head .av-wrap.fwrap, .chat-head .cav.fwrap.fx-pfx_51{ --fs: 0.67; }
-.row .cav.fwrap, .crow .cav.fwrap, .row .av-wrap.fwrap, .chat-head .av-wrap.fwrap, .chat-head .cav.fwrap.fx-pfx_52{ --fs: 0.598; }
-.row .cav.fwrap, .crow .cav.fwrap, .row .av-wrap.fwrap, .chat-head .av-wrap.fwrap, .chat-head .cav.fwrap.fx-pfx_53{ --fs: 0.598; }
-.row .cav.fwrap, .crow .cav.fwrap, .row .av-wrap.fwrap, .chat-head .av-wrap.fwrap, .chat-head .cav.fwrap.fx-pfx_54{ --fs: 0.598; }
-.row .cav.fwrap, .crow .cav.fwrap, .row .av-wrap.fwrap, .chat-head .av-wrap.fwrap, .chat-head .cav.fwrap.fx-pfx_55{ --fs: 0.802; }
-.row .cav.fwrap, .crow .cav.fwrap, .row .av-wrap.fwrap, .chat-head .av-wrap.fwrap, .chat-head .cav.fwrap.fx-pfx_56{ --fs: 0.598; }
-.row .cav.fwrap, .crow .cav.fwrap, .row .av-wrap.fwrap, .chat-head .av-wrap.fwrap, .chat-head .cav.fwrap.fx-pfx_57{ --fs: 0.598; }
-.row .cav.fwrap, .crow .cav.fwrap, .row .av-wrap.fwrap, .chat-head .av-wrap.fwrap, .chat-head .cav.fwrap.fx-pfx_58{ --fs: 0.716; }
-.row .cav.fwrap, .crow .cav.fwrap, .row .av-wrap.fwrap, .chat-head .av-wrap.fwrap, .chat-head .cav.fwrap.fx-pfx_59{ --fs: 0.75; }
-.row .cav.fwrap, .crow .cav.fwrap, .row .av-wrap.fwrap, .chat-head .av-wrap.fwrap, .chat-head .cav.fwrap.fx-pfx_6{ --fs: 0.797; }
-.row .cav.fwrap, .crow .cav.fwrap, .row .av-wrap.fwrap, .chat-head .av-wrap.fwrap, .chat-head .cav.fwrap.fx-pfx_60{ --fs: 0.837; }
-.row .cav.fwrap, .crow .cav.fwrap, .row .av-wrap.fwrap, .chat-head .av-wrap.fwrap, .chat-head .cav.fwrap.fx-pfx_61{ --fs: 0.704; }
-.row .cav.fwrap, .crow .cav.fwrap, .row .av-wrap.fwrap, .chat-head .av-wrap.fwrap, .chat-head .cav.fwrap.fx-pfx_62{ --fs: 0.598; }
-.row .cav.fwrap, .crow .cav.fwrap, .row .av-wrap.fwrap, .chat-head .av-wrap.fwrap, .chat-head .cav.fwrap.fx-pfx_63{ --fs: 0.635; }
-.row .cav.fwrap, .crow .cav.fwrap, .row .av-wrap.fwrap, .chat-head .av-wrap.fwrap, .chat-head .cav.fwrap.fx-pfx_64{ --fs: 0.606; }
-.row .cav.fwrap, .crow .cav.fwrap, .row .av-wrap.fwrap, .chat-head .av-wrap.fwrap, .chat-head .cav.fwrap.fx-pfx_65{ --fs: 0.652; }
-.row .cav.fwrap, .crow .cav.fwrap, .row .av-wrap.fwrap, .chat-head .av-wrap.fwrap, .chat-head .cav.fwrap.fx-pfx_66{ --fs: 0.647; }
-.row .cav.fwrap, .crow .cav.fwrap, .row .av-wrap.fwrap, .chat-head .av-wrap.fwrap, .chat-head .cav.fwrap.fx-pfx_67{ --fs: 0.727; }
-.row .cav.fwrap, .crow .cav.fwrap, .row .av-wrap.fwrap, .chat-head .av-wrap.fwrap, .chat-head .cav.fwrap.fx-pfx_68{ --fs: 0.768; }
-.row .cav.fwrap, .crow .cav.fwrap, .row .av-wrap.fwrap, .chat-head .av-wrap.fwrap, .chat-head .cav.fwrap.fx-pfx_69{ --fs: 0.598; }
-.row .cav.fwrap, .crow .cav.fwrap, .row .av-wrap.fwrap, .chat-head .av-wrap.fwrap, .chat-head .cav.fwrap.fx-pfx_7{ --fs: 0.785; }
-.row .cav.fwrap, .crow .cav.fwrap, .row .av-wrap.fwrap, .chat-head .av-wrap.fwrap, .chat-head .cav.fwrap.fx-pfx_70{ --fs: 0.598; }
-.row .cav.fwrap, .crow .cav.fwrap, .row .av-wrap.fwrap, .chat-head .av-wrap.fwrap, .chat-head .cav.fwrap.fx-pfx_71{ --fs: 0.598; }
-.row .cav.fwrap, .crow .cav.fwrap, .row .av-wrap.fwrap, .chat-head .av-wrap.fwrap, .chat-head .cav.fwrap.fx-pfx_72{ --fs: 0.762; }
-.row .cav.fwrap, .crow .cav.fwrap, .row .av-wrap.fwrap, .chat-head .av-wrap.fwrap, .chat-head .cav.fwrap.fx-pfx_73{ --fs: 0.779; }
-.row .cav.fwrap, .crow .cav.fwrap, .row .av-wrap.fwrap, .chat-head .av-wrap.fwrap, .chat-head .cav.fwrap.fx-pfx_74{ --fs: 0.635; }
-.row .cav.fwrap, .crow .cav.fwrap, .row .av-wrap.fwrap, .chat-head .av-wrap.fwrap, .chat-head .cav.fwrap.fx-pfx_75{ --fs: 0.629; }
-.row .cav.fwrap, .crow .cav.fwrap, .row .av-wrap.fwrap, .chat-head .av-wrap.fwrap, .chat-head .cav.fwrap.fx-pfx_76{ --fs: 0.664; }
-.row .cav.fwrap, .crow .cav.fwrap, .row .av-wrap.fwrap, .chat-head .av-wrap.fwrap, .chat-head .cav.fwrap.fx-pfx_77{ --fs: 0.598; }
-.row .cav.fwrap, .crow .cav.fwrap, .row .av-wrap.fwrap, .chat-head .av-wrap.fwrap, .chat-head .cav.fwrap.fx-pfx_78{ --fs: 0.681; }
-.row .cav.fwrap, .crow .cav.fwrap, .row .av-wrap.fwrap, .chat-head .av-wrap.fwrap, .chat-head .cav.fwrap.fx-pfx_79{ --fs: 0.598; }
-.row .cav.fwrap, .crow .cav.fwrap, .row .av-wrap.fwrap, .chat-head .av-wrap.fwrap, .chat-head .cav.fwrap.fx-pfx_8{ --fs: 0.733; }
-.row .cav.fwrap, .crow .cav.fwrap, .row .av-wrap.fwrap, .chat-head .av-wrap.fwrap, .chat-head .cav.fwrap.fx-pfx_80{ --fs: 0.635; }
-.row .cav.fwrap, .crow .cav.fwrap, .row .av-wrap.fwrap, .chat-head .av-wrap.fwrap, .chat-head .cav.fwrap.fx-pfx_9{ --fs: 0.693; }
-.row .cav.fwrap, .crow .cav.fwrap, .row .av-wrap.fwrap, .chat-head .av-wrap.fwrap, .chat-head .cav.fwrap.fx-pm_1{ --fs: 0.598; }
-.row .cav.fwrap, .crow .cav.fwrap, .row .av-wrap.fwrap, .chat-head .av-wrap.fwrap, .chat-head .cav.fwrap.fx-pm_2{ --fs: 0.724; }
-
-/* الهيدر أضيق شوية من الصفوف: الإطار يفضل جوه ارتفاعه بالكامل */
-.chat-head .cav.fwrap{ transform: scale(calc(var(--fs) * 0.94)); }
+.crow .cav.fwrap.fw-8, .chat-head .cav.fwrap.fw-8, .row[data-kind="chat"] .cav.fwrap.fw-8{ --fs: 0.797; }
+.crow .cav.fwrap.fx-pfx_1, .chat-head .cav.fwrap.fx-pfx_1, .row[data-kind="chat"] .cav.fwrap.fx-pfx_1{ --fs: 0.658; }
+.crow .cav.fwrap.fx-pfx_10, .chat-head .cav.fwrap.fx-pfx_10, .row[data-kind="chat"] .cav.fwrap.fx-pfx_10{ --fs: 0.71; }
+.crow .cav.fwrap.fx-pfx_11, .chat-head .cav.fwrap.fx-pfx_11, .row[data-kind="chat"] .cav.fwrap.fx-pfx_11{ --fs: 0.598; }
+.crow .cav.fwrap.fx-pfx_12, .chat-head .cav.fwrap.fx-pfx_12, .row[data-kind="chat"] .cav.fwrap.fx-pfx_12{ --fs: 0.773; }
+.crow .cav.fwrap.fx-pfx_13, .chat-head .cav.fwrap.fx-pfx_13, .row[data-kind="chat"] .cav.fwrap.fx-pfx_13{ --fs: 0.739; }
+.crow .cav.fwrap.fx-pfx_14, .chat-head .cav.fwrap.fx-pfx_14, .row[data-kind="chat"] .cav.fwrap.fx-pfx_14{ --fs: 0.598; }
+.crow .cav.fwrap.fx-pfx_15, .chat-head .cav.fwrap.fx-pfx_15, .row[data-kind="chat"] .cav.fwrap.fx-pfx_15{ --fs: 0.814; }
+.crow .cav.fwrap.fx-pfx_16, .chat-head .cav.fwrap.fx-pfx_16, .row[data-kind="chat"] .cav.fwrap.fx-pfx_16{ --fs: 0.598; }
+.crow .cav.fwrap.fx-pfx_17, .chat-head .cav.fwrap.fx-pfx_17, .row[data-kind="chat"] .cav.fwrap.fx-pfx_17{ --fs: 0.598; }
+.crow .cav.fwrap.fx-pfx_18, .chat-head .cav.fwrap.fx-pfx_18, .row[data-kind="chat"] .cav.fwrap.fx-pfx_18{ --fs: 0.629; }
+.crow .cav.fwrap.fx-pfx_19, .chat-head .cav.fwrap.fx-pfx_19, .row[data-kind="chat"] .cav.fwrap.fx-pfx_19{ --fs: 0.598; }
+.crow .cav.fwrap.fx-pfx_2, .chat-head .cav.fwrap.fx-pfx_2, .row[data-kind="chat"] .cav.fwrap.fx-pfx_2{ --fs: 0.598; }
+.crow .cav.fwrap.fx-pfx_20, .chat-head .cav.fwrap.fx-pfx_20, .row[data-kind="chat"] .cav.fwrap.fx-pfx_20{ --fs: 0.635; }
+.crow .cav.fwrap.fx-pfx_21, .chat-head .cav.fwrap.fx-pfx_21, .row[data-kind="chat"] .cav.fwrap.fx-pfx_21{ --fs: 0.635; }
+.crow .cav.fwrap.fx-pfx_22, .chat-head .cav.fwrap.fx-pfx_22, .row[data-kind="chat"] .cav.fwrap.fx-pfx_22{ --fs: 0.71; }
+.crow .cav.fwrap.fx-pfx_23, .chat-head .cav.fwrap.fx-pfx_23, .row[data-kind="chat"] .cav.fwrap.fx-pfx_23{ --fs: 0.623; }
+.crow .cav.fwrap.fx-pfx_24, .chat-head .cav.fwrap.fx-pfx_24, .row[data-kind="chat"] .cav.fwrap.fx-pfx_24{ --fs: 0.652; }
+.crow .cav.fwrap.fx-pfx_25, .chat-head .cav.fwrap.fx-pfx_25, .row[data-kind="chat"] .cav.fwrap.fx-pfx_25{ --fs: 0.681; }
+.crow .cav.fwrap.fx-pfx_26, .chat-head .cav.fwrap.fx-pfx_26, .row[data-kind="chat"] .cav.fwrap.fx-pfx_26{ --fs: 0.681; }
+.crow .cav.fwrap.fx-pfx_28, .chat-head .cav.fwrap.fx-pfx_28, .row[data-kind="chat"] .cav.fwrap.fx-pfx_28{ --fs: 0.727; }
+.crow .cav.fwrap.fx-pfx_29, .chat-head .cav.fwrap.fx-pfx_29, .row[data-kind="chat"] .cav.fwrap.fx-pfx_29{ --fs: 0.647; }
+.crow .cav.fwrap.fx-pfx_3, .chat-head .cav.fwrap.fx-pfx_3, .row[data-kind="chat"] .cav.fwrap.fx-pfx_3{ --fs: 0.785; }
+.crow .cav.fwrap.fx-pfx_30, .chat-head .cav.fwrap.fx-pfx_30, .row[data-kind="chat"] .cav.fwrap.fx-pfx_30{ --fs: 0.704; }
+.crow .cav.fwrap.fx-pfx_31, .chat-head .cav.fwrap.fx-pfx_31, .row[data-kind="chat"] .cav.fwrap.fx-pfx_31{ --fs: 0.71; }
+.crow .cav.fwrap.fx-pfx_32, .chat-head .cav.fwrap.fx-pfx_32, .row[data-kind="chat"] .cav.fwrap.fx-pfx_32{ --fs: 0.826; }
+.crow .cav.fwrap.fx-pfx_33, .chat-head .cav.fwrap.fx-pfx_33, .row[data-kind="chat"] .cav.fwrap.fx-pfx_33{ --fs: 0.675; }
+.crow .cav.fwrap.fx-pfx_34, .chat-head .cav.fwrap.fx-pfx_34, .row[data-kind="chat"] .cav.fwrap.fx-pfx_34{ --fs: 0.618; }
+.crow .cav.fwrap.fx-pfx_35, .chat-head .cav.fwrap.fx-pfx_35, .row[data-kind="chat"] .cav.fwrap.fx-pfx_35{ --fs: 0.675; }
+.crow .cav.fwrap.fx-pfx_36, .chat-head .cav.fwrap.fx-pfx_36, .row[data-kind="chat"] .cav.fwrap.fx-pfx_36{ --fs: 0.658; }
+.crow .cav.fwrap.fx-pfx_37, .chat-head .cav.fwrap.fx-pfx_37, .row[data-kind="chat"] .cav.fwrap.fx-pfx_37{ --fs: 0.739; }
+.crow .cav.fwrap.fx-pfx_38, .chat-head .cav.fwrap.fx-pfx_38, .row[data-kind="chat"] .cav.fwrap.fx-pfx_38{ --fs: 0.739; }
+.crow .cav.fwrap.fx-pfx_39, .chat-head .cav.fwrap.fx-pfx_39, .row[data-kind="chat"] .cav.fwrap.fx-pfx_39{ --fs: 0.598; }
+.crow .cav.fwrap.fx-pfx_4, .chat-head .cav.fwrap.fx-pfx_4, .row[data-kind="chat"] .cav.fwrap.fx-pfx_4{ --fs: 0.768; }
+.crow .cav.fwrap.fx-pfx_40, .chat-head .cav.fwrap.fx-pfx_40, .row[data-kind="chat"] .cav.fwrap.fx-pfx_40{ --fs: 0.606; }
+.crow .cav.fwrap.fx-pfx_41, .chat-head .cav.fwrap.fx-pfx_41, .row[data-kind="chat"] .cav.fwrap.fx-pfx_41{ --fs: 0.598; }
+.crow .cav.fwrap.fx-pfx_42, .chat-head .cav.fwrap.fx-pfx_42, .row[data-kind="chat"] .cav.fwrap.fx-pfx_42{ --fs: 0.598; }
+.crow .cav.fwrap.fx-pfx_43, .chat-head .cav.fwrap.fx-pfx_43, .row[data-kind="chat"] .cav.fwrap.fx-pfx_43{ --fs: 0.704; }
+.crow .cav.fwrap.fx-pfx_44, .chat-head .cav.fwrap.fx-pfx_44, .row[data-kind="chat"] .cav.fwrap.fx-pfx_44{ --fs: 0.67; }
+.crow .cav.fwrap.fx-pfx_45, .chat-head .cav.fwrap.fx-pfx_45, .row[data-kind="chat"] .cav.fwrap.fx-pfx_45{ --fs: 0.808; }
+.crow .cav.fwrap.fx-pfx_46, .chat-head .cav.fwrap.fx-pfx_46, .row[data-kind="chat"] .cav.fwrap.fx-pfx_46{ --fs: 0.598; }
+.crow .cav.fwrap.fx-pfx_47, .chat-head .cav.fwrap.fx-pfx_47, .row[data-kind="chat"] .cav.fwrap.fx-pfx_47{ --fs: 0.779; }
+.crow .cav.fwrap.fx-pfx_48, .chat-head .cav.fwrap.fx-pfx_48, .row[data-kind="chat"] .cav.fwrap.fx-pfx_48{ --fs: 0.721; }
+.crow .cav.fwrap.fx-pfx_49, .chat-head .cav.fwrap.fx-pfx_49, .row[data-kind="chat"] .cav.fwrap.fx-pfx_49{ --fs: 0.699; }
+.crow .cav.fwrap.fx-pfx_5, .chat-head .cav.fwrap.fx-pfx_5, .row[data-kind="chat"] .cav.fwrap.fx-pfx_5{ --fs: 0.598; }
+.crow .cav.fwrap.fx-pfx_50, .chat-head .cav.fwrap.fx-pfx_50, .row[data-kind="chat"] .cav.fwrap.fx-pfx_50{ --fs: 0.598; }
+.crow .cav.fwrap.fx-pfx_51, .chat-head .cav.fwrap.fx-pfx_51, .row[data-kind="chat"] .cav.fwrap.fx-pfx_51{ --fs: 0.67; }
+.crow .cav.fwrap.fx-pfx_52, .chat-head .cav.fwrap.fx-pfx_52, .row[data-kind="chat"] .cav.fwrap.fx-pfx_52{ --fs: 0.598; }
+.crow .cav.fwrap.fx-pfx_53, .chat-head .cav.fwrap.fx-pfx_53, .row[data-kind="chat"] .cav.fwrap.fx-pfx_53{ --fs: 0.598; }
+.crow .cav.fwrap.fx-pfx_54, .chat-head .cav.fwrap.fx-pfx_54, .row[data-kind="chat"] .cav.fwrap.fx-pfx_54{ --fs: 0.598; }
+.crow .cav.fwrap.fx-pfx_55, .chat-head .cav.fwrap.fx-pfx_55, .row[data-kind="chat"] .cav.fwrap.fx-pfx_55{ --fs: 0.802; }
+.crow .cav.fwrap.fx-pfx_56, .chat-head .cav.fwrap.fx-pfx_56, .row[data-kind="chat"] .cav.fwrap.fx-pfx_56{ --fs: 0.598; }
+.crow .cav.fwrap.fx-pfx_57, .chat-head .cav.fwrap.fx-pfx_57, .row[data-kind="chat"] .cav.fwrap.fx-pfx_57{ --fs: 0.598; }
+.crow .cav.fwrap.fx-pfx_58, .chat-head .cav.fwrap.fx-pfx_58, .row[data-kind="chat"] .cav.fwrap.fx-pfx_58{ --fs: 0.716; }
+.crow .cav.fwrap.fx-pfx_59, .chat-head .cav.fwrap.fx-pfx_59, .row[data-kind="chat"] .cav.fwrap.fx-pfx_59{ --fs: 0.75; }
+.crow .cav.fwrap.fx-pfx_6, .chat-head .cav.fwrap.fx-pfx_6, .row[data-kind="chat"] .cav.fwrap.fx-pfx_6{ --fs: 0.797; }
+.crow .cav.fwrap.fx-pfx_60, .chat-head .cav.fwrap.fx-pfx_60, .row[data-kind="chat"] .cav.fwrap.fx-pfx_60{ --fs: 0.837; }
+.crow .cav.fwrap.fx-pfx_61, .chat-head .cav.fwrap.fx-pfx_61, .row[data-kind="chat"] .cav.fwrap.fx-pfx_61{ --fs: 0.704; }
+.crow .cav.fwrap.fx-pfx_62, .chat-head .cav.fwrap.fx-pfx_62, .row[data-kind="chat"] .cav.fwrap.fx-pfx_62{ --fs: 0.598; }
+.crow .cav.fwrap.fx-pfx_63, .chat-head .cav.fwrap.fx-pfx_63, .row[data-kind="chat"] .cav.fwrap.fx-pfx_63{ --fs: 0.635; }
+.crow .cav.fwrap.fx-pfx_64, .chat-head .cav.fwrap.fx-pfx_64, .row[data-kind="chat"] .cav.fwrap.fx-pfx_64{ --fs: 0.606; }
+.crow .cav.fwrap.fx-pfx_65, .chat-head .cav.fwrap.fx-pfx_65, .row[data-kind="chat"] .cav.fwrap.fx-pfx_65{ --fs: 0.652; }
+.crow .cav.fwrap.fx-pfx_66, .chat-head .cav.fwrap.fx-pfx_66, .row[data-kind="chat"] .cav.fwrap.fx-pfx_66{ --fs: 0.647; }
+.crow .cav.fwrap.fx-pfx_67, .chat-head .cav.fwrap.fx-pfx_67, .row[data-kind="chat"] .cav.fwrap.fx-pfx_67{ --fs: 0.727; }
+.crow .cav.fwrap.fx-pfx_68, .chat-head .cav.fwrap.fx-pfx_68, .row[data-kind="chat"] .cav.fwrap.fx-pfx_68{ --fs: 0.768; }
+.crow .cav.fwrap.fx-pfx_69, .chat-head .cav.fwrap.fx-pfx_69, .row[data-kind="chat"] .cav.fwrap.fx-pfx_69{ --fs: 0.598; }
+.crow .cav.fwrap.fx-pfx_7, .chat-head .cav.fwrap.fx-pfx_7, .row[data-kind="chat"] .cav.fwrap.fx-pfx_7{ --fs: 0.785; }
+.crow .cav.fwrap.fx-pfx_70, .chat-head .cav.fwrap.fx-pfx_70, .row[data-kind="chat"] .cav.fwrap.fx-pfx_70{ --fs: 0.598; }
+.crow .cav.fwrap.fx-pfx_71, .chat-head .cav.fwrap.fx-pfx_71, .row[data-kind="chat"] .cav.fwrap.fx-pfx_71{ --fs: 0.598; }
+.crow .cav.fwrap.fx-pfx_72, .chat-head .cav.fwrap.fx-pfx_72, .row[data-kind="chat"] .cav.fwrap.fx-pfx_72{ --fs: 0.762; }
+.crow .cav.fwrap.fx-pfx_73, .chat-head .cav.fwrap.fx-pfx_73, .row[data-kind="chat"] .cav.fwrap.fx-pfx_73{ --fs: 0.779; }
+.crow .cav.fwrap.fx-pfx_74, .chat-head .cav.fwrap.fx-pfx_74, .row[data-kind="chat"] .cav.fwrap.fx-pfx_74{ --fs: 0.635; }
+.crow .cav.fwrap.fx-pfx_75, .chat-head .cav.fwrap.fx-pfx_75, .row[data-kind="chat"] .cav.fwrap.fx-pfx_75{ --fs: 0.629; }
+.crow .cav.fwrap.fx-pfx_76, .chat-head .cav.fwrap.fx-pfx_76, .row[data-kind="chat"] .cav.fwrap.fx-pfx_76{ --fs: 0.664; }
+.crow .cav.fwrap.fx-pfx_77, .chat-head .cav.fwrap.fx-pfx_77, .row[data-kind="chat"] .cav.fwrap.fx-pfx_77{ --fs: 0.598; }
+.crow .cav.fwrap.fx-pfx_78, .chat-head .cav.fwrap.fx-pfx_78, .row[data-kind="chat"] .cav.fwrap.fx-pfx_78{ --fs: 0.681; }
+.crow .cav.fwrap.fx-pfx_79, .chat-head .cav.fwrap.fx-pfx_79, .row[data-kind="chat"] .cav.fwrap.fx-pfx_79{ --fs: 0.598; }
+.crow .cav.fwrap.fx-pfx_8, .chat-head .cav.fwrap.fx-pfx_8, .row[data-kind="chat"] .cav.fwrap.fx-pfx_8{ --fs: 0.733; }
+.crow .cav.fwrap.fx-pfx_80, .chat-head .cav.fwrap.fx-pfx_80, .row[data-kind="chat"] .cav.fwrap.fx-pfx_80{ --fs: 0.635; }
+.crow .cav.fwrap.fx-pfx_9, .chat-head .cav.fwrap.fx-pfx_9, .row[data-kind="chat"] .cav.fwrap.fx-pfx_9{ --fs: 0.693; }
+.crow .cav.fwrap.fx-pm_1, .chat-head .cav.fwrap.fx-pm_1, .row[data-kind="chat"] .cav.fwrap.fx-pm_1{ --fs: 0.598; }
+.crow .cav.fwrap.fx-pm_2, .chat-head .cav.fwrap.fx-pm_2, .row[data-kind="chat"] .cav.fwrap.fx-pm_2{ --fs: 0.724; }
 </style>
 </head>
 <body>
@@ -7886,7 +7791,7 @@ async function viewAdmin(){
     (rows.length ? rows.map(r =>
       '<div class="card admin-row">' +
         '<div class="ar-top">' + avHtml(r.display_name, r.avatar_url, 'avatar sm') +
-          '<div class="ar-txt"><b>' + esc(r.display_name) + vBadge(r) + ' ' + tierBadge(r.tier) + '</b>' +
+          '<div class="ar-txt"><b>' + '<span class="cname' + nameFrameClass(r) + userColorClass(r) + '">' + esc(r.display_name) + '</span>' + vBadge(r) + titleChip(r) + ' ' + tierBadge(r.tier) + '</b>' +
           '<span dir="ltr">@' + esc(r.username) + '</span></div>' +
           '<div class="ar-stats">' + r.messages + ' رسالة · ' + r.quizzes + ' اختبار' +
             (r.tier_changed_at ? '<br><span style="font-weight:600">اتغيرت ' + timeAgo(r.tier_changed_at) + '</span>' : '') + '</div>' +
@@ -7917,7 +7822,7 @@ async function viewSearch(q){
       '<div class="sugg-strip">' + sugg.map(p =>
         '<button class="sugg-item" onclick="A.openProfile(\'' + esc(p.username) + '\')">' +
           '<div class="av-wrap' + photoFrameClass(p) + '" style="margin:0 auto">' + avHtml(p.display_name, p.avatar_url, 'avatar') + '</div>' +
-          '<div class="sugg-name">' + esc(p.display_name) + vBadge(p) + '</div>' +
+          '<div class="sugg-name">' + '<span class="cname' + nameFrameClass(p) + userColorClass(p) + '">' + esc(p.display_name) + '</span>' + vBadge(p) + titleChip(p) + '</div>' +
           '<div class="sugg-sub" dir="ltr">@' + esc(p.username) + '</div>' +
         '</button>').join('') + '</div>'
     : '';
@@ -7936,7 +7841,7 @@ async function viewSearch(q){
       (rows.length ? '<p class="muted">' + rows.length + ' نتيجة</p>' + rows.map(p =>
         '<div class="card flat" style="margin-bottom:10px;cursor:pointer" onclick="A.go(\'#/u/' + encodeURIComponent(p.username) + '\')">' +
           '<div class="row" style="border:0;padding:0">' + avHtml(p.display_name, p.avatar_url, 'avatar sm') +
-          '<div class="grow"><div class="title">' + esc(p.display_name) + vBadge(p) + ' ' + tierBadge(p.tier) + '</div>' +
+          '<div class="grow"><div class="title">' + '<span class="cname' + nameFrameClass(p) + userColorClass(p) + '">' + esc(p.display_name) + '</span>' + vBadge(p) + titleChip(p) + ' ' + tierBadge(p.tier) + '</div>' +
           '<div class="sub" dir="ltr">@' + esc(p.username) + '</div></div><div style="color:var(--ink-3)">‹</div></div></div>').join('')
         : '<div class="card empty"><div class="big">🔍</div><div>مفيش حد بالاسم ده</div><p class="muted" style="margin-top:10px">جرّب اسم تاني أو اليوزرنيم.</p></div>')) +
     '</div>';
@@ -7968,7 +7873,7 @@ async function viewList(username, kind){
       : (rows.length
         ? rows.map(r => '<div class="card flat" style="margin-bottom:10px;cursor:pointer" onclick="A.go(\'#/u/' + encodeURIComponent(r.username) + '\')">' +
             '<div class="row" style="border:0;padding:0"><div class="av-wrap' + photoFrameClass(r) + '" style="margin:0">' + avHtml(r.display_name, r.avatar_url, 'avatar sm') + '</div>' +
-            '<div class="grow"><div class="title">' + esc(r.display_name) + vBadge(r) + ' ' + tierBadge(r.tier) + '</div>' +
+            '<div class="grow"><div class="title">' + '<span class="cname' + nameFrameClass(r) + userColorClass(r) + '">' + esc(r.display_name) + '</span>' + vBadge(r) + titleChip(r) + ' ' + tierBadge(r.tier) + '</div>' +
             '<div class="sub" dir="ltr"><span class="uname' + userColorClass(r) + '">@' + esc(r.username) + '</span></div></div><div style="color:var(--ink-3)">‹</div></div></div>').join('')
         : '<div class="card empty"><div class="big">🫥</div><div>لسه مفيش حد هنا</div><p class="muted" style="margin-top:10px">' + (kind === 'friends' ? 'مفيش أصدقاء لسه.' : kind === 'followers' ? 'مفيش حد بيتابعه لسه.' : 'مش متابع حد لسه.') + '</p></div>')) +
     '</div>';
@@ -7989,7 +7894,7 @@ async function viewFriends(){
     '<div class="card flat" style="margin-bottom:10px">' +
       '<div class="row" style="border:0;padding:0">' +
         '<div class="av-wrap' + photoFrameClass(r) + '" style="margin:0;cursor:pointer" onclick="A.go(\'#/u/' + encodeURIComponent(r.username) + '\')">' + avHtml(r.display_name, r.avatar_url, 'avatar sm') + '</div>' +
-        '<div class="grow" style="cursor:pointer" onclick="A.go(\'#/u/' + encodeURIComponent(r.username) + '\')"><div class="title">' + esc(r.display_name) + vBadge(r) + '</div>' +
+        '<div class="grow" style="cursor:pointer" onclick="A.go(\'#/u/' + encodeURIComponent(r.username) + '\')"><div class="title">' + '<span class="cname' + nameFrameClass(r) + userColorClass(r) + '">' + esc(r.display_name) + '</span>' + vBadge(r) + titleChip(r) + '</div>' +
         '<div class="sub" dir="ltr">@' + esc(r.username) + '</div></div>' +
         (extra || '') +
       '</div></div>';
@@ -8010,7 +7915,7 @@ async function viewFriends(){
     return '<div class="card flat" style="margin-bottom:10px">' +
       '<div class="row" style="border:0;padding:0">' +
         '<div class="av-wrap' + photoFrameClass(r) + '" style="margin:0;cursor:pointer" onclick="A.go(\'#/u/' + encodeURIComponent(u) + '\')">' + avHtml(r.display_name, r.avatar_url, 'avatar sm') + '</div>' +
-        '<div class="grow" style="cursor:pointer" onclick="A.go(\'#/u/' + encodeURIComponent(u) + '\')"><div class="title">' + esc(r.display_name) + vBadge(r) + '</div>' +
+        '<div class="grow" style="cursor:pointer" onclick="A.go(\'#/u/' + encodeURIComponent(u) + '\')"><div class="title">' + '<span class="cname' + nameFrameClass(r) + userColorClass(r) + '">' + esc(r.display_name) + '</span>' + vBadge(r) + titleChip(r) + '</div>' +
         '<div class="sub" dir="ltr">@' + esc(u) + '</div></div>' +
         '<div class="friend-actions">' + chatBtn + dotsBtn + '</div>' +
       '</div>' + menu + '</div>';
@@ -11482,6 +11387,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mycah02n';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/build.json?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.id&&j.id!==window.__BUILD){location.replace(location.pathname+'?v='+j.id+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1200)});document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')chk()});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mycat7t3';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/build.json?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.id&&j.id!==window.__BUILD){location.replace(location.pathname+'?v='+j.id+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1200)});document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')chk()});})()</script>
 </body>
 </html>
