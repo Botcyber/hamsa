@@ -535,7 +535,7 @@ body.theme-midnight .bagitem{background:#1E2140;border-color:#33365A;color:var(-
 .perks{list-style:none;padding:0;margin:6px 0 14px}
 .perks li{position:relative;padding-inline-start:22px;margin:9px 0;font-size:14px;line-height:1.7;color:var(--ink-2)}
 .perks li:before{content:'✓';position:absolute;inset-inline-start:0;top:0;color:#12A594;font-weight:800}
-.msg.sys-msg{background:#F6F3FF;border:1px solid #E4DDFB}
+.msg.sys-msg{background:var(--brand-soft);border:1px solid var(--line)}
 .msg.sys-msg .anon-tag{color:var(--brand)}
 
 .sv-menu{position:absolute;top:58px;inset-inline-start:14px;z-index:120;background:var(--card);border-radius:14px;
@@ -1587,6 +1587,11 @@ html[data-mode="dark"] .ss-sec{border-color:rgba(255,255,255,.1)}
 .card h3{font-size:15px;margin:2px 0 8px}
 .row{gap:8px}
 .msg .body{font-size:14px}
+
+/* كروت رسايل «همسة» والنظام: نفس خلفية الكروت في الوضعين */
+:root[data-mode="dark"] .msg.sys-msg{background:var(--card-2);border-color:var(--line)}
+:root[data-mode="dark"] .msg.sys-msg .body{color:var(--ink)}
+:root[data-mode="dark"] .msg{background:var(--card)}
 </style>
 </head>
 <body>
@@ -11467,6 +11472,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mycbxuaq';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/build.json?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.id&&j.id!==window.__BUILD){location.replace(location.pathname+'?v='+j.id+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1200)});document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')chk()});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mycbzd1i';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/build.json?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.id&&j.id!==window.__BUILD){location.replace(location.pathname+'?v='+j.id+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1200)});document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')chk()});})()</script>
 </body>
 </html>
