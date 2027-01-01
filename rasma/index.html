@@ -336,13 +336,14 @@ html[data-theme="light"] .sf-codebar .sf-copy-btn{background:#16213c;color:#fff}
   box-shadow:0 16px 44px rgba(0,0,0,.4);min-height:0}
 #board{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair;display:block}
 html,body{touch-action:pan-y;-webkit-text-size-adjust:100%}
-.replay-badge,.conn-badge{position:absolute;padding:6px 14px;border-radius:999px;font-size:13px;font-weight:700;
+.replay-badge,.conn-badge{position:absolute;z-index:9;padding:6px 14px;border-radius:999px;font-size:13px;font-weight:700;
   opacity:0;transition:opacity .2s;pointer-events:none!important;user-select:none}
 .replay-badge{bottom:14px;left:50%;transform:translateX(-50%);background:rgba(11,14,28,.92);color:#fff;
   box-shadow:0 8px 22px rgba(0,0,0,.28)}
-.conn-badge{bottom:14px;left:50%;transform:translateX(-50%);background:rgba(255,176,32,.13);color:#8A5600;
-  border:1px solid rgba(196,124,0,.45);box-shadow:none;backdrop-filter:blur(1.5px);-webkit-backdrop-filter:blur(1.5px)}
-html[data-theme="light"] .conn-badge{background:rgba(255,176,32,.16);color:#6E4500;border-color:rgba(196,124,0,.5)}
+.conn-badge{bottom:14px;left:50%;transform:translateX(-50%);background:rgba(26,18,6,.94);color:#FFD08A;
+  border:1px solid rgba(255,176,32,.55);box-shadow:0 8px 22px rgba(0,0,0,.35)}
+html[data-theme="light"] .conn-badge{background:rgba(255,248,235,.97);color:#7A4A00;border-color:rgba(196,124,0,.55);
+  box-shadow:0 8px 22px rgba(80,50,0,.18)}
 .replay-badge.on,.conn-badge.on{opacity:1}
 .toolbar{display:flex;align-items:center;gap:14px;padding:8px 14px 12px;flex-wrap:nowrap;overflow-x:auto}
 .tools{display:flex;align-items:center;gap:6px}
@@ -5105,7 +5106,7 @@ function linkEndedToast(){
 }
 function linkFullToast(){
   show('scr-lobby');
-  toast('الغرفة ممتلئة حاليًا', 'فيه حد بيلعب دلوقتي، والكود استخدم مرة واحدة.', [
+  toast('الغرفة فيها اتنين خلاص', 'الكود ده مابتاخدش أكتر من اتنين — استنى لحد ما حد يخرج.', [
     { label: 'تمام', primary: true }
   ]);
 }
@@ -5309,6 +5310,7 @@ function clearPendingRoomCode(){
 function backToLobby(){
   if (!session) return;
   session.partner = null;
+  session.partnerLock = null;
   $('#search-status').textContent = 'لسه بندور… سيبه مفتوح على جهاز تاني كمان';
   show('scr-search');
   joinLobby();
@@ -5323,10 +5325,11 @@ function onRoomChannel(evt, p){
     if (String(p.id) === String(session.uid)) return;
     if (session.partner){
       if (session.partner.id === p.id){ rt.broadcast(session.topic, 'here', { to: p.id, me: publicMe() }); sendSync(p.id); }
-      else rt.broadcast(session.topic, 'full', { to: p.id });
+      else rt.broadcast(session.topic, 'full', { to: p.id, from: session.uid });
       return;
     }
     setPartner(p);
+    session.partnerLock = p.id;
     rt.broadcast(session.topic, 'here', { to: p.id, me: publicMe() });
     sendSync(p.id);
     matchIntro();
@@ -5334,14 +5337,31 @@ function onRoomChannel(evt, p){
   } else if (evt === 'here'){
     if (p.to !== session.uid || !p.me || session.partner) return;
     setPartner(p.me);
+    session.partnerLock = p.me.id;
     sendSync(p.me.id);
     matchIntro();
   } else if (evt === 'full'){
+    /* v123: مفيش طرد لحد دخل خلاص — اللي بيخرج هو اللي لسه من غير شريك بس */
+    if (p && p.to && String(p.to) !== String(session.uid)) return;
+    /* v123: لو اللي بيقول «مليانة» هو نفسه اللي أنا فاكره شريكي — يبقى هو مع حد تاني،
+       وأنا شبح في الغرفة: أسيب الشريك وأرجع اللوبي بدل ما أفضل من غير حد. */
+    if (session.partner && p.from && String(p.from) === String(session.partner.id)){
+      session.partner = null; session.partnerLock = null;
+      try { if (window.__hiTimer){ clearInterval(window.__hiTimer); window.__hiTimer = null; } } catch(e){}
+      try { if (session.topic) rt.leave(session.topic); } catch(e){}
+      toast('الغرفة فيها اتنين خلاص', 'الكود ده فيه اتنين بيلعبوا دلوقتي.');
+      backToLobby();
+      return;
+    }
+    if (session.partner) return;
+    try { if (window.__hiTimer){ clearInterval(window.__hiTimer); window.__hiTimer = null; } } catch(e){}
+    try { if (session.topic) rt.leave(session.topic); } catch(e){}
     if (session && session.private){
-      toast('الغرفة مليانة', 'الغرفة دي فيها اتنين بالفعل.');
+      toast('الغرفة فيها اتنين خلاص', 'الغرفة دي مابتاخدش أكتر من اتنين — استنى لحد ما حد يخرج.');
       leaveRoom(true);
       return;
     }
+    toast('الغرفة فيها اتنين خلاص', 'الكود ده فيه اتنين بيلعبوا دلوقتي.');
     backToLobby();
   } else if (evt === 'qid'){
     /* v111: الطرف التاني بيطلب هويتنا (مثلاً صاحب غرفة الكود) */
@@ -5368,6 +5388,8 @@ function publicMe(){
   shape: (session.mode === 'color' ? (colorSel || (session.shapeMe && session.shapeMe.id) || 0) : 0),
   chal: (typeof cIsChallenge === 'function' && cIsChallenge()) ? 1 : 0, diff: (typeof cDiff !== 'undefined' ? cDiff : null) }; }
 function setPartner(p){
+  /* v123: بعد ما اتقفلت الشراكة مفيش تبديل — الشريك الأول هو اللي بيفضل */
+  if (session && session.partnerLock && p && p.id && String(p.id) !== String(session.partnerLock)) return;
   partnerHidden = false;
   /* v82: المود وشكل التخطيط بيوصلوا جوّه نفس رسالة الماتش/الهالو */
   if (p && p.nameFrame && session.partner) session.partner.nameFrame = p.nameFrame;
@@ -5590,7 +5612,11 @@ function startNetWatch(){
     var now = Date.now();
     if (!rt.ready){ if (!sockDownAt) sockDownAt = now; }
     else { sockDownAt = 0; }
-    if (sockDownAt && (now - sockDownAt) >= 5000){ showConnBadge(); } else { hideConnBadge(); }
+    /* v123: الشارة مش بس على سوكتي — لازم الاتنين: سوكتي قافل والطرف التاني كمان ساكت.
+       لو أنا متصل الشارة مبتطلعش أبدًا. */
+    var sockBad = !!sockDownAt && (now - sockDownAt) >= 5000;
+    var themQuiet = !partnerHidden && (now - lastPartnerAt) > 8000;
+    if (sockBad && themQuiet){ showConnBadge(); } else { hideConnBadge(); }
   }, 1000);
 }
 
