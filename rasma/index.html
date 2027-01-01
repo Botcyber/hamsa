@@ -5079,9 +5079,9 @@ function frRow(u, actions){
   return row;
 }
 function openFriends(){
-  if (!me){ show('scr-auth'); return; }
   show('scr-friends');
   setFrTab('friends');
+  if (!me) return;
   loadFriends();
 }
 function setFrTab(tab){
@@ -5092,9 +5092,9 @@ function setFrTab(tab){
   });
 }
 /* v102: أصدقاء همسة الأول (my_friends/friend_add/friend_remove) ولو حصل أي خطأ نرجع للجدول القديم */
-function hamsaRpc(fn, body){
+function hamsaRpcUser(fn, body){
   var t = null; try { t = hamsaToken(); } catch(e){}
-  if (!t) return Promise.reject(new Error('no_session'));
+  if (!t || !looksJwt(t)) return Promise.reject(new Error('no_session'));
   return fetch(SB_BASE + '/rest/v1/rpc/' + fn, {
     method: 'POST',
     headers: { 'apikey': SB_PUB, 'Authorization': 'Bearer ' + t, 'Content-Type': 'application/json' },
@@ -5107,7 +5107,7 @@ function loadFriends(){
   if (pf) pf.innerHTML = '<div class="fr-empty">بنجيب أصدقائك…</div>';
   var t = null; try { t = hamsaToken(); } catch(e){}
   if (!t){ loadFriendsLegacy(); return; }
-  hamsaRpc('my_friends').then(function(res){
+  hamsaRpcUser('my_friends').then(function(res){
     if (!res || res.ok !== true || !Array.isArray(res.friends)) throw new Error('shape');
     frState.friends = res.friends.map(function(f){
       return { username: f.username, name: f.display_name, avatar: f.avatar_url, verified: f.verified === true };
@@ -5193,7 +5193,7 @@ function searchUsers(){
 function requestFriend(u){
   var t = null; try { t = hamsaToken(); } catch(e){}
   if (t){
-    hamsaRpc('friend_add', { p_username: u.username }).then(function(r){
+    hamsaRpcUser('friend_add', { p_username: u.username }).then(function(r){
       if (!r || (r.ok !== true && !r.status && !r.added)) throw new Error('shape');
       toast('الطلب اتبعت', 'مستني ' + (u.name || u.username) + ' يقبل.', []);
       loadFriends(); searchUsers();
@@ -5239,7 +5239,7 @@ function removeFriend(u){
     { label: 'احذف', primary: true, onClick: function(){
         var t = null; try { t = hamsaToken(); } catch(e){}
         if (t){
-          hamsaRpc('friend_remove', { p_username: u.username }).then(function(r){
+          hamsaRpcUser('friend_remove', { p_username: u.username }).then(function(r){
             if (!r || (r.ok !== true && !r.removed)) throw new Error('shape');
             loadFriends();
           }).catch(function(){ rpc('friend_remove', { p_token: me.token, p_username: u.username }).then(loadFriends); });
@@ -5497,7 +5497,7 @@ function initUI(){
     b.addEventListener('click', function(){
       var n = b.dataset.nav;
       if (n === 'home'){ show('scr-lobby'); refreshGalleryCount(); }
-      else if (n === 'friends') openFriends();
+      else if (n === 'friends'){ try { openFriends(); } catch(e){ try { show('scr-friends'); } catch(_){} } }
       else if (n === 'gallery') openGallery();
       else if (n === 'posts') openPosts();
       else if (n === 'profile') openProfile();
@@ -8693,14 +8693,49 @@ var PFRAMES = [
 /* ===== v96: هوية همسة — نفس الحساب، نفس الاسم والصورة والإطار واللقب ===== */
 var HAMSA_SESSION_KEY = 'hamsa_session_v1';
 var HAMSA_ID = null;
+function looksJwt(v){
+  return typeof v === 'string' && v.length > 40 && v.split('.').length === 3 && v.slice(0, 2) === 'ey';
+}
+function deepFindToken(v, depth){
+  if (v == null || depth > 4) return null;
+  if (typeof v === 'string') return looksJwt(v) ? v : null;
+  if (typeof v !== 'object') return null;
+  var direct = ['access_token', 'accessToken', 'token', 'jwt'];
+  for (var i = 0; i < direct.length; i++){ if (looksJwt(v[direct[i]])) return v[direct[i]]; }
+  for (var k in v){ if (Object.prototype.hasOwnProperty.call(v, k)){ var r = deepFindToken(v[k], depth + 1); if (r) return r; } }
+  return null;
+}
+/* v104: التوكن بيتدور في أي مكان في جلسة همسة (أي شكل أو مفتاح) ومش بنبعت نداء بتوكن مش JWT */
 function hamsaToken(){
   try {
-    var raw = localStorage.getItem(HAMSA_SESSION_KEY);
-    if (!raw) return null;
-    var o = JSON.parse(raw);
-    if (!o) return null;
-    return o.access_token || (o.currentSession && o.currentSession.access_token) || (o.session && o.session.access_token) || null;
-  } catch(e){ return null; }
+    var stores = [];
+    try { stores.push(localStorage); } catch(e){}
+    try { stores.push(sessionStorage); } catch(e){}
+    try { if (window.parent && window.parent !== window && window.parent.localStorage) stores.push(window.parent.localStorage); } catch(e){}
+    var names = [HAMSA_SESSION_KEY, 'hamsa_session_v1', 'hamsa_session', 'hamsa_auth', 'supabase.auth.token'];
+    for (var si = 0; si < stores.length; si++){
+      var st = stores[si];
+      for (var ni = 0; ni < names.length; ni++){
+        var raw = null; try { raw = st.getItem(names[ni]); } catch(e){}
+        if (!raw) continue;
+        var o = null; try { o = JSON.parse(raw); } catch(e){ o = raw; }
+        var t = deepFindToken(o, 0);
+        if (t) return t;
+      }
+      try {
+        for (var i = 0; i < st.length; i++){
+          var key = st.key(i); if (!key) continue;
+          if (key.indexOf('hamsa') < 0 && key.indexOf('supabase') < 0 && key.indexOf('auth') < 0) continue;
+          var v = null; try { v = st.getItem(key); } catch(e){ continue; }
+          if (!v) continue;
+          var oo = null; try { oo = JSON.parse(v); } catch(e){ continue; }
+          var tt = deepFindToken(oo, 0);
+          if (tt) return tt;
+        }
+      } catch(e){}
+    }
+  } catch(e){}
+  return null;
 }
 function hamsaJwtSub(t){
   try {
@@ -8715,6 +8750,7 @@ function hamsaEmbedded(){
   try { return !!(window.parent && window.parent !== window); } catch(e){ return false; }
 }
 function hamsaRpc(fn, body, token){
+  if (!token) return Promise.resolve(null);
   var base = (typeof SB_BASE !== 'undefined' ? SB_BASE : 'https://nhwxyyqwpvpimobqpmaa.supabase.co');
   var H = { apikey: SB_KEY, Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' };
   return fetch(base + '/rest/v1/rpc/' + fn, { method: 'POST', headers: H, body: JSON.stringify(body || {}) })
@@ -9334,7 +9370,7 @@ function identPost(username){
   if (IDENT_BUSY[u]) return IDENT_BUSY[u];
   var hdr = { 'apikey': SB_PUB, 'Content-Type': 'application/json' };
   var t = null; try { t = hamsaToken(); } catch(e){}
-  if (t) hdr['Authorization'] = 'Bearer ' + t;
+  if (t && looksJwt(t)) hdr['Authorization'] = 'Bearer ' + t;
   IDENT_BUSY[u] = fetch(SB_BASE + '/rest/v1/rpc/public_identity', {
     method: 'POST', headers: hdr, body: JSON.stringify({ p_username: u })
   }).then(function(r){ return r.ok ? r.json() : null; })
@@ -9376,7 +9412,7 @@ function identBatch(usernames){
   if (!list.length) return Promise.resolve();
   var hdr = { 'apikey': SB_PUB, 'Content-Type': 'application/json' };
   var t = null; try { t = hamsaToken(); } catch(e){}
-  if (t) hdr['Authorization'] = 'Bearer ' + t;
+  if (t && looksJwt(t)) hdr['Authorization'] = 'Bearer ' + t;
   return fetch(SB_BASE + '/rest/v1/rpc/public_identity_batch', {
     method: 'POST', headers: hdr, body: JSON.stringify({ p_usernames: list })
   }).then(function(r){ return r.ok ? r.json() : null; })
