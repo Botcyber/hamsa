@@ -5022,6 +5022,7 @@ class SupabaseAPI {
   async myReportCases(){ try { const d = await this._req('/rest/v1/rpc/my_report_cases', { method: 'POST', body: {} }); return Array.isArray(d) ? d : []; } catch(e){ return []; } }
   async notificationsFeed(){ try { const d = await this._req('/rest/v1/rpc/notifications_feed', { method: 'POST', body: {} }); return Array.isArray(d) ? d : []; } catch(e){ return []; } }
   async notificationsCount(){ try { return (await this._req('/rest/v1/rpc/notifications_count', { method: 'POST', body: {} })) || 0; } catch(e){ return 0; } }
+  async notificationsSeen(){ try { return (await this._req('/rest/v1/rpc/notifications_seen', { method: 'POST', body: {} })) || 0; } catch(e){ return 0; } }
   async gate(dev, hash, label, platform){ return await this._req('/rest/v1/rpc/app_gate', { method: 'POST', body: { p_device: dev || '', p_hash: hash || null, p_label: label || null, p_platform: platform || 'android' } }); }
   async supportSend(body, dev, username){ return await this._req('/rest/v1/rpc/support_send', { method: 'POST', body: { p_body: body, p_device: dev || null, p_username: username || null } }); }
   async supportThread(dev){ try { const d = await this._req('/rest/v1/rpc/support_thread', { method: 'POST', body: { p_device: dev || null } }); return Array.isArray(d) ? d : []; } catch(e){ return []; } }
@@ -7690,7 +7691,10 @@ async function viewNotifications(){
   try { cases = await api.myReportCases(); } catch(e){ cases = []; }
   S.msgs = all;
   S.unread = all.filter(m => !m.read_at).length;
-  try { S.ncount = await api.notificationsCount(); } catch(e){}
+  // أول ما البريد يتفتح: كل حاجة تتعلّم مقروءة والعداد يتصفّر فورًا (من غير reload)
+  try { await api.notificationsSeen(); } catch(e){}
+  S.ncount = 0;
+  try { syncBellBadge(); } catch(e){}
   // الإشعارات بس هي اللي بتتشال بعد 7 أيام. الرسايل نفسها بتفضل في رسايلي.
   const cutoff = Date.now() - 7 * 86400000;
   const msgs = all.filter(m => new Date(m.created_at).getTime() >= cutoff);
@@ -7701,7 +7705,7 @@ async function viewNotifications(){
     (body ? body : '<div class="card flat empty" style="padding:18px"><div class="muted">' + empty + '</div></div>');
   return '<div class="screen">' + topbar('<button class="icon-btn" onclick="A.go(\'#/\')" aria-label="اقفل">✕</button>') +
     '<h1 style="font-size:24px">الإشعارات</h1>' +
-    '<p class="muted">' + ((msgs.length || cases.length) ? 'الإشعارات هنا بتتشال بعد 7 أيام. الرسايل اللي الناس بعتتها بتفضل في «رسايلي».' : 'مفيش إشعارات لسه.') + '</p>' +
+    '<p class="muted">' + ((msgs.length || cases.length) ? 'رسايل البريد بتتمسح بعد 7 أيام. الرسايل اللي الناس بعتتها بتفضل في «رسايلي».' : 'مفيش إشعارات لسه. رسايل البريد بتتمسح بعد 7 أيام.') + '</p>' +
     sec('رسائل جديدة · ' + anon.length, anon.map(m => msgCard(m, false)).join(''),
       'مفيش رسايل من الناس لسه.') +
     sec('بلاغات · ' + cases.length, cases.map(c =>
@@ -11463,6 +11467,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mycbr0wm';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/build.json?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.id&&j.id!==window.__BUILD){location.replace(location.pathname+'?v='+j.id+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1200)});document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')chk()});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mycbxuaq';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/build.json?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.id&&j.id!==window.__BUILD){location.replace(location.pathname+'?v='+j.id+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1200)});document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')chk()});})()</script>
 </body>
 </html>
