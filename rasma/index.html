@@ -750,6 +750,24 @@ html[data-theme="dark"] .seg{background:rgba(255,255,255,.05)}
 #hamsa-box .hb-name{font-weight:900;font-size:16px;color:var(--text)}
 #hamsa-box .hb-user{font-size:12.5px;color:var(--muted);direction:ltr;text-align:start}
 #hamsa-box .hb-src{font-size:11px;font-weight:800;color:#10B5A6;white-space:nowrap}
+/* v98: إطارات وألوان هوية همسة — نفس أصول همسة */
+#hamsa-box{position:relative}
+#hamsa-box .hb-avwrap{position:relative;width:64px;height:64px;flex:none}
+#hamsa-box .hb-av{position:absolute;inset:6px;width:52px;height:52px;border-radius:50%;object-fit:cover;background:var(--ink3)}
+#hamsa-box .hb-pframe{position:absolute;inset:-4px;width:calc(100% + 8px);height:calc(100% + 8px);pointer-events:none;object-fit:contain}
+#hamsa-box .hb-namefr{display:inline-flex;align-items:center;justify-content:center;padding:2px 10px;border-radius:14px;border:2px solid transparent;background-repeat:no-repeat;background-position:center;background-size:100% 100%}
+#hamsa-box .hb-namefr.has-img{border-color:transparent;padding:8px 26px;min-height:40px;min-width:120px}
+#hamsa-box .hb-namefr.has-img .hb-name{color:#FFF7E6;text-shadow:0 1px 2px rgba(0,0,0,.55);font-size:15px}
+#hamsa-box .hb-top{row-gap:6px}
+#hamsa-box #hb-title{flex-basis:auto}
+#hamsa-box .hb-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
+.hb-uc-a{color:#6C4CF1;font-weight:900}.hb-uc-b{color:#E2557F;font-weight:900}.hb-uc-c{color:#0F7F6C;font-weight:900}.hb-uc-d{color:#A97C1B;font-weight:900}.hb-uc-e{color:#1B1730;font-weight:900}
+.id-title.t-a{background:linear-gradient(135deg,#6C4CF1,#A78BFA);color:#fff}
+.id-title.t-b{background:linear-gradient(135deg,#E2557F,#F19AC0);color:#fff}
+.id-title.t-c{background:linear-gradient(135deg,#0F7F6C,#5FCBB1);color:#fff}
+.id-title.t-d{background:linear-gradient(135deg,#E0A800,#FFD166);color:#241a00}
+.id-title.t-e{background:linear-gradient(135deg,#1B1730,#4A4468);color:#fff}
+
 .who-pill .vbadge,.sf-me .vbadge,.sf-them .vbadge{overflow:visible;text-overflow:clip;flex:none;width:15px;height:15px}
 .who-pill .vbadge svg,.sf-me .vbadge svg,.sf-them .vbadge svg{width:15px;height:15px}
 .who-pill .nm{min-width:0;flex:1 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1773,9 +1791,9 @@ html[data-theme="light"] .fr-row button.neutral{background:rgba(11,14,28,.04);bo
   </div>
   <div class="profile-body">
     <div id="hamsa-box">
-      <img class="hb-av" id="hb-avatar" alt="" />
+      <div class="hb-avwrap"><img class="hb-av" id="hb-avatar" alt="" /><img class="hb-pframe" id="hb-pframe" alt="" hidden /></div>
       <div class="hb-main">
-        <div class="hb-top"><span class="hb-name" id="hb-name">—</span><span id="hb-badge"></span><span class="id-title" id="hb-title" hidden></span></div>
+        <div class="hb-top"><span class="hb-namefr" id="hb-namefr"><span class="hb-name" id="hb-name">—</span></span><span id="hb-badge"></span><span class="id-title" id="hb-title" hidden></span></div>
         <div class="hb-user" id="hb-user">@—</div>
       </div>
       <span class="hb-src">من همسة</span>
@@ -8597,6 +8615,21 @@ function paintHamsaTitle(){
   el.hidden = false; el.textContent = t;
   el.className = 'id-title' + (String(HAMSA_ID.titleColor || '').indexOf('uc_b') === 0 ? ' gold' : '');
 }
+var HF_FRAMES = {"pfx_anim1":"https://hamsaapp.duckdns.org/frames/anim_1.webp","pfx_1":"https://nhwxyyqwpvpimobqpmaa.supabase.co/storage/v1/object/public/avatars/frames/hd/f_01.webp","pfx_2":"https://nhwxyyqwpvpimobqpmaa.supabase.co/storage/v1/object/public/avatars/frames/hd/f_02.webp","pfx_3":"https://nhwxyyqwpvpimobqpmaa.supabase.co/storage/v1/object/public/avatars/frames/hd/f_03.webp","pfx_4":"https://nhwxyyqwpvpimobqpmaa.supabase.co/storage/v1/object/public/avatars/frames/hd/f_04.webp","pfx_5":"https://nhwxyyqwpvpimobqpmaa.supabase.co/storage/v1/object/public/avatars/frames/hd/f_05.webp","pfx_6":"https://nhwxyyqwpvpimobqpmaa.supabase.co/storage/v1/object/public/avatars/frames/hd/f_06.webp","pfx_7":"https://nhwxyyqwpvpimobqpmaa.supabase.co/storage/v1/object/public/avatars/frames/hd/f_07.webp","pfx_8":"https://nhwxyyqwpvpimobqpmaa.supabase.co/storage/v1/object/public/avatars/frames/hd/f_08.webp","pfx_9":"https://nhwxyyqwpvpimobqpmaa.supabase.co/storage/v1/object/public/avatars/frames/hd/f_09.webp","pfx_10":"https://nhwxyyqwpvpimobqpmaa.supabase.co/storage/v1/object/public/avatars/frames/hd/f_10.webp","pfx_11":"https://nhwxyyqwpvpimobqpmaa.supabase.co/storage/v1/object/public/avatars/frames/hd/f_11.webp","pfx_12":"https://nhwxyyqwpvpimobqpmaa.supabase.co/storage/v1/object/public/avatars/frames/hd/f_12.webp","pfx_13":"https://nhwxyyqwpvpimobqpmaa.supabase.co/storage/v1/object/public/avatars/frames/hd/f_13.webp","pfx_14":"https://nhwxyyqwpvpimobqpmaa.supabase.co/storage/v1/object/public/avatars/frames/hd/f_14.webp","pfx_15":"https://nhwxyyqwpvpimobqpmaa.supabase.co/storage/v1/object/public/avatars/frames/hd/f_15.webp","pfx_16":"https://nhwxyyqwpvpimobqpmaa.supabase.co/storage/v1/object/public/avatars/frames/hd/f_16.webp","pfx_17":"https://nhwxyyqwpvpimobqpmaa.supabase.co/storage/v1/object/public/avatars/frames/hd/f_17.webp","pfx_18":"https://nhwxyyqwpvpimobqpmaa.supabase.co/storage/v1/object/public/avatars/frames/hd/f_18.webp","pfx_19":"https://nhwxyyqwpvpimobqpmaa.supabase.co/storage/v1/object/public/avatars/frames/hd/f_19.webp","pfx_20":"https://nhwxyyqwpvpimobqpmaa.supabase.co/storage/v1/object/public/avatars/frames/hd/f_20.webp","pfx_21":"https://nhwxyyqwpvpimobqpmaa.supabase.co/storage/v1/object/public/avatars/frames/hd/f_21.webp","pfx_22":"https://nhwxyyqwpvpimobqpmaa.supabase.co/storage/v1/object/public/avatars/frames/hd/f_22.webp","pfx_23":"https://nhwxyyqwpvpimobqpmaa.supabase.co/storage/v1/object/public/avatars/frames/hd/f_23.webp","pfx_24":"https://nhwxyyqwpvpimobqpmaa.supabase.co/storage/v1/object/public/avatars/frames/hd/f_24.webp","pfx_25":"https://nhwxyyqwpvpimobqpmaa.supabase.co/storage/v1/object/public/avatars/frames/hd/f_25.webp","pfx_26":"https://nhwxyyqwpvpimobqpmaa.supabase.co/storage/v1/object/public/avatars/frames/hd/f_26.webp","pfx_28":"https://nhwxyyqwpvpimobqpmaa.supabase.co/storage/v1/object/public/avatars/frames/hd/f_28.webp","pfx_29":"https://nhwxyyqwpvpimobqpmaa.supabase.co/storage/v1/object/public/avatars/frames/hd/f_29.webp","pfx_30":"https://nhwxyyqwpvpimobqpmaa.supabase.co/storage/v1/object/public/avatars/frames/hd/f_30.webp","pfx_31":"https://nhwxyyqwpvpimobqpmaa.supabase.co/storage/v1/object/public/avatars/frames/hd/f_31.webp","pfx_32":"https://nhwxyyqwpvpimobqpmaa.supabase.co/storage/v1/object/public/avatars/frames/hd/f_32.webp","pfx_33":"https://nhwxyyqwpvpimobqpmaa.supabase.co/storage/v1/object/public/avatars/frames/hd/f_33.webp","pfx_34":"https://nhwxyyqwpvpimobqpmaa.supabase.co/storage/v1/object/public/avatars/frames/hd/f_34.webp","pfx_35":"https://nhwxyyqwpvpimobqpmaa.supabase.co/storage/v1/object/public/avatars/frames/hd/f_35.webp","pfx_36":"https://nhwxyyqwpvpimobqpmaa.supabase.co/storage/v1/object/public/avatars/frames/hd/f_36.webp","pfx_37":"https://nhwxyyqwpvpimobqpmaa.supabase.co/storage/v1/object/public/avatars/frames/hd/f_37.webp","pfx_38":"https://nhwxyyqwpvpimobqpmaa.supabase.co/storage/v1/object/public/avatars/frames/hd/f_38.webp","pfx_39":"https://nhwxyyqwpvpimobqpmaa.supabase.co/storage/v1/object/public/avatars/frames/hd/f_39.webp","pfx_40":"https://nhwxyyqwpvpimobqpmaa.supabase.co/storage/v1/object/public/avatars/frames/hd/f_40.webp","pfx_41":"https://nhwxyyqwpvpimobqpmaa.supabase.co/storage/v1/object/public/avatars/frames/hd/f_41.webp","pfx_42":"https://nhwxyyqwpvpimobqpmaa.supabase.co/storage/v1/object/public/avatars/frames/hd/f_42.webp","pfx_43":"https://nhwxyyqwpvpimobqpmaa.supabase.co/storage/v1/object/public/avatars/frames/hd/f_43.webp","pfx_80":"https://nhwxyyqwpvpimobqpmaa.supabase.co/storage/v1/object/public/avatars/frames/hd/f_80.webp","pfx_44":"https://nhwxyyqwpvpimobqpmaa.supabase.co/storage/v1/object/public/avatars/frames/hd/f_44.webp","pfx_45":"https://nhwxyyqwpvpimobqpmaa.supabase.co/storage/v1/object/public/avatars/frames/hd/f_45.webp","pfx_46":"https://nhwxyyqwpvpimobqpmaa.supabase.co/storage/v1/object/public/avatars/frames/hd/f_46.webp","pfx_47":"https://nhwxyyqwpvpimobqpmaa.supabase.co/storage/v1/object/public/avatars/frames/hd/f_47.webp","pfx_48":"https://nhwxyyqwpvpimobqpmaa.supabase.co/storage/v1/object/public/avatars/frames/hd/f_48.webp","pfx_49":"https://nhwxyyqwpvpimobqpmaa.supabase.co/storage/v1/object/public/avatars/frames/hd/f_49.webp","pfx_50":"https://nhwxyyqwpvpimobqpmaa.supabase.co/storage/v1/object/public/avatars/frames/hd/f_50.webp","pfx_51":"https://nhwxyyqwpvpimobqpmaa.supabase.co/storage/v1/object/public/avatars/frames/hd/f_51.webp","pfx_52":"https://nhwxyyqwpvpimobqpmaa.supabase.co/storage/v1/object/public/avatars/frames/hd/f_52.webp","pfx_53":"https://nhwxyyqwpvpimobqpmaa.supabase.co/storage/v1/object/public/avatars/frames/hd/f_53.webp","pfx_54":"https://nhwxyyqwpvpimobqpmaa.supabase.co/storage/v1/object/public/avatars/frames/hd/f_54.webp","pfx_55":"https://nhwxyyqwpvpimobqpmaa.supabase.co/storage/v1/object/public/avatars/frames/hd/f_55.webp","pfx_56":"https://nhwxyyqwpvpimobqpmaa.supabase.co/storage/v1/object/public/avatars/frames/hd/f_56.webp","pfx_57":"https://nhwxyyqwpvpimobqpmaa.supabase.co/storage/v1/object/public/avatars/frames/hd/f_57.webp","pfx_58":"https://nhwxyyqwpvpimobqpmaa.supabase.co/storage/v1/object/public/avatars/frames/hd/f_58.webp","pfx_59":"https://nhwxyyqwpvpimobqpmaa.supabase.co/storage/v1/object/public/avatars/frames/hd/f_59.webp","pfx_60":"https://nhwxyyqwpvpimobqpmaa.supabase.co/storage/v1/object/public/avatars/frames/hd/f_60.webp","pfx_61":"https://nhwxyyqwpvpimobqpmaa.supabase.co/storage/v1/object/public/avatars/frames/hd/f_61.webp","pfx_62":"https://nhwxyyqwpvpimobqpmaa.supabase.co/storage/v1/object/public/avatars/frames/hd/f_62.webp","pfx_63":"https://nhwxyyqwpvpimobqpmaa.supabase.co/storage/v1/object/public/avatars/frames/hd/f_63.webp","pfx_64":"https://nhwxyyqwpvpimobqpmaa.supabase.co/storage/v1/object/public/avatars/frames/hd/f_64.webp","pfx_65":"https://nhwxyyqwpvpimobqpmaa.supabase.co/storage/v1/object/public/avatars/frames/hd/f_65.webp","pfx_66":"https://nhwxyyqwpvpimobqpmaa.supabase.co/storage/v1/object/public/avatars/frames/hd/f_66.webp","pfx_67":"https://nhwxyyqwpvpimobqpmaa.supabase.co/storage/v1/object/public/avatars/frames/hd/f_67.webp","pfx_68":"https://nhwxyyqwpvpimobqpmaa.supabase.co/storage/v1/object/public/avatars/frames/hd/f_68.webp","pfx_69":"https://nhwxyyqwpvpimobqpmaa.supabase.co/storage/v1/object/public/avatars/frames/hd/f_69.webp","pfx_70":"https://nhwxyyqwpvpimobqpmaa.supabase.co/storage/v1/object/public/avatars/frames/hd/f_70.webp","pfx_71":"https://nhwxyyqwpvpimobqpmaa.supabase.co/storage/v1/object/public/avatars/frames/hd/f_71.webp","pfx_72":"https://nhwxyyqwpvpimobqpmaa.supabase.co/storage/v1/object/public/avatars/frames/hd/f_72.webp","pfx_73":"https://nhwxyyqwpvpimobqpmaa.supabase.co/storage/v1/object/public/avatars/frames/hd/f_73.webp","pfx_74":"https://nhwxyyqwpvpimobqpmaa.supabase.co/storage/v1/object/public/avatars/frames/hd/f_74.webp","pfx_75":"https://nhwxyyqwpvpimobqpmaa.supabase.co/storage/v1/object/public/avatars/frames/hd/f_75.webp","pfx_76":"https://nhwxyyqwpvpimobqpmaa.supabase.co/storage/v1/object/public/avatars/frames/hd/f_76.webp","pfx_77":"https://nhwxyyqwpvpimobqpmaa.supabase.co/storage/v1/object/public/avatars/frames/hd/f_77.webp","pfx_78":"https://nhwxyyqwpvpimobqpmaa.supabase.co/storage/v1/object/public/avatars/frames/hd/f_78.webp","pfx_79":"https://nhwxyyqwpvpimobqpmaa.supabase.co/storage/v1/object/public/avatars/frames/hd/f_79.webp"};
+var HF_UC = { uc_a:'a', uc_b:'b', uc_c:'c', uc_d:'d', uc_e:'e' };
+function hfFrameUrl(item){
+  if (!item) return null;
+  if (HF_FRAMES[item]) return HF_FRAMES[item];
+  var m = /^pfx_(\d+)$/.exec(item); if (m && HF_FRAMES['pfx_' + m[1]]) return HF_FRAMES['pfx_' + m[1]];
+  m = /^pf_(\d+)$/.exec(item); if (m) return 'https://nhwxyyqwpvpimobqpmaa.supabase.co/storage/v1/object/public/avatars/frames/av_' + m[1] + '.png';
+  return null;
+}
+function hfNameFrameUrl(item){
+  if (!item) return null;
+  var m = /^nf_(\d+)$/.exec(item);
+  if (m) return 'https://nhwxyyqwpvpimobqpmaa.supabase.co/storage/v1/object/public/avatars/frames/name_' + m[1] + '.png';
+  return null;
+}
 function paintHamsaBox(){
   var box = document.getElementById('hamsa-box');
   if (!box) return;
@@ -8604,13 +8637,34 @@ function paintHamsaBox(){
   box.classList.add('on');
   var av = document.getElementById('hb-avatar');
   if (av) av.src = HAMSA_ID.avatar || initialsAvatar(HAMSA_ID.name || HAMSA_ID.username || '?');
+  /* إطار الصورة من همسة */
+  var pf = document.getElementById('hb-pframe');
+  if (pf){
+    var furl = hfFrameUrl(HAMSA_ID.frame);
+    if (furl){ pf.hidden = false; pf.src = furl; } else { pf.hidden = true; pf.removeAttribute('src'); }
+  }
   var nm = document.getElementById('hb-name'); if (nm) nm.textContent = HAMSA_ID.name || HAMSA_ID.username || '—';
+  var nfr = document.getElementById('hb-namefr');
+  if (nfr){
+    var nurl = hfNameFrameUrl(HAMSA_ID.nameFrame);
+    nfr.className = 'hb-namefr' + (nurl ? ' has-img' : '');
+    nfr.style.backgroundImage = nurl ? 'url("' + nurl + '")' : '';
+    var ucls = HF_UC[HAMSA_ID.nameColor || ''] || null;
+    if (nfr && ucls) nfr.className += ' hb-uc-' + ucls;
+  }
   var bd = document.getElementById('hb-badge'); if (bd) bd.innerHTML = vBadgeHTML(HAMSA_ID.verified === true);
-  var un = document.getElementById('hb-user'); if (un) un.textContent = '@' + (HAMSA_ID.username || '—');
+  var un = document.getElementById('hb-user'); if (un){
+    un.textContent = '@' + (HAMSA_ID.username || '—');
+    var uc = HF_UC[HAMSA_ID.nameColor || ''];
+    un.className = 'hb-user' + (uc ? ' hb-uc-' + uc : '');
+  }
   var tt = document.getElementById('hb-title');
   if (tt){
-    if (HAMSA_ID.title){ tt.hidden = false; tt.textContent = HAMSA_ID.title; tt.className = 'id-title' + (String(HAMSA_ID.titleColor || '').indexOf('uc_b') === 0 ? ' gold' : ''); }
-    else { tt.hidden = true; tt.textContent = ''; }
+    if (HAMSA_ID.title){
+      tt.hidden = false; tt.textContent = HAMSA_ID.title;
+      var tc = HF_UC[HAMSA_ID.titleColor || ''];
+      tt.className = 'id-title' + (tc ? ' t-' + tc : '');
+    } else { tt.hidden = true; tt.textContent = ''; }
   }
 }
 function paintPartnerTitle(){
