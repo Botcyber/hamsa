@@ -110,6 +110,25 @@ input,textarea{font-family:inherit}
 .lobby-actions.three{flex-wrap:nowrap}
 .lobby-actions.three .btn{flex:1 1 0;font-size:13px;padding:9px 6px;line-height:1.2;white-space:normal;min-height:40px}
 @media (max-width:430px){.lobby-actions.three .btn{font-size:11.5px;padding:7px 4px;min-height:34px;letter-spacing:0}}
+/* v97c: وضع طولي (موبايل) — التسجيل والرئيسية والقوائم بالطول من غير أي لف */
+@media (orientation:portrait){
+  .home-body{grid-template-columns:1fr;gap:14px;padding:8px 14px calc(var(--nav-h) + 20px)}
+  .lobby-hero{padding:16px 14px;border-radius:20px}
+  .lobby-hero h2{font-size:clamp(20px,6vw,26px);line-height:1.3}
+  .lobby-hero p{font-size:14px;line-height:1.7}
+  .lobby-actions{gap:10px}
+  .lobby-actions .btn{flex:1 1 100%;min-height:48px}
+  .lobby-actions.three{flex-wrap:wrap}
+  .lobby-actions.three .btn{flex:1 1 100%;font-size:14px;padding:12px 8px;min-height:44px}
+  .auth-wrap{grid-template-columns:1fr;padding:0 14px calc(var(--nav-h) + 18px);gap:14px}
+  .brand-side{padding-top:6px}
+  .brand-side h1{font-size:clamp(22px,7vw,30px);line-height:1.25}
+  .brand-side p{font-size:14px;line-height:1.7}
+  .form-side{width:100%}
+  .gallery-grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+  .posts-feed{grid-template-columns:1fr}
+  .fr-row{padding:10px 8px}
+}
 #join-sheet .jc-in{width:100%;box-sizing:border-box;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--text);font:inherit;font-size:17px;font-weight:800;letter-spacing:3px;text-align:center;text-transform:uppercase}
 #join-sheet .jc-err{margin-top:6px;color:#e05b5b;font-size:13px;font-weight:700;text-align:center}
 #join-sheet .jc-go{margin-top:10px;width:100%}
@@ -717,6 +736,10 @@ html[data-theme="dark"] .seg{background:rgba(255,255,255,.05)}
 .who-pill.me{padding:4px 4px 4px 12px}
 .who-pill img{width:34px;height:34px;border-radius:50%;object-fit:cover;background:var(--ink3);flex:none}
 .who-pill span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.id-title{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:800;line-height:1;padding:3px 7px;border-radius:999px;
+  background:linear-gradient(135deg,#10B5A6,#7C5CFF);color:#fff;white-space:nowrap;flex:none;letter-spacing:.2px}
+.id-title.gold{background:linear-gradient(135deg,#FFD60A,#FF8A3D);color:#241a00}
+.who-pill .id-title{margin-inline-start:2px}
 .who-pill .vbadge,.sf-me .vbadge,.sf-them .vbadge{overflow:visible;text-overflow:clip;flex:none;width:15px;height:15px}
 .who-pill .vbadge svg,.sf-me .vbadge svg,.sf-them .vbadge svg{width:15px;height:15px}
 .who-pill .nm{min-width:0;flex:1 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1567,7 +1590,7 @@ html[data-theme="light"] .fr-row button.neutral{background:rgba(11,14,28,.04);bo
     <div class="split-line" id="split-line" hidden></div>
     <div class="room-float">
       <div class="room-right">
-        <div class="who-pill me"><span class="netbars" id="net-me"><i></i><i></i><i></i></span><span id="room-me-name">—</span><img id="room-me-avatar" alt="" /></div>
+        <div class="who-pill me"><span class="netbars" id="net-me"><i></i><i></i><i></i></span><span id="room-me-name">—</span><span class="id-title" id="room-me-title" hidden></span><img id="room-me-avatar" alt="" /></div>
         <button class="ic glass" id="btn-chat" type="button" title="شات" aria-label="شات"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5 8.6 8.6 0 0 1-3.7-.8L3 21l1.8-5.6A8.5 8.5 0 1 1 21 11.5z"/></svg></button>
         <button class="ic glass" id="btn-menu" type="button" title="المزيد" aria-label="المزيد"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/></svg></button>
       </div>
@@ -1578,7 +1601,7 @@ html[data-theme="light"] .fr-row button.neutral{background:rgba(11,14,28,.04);bo
           <span id="perm-label">سماح</span>
         </button>
       </div>
-      <button class="who-pill them" id="partner-chip" type="button"><img id="partner-avatar" alt="" /><span id="partner-name">—</span><span class="netbars" id="net-them"><i></i><i></i><i></i></span></button>
+      <button class="who-pill them" id="partner-chip" type="button"><img id="partner-avatar" alt="" /><span id="partner-name">—</span><span class="id-title" id="partner-title" hidden></span><span class="netbars" id="net-them"><i></i><i></i><i></i></span></button>
     </div>
     <div class="train-bar" id="train-bar">
       <button class="btn primary" id="tr-done" type="button">انتهيت من التدريب</button>
@@ -2835,6 +2858,8 @@ function enterApp(user){
   $('#me-name').innerHTML = nameHTML(user.name, user.verified, user.username);
   loadVerified();
   loadPrime();
+  /* v96: لو المستخدم جاي من همسة، ناخد هويته من هناك (اسم/صورة/لقب/توثيق) */
+  try { setTimeout(function(){ hamsaLink().then(function(){ try { $('#me-name').innerHTML = nameHTML(me.name, me.verified, me.username); var a=$('#me-avatar'); if (a) a.src = me.avatar || initialsAvatar(me.name); } catch(e){} }); }, 400); } catch(e){}
   setTimeout(loadAnn, 900);
   setTimeout(checkWarnings, 1200);
   $('#me-avatar').src = user.avatar || initialsAvatar(user.name);
@@ -3303,7 +3328,7 @@ function onRoomChannel(evt, p){
     onRoom(evt, p);
   }
 }
-function publicMe(){ return { id: session.uid, name: me.name, avatar: me.avatar, username: me.username, frame: (typeof MYPRIME !== 'undefined' && MYPRIME.frame) || null, verified: me.verified === true, mode: session.mode || 'draw', trace: (session.mode === 'trace' ? (session.traceShape || 0) : 0),
+function publicMe(){ return { id: session.uid, name: me.name, avatar: me.avatar, username: me.username, title: (HAMSA_ID && HAMSA_ID.title) || null, titleColor: (HAMSA_ID && HAMSA_ID.titleColor) || null, frame: (typeof MYPRIME !== 'undefined' && MYPRIME.frame) || null, verified: me.verified === true, mode: session.mode || 'draw', trace: (session.mode === 'trace' ? (session.traceShape || 0) : 0),
   shape: (session.mode === 'color' ? (colorSel || (session.shapeMe && session.shapeMe.id) || 0) : 0),
   chal: (typeof cIsChallenge === 'function' && cIsChallenge()) ? 1 : 0, diff: (typeof cDiff !== 'undefined' ? cDiff : null) }; }
 function setPartner(p){
@@ -3321,7 +3346,8 @@ function setPartner(p){
     var shp0 = null; try { shp0 = shapeById(p.shape); } catch(e){}
     if (shp0){ session.shapeThem = shp0; colorReadyThem = true; }
   }
-  session.partner = { id: p.id, name: p.name || 'حد', avatar: p.avatar || initialsAvatar(p.name || 'ح'), username: p.username || null, frame: p.frame || null, verified: p.verified === true };
+  session.partner = { id: p.id, name: p.name || 'حد', avatar: p.avatar || initialsAvatar(p.name || 'ح'), username: p.username || null, frame: p.frame || null, verified: p.verified === true, title: p.title || null, titleColor: p.titleColor || null };
+  try { paintPartnerTitle(); } catch(e){}
   lastPartnerAt = Date.now();
 }
 function sendSync(to){
@@ -3359,6 +3385,7 @@ function enterRoom(){
   $('#room-me-name').innerHTML = nameHTML(me.name, me.verified, me.username);
   $('#room-me-avatar').src = me.avatar || initialsAvatar(me.name);
   applyFrameImg($('#room-me-avatar'), (typeof MYPRIME !== 'undefined' && MYPRIME.frame) || null);
+  try { paintHamsaTitle(); paintPartnerTitle(); } catch(e){}
   $('#partner-name').style.cursor = 'pointer';
   $('#partner-avatar').style.cursor = 'pointer';
   $('#room-timer').textContent = fmtTime(roundMs());
@@ -4483,6 +4510,7 @@ function partnerLeft(reason){
 }
 function leaveRoom(silent){
   if (!session) return;
+  try { releaseOrientationLock(); } catch(e){}
   if (session.roomCode) closeRoomCode(session.roomCode);
   stopSeek(); stopPoll();
   if (me && me.token) rpc('queue_leave', { p_token: me.token }).catch(function(){});
@@ -4878,16 +4906,40 @@ function openSettings(){
 }
 
 /* ================= orientation ================= */
+function inGameRoom(){ return !!(session && session.topic && !session.searching); }
 function checkOrientation(){
   var portrait = window.innerHeight > window.innerWidth * 1.02;
-  $('#rotate').classList.toggle('on', portrait);
+  var embedded = false;
+  try { embedded = window.parent && window.parent !== window; } catch(e){ embedded = false; }
+  /* v97b: لو احنا جوّه همسة، همسة هي اللي بتلف — مفيش أي رسالة لف من عندنا خالص.
+     ولو standalone: الرسالة جوّه الغرفة بس، والتسجيل/الرئيسية طولي عادي. */
+  $('#rotate').classList.toggle('on', !embedded && portrait && inGameRoom());
 }
+/* v97: نبلّغ همسة (الأب) بحالة الغرفة — هي اللي تلف/تفك اللف على الـiframe */
+function notifyParentRoom(inRoom){
+  /* v97: بروتوكول همسة — رسالة واحدة عند كل تغيير بس */
+  try {
+    if (window.parent && window.parent !== window){
+      if (!!inRoom === !!__parentInRoom) return;
+      __parentInRoom = !!inRoom;
+      window.parent.postMessage({ type: inRoom ? 'rasma:enter-game' : 'rasma:exit-game' }, '*');
+    }
+  } catch(e){}
+}
+var __parentInRoom = false;
 function requestOrientationLock(){
   try {
     if (screen.orientation && screen.orientation.lock){
       screen.orientation.lock('landscape').catch(function(){});
     }
   } catch(e){}
+  notifyParentRoom(true);
+  setTimeout(checkOrientation, 60);
+}
+function releaseOrientationLock(){
+  try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch(e){}
+  notifyParentRoom(false);
+  setTimeout(checkOrientation, 60);
 }
 
 /* ================= friends ================= */
@@ -8419,6 +8471,89 @@ var PFRAMES = [
   { id:'gold', n:'ذهبي' }, { id:'neon', n:'نيون' }, { id:'wings', n:'أجنحة' },
   { id:'crown', n:'تاج' }, { id:'fire', n:'نار' }, { id:'ornate', n:'نقوش' }
 ];
+/* ===== v96: هوية همسة — نفس الحساب، نفس الاسم والصورة والإطار واللقب ===== */
+var HAMSA_SESSION_KEY = 'hamsa_session_v1';
+var HAMSA_ID = null;
+function hamsaToken(){
+  try {
+    var raw = localStorage.getItem(HAMSA_SESSION_KEY);
+    if (!raw) return null;
+    var o = JSON.parse(raw);
+    if (!o) return null;
+    return o.access_token || (o.currentSession && o.currentSession.access_token) || (o.session && o.session.access_token) || null;
+  } catch(e){ return null; }
+}
+function hamsaJwtSub(t){
+  try {
+    var part = String(t).split('.')[1];
+    part = part.replace(/-/g, '+').replace(/_/g, '/');
+    while (part.length % 4) part += '=';
+    var j = JSON.parse(decodeURIComponent(escape(atob(part))));
+    return j && j.sub ? j.sub : null;
+  } catch(e){ return null; }
+}
+function hamsaEmbedded(){
+  try { return !!(window.parent && window.parent !== window); } catch(e){ return false; }
+}
+function hamsaLink(){
+  /* هوية همسة بتتطبق جوّه همسة بس — الويب المستقل بيفضل بهوية رسمة */
+  if (!hamsaEmbedded()) return Promise.resolve(null);
+  var t = hamsaToken(); if (!t) return Promise.resolve(null);
+  var sub = hamsaJwtSub(t); if (!sub) return Promise.resolve(null);
+  var H = { apikey: SB_KEY, Authorization: 'Bearer ' + t };
+  var base = (typeof SB_BASE !== 'undefined' ? SB_BASE : 'https://nhwxyyqwpvpimobqpmaa.supabase.co');
+  var pUrl = base + '/rest/v1/profiles?id=eq.' + encodeURIComponent(sub) + '&select=username,display_name,avatar_url,equipped_frame,equipped_title,verified';
+  /* البروفايل مقروء للعامة — لو التوكن منتهي بنكمّل بالـapikey بس بدل ما نفشل */
+  return fetch(pUrl, { headers: H })
+    .then(function(r){ if (r.ok) return r.json(); return fetch(pUrl, { headers: { apikey: SB_KEY } }).then(function(r2){ return r2.ok ? r2.json() : []; }); })
+    .then(function(rows){
+      var p = rows && rows[0]; if (!p) return null;
+      HAMSA_ID = { sub: sub, username: p.username || null, name: p.display_name || p.username || null,
+                   avatar: p.avatar_url || null, verified: p.verified === true,
+                   title: null, titleColor: null, frame: p.equipped_frame || null };
+      var tid = (p.equipped_title && String(p.equipped_title).indexOf('ct:') === 0) ? String(p.equipped_title).slice(3) : null;
+      if (!tid) return applyHamsaIdentity();
+      return fetch(base + '/rest/v1/custom_titles?id=eq.' + encodeURIComponent(tid) + '&select=name,color', { headers: H })
+        .then(function(r){ return r.ok ? r.json() : []; })
+        .then(function(rs){ var ct = rs && rs[0]; if (ct){ HAMSA_ID.title = ct.name || null; HAMSA_ID.titleColor = ct.color || null; } })
+        .catch(function(){})
+        .then(function(){ return applyHamsaIdentity(); });
+    })
+    .catch(function(){ return null; });
+}
+function applyHamsaIdentity(){
+  if (!HAMSA_ID || !me) return;
+  if (HAMSA_ID.name) me.name = HAMSA_ID.name;
+  if (HAMSA_ID.avatar) me.avatar = HAMSA_ID.avatar;
+  me.verified = HAMSA_ID.verified === true;
+  try { localStorage.setItem('rasma:hamsa', JSON.stringify(HAMSA_ID)); } catch(e){}
+  paintHamsaTitle();
+  try {
+    if (session && session.topic){
+      var rn = document.getElementById('room-me-name');
+      if (rn) rn.innerHTML = nameHTML(me.name, me.verified, me.username);
+      var ra = document.getElementById('room-me-avatar');
+      if (ra) ra.src = me.avatar || initialsAvatar(me.name);
+      if (session.partner) rt.broadcast(session.topic, 'hello', publicMe());
+    }
+  } catch(e){}
+}
+function paintHamsaTitle(){
+  var el = document.getElementById('room-me-title');
+  if (!el) return;
+  var t = HAMSA_ID && HAMSA_ID.title;
+  if (!t){ el.hidden = true; el.textContent = ''; return; }
+  el.hidden = false; el.textContent = t;
+  el.className = 'id-title' + (String(HAMSA_ID.titleColor || '').indexOf('uc_b') === 0 ? ' gold' : '');
+}
+function paintPartnerTitle(){
+  var el = document.getElementById('partner-title');
+  if (!el) return;
+  var t = session && session.partner && session.partner.title;
+  if (!t){ el.hidden = true; el.textContent = ''; return; }
+  el.hidden = false; el.textContent = t;
+  el.className = 'id-title' + (String(session.partner.titleColor || '').indexOf('uc_b') === 0 ? ' gold' : '');
+}
 var MYPRIME = { prime:false, frame:null, post_frame:null, verified:false };
 var EMB = {
   crown:'<svg viewBox="0 0 24 24"><path d="M3 8l4 4 5-7 5 7 4-4v10H3z" fill="#FFD54F" stroke="#B8860B" stroke-width="1.2" stroke-linejoin="round"/></svg>',
