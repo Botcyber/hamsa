@@ -1906,6 +1906,15 @@
     var td = el("turn-dot");
     if (td) td.className = "turn-dot" + (mine ? "" : " is-off");
 
+    // سطر الرسالة لازم يتبع نفس الدور اللي الشيب بيقوله
+    var pm = el("play-msg");
+    if (pm) {
+      pm.classList.toggle("is-mine", mine);
+      pm.textContent = (st.status !== "playing")
+        ? "اللعبة خلصت"
+        : (mine ? "دورك — صوّب واضرب" : "استنى دور الخصم");
+    }
+
     bgDraw(st);
   }
 
