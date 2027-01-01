@@ -8791,12 +8791,11 @@ async function viewBag(){
     const unset = (inlineUnset && cur === id) ? '<span class="bag-unset" onclick="event.stopPropagation();A.equipItem(\'' + kind + '\',\'\')">شيله</span>' : '';
     return '<button class="bagitem' + (cur === id ? ' on' : '') + '" onclick="A.equipItem(\'' + kind + '\',\'' + id + '\')">' + prev + lbl + note + unset + '</button>';
   };
-  const isPlaceholder = function(id){ return !!(map[id] && /^إطار\s*\d+$/.test(String(map[id].label || ''))); };
   const frameSection = function(kind, map, have, cur, premium){
     const ids = have || [];
     const isPrem = function(id){ return !!(map[id] && map[id].premium); };
-    const mine = ids.filter(id => map[id] && isPrem(id) === !!premium && !isPlaceholder(id));
-    const locked = Object.keys(map).filter(id => !ids.includes(id) && isPrem(id) === !!premium && !(map[id] && map[id].hidden) && !isPlaceholder(id));
+    const mine = ids.filter(id => map[id] && isPrem(id) === !!premium);
+    const locked = Object.keys(map).filter(id => !ids.includes(id) && isPrem(id) === !!premium && !(map[id] && map[id].hidden));
     if (premium) {
       const all = mine.concat(locked);
       return '<div class="card"><h3>إطارات مميزة</h3>' +
@@ -11777,6 +11776,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mycg308l';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/build.json?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.id&&j.id!==window.__BUILD){location.replace(location.pathname+'?v='+j.id+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1200)});document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')chk()});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mycgddd1';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/build.json?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.id&&j.id!==window.__BUILD){location.replace(location.pathname+'?v='+j.id+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1200)});document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')chk()});})()</script>
 </body>
 </html>
