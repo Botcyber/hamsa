@@ -1465,6 +1465,41 @@ html[data-theme="light"] .fr-row button.neutral{background:rgba(11,14,28,.04);bo
   .fr-acts{width:100%;order:9;justify-content:flex-start;margin:6px 0 0}
   .fr-row .who{flex:1 1 auto}
 }
+
+/* ===== v99: CSS صندوق هوية همسة (منسوخ حرفيًا، scoped) ===== */
+#hb-hamsa .avatar{width:56px;height:56px;border-radius:20px;display:grid;place-items:center;font-weight:900;font-size:22px;color:#fff;background:linear-gradient(135deg,var(--brand),var(--brand-2));flex:none}#hb-hamsa .avatar.sm{width:42px;height:42px;border-radius:14px;font-size:17px}#hb-hamsa .avatar.lg{width:78px;height:78px;border-radius:26px;font-size:30px}#hb-hamsa .avatar.g2{background:linear-gradient(135deg,#2BB3A3,#5B8DEF)}#hb-hamsa .avatar.g3{background:linear-gradient(135deg,#F2994A,#EB5757)}#hb-hamsa .avatar.g4{background:linear-gradient(135deg,#9B51E0,#56CCF2)}#hb-hamsa .avatar.g5{background:linear-gradient(135deg,#F2C94C,#F2994A)}#hb-hamsa .avatar svg{width:23px;height:23px}#hb-hamsa .avatar.sm svg{width:19px;height:19px}#hb-hamsa .avatar.lg svg{width:34px;height:34px}#hb-hamsa .row .avatar svg, #hb-hamsa .msg svg{display:block}#hb-hamsa /* v1.3: photos, #hb-hamsa catalog, #hb-hamsa wall, #hb-hamsa composer */
+.avatar.has-img{padding:0;overflow:hidden;background:#EEE9FF}#hb-hamsa .avatar img{width:100%;height:100%;object-fit:cover;display:block}#hb-hamsa .av-wrap{position:relative;width:fit-content}#hb-hamsa /* v1.4 tiers */
+.tier{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:800;padding:3px 9px;border-radius:999px;
+  vertical-align:middle;letter-spacing:.2px}#hb-hamsa .tier.lg{font-size:12px;padding:5px 12px}#hb-hamsa .tier-chips{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap}#hb-hamsa .name-frame{display:inline-block;padding:2px 10px;border-radius:14px;border:2px solid transparent}#hb-hamsa /* ===== bag: photo frames, #hb-hamsa name frames, #hb-hamsa username colours ===== */
+.av-wrap{position:relative;display:inline-block;border-radius:26px}#hb-hamsa .av-wrap.pf-a{box-shadow:0 0 0 3px #C9BDFF}#hb-hamsa .av-wrap.pf-b{box-shadow:0 0 0 3px #E7C173}#hb-hamsa .av-wrap.pf-c{box-shadow:0 0 0 3px #5FCBB1}#hb-hamsa .av-wrap.pf-d{box-shadow:0 0 0 3px #F19AC0,0 0 0 7px rgba(241,154,192,.22)}#hb-hamsa .av-wrap.pf-e{box-shadow:0 0 0 3px var(--card),0 0 0 6px var(--brand)}#hb-hamsa .name-frame.nf-a{border-color:#C9BDFF;background:rgba(201,189,255,.18)}#hb-hamsa .name-frame.nf-b{border-style:dashed;border-color:#9B8BFF}#hb-hamsa .name-frame.nf-c{border-color:#E7C173;background:rgba(231,193,115,.16)}#hb-hamsa .name-frame.nf-d{border-color:#5FCBB1;background:rgba(95,203,177,.16)}#hb-hamsa .name-frame.nf-e{background:linear-gradient(135deg,#6C4CF1,#F19AC0);color:#fff;border-color:transparent}#hb-hamsa .uname.uc-a{color:#6C4CF1;font-weight:800}#hb-hamsa .uname.uc-b{color:#E2557F;font-weight:800}#hb-hamsa .uname.uc-c{color:#0F7F6C;font-weight:800}#hb-hamsa .uname.uc-d{color:#A97C1B;font-weight:800}#hb-hamsa .uname.uc-e{color:#1B1730;font-weight:800}#hb-hamsa /* ===== decorative frames (v2): photo ===== */
+.av-wrap{position:relative;display:inline-block}#hb-hamsa .av-frame{position:absolute;left:-9px;top:-9px;width:calc(100% + 18px);height:calc(100% + 18px);pointer-events:none;overflow:visible}#hb-hamsa .av-wrap.pf-crown, #hb-hamsa .av-wrap.pf-ball, #hb-hamsa .av-wrap.pf-y26, #hb-hamsa .av-wrap.pf-y27, #hb-hamsa .av-wrap.pf-stars, #hb-hamsa .av-wrap.pf-gem{margin-top:14px;margin-bottom:6px}#hb-hamsa /* ===== decorative frames (v2): name ===== */
+.name-frame{position:relative;display:inline-block;padding:3px 12px;border-radius:16px;border:2px solid transparent}#hb-hamsa .name-frame.nf-crown{border:3px solid #E0A800;background:linear-gradient(180deg,#FFF6D6,#FFE9A8);color:#5A4200}#hb-hamsa .name-frame.nf-crown::before{content:'';position:absolute;left:50%;top:-15px;transform:translateX(-50%);width:26px;height:14px;background:no-repeat center/contain url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 14'><path d='M2 12 L4 4 L9 8 L13 1 L17 8 L22 4 L24 12 Z' fill='%23F5C542' stroke='%23B07E10' stroke-width='1.2' stroke-linejoin='round'/><circle cx='2' cy='3' r='1.8' fill='%23FFF3C4' stroke='%23B07E10'/><circle cx='13' cy='0.5' r='1.9' fill='%23FFF3C4' stroke='%23B07E10'/><circle cx='24' cy='3' r='1.8' fill='%23FFF3C4' stroke='%23B07E10'/></svg>")}#hb-hamsa .name-frame.nf-ball{border:3px solid #0F7F6C;background:linear-gradient(180deg,#E4FBF5,#C9F4EA);color:#0B5F51}#hb-hamsa .name-frame.nf-ball::after{content:'';position:absolute;right:-12px;top:50%;transform:translateY(-50%);width:18px;height:18px;background:no-repeat center/contain url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'><circle cx='10' cy='10' r='9' fill='%23fff' stroke='%230F7F6C' stroke-width='1.8'/><path d='M10 5 L14 8 L12.5 13 L7.5 13 L6 8 Z' fill='%23123'/></svg>")}#hb-hamsa .name-frame.nf-y26{border:3px solid #5B8DEF;background:linear-gradient(180deg,#EAF1FF,#D8E5FF);color:#1B3E8F}#hb-hamsa .name-frame.nf-y26::after{content:'2026';position:absolute;right:-14px;top:-11px;background:#5B8DEF;color:#fff;font-size:10px;font-weight:900;padding:1px 6px;border-radius:8px;letter-spacing:.5px}#hb-hamsa .name-frame.nf-y27{border:3px solid #9B51E0;background:linear-gradient(180deg,#F5EAFF,#EBDCFF);color:#5A1E8F}#hb-hamsa .name-frame.nf-y27::after{content:'2027';position:absolute;right:-14px;top:-11px;background:#9B51E0;color:#fff;font-size:10px;font-weight:900;padding:1px 6px;border-radius:8px;letter-spacing:.5px}#hb-hamsa .name-frame.nf-stars{border:3px solid #E2557F;background:linear-gradient(180deg,#FFEDF3,#FFD9E5);color:#8F1E3E}#hb-hamsa .name-frame.nf-stars::before, #hb-hamsa .name-frame.nf-stars::after{content:'';position:absolute;top:-9px;width:16px;height:16px;background:no-repeat center/contain url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'><path d='M10 1 l2.6 6.4 6.4 2.6 -6.4 2.6 -2.6 6.4 -2.6 -6.4 -6.4 -2.6 6.4 -2.6 z' fill='%23FFD166' stroke='%23E0A800' stroke-width='1.1'/></svg>")}#hb-hamsa .name-frame.nf-stars::before{left:-10px}#hb-hamsa .name-frame.nf-stars::after{right:-10px}#hb-hamsa .name-frame.nf-gem{border:3px solid #2BB3A3;background:linear-gradient(180deg,#E6FBF7,#D2F5EE);color:#0B5F51}#hb-hamsa .name-frame.nf-gem::before, #hb-hamsa .name-frame.nf-gem::after{content:'';position:absolute;top:50%;transform:translateY(-50%);width:12px;height:12px;background:no-repeat center/contain url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'><path d='M7 0 L11 7 L7 14 L3 7 Z' fill='%237DE8D6' stroke='%230F7F6C' stroke-width='1.1'/></svg>")}#hb-hamsa .name-frame.nf-gem::before{left:-9px}#hb-hamsa .name-frame.nf-gem::after{right:-9px}#hb-hamsa /* ===== profile header layout fix: avatar on its own line, #hb-hamsa name plate below ===== */
+.av-wrap{display:block;width:fit-content;margin-left:auto;margin-right:auto;position:relative}#hb-hamsa .card.tint .av-wrap{margin-bottom:10px}#hb-hamsa .name-frame{display:inline-block;max-width:100%;margin-top:16px;overflow-wrap:anywhere;line-height:1.35}#hb-hamsa .name-frame .tier{white-space:nowrap;vertical-align:middle}#hb-hamsa /* ===== blue verification badge ===== */
+.vbadge{display:inline-flex;align-items:center;justify-content:center;width:17px;height:17px;margin-inline-start:4px;vertical-align:-3px;flex:0 0 auto}#hb-hamsa .vbadge svg{width:17px;height:17px;display:block}#hb-hamsa .name-frame .vbadge{width:19px;height:19px;vertical-align:-4px}#hb-hamsa .name-frame .vbadge svg{width:19px;height:19px}#hb-hamsa .av-plus{position:absolute;inset-inline-start:-4px;bottom:-4px;width:32px;height:32px;border-radius:50%;
+  background:linear-gradient(135deg,var(--brand),var(--brand-2));color:#fff;border:2px solid #fff;
+  display:grid;place-items:center;font-size:19px;font-weight:800;line-height:1;cursor:pointer;padding:0;
+  box-shadow:var(--shadow-sm)}#hb-hamsa .av-plus:active{transform:scale(.95)}#hb-hamsa .avatar.lg{ width:84px; height:84px; font-size:30px; margin:0 auto; display:grid; place-items:center; border-radius:26px; }#hb-hamsa .av-wrap.fwrap{display:block;width:fit-content;margin:8px auto 12px;position:relative}#hb-hamsa .cav.fwrap .avatar{width:46px;height:46px;font-size:18px}#hb-hamsa /* الإطارات في الشاتات: مساحة محفوظة + تصغير بسيط فالإطار يفضل كامل وميتجاوزش حدوده وميغطيش اللي فوقه */
+.row .av-wrap, #hb-hamsa .chat-head .av-wrap{margin-top:16px;margin-bottom:6px}#hb-hamsa .chat-head .av-wrap{margin-inline:8px}#hb-hamsa .row .av-wrap .avf, #hb-hamsa .chat-head .av-wrap .avf{transform:scale(.8);transform-origin:center center}#hb-hamsa .row .av-wrap .avf.pfa1, #hb-hamsa .chat-head .av-wrap .avf.pfa1{transform:scale(.6)}#hb-hamsa .fwrap .avatar{border-radius:50% !important}#hb-hamsa .name-frame.nfi{padding:10px 38px;line-height:1.15;min-width:210px}#hb-hamsa .name-frame.nfi::before, #hb-hamsa .name-frame.nfi::after{content:none !important}#hb-hamsa .fw-1 .avatar{transform:scale(0.64)}#hb-hamsa .fw-2 .avatar{transform:scale(0.659)}#hb-hamsa .fw-3 .avatar{transform:scale(0.619)}#hb-hamsa .fw-4 .avatar{transform:scale(0.758)}#hb-hamsa .fw-5 .avatar{transform:scale(0.611)}#hb-hamsa .fw-6 .avatar{transform:scale(0.68)}#hb-hamsa .fw-7 .avatar{transform:scale(0.71)}#hb-hamsa .fw-8 .avatar{transform:scale(0.8)}#hb-hamsa .fw-9 .avatar{transform:scale(0.579)}#hb-hamsa .fw-10 .avatar{transform:scale(0.781)}#hb-hamsa .fw-11 .avatar{transform:scale(0.75)}#hb-hamsa .fw-12 .avatar{transform:scale(0.851)}#hb-hamsa .fw-13 .avatar{transform:scale(0.866)}#hb-hamsa .av-ring .avatar{border:2px solid #fff}#hb-hamsa .story-ring .avatar{border:2px solid #fff}#hb-hamsa .rank-name .name-frame{max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:1px 8px;border-radius:10px}#hb-hamsa .rank-av .cav:not(.fwrap) .avatar{width:40px;height:40px;font-size:15px}#hb-hamsa .rank-framewrap{display:inline-flex;align-items:center;justify-content:flex-start;max-width:100%;min-width:0;overflow:hidden;border-radius:12px;flex:0 1 auto}#hb-hamsa .rank-name .name-frame{font-weight:800;font-size:12px;white-space:nowrap;padding:2px 8px;border-radius:12px;max-width:100%!important;min-width:0!important;width:auto!important;overflow:hidden;text-overflow:ellipsis;background-size:100% 100%!important;background-repeat:no-repeat!important;background-position:center!important;line-height:1.5;display:block;box-sizing:border-box}#hb-hamsa :root[data-mode="dark"] .name-frame.nf-crown{background:linear-gradient(180deg,#4A3A12,#3A2C0C);color:#F7E3A6;border-color:#B8902A}#hb-hamsa .row .story-ring .avatar, #hb-hamsa .row .av-ring .avatar{ border-width: 2px; }#hb-hamsa .row .avatar{ flex: 0 0 auto; }#hb-hamsa .row .avatar img{ display: block; }#hb-hamsa .row .av-ring .avatar, #hb-hamsa .row .story-ring .avatar{
+  width: 44px; height: 44px; min-width: 44px; min-height: 44px; max-height: 44px;
+}#hb-hamsa .row .cav .avatar{ max-height: 56px; }#hb-hamsa .fwrap.fx-pfx_2 .avatar{transform:scale(0.965)}#hb-hamsa .fwrap.fx-pfx_5 .avatar{transform:scale(0.927)}#hb-hamsa .fwrap.fx-pfx_11 .avatar{transform:scale(0.985)}#hb-hamsa .fwrap.fx-pfx_14 .avatar{transform:scale(0.994)}#hb-hamsa .fwrap.fx-pfx_16 .avatar{transform:scale(0.965)}#hb-hamsa .fwrap.fx-pfx_17 .avatar{transform:scale(0.965)}#hb-hamsa .fwrap.fx-pfx_19 .avatar{transform:scale(0.898)}#hb-hamsa .fwrap.fx-pfx_39 .avatar{transform:scale(0.927)}#hb-hamsa .fwrap.fx-pfx_41 .avatar{transform:scale(0.743)}#hb-hamsa .fwrap.fx-pfx_42 .avatar{transform:scale(0.956)}#hb-hamsa .fwrap.fx-pfx_46 .avatar{transform:scale(0.975)}#hb-hamsa .fwrap.fx-pfx_50 .avatar{transform:scale(0.84)}#hb-hamsa .fwrap.fx-pfx_52 .avatar{transform:scale(0.917)}#hb-hamsa .fwrap.fx-pfx_53 .avatar{transform:scale(0.975)}#hb-hamsa .fwrap.fx-pfx_54 .avatar{transform:scale(0.994)}#hb-hamsa .fwrap.fx-pfx_56 .avatar{transform:scale(0.937)}#hb-hamsa .fwrap.fx-pfx_57 .avatar{transform:scale(0.927)}#hb-hamsa .fwrap.fx-pfx_62 .avatar{transform:scale(0.85)}#hb-hamsa .fwrap.fx-pfx_69 .avatar{transform:scale(0.956)}#hb-hamsa .fwrap.fx-pfx_70 .avatar{transform:scale(0.859)}#hb-hamsa .fwrap.fx-pfx_71 .avatar{transform:scale(0.888)}#hb-hamsa .fwrap.fx-pfx_77 .avatar{transform:scale(0.965)}#hb-hamsa .fwrap.fx-pfx_79 .avatar{transform:scale(0.869)}#hb-hamsa .fwrap.fx-pm_1 .avatar{transform:scale(0.859)}#hb-hamsa /* frames: keep the frame inside the card and the name above the art */
+.card .name-frame, #hb-hamsa .card .uname, #hb-hamsa .card .stats{position:relative;z-index:7}#hb-hamsa .card .av-wrap.fwrap ~ .name-frame{text-shadow:0 1px 4px rgba(0,0,0,.6),0 0 10px rgba(0,0,0,.35)}#hb-hamsa .card .av-wrap.fwrap.fx-pf_13{margin-top:8px !important}#hb-hamsa .card .av-wrap.fwrap.fx-pfx_1{margin-top:21px !important}#hb-hamsa .card .av-wrap.fwrap.fx-pfx_10{margin-top:17px !important}#hb-hamsa .card .av-wrap.fwrap.fx-pfx_11{margin-top:31px !important}#hb-hamsa .card .av-wrap.fwrap.fx-pfx_12{margin-top:10px !important}#hb-hamsa .card .av-wrap.fwrap.fx-pfx_13{margin-top:14px !important}#hb-hamsa .card .av-wrap.fwrap.fx-pfx_14{margin-top:32px !important}#hb-hamsa .card .av-wrap.fwrap.fx-pfx_15{margin-top:7px !important}#hb-hamsa .card .av-wrap.fwrap.fx-pfx_16{margin-top:31px !important}#hb-hamsa .card .av-wrap.fwrap.fx-pfx_17{margin-top:30px !important}#hb-hamsa .card .av-wrap.fwrap.fx-pfx_18{margin-top:29px !important}#hb-hamsa .card .av-wrap.fwrap.fx-pfx_19{margin-top:35px !important}#hb-hamsa .card .av-wrap.fwrap.fx-pfx_2{margin-top:31px !important}#hb-hamsa .card .av-wrap.fwrap.fx-pfx_20{margin-top:23px !important}#hb-hamsa .card .av-wrap.fwrap.fx-pfx_21{margin-top:31px !important}#hb-hamsa .card .av-wrap.fwrap.fx-pfx_22{margin-top:17px !important}#hb-hamsa .card .av-wrap.fwrap.fx-pfx_23{margin-top:33px !important}#hb-hamsa .card .av-wrap.fwrap.fx-pfx_24{margin-top:27px !important}#hb-hamsa .card .av-wrap.fwrap.fx-pfx_25{margin-top:17px !important}#hb-hamsa .card .av-wrap.fwrap.fx-pfx_26{margin-top:27px !important}#hb-hamsa .card .av-wrap.fwrap.fx-pfx_28{margin-top:18px !important}#hb-hamsa .card .av-wrap.fwrap.fx-pfx_29{margin-top:21px !important}#hb-hamsa .card .av-wrap.fwrap.fx-pfx_3{margin-top:8px !important}#hb-hamsa .card .av-wrap.fwrap.fx-pfx_30{margin-top:19px !important}#hb-hamsa .card .av-wrap.fwrap.fx-pfx_31{margin-top:13px !important}#hb-hamsa .card .av-wrap.fwrap.fx-pfx_32{margin-top:8px !important}#hb-hamsa .card .av-wrap.fwrap.fx-pfx_33{margin-top:21px !important}#hb-hamsa .card .av-wrap.fwrap.fx-pfx_34{margin-top:32px !important}#hb-hamsa .card .av-wrap.fwrap.fx-pfx_35{margin-top:26px !important}#hb-hamsa .card .av-wrap.fwrap.fx-pfx_36{margin-top:26px !important}#hb-hamsa .card .av-wrap.fwrap.fx-pfx_37{margin-top:16px !important}#hb-hamsa .card .av-wrap.fwrap.fx-pfx_38{margin-top:14px !important}#hb-hamsa .card .av-wrap.fwrap.fx-pfx_39{margin-top:32px !important}#hb-hamsa .card .av-wrap.fwrap.fx-pfx_4{margin-top:15px !important}#hb-hamsa .card .av-wrap.fwrap.fx-pfx_40{margin-top:31px !important}#hb-hamsa .card .av-wrap.fwrap.fx-pfx_41{margin-top:36px !important}#hb-hamsa .card .av-wrap.fwrap.fx-pfx_42{margin-top:36px !important}#hb-hamsa .card .av-wrap.fwrap.fx-pfx_43{margin-top:8px !important}#hb-hamsa .card .av-wrap.fwrap.fx-pfx_44{margin-top:27px !important}#hb-hamsa .card .av-wrap.fwrap.fx-pfx_45{margin-top:13px !important}#hb-hamsa .card .av-wrap.fwrap.fx-pfx_46{margin-top:16px !important}#hb-hamsa .card .av-wrap.fwrap.fx-pfx_47{margin-top:16px !important}#hb-hamsa .card .av-wrap.fwrap.fx-pfx_48{margin-top:19px !important}#hb-hamsa .card .av-wrap.fwrap.fx-pfx_49{margin-top:19px !important}#hb-hamsa .card .av-wrap.fwrap.fx-pfx_5{margin-top:41px !important}#hb-hamsa .card .av-wrap.fwrap.fx-pfx_50{margin-top:26px !important}#hb-hamsa .card .av-wrap.fwrap.fx-pfx_51{margin-top:22px !important}#hb-hamsa .card .av-wrap.fwrap.fx-pfx_52{margin-top:29px !important}#hb-hamsa .card .av-wrap.fwrap.fx-pfx_53{margin-top:30px !important}#hb-hamsa .card .av-wrap.fwrap.fx-pfx_54{margin-top:30px !important}#hb-hamsa .card .av-wrap.fwrap.fx-pfx_55{margin-top:9px !important}#hb-hamsa .card .av-wrap.fwrap.fx-pfx_56{margin-top:32px !important}#hb-hamsa .card .av-wrap.fwrap.fx-pfx_57{margin-top:31px !important}#hb-hamsa .card .av-wrap.fwrap.fx-pfx_58{margin-top:16px !important}#hb-hamsa .card .av-wrap.fwrap.fx-pfx_59{margin-top:10px !important}#hb-hamsa .card .av-wrap.fwrap.fx-pfx_6{margin-top:2px !important}#hb-hamsa .card .av-wrap.fwrap.fx-pfx_60{margin-top:3px !important}#hb-hamsa .card .av-wrap.fwrap.fx-pfx_61{margin-top:17px !important}#hb-hamsa .card .av-wrap.fwrap.fx-pfx_62{margin-top:36px !important}#hb-hamsa .card .av-wrap.fwrap.fx-pfx_63{margin-top:21px !important}#hb-hamsa .card .av-wrap.fwrap.fx-pfx_64{margin-top:25px !important}#hb-hamsa .card .av-wrap.fwrap.fx-pfx_65{margin-top:23px !important}#hb-hamsa .card .av-wrap.fwrap.fx-pfx_66{margin-top:22px !important}#hb-hamsa .card .av-wrap.fwrap.fx-pfx_67{margin-top:13px !important}#hb-hamsa .card .av-wrap.fwrap.fx-pfx_68{margin-top:7px !important}#hb-hamsa .card .av-wrap.fwrap.fx-pfx_69{margin-top:33px !important}#hb-hamsa .card .av-wrap.fwrap.fx-pfx_7{margin-top:11px !important}#hb-hamsa .card .av-wrap.fwrap.fx-pfx_70{margin-top:32px !important}#hb-hamsa .card .av-wrap.fwrap.fx-pfx_71{margin-top:42px !important}#hb-hamsa .card .av-wrap.fwrap.fx-pfx_72{margin-top:10px !important}#hb-hamsa .card .av-wrap.fwrap.fx-pfx_73{margin-top:9px !important}#hb-hamsa .card .av-wrap.fwrap.fx-pfx_74{margin-top:27px !important}#hb-hamsa .card .av-wrap.fwrap.fx-pfx_75{margin-top:29px !important}#hb-hamsa .card .av-wrap.fwrap.fx-pfx_76{margin-top:21px !important}#hb-hamsa .card .av-wrap.fwrap.fx-pfx_77{margin-top:32px !important}#hb-hamsa .card .av-wrap.fwrap.fx-pfx_78{margin-top:21px !important}#hb-hamsa .card .av-wrap.fwrap.fx-pfx_79{margin-top:36px !important}#hb-hamsa .card .av-wrap.fwrap.fx-pfx_8{margin-top:13px !important}#hb-hamsa .card .av-wrap.fwrap.fx-pfx_80{margin-top:38px !important}#hb-hamsa .card .av-wrap.fwrap.fx-pfx_9{margin-top:17px !important}#hb-hamsa .card .av-wrap.fwrap.fx-pfx_anim1{margin-top:26px !important}#hb-hamsa .card .av-wrap.fwrap.fx-pm_1{margin-top:34px !important}#hb-hamsa .card .av-wrap.fwrap.fx-pm_2{margin-top:19px !important}#hb-hamsa /* name frames: 9-slice so the plate border keeps its thickness and the name never runs onto it */
+.name-frame.nfi{background-image:none !important;border-style:solid !important;border-color:transparent !important;border-width:20px 46px !important;border-image-slice:26% 15% 26% 15% fill !important;border-image-width:20px 46px !important;border-image-repeat:stretch !important;padding:8px 6px !important;line-height:1.3 !important;min-height:64px !important;box-sizing:border-box !important;display:inline-block !important;text-align:center;vertical-align:middle}#hb-hamsa .name-frame.nfi.nf-lg{font-size:15px !important}#hb-hamsa .name-frame.nfi.nf-xl{font-size:12.5px !important}#hb-hamsa .card .row .av-wrap{margin:6px 8px;flex:none}#hb-hamsa .card .row .av-wrap .avatar{width:48px;height:48px;font-size:20px}#hb-hamsa .card .row .av-wrap{position:relative;margin:0 10px !important;align-self:center !important;flex:none;height:48px;width:48px}#hb-hamsa .card .row .av-wrap .avatar{width:48px;height:48px;font-size:20px}#hb-hamsa .card .row .av-wrap .avf{
+  width:104px !important;height:104px !important;
+  left:50% !important;top:50% !important;
+  transform:translate(-50%,-50%) !important;
+  aspect-ratio:auto !important;background-size:100% 100% !important;margin:0 !important;
+}
+#hb-hamsa .ttchip{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:999px;font-weight:900;font-size:13px;border:1.5px solid transparent;line-height:1.4;white-space:nowrap}
+#hb-hamsa .ttchip.ct-a{background:#EFE9FF;color:#5B3FD6;border-color:#D8CCFF}
+#hb-hamsa .ttchip.ct-b{background:#FFE9F1;color:#C2306A;border-color:#FFC9DC}
+#hb-hamsa .ttchip.ct-c{background:#E4FBF5;color:#0B5F51;border-color:#B8EFE4}
+#hb-hamsa .ttchip.ct-d{background:#FFF6D6;color:#7A5B00;border-color:#F2DE9B}
+#hb-hamsa .ttchip.ct-e{background:#EDEBF5;color:#1B1730;border-color:#D6D2E6}
+:root[data-mode="dark"] #hb-hamsa .ttchip.ct-a{background:#2A2350;color:#CFC3FF;border-color:#413474}
+:root[data-mode="dark"] #hb-hamsa .ttchip.ct-b{background:#4A1E33;color:#FFC0D8;border-color:#74304F}
+:root[data-mode="dark"] #hb-hamsa .ttchip.ct-c{background:#123B36;color:#A8EEE2;border-color:#1E5C55}
+:root[data-mode="dark"] #hb-hamsa .ttchip.ct-d{background:#3A2E14;color:#F3D18A;border-color:#5A4620}
+:root[data-mode="dark"] #hb-hamsa .ttchip.ct-e{background:#262238;color:#D9D4EE;border-color:#3B3557}
 </style>
 </head>
 <body>
@@ -1790,14 +1825,7 @@ html[data-theme="light"] .fr-row button.neutral{background:rgba(11,14,28,.04);bo
     <h2>حسابي</h2>
   </div>
   <div class="profile-body">
-    <div id="hamsa-box">
-      <div class="hb-avwrap"><img class="hb-av" id="hb-avatar" alt="" /><img class="hb-pframe" id="hb-pframe" alt="" hidden /></div>
-      <div class="hb-main">
-        <div class="hb-top"><span class="hb-namefr" id="hb-namefr"><span class="hb-name" id="hb-name">—</span></span><span id="hb-badge"></span><span class="id-title" id="hb-title" hidden></span></div>
-        <div class="hb-user" id="hb-user">@—</div>
-      </div>
-      <span class="hb-src">من همسة</span>
-    </div>
+    <div id="hamsa-box"><div id="hb-hamsa" class="card tint center"></div></div>
     <div class="profile-card">
       <div class="stat-row" style="margin-top:2px">
         <div class="stat"><b id="prof-draws">0</b><span>رسمة</span></div>
@@ -5920,6 +5948,67 @@ function loadThreads(){
 
 
 /* ================= boot ================= */
+/* ===== v99: دخول موحّد بحساب همسة + مود همسة ===== */
+function rasmaHamsaLogin(){
+  var t = hamsaToken();
+  if (!t) return Promise.resolve(null);
+  return fetch(SB_BASE + '/rest/v1/rpc/rasma_login', {
+    method: 'POST',
+    headers: { 'apikey': SB_PUB, 'Authorization': 'Bearer ' + t, 'Content-Type': 'application/json', 'Content-Profile': 'rasma' },
+    body: '{}'
+  }).then(function(r){ return r.ok ? r.json() : { ok:false, error:'http_' + r.status }; })
+    .catch(function(){ return { ok:false, error:'offline' }; });
+}
+function hamsaModeApply(){
+  try {
+    var m = localStorage.getItem('hamsa_mode');
+    if (!m) return false;
+    var dark = /dark/i.test(m);
+    document.documentElement.dataset.mode = dark ? 'dark' : 'light';
+    themeMode = dark ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', themeMode);
+    return true;
+  } catch(e){ return false; }
+}
+function hamsaModeWatch(){
+  try {
+    window.addEventListener('storage', function(e){ if (!e || e.key === 'hamsa_mode' || e.key === null) hamsaModeApply(); });
+    document.addEventListener('visibilitychange', function(){ if (!document.hidden) hamsaModeApply(); });
+  } catch(e){}
+}
+function showBanned(res){
+  var box = document.getElementById('ban-screen');
+  if (!box){
+    box = document.createElement('div');
+    box.id = 'ban-screen';
+    box.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#0d1220;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:28px;text-align:center;font-family:inherit';
+    document.body.appendChild(box);
+  }
+  var until = res && res.expires_at ? new Date(res.expires_at) : null;
+  var when = until ? ('لحد ' + until.toLocaleDateString('ar-EG') + ' ' + until.toLocaleTimeString('ar-EG', {hour:'2-digit',minute:'2-digit'})) : 'حظر دائم';
+  box.innerHTML = '<div style="font-size:44px">🚫</div><b style="font-size:20px">حسابك محظور من رسمة</b>' +
+    '<div style="opacity:.85;font-size:14px;line-height:1.7">' + (res && res.reason ? ('السبب: ' + String(res.reason).replace(/[<>&]/g,'')) : 'من غير سبب مكتوب') + '<br>' + when + '</div>';
+}
+function legacyBootWithToken(tok){
+  try { setTimeout(function(){ ensureShapes().then(function(){ dailyWarmUp(); }).catch(function(){}); }, 900); } catch(e){}
+  show('scr-splash');
+  var settled = false;
+  var fallback = setTimeout(function(){ if (!settled){ settled = true; show('scr-auth'); } }, 6000);
+  rpc('me', { p_token: tok }).then(function(res){
+    if (settled) return;
+    settled = true; clearTimeout(fallback);
+    if (res && res.username){
+      enterApp({ username: res.username, name: res.name, avatar: res.avatar, token: tok, is_admin: !!res.is_admin, is_assistant: !!res.is_assistant });
+    } else {
+      sessionSet(null);
+      show('scr-auth');
+    }
+  }).catch(function(){
+    if (settled) return;
+    settled = true; clearTimeout(fallback);
+    show('scr-auth');
+  });
+}
 function boot(){
   try { blocked = JSON.parse(localStorage.getItem('rasma:blocked') || '{}') || {}; } catch(e){ blocked = {}; }
   initUI();
@@ -5927,38 +6016,36 @@ function boot(){
   try { paperKind = localStorage.getItem('rasma:paper') || 'none'; } catch(e){}
   try { soundOn = localStorage.getItem('rasma:sound') !== '0'; } catch(e){}
   applyTheme(themeMode); applyPaper(paperKind); setSound(soundOn);
+  /* v99: مود همسة هو الأساس لو احنا جوّه همسة */
+  try { if (hamsaEmbedded()){ hamsaModeApply(); hamsaModeWatch(); } } catch(e){}
   setAuthMode('signup');
   var last = lastUser();
   if (last){ $('#f-user').value = last; setAuthMode('login'); }
   var tok = sessionGet();
+  /* v99: الدخول الموحّد — بحساب همسة نفسه من غير باسورد */
+  if (hamsaEmbedded() && hamsaToken()){
+    show('scr-splash');
+    rasmaHamsaLogin().then(function(res){
+      if (res && res.ok && res.token){
+        sessionSet(res.token);
+        try { localStorage.setItem(SS_TOKEN, res.token); } catch(e){}
+        var u = res.user || {};
+        enterApp({ username: u.username, name: u.name, avatar: u.avatar, token: res.token, is_admin: !!u.is_admin, is_assistant: !!u.is_assistant });
+        try { hamsaLink().then(function(){ try { hamsaModeApply(); } catch(e){} }); } catch(e){}
+        return;
+      }
+      if (res && res.ok === false && res.error === 'banned'){ showBanned(res); return; }
+      if (tok) legacyBootWithToken(tok);
+      else show('scr-auth');
+    });
+    return;
+  }
   if (!tok && pendingRoomCode()){
     var note = $('#invite-note');
     if (note) note.classList.add('on');
   }
-  if (tok){
-    /* v82: نحمّل الأشكال بدري عشان شكل التخطيط ما يتأخرش وقت الماتش */
-    try { setTimeout(function(){ ensureShapes().then(function(){ dailyWarmUp(); }).catch(function(){}); }, 900); } catch(e){}
-    /* keep the splash until we know the session is good */
-    show('scr-splash');
-    var settled = false;
-    var fallback = setTimeout(function(){ if (!settled){ settled = true; show('scr-auth'); } }, 6000);
-    rpc('me', { p_token: tok }).then(function(res){
-      if (settled) return;
-      settled = true; clearTimeout(fallback);
-      if (res && res.username){
-        enterApp({ username: res.username, name: res.name, avatar: res.avatar, token: tok, is_admin: !!res.is_admin, is_assistant: !!res.is_assistant });
-      } else {
-        sessionSet(null);
-        show('scr-auth');
-      }
-    }).catch(function(){
-      if (settled) return;
-      settled = true; clearTimeout(fallback);
-      show('scr-auth');
-    });
-  } else {
-    show('scr-auth');
-  }
+  if (tok){ legacyBootWithToken(tok); }
+  else { show('scr-auth'); }
   resizeCanvas();
   checkOrientation();
   setInterval(checkOrientation, 800);
@@ -8541,7 +8628,9 @@ function hamsaRpc(fn, body, token){
     .then(function(r){ return r.ok ? r.json() : null; })
     .catch(function(){ return null; });
 }
+var HAMSA_RAW = null;
 function hamsaIdFromRow(r){
+  if (r) HAMSA_RAW = r;
   if (!r) return null;
   return { sub: r.id || null, username: r.username || null, name: r.display_name || r.username || null,
            avatar: r.avatar_url || null, verified: r.verified === true,
@@ -8630,42 +8719,282 @@ function hfNameFrameUrl(item){
   if (m) return 'https://nhwxyyqwpvpimobqpmaa.supabase.co/storage/v1/object/public/avatars/frames/name_' + m[1] + '.png';
   return null;
 }
+/* ===== v99: وحدة هوية همسة (كود همسة الحرفي) ===== */
+
+/* shims من همسة */
+var FRAME_BASE = 'https://nhwxyyqwpvpimobqpmaa.supabase.co/storage/v1/object/public/avatars/frames/';
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+var CT = {};
+var CT_CLS = {a:'ct-a',b:'ct-b',c:'ct-c',d:'ct-d',e:'ct-e'};
+var VBADGE = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#1D9BF0"/><path d="M7.4 12.4l3 3 6.2-6.4" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+var SVG = function(inner){ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + inner + '</svg>'; };
+
+function avHtml(name, url, cls){
+  const c = cls || 'avatar';
+  if (url) return '<div class="' + c + ' has-img"><img src="' + esc(url) + '" alt=""></div>';
+  return '<div class="' + c + ' ' + avClass(name) + '">' + esc(String(name || '?').charAt(0)) + '</div>';
+}
+
+
+function photoFrameClass(p){ const id = p && p.equipped_photo_frame; const f = id && PHOTO_FRAMES[id]; if (!f) return ''; return f.grant ? ' fwrap fx-' + id : ' fwrap fw-' + id.split('_')[1]; }
+
+
+function photoFrameSvg(p){ return frameOverlay(p && p.equipped_photo_frame); }
+
+
+function nameFrameClass(p){ const id = p && p.equipped_name_frame; return id && NAME_FRAMES[id] ? ' ' + NAME_FRAMES[id].cls : frameClass(p); }
+
+
+function nameSizeClass(name){ const n = String(name || '').trim().length; return n > 24 ? ' nf-xl' : (n > 15 ? ' nf-lg' : ''); }
+
+
+function userColorClass(p){ const id = p && p.username_color; return id && USER_COLORS[id] ? ' ' + USER_COLORS[id].cls : ''; }
+
+
+function vBadge(p){
+  if (!p || !p.verified) return '';
+  return '<span class="vbadge" title="موثّق" aria-label="موثّق">' + VBADGE + '</span>';
+}
+
+
+function titleChip(p){
+  const id = p && p.equipped_title;
+  if (!id) return '';
+  if (id.indexOf('ct:') === 0) {
+    const t = CT[id.slice(3)];
+    if (!t) return '';
+    return '<span class="ttchip ' + (CT_CLS[t.color] || 'ct-a') + '">' + esc(t.name) + '</span>';
+  }
+  if (!TITLES[id]) return '';
+  return '<span class="ttchip ' + TITLES[id].cls + '">' + TITLES[id].label + '</span>';
+}
+
+
+/* همسة بتستخدم tierOf(p) = p.tier || 'free'؛ والقيمة بتيجي جاهزة من البروفايل */
+
+
+function frameOverlay(id){
+  const f = id && PHOTO_FRAMES[id];
+  if (!f) return '';
+  if (f.grant) return '<span class="avf ' + (f.cls || 'pfx') + ' fx-' + id + (f.premium ? ' pfm' : '') + '" style="background-image:url(\'' + f.url + '\')"></span>';
+  return '<span class="avf ' + f.cls + '"></span>';
+}
+
+
+function frameClass(p){
+  const id = p && p.equipped_title;
+  return id && TITLES[id] ? ' ' + TITLES[id].cls.replace('tt-', 'fr-') : '';
+}
+
+
+function avClass(name){ let h = 0; for (const c of String(name || 'x')) h = (h + c.charCodeAt(0)) % 4; return 'g' + (h + 2); }
+
+
+const USER_COLORS = {
+  uc_a: { label: 'بنفسجي', cls: 'uc-a' },
+  uc_b: { label: 'وردي',   cls: 'uc-b' },
+  uc_c: { label: 'تركواز', cls: 'uc-c' },
+  uc_d: { label: 'ذهبي',   cls: 'uc-d' },
+  uc_e: { label: 'أسود',   cls: 'uc-e' }
+};
+
+
+const PHOTO_FRAMES = {
+  pf_1: { label: 'إطار 1', cls: 'pfi pfi-1', url: FRAME_BASE + 'av_1.png' },
+  pf_2: { label: 'إطار 2', cls: 'pfi pfi-2', url: FRAME_BASE + 'av_2.png' },
+  pf_3: { label: 'إطار 3', cls: 'pfi pfi-3', url: FRAME_BASE + 'av_3.png' },
+  pf_4: { label: 'إطار 4', cls: 'pfi pfi-4', url: FRAME_BASE + 'av_4.png' },
+  pf_5: { label: 'إطار 5', cls: 'pfi pfi-5', url: FRAME_BASE + 'av_5.png' },
+  pf_6: { label: 'إطار 6', cls: 'pfi pfi-6', url: FRAME_BASE + 'av_6.png' },
+  pf_7: { label: 'إطار 7', cls: 'pfi pfi-7', url: FRAME_BASE + 'av_7.png' },
+  pf_8: { label: 'إطار 8', cls: 'pfi pfi-8', url: FRAME_BASE + 'av_08.png' },
+  pf_9: { label: 'إطار 9', cls: 'pfi pfi-9', url: FRAME_BASE + 'av_9.png' },
+  pf_10: { label: 'إطار 10', cls: 'pfi pfi-10', url: FRAME_BASE + 'av_10.png' },
+  pf_11: { label: 'إطار 11', cls: 'pfi pfi-11', url: FRAME_BASE + 'av_11.png' },
+  pf_12: { label: 'إطار 12', cls: 'pfi pfi-12', url: FRAME_BASE + 'av_12.png' },
+  pf_13: { label: 'إطار 13', cls: 'pfi pfi-13', url: FRAME_BASE + 'av_13.png' },
+  pfx_1: { label: 'إطار تركواز 1', cls: 'pfi pfx', url: FRAME_BASE + 'hd/f_01.webp', grant: true },
+  pfx_2: { label: 'إطار ليموني 1', cls: 'pfi pfx', url: FRAME_BASE + 'hd/f_02.webp', grant: true },
+  pfx_3: { label: 'إطار فضي 1', cls: 'pfi pfx', url: FRAME_BASE + 'hd/f_03.webp', grant: true },
+  pfx_4: { label: 'إطار فضي 2', cls: 'pfi pfx', url: FRAME_BASE + 'hd/f_04.webp', grant: true },
+  pfx_5: { label: 'إطار فضي 3', cls: 'pfi pfx', url: FRAME_BASE + 'hd/f_05.webp', grant: true },
+  pfx_6: { label: 'إطار سماوي 1', cls: 'pfi pfx', url: FRAME_BASE + 'hd/f_06.webp', grant: true },
+  pfx_7: { label: 'إطار فضي 4', cls: 'pfi pfx', url: FRAME_BASE + 'hd/f_07.webp', grant: true },
+  pfx_8: { label: 'إطار أخضر 1', cls: 'pfi pfx', url: FRAME_BASE + 'hd/f_08.webp', grant: true },
+  pfx_9: { label: 'إطار برتقالي 1', cls: 'pfi pfx', url: FRAME_BASE + 'hd/f_09.webp', grant: true },
+  pfx_10: { label: 'إطار ليموني 2', cls: 'pfi pfx', url: FRAME_BASE + 'hd/f_10.webp', grant: true },
+  pfx_11: { label: 'إطار أخضر 2', cls: 'pfi pfx', url: FRAME_BASE + 'hd/f_11.webp', grant: true },
+  pfx_12: { label: 'إطار وردي 1', cls: 'pfi pfx', url: FRAME_BASE + 'hd/f_12.webp', grant: true },
+  pfx_13: { label: 'إطار فضي 5', cls: 'pfi pfx', url: FRAME_BASE + 'hd/f_13.webp', grant: true },
+  pfx_14: { label: 'إطار أخضر 3', cls: 'pfi pfx', url: FRAME_BASE + 'hd/f_14.webp', grant: true },
+  pfx_15: { label: 'إطار فضي 6', cls: 'pfi pfx', url: FRAME_BASE + 'hd/f_15.webp', grant: true },
+  pfx_16: { label: 'إطار ليموني 3', cls: 'pfi pfx', url: FRAME_BASE + 'hd/f_16.webp', grant: true },
+  pfx_17: { label: 'إطار أخضر 4', cls: 'pfi pfx', url: FRAME_BASE + 'hd/f_17.webp', grant: true },
+  pfx_18: { label: 'إطار أخضر 5', cls: 'pfi pfx', url: FRAME_BASE + 'hd/f_18.webp', grant: true },
+  pfx_19: { label: 'إطار سماوي 2', cls: 'pfi pfx', url: FRAME_BASE + 'hd/f_19.webp', grant: true },
+  pfx_20: { label: 'إطار فضي 7', cls: 'pfi pfx', url: FRAME_BASE + 'hd/f_20.webp', grant: true },
+  pfx_21: { label: 'إطار تركواز 2', cls: 'pfi pfx', url: FRAME_BASE + 'hd/f_21.webp', grant: true },
+  pfx_22: { label: 'إطار تركواز 3', cls: 'pfi pfx', url: FRAME_BASE + 'hd/f_22.webp', grant: true },
+  pfx_23: { label: 'إطار ناري 1', cls: 'pfi pfx', url: FRAME_BASE + 'hd/f_23.webp', grant: true },
+  pfx_24: { label: 'إطار فضي 8', cls: 'pfi pfx', url: FRAME_BASE + 'hd/f_24.webp', grant: true },
+  pfx_25: { label: 'إطار بنفسجي 1', cls: 'pfi pfx', url: FRAME_BASE + 'hd/f_25.webp', grant: true },
+  pfx_26: { label: 'إطار فضي 9', cls: 'pfi pfx', url: FRAME_BASE + 'hd/f_26.webp', grant: true },
+  pfx_28: { label: 'إطار برتقالي 3', cls: 'pfi pfx', url: FRAME_BASE + 'hd/f_28.webp', grant: true },
+  pfx_29: { label: 'إطار برتقالي 4', cls: 'pfi pfx', url: FRAME_BASE + 'hd/f_29.webp', grant: true },
+  pfx_30: { label: 'إطار فضي 10', cls: 'pfi pfx', url: FRAME_BASE + 'hd/f_30.webp', grant: true },
+  pfx_31: { label: 'إطار فضي 11', cls: 'pfi pfx', url: FRAME_BASE + 'hd/f_31.webp', grant: true },
+  pfx_32: { label: 'إطار فضي 12', cls: 'pfi pfx', url: FRAME_BASE + 'hd/f_32.webp', grant: true },
+  pfx_33: { label: 'إطار ليموني 4', cls: 'pfi pfx', url: FRAME_BASE + 'hd/f_33.webp', grant: true },
+  pfx_34: { label: 'إطار وردي 2', cls: 'pfi pfx', url: FRAME_BASE + 'hd/f_34.webp', grant: true },
+  pfx_35: { label: 'إطار فضي 13', cls: 'pfi pfx', url: FRAME_BASE + 'hd/f_35.webp', grant: true },
+  pfx_36: { label: 'إطار فضي 14', cls: 'pfi pfx', url: FRAME_BASE + 'hd/f_36.webp', grant: true },
+  pfx_37: { label: 'إطار فضي 15', cls: 'pfi pfx', url: FRAME_BASE + 'hd/f_37.webp', grant: true },
+  pfx_38: { label: 'إطار ليموني 5', cls: 'pfi pfx', url: FRAME_BASE + 'hd/f_38.webp', grant: true },
+  pfx_39: { label: 'إطار فضي 16', cls: 'pfi pfx', url: FRAME_BASE + 'hd/f_39.webp', grant: true },
+  pfx_40: { label: 'إطار فضي 17', cls: 'pfi pfx', url: FRAME_BASE + 'hd/f_40.webp', grant: true },
+  pfx_41: { label: 'إطار وردي 3', cls: 'pfi pfx', url: FRAME_BASE + 'hd/f_41.webp', grant: true },
+  pfx_42: { label: 'إطار فضي 18', cls: 'pfi pfx', url: FRAME_BASE + 'hd/f_42.webp', grant: true },
+  pfx_43: { label: 'إطار فضي 19', cls: 'pfi pfx', url: FRAME_BASE + 'hd/f_43.webp', grant: true },
+  pfx_44: { label: 'إطار فضي 20', cls: 'pfi pfx', url: FRAME_BASE + 'hd/f_44.webp', grant: true },
+  pfx_45: { label: 'إطار وردي 4', cls: 'pfi pfx', url: FRAME_BASE + 'hd/f_45.webp', grant: true },
+  pfx_46: { label: 'إطار ذهبي 1', cls: 'pfi pfx', url: FRAME_BASE + 'hd/f_46.webp', grant: true },
+  pfx_47: { label: 'إطار بنفسجي 2', cls: 'pfi pfx', url: FRAME_BASE + 'hd/f_47.webp', grant: true },
+  pfx_48: { label: 'إطار سماوي 3', cls: 'pfi pfx', url: FRAME_BASE + 'hd/f_48.webp', grant: true },
+  pfx_49: { label: 'إطار فضي 21', cls: 'pfi pfx', url: FRAME_BASE + 'hd/f_49.webp', grant: true },
+  pfx_50: { label: 'إطار فضي 22', cls: 'pfi pfx', url: FRAME_BASE + 'hd/f_50.webp', grant: true },
+  pfx_51: { label: 'إطار برتقالي 5', cls: 'pfi pfx', url: FRAME_BASE + 'hd/f_51.webp', grant: true },
+  pfx_52: { label: 'إطار ذهبي 2', cls: 'pfi pfx', url: FRAME_BASE + 'hd/f_52.webp', grant: true },
+  pfx_53: { label: 'إطار فضي 23', cls: 'pfi pfx', url: FRAME_BASE + 'hd/f_53.webp', grant: true },
+  pfx_54: { label: 'إطار أخضر 6', cls: 'pfi pfx', url: FRAME_BASE + 'hd/f_54.webp', grant: true },
+  pfx_55: { label: 'إطار فضي 24', cls: 'pfi pfx', url: FRAME_BASE + 'hd/f_55.webp', grant: true },
+  pfx_56: { label: 'إطار بنفسجي 3', cls: 'pfi pfx', url: FRAME_BASE + 'hd/f_56.webp', grant: true },
+  pfx_57: { label: 'إطار برتقالي 6', cls: 'pfi pfx', url: FRAME_BASE + 'hd/f_57.webp', grant: true },
+  pfx_58: { label: 'إطار برتقالي 7', cls: 'pfi pfx', url: FRAME_BASE + 'hd/f_58.webp', grant: true },
+  pfx_59: { label: 'إطار ذهبي 3', cls: 'pfi pfx', url: FRAME_BASE + 'hd/f_59.webp', grant: true },
+  pfx_60: { label: 'إطار بنفسجي 4', cls: 'pfi pfx', url: FRAME_BASE + 'hd/f_60.webp', grant: true },
+  pfx_61: { label: 'إطار سماوي 4', cls: 'pfi pfx', url: FRAME_BASE + 'hd/f_61.webp', grant: true },
+  pfx_62: { label: 'إطار فضي 25', cls: 'pfi pfx', url: FRAME_BASE + 'hd/f_62.webp', grant: true },
+  pfx_63: { label: 'إطار فضي 26', cls: 'pfi pfx', url: FRAME_BASE + 'hd/f_63.webp', grant: true },
+  pfx_64: { label: 'إطار تركواز 4', cls: 'pfi pfx', url: FRAME_BASE + 'hd/f_64.webp', grant: true },
+  pfx_65: { label: 'إطار سماوي 5', cls: 'pfi pfx', url: FRAME_BASE + 'hd/f_65.webp', grant: true },
+  pfx_66: { label: 'إطار فضي 27', cls: 'pfi pfx', url: FRAME_BASE + 'hd/f_66.webp', grant: true },
+  pfx_67: { label: 'إطار سماوي 6', cls: 'pfi pfx', url: FRAME_BASE + 'hd/f_67.webp', grant: true },
+  pfx_68: { label: 'إطار أحمر 1', cls: 'pfi pfx', url: FRAME_BASE + 'hd/f_68.webp', grant: true },
+  pfx_69: { label: 'إطار برتقالي 8', cls: 'pfi pfx', url: FRAME_BASE + 'hd/f_69.webp', grant: true },
+  pfx_70: { label: 'إطار برتقالي 9', cls: 'pfi pfx', url: FRAME_BASE + 'hd/f_70.webp', grant: true },
+  pfx_71: { label: 'إطار برتقالي 10', cls: 'pfi pfx', url: FRAME_BASE + 'hd/f_71.webp', grant: true },
+  pfx_72: { label: 'إطار ذهبي 4', cls: 'pfi pfx', url: FRAME_BASE + 'hd/f_72.webp', grant: true },
+  pfx_73: { label: 'إطار بنفسجي 5', cls: 'pfi pfx', url: FRAME_BASE + 'hd/f_73.webp', grant: true },
+  pfx_74: { label: 'إطار أخضر 7', cls: 'pfi pfx', url: FRAME_BASE + 'hd/f_74.webp', grant: true },
+  pfx_75: { label: 'إطار أخضر 8', cls: 'pfi pfx', url: FRAME_BASE + 'hd/f_75.webp', grant: true },
+  pfx_76: { label: 'إطار سماوي 7', cls: 'pfi pfx', url: FRAME_BASE + 'hd/f_76.webp', grant: true },
+  pfx_77: { label: 'إطار برتقالي 11', cls: 'pfi pfx', url: FRAME_BASE + 'hd/f_77.webp', grant: true },
+  pfx_78: { label: 'إطار سماوي 8', cls: 'pfi pfx', url: FRAME_BASE + 'hd/f_78.webp', grant: true },
+  pfx_79: { label: 'إطار سماوي 9', cls: 'pfi pfx', url: FRAME_BASE + 'hd/f_79.webp', grant: true },
+  pfx_80: { label: 'إطار أخضر 9', cls: 'pfi pfx', url: FRAME_BASE + 'hd/f_80.webp', grant: true },
+  pm_1: { label: 'إطار الألماظ', cls: 'pfi pfx pfm', url: FRAME_BASE + 'premium/pm_1_v3.webp', grant: true, premium: true },
+  pm_2: { label: 'إطار التاج الذهبي', cls: 'pfi pfx pfm', url: FRAME_BASE + 'premium/pm_2_v3.webp', grant: true, premium: true },
+  pfx_anim1: { label: 'إطار متحرك', cls: 'pfi pfa1', url: 'https://hamsaapp.duckdns.org/frames/anim_1.webp', grant: true, premium: true, hidden: true },
+};
+
+
+const NAME_FRAMES = {
+  nf_1: { label: 'إطار 1', cls: 'nfi nfi-1', url: FRAME_BASE + 'name_1.png' },
+  nf_2: { label: 'إطار 2', cls: 'nfi nfi-2', url: FRAME_BASE + 'name_2.png' },
+  nf_3: { label: 'إطار 3', cls: 'nfi nfi-3', url: FRAME_BASE + 'name_3.png' },
+  nf_4: { label: 'إطار 4', cls: 'nfi nfi-4', url: FRAME_BASE + 'name_4.png' },
+  nf_5: { label: 'إطار 5', cls: 'nfi nfi-5', url: FRAME_BASE + 'name_5.png' },
+  nf_6: { label: 'إطار 6', cls: 'nfi nfi-6', url: FRAME_BASE + 'name_6.png' },
+  nf_7: { label: 'إطار 7', cls: 'nfi nfi-7', url: FRAME_BASE + 'name_7.png' },
+  nf_8: { label: 'إطار 8', cls: 'nfi nfi-8', url: FRAME_BASE + 'name_8.png' }
+};
+
+
+const TITLES = {
+  msg_10:     { label: 'مشهور',        how: '١٠ حسابات',  cls: 'tt-1' },
+  msg_100:    { label: 'نجم',          how: '100 رسالة',  cls: 'tt-2' },
+  msg_500:    { label: 'أسطورة',       how: '500 رسالة',  cls: 'tt-3' },
+  age_6m:     { label: 'معانا ٦ شهور', how: '٦ شهور',     cls: 'tt-4' },
+  age_1y:     { label: 'سنة معانا',    how: 'سنة',        cls: 'tt-5' },
+  age_2y:     { label: 'سنتين معانا',  how: 'سنتين',      cls: 'tt-6' },
+  age_5y:     { label: 'خمس سنين',     how: '٥ سنين',     cls: 'tt-7' },
+  tier_silver:{ label: 'فضي',          how: 'باقة فضية',  cls: 'tt-silver' },
+  tier_gold:  { label: 'ذهبي',         how: 'باقة ذهبية', cls: 'tt-gold' },
+  tier_plat:  { label: 'بلاتيني',      how: 'باقة بلاتينية', cls: 'tt-plat' },
+  y2027:      { label: '٢٠٢٧',         how: 'تدخل في ٢٠٢٧', cls: 'tt-7' }
+};
+
+
+const TIERS = {
+  free:     { label: 'مجاني',   mark: '', cls: 't-free' },
+  silver:   { label: 'فضي',     mark: '✦', cls: 't-silver' },
+  gold:     { label: 'ذهبي',    mark: '★', cls: 't-gold' },
+  platinum: { label: 'بلاتيني', mark: '◆', cls: 't-plat' }
+};
+
+
+const IC = {
+  home: SVG('<path d="M3.5 10.8 12 3.6l8.5 7.2"/><path d="M5.8 9.6V20h12.4V9.6"/><path d="M9.8 20v-5.6h4.4V20"/>'),
+  chat: SVG('<path d="M20.5 11.7c0 4-3.8 7.2-8.5 7.2-1 0-2-.15-2.9-.42L4.5 20.5l1.25-3.5C4.4 15.9 3.5 13.9 3.5 11.7c0-4 3.8-7.2 8.5-7.2s8.5 3.2 8.5 7.2Z"/>'),
+  star: SVG('<path d="M12 3.6l2.5 5.1 5.6.8-4 3.9 1 5.6-5.1-2.7-5.1 2.7 1-5.6-4-3.9 5.6-.8Z"/>'),
+  user: SVG('<circle cx="12" cy="8.2" r="3.7"/><path d="M4.8 20.2c.6-3.4 3.6-5.6 7.2-5.6s6.6 2.2 7.2 5.6"/>'),
+  users: SVG('<circle cx="9" cy="8.4" r="3.2"/><path d="M3.4 19.6c.5-3 3-4.9 5.6-4.9s5.1 1.9 5.6 4.9"/><circle cx="16.8" cy="9.4" r="2.6"/><path d="M15.6 14.9c2.3.1 4.3 1.8 4.8 4.5"/>'),
+  group: SVG('<rect x="3.6" y="3.6" width="7" height="7" rx="2.2"/><rect x="13.4" y="3.6" width="7" height="7" rx="2.2"/><rect x="3.6" y="13.4" width="7" height="7" rx="2.2"/><rect x="13.4" y="13.4" width="7" height="7" rx="2.2"/>'),
+  mail: SVG('<rect x="3.2" y="5.6" width="17.6" height="12.8" rx="3.2"/><path d="M4.4 7.4 12 13l7.6-5.6"/>'),
+  heart: SVG('<path d="M12 20.2s-7.6-4.4-7.6-9.4a4.4 4.4 0 0 1 7.6-3.1 4.4 4.4 0 0 1 7.6 3.1c0 5-7.6 9.4-7.6 9.4Z"/>'),
+  pencil: SVG('<path d="M4 20h4l10.5-10.5a2.8 2.8 0 0 0-4-4L4 16v4Z"/><path d="M13.6 6.4l4 4"/>'),
+  lock: SVG('<rect x="4.5" y="10.2" width="15" height="10.3" rx="3"/><path d="M8.2 10.2V7.9a3.8 3.8 0 0 1 7.6 0v2.3"/>'),
+  mask: SVG('<path d="M4 7.5h16v3.2a2 2 0 0 0 0 3.8v3H4v-3a2 2 0 0 0 0-3.8Z"/><path d="M13.2 7.5 10 17.5"/>'),
+  check: SVG('<path d="M4.5 12.6l4.6 4.6L19.5 6.8"/>'),
+  shield: SVG('<path d="M12 3.6l7 2.6v5.3c0 4.4-3 7.4-7 8.9-4-1.5-7-4.5-7-8.9V6.2Z"/><path d="M8.8 12.1l2.2 2.2 4.2-4.3"/>')
+};
+
 function paintHamsaBox(){
   var box = document.getElementById('hamsa-box');
-  if (!box) return;
+  var host = document.getElementById('hb-hamsa');
+  if (!box || !host) return;
   if (!HAMSA_ID){ box.classList.remove('on'); return; }
   box.classList.add('on');
-  var av = document.getElementById('hb-avatar');
-  if (av) av.src = HAMSA_ID.avatar || initialsAvatar(HAMSA_ID.name || HAMSA_ID.username || '?');
-  /* إطار الصورة من همسة */
-  var pf = document.getElementById('hb-pframe');
-  if (pf){
-    var furl = hfFrameUrl(HAMSA_ID.frame);
-    if (furl){ pf.hidden = false; pf.src = furl; } else { pf.hidden = true; pf.removeAttribute('src'); }
-  }
-  var nm = document.getElementById('hb-name'); if (nm) nm.textContent = HAMSA_ID.name || HAMSA_ID.username || '—';
-  var nfr = document.getElementById('hb-namefr');
-  if (nfr){
-    var nurl = hfNameFrameUrl(HAMSA_ID.nameFrame);
-    nfr.className = 'hb-namefr' + (nurl ? ' has-img' : '');
-    nfr.style.backgroundImage = nurl ? 'url("' + nurl + '")' : '';
-    var ucls = HF_UC[HAMSA_ID.nameColor || ''] || null;
-    if (nfr && ucls) nfr.className += ' hb-uc-' + ucls;
-  }
-  var bd = document.getElementById('hb-badge'); if (bd) bd.innerHTML = vBadgeHTML(HAMSA_ID.verified === true);
-  var un = document.getElementById('hb-user'); if (un){
-    un.textContent = '@' + (HAMSA_ID.username || '—');
-    var uc = HF_UC[HAMSA_ID.nameColor || ''];
-    un.className = 'hb-user' + (uc ? ' hb-uc-' + uc : '');
-  }
-  var tt = document.getElementById('hb-title');
-  if (tt){
-    if (HAMSA_ID.title){
-      tt.hidden = false; tt.textContent = HAMSA_ID.title;
-      var tc = HF_UC[HAMSA_ID.titleColor || ''];
-      tt.className = 'id-title' + (tc ? ' t-' + tc : '');
-    } else { tt.hidden = true; tt.textContent = ''; }
-  }
+  var p = HAMSA_RAW || {};
+  if (!p.display_name) p.display_name = HAMSA_ID.name;
+  if (!p.username) p.username = HAMSA_ID.username;
+  if (!p.avatar_url) p.avatar_url = HAMSA_ID.avatar;
+  if (p.verified == null) p.verified = HAMSA_ID.verified === true;
+  if (!p.equipped_photo_frame) p.equipped_photo_frame = HAMSA_ID.frame;
+  if (!p.equipped_name_frame) p.equipped_name_frame = HAMSA_ID.nameFrame;
+  if (!p.username_color) p.username_color = HAMSA_ID.nameColor;
+  if (!p.equipped_title) p.equipped_title = HAMSA_ID.titleRaw || null;
+  if (!p.title_label) p.title_label = HAMSA_ID.title;
+  try {
+    if (p.equipped_title && String(p.equipped_title).indexOf('ct:') === 0 && p.title_label){
+      var _c = String(p.title_color || 'uc_b').replace(/^uc_/, '');
+      CT[String(p.equipped_title).slice(3)] = { name: p.title_label, color: _c };
+    }
+  } catch(_){}
+  function T(f){ try { var v = f(); return v == null ? '' : String(v); } catch(e){ try { console.warn('hb-part', e && e.message); } catch(_){} return ''; } }
+  var fbAv = function(){
+    var n = String(p.display_name || p.username || '?').trim();
+    var ch = n ? n.charAt(0) : '?';
+    var img = p.avatar_url ? '<img src="' + String(p.avatar_url) + '" alt="">' : '';
+    return '<div class="avatar lg' + (p.avatar_url ? ' has-img' : '') + '">' + (img || ch) + '</div>';
+  };
+  var wrapCls = T(function(){ return photoFrameClass(p); });
+  var avIn    = T(function(){ return avHtml(p.display_name, p.avatar_url, 'avatar lg'); }) || fbAv();
+  var avSvg   = T(function(){ return photoFrameSvg(p); });
+  var nfCls   = T(function(){ return nameFrameClass(p); });
+  var nfSize  = T(function(){ return nameSizeClass(p.display_name); });
+  var vb      = T(function(){ return vBadge(p); });
+  var tc      = T(function(){ return titleChip(p); });
+  var uc      = T(function(){ return userColorClass(p); });
+  var nfUrl = T(function(){ var f = NAME_FRAMES[p.equipped_name_frame]; return f && f.url ? f.url : ''; });
+  var nfStyle = 'margin-bottom:2px' + (nfUrl ? ";border-image-source:url('" + nfUrl + "')" : '');
+  host.innerHTML =
+    '<div class="av-wrap' + wrapCls + '" style="margin:0 auto 12px">' + avIn + avSvg + '</div>' +
+    '<h2 class="name-frame' + nfCls + nfSize + '" style="' + nfStyle + '">' +
+      esc(p.display_name) + vb +
+    '</h2>' +
+    (tc ? '<div style="margin-top:6px">' + tc + '</div>' : '') +
+    '<div class="muted"><span dir="ltr" class="uname' + uc + '">@' + esc(p.username) + '</span></div>';
 }
 function paintPartnerTitle(){
   var el = document.getElementById('partner-title');
