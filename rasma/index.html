@@ -2342,11 +2342,17 @@ function avatarColor(name){
   return pal[h];
 }
 function initialsAvatar(name){
-  var ch = (name||'?').trim().charAt(0) || '?';
-  var bg = avatarColor(name||'x');
+  var str = String(name == null ? '' : name).trim() || '?';
+  var ch = '?';
+  try { ch = Array.from(str)[0] || '?'; } catch(e){ ch = str.charAt(0) || '?'; }
+  var bg = avatarColor(str);
   var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120"><rect width="120" height="120" fill="'+bg+'"/>'+
     '<text x="60" y="78" font-size="58" font-family="Cairo, Noto Naskh Arabic, Noto Sans Arabic, Droid Arabic Naskh, Tahoma, sans-serif" font-weight="700" fill="#fff" text-anchor="middle" direction="rtl">'+esc(ch)+'</text></svg>';
-  return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+  /* v103: أسماء فيها إيموجي أو حروف رياضية (زوج surrogate) كانت بتكسر encodeURIComponent وتوقف القايمة كلها */
+  var enc;
+  try { enc = encodeURIComponent(svg); }
+  catch(e){ enc = encodeURIComponent(svg.replace(/[\uD800-\uDFFF]/g, '')); }
+  return 'data:image/svg+xml;charset=utf-8,' + enc;
 }
 
 /* ================= backend (Supabase project: rasma) ================= */
@@ -5085,7 +5091,33 @@ function setFrTab(tab){
     if (el) el.classList.toggle('on', t === tab);
   });
 }
+/* v102: أصدقاء همسة الأول (my_friends/friend_add/friend_remove) ولو حصل أي خطأ نرجع للجدول القديم */
+function hamsaRpc(fn, body){
+  var t = null; try { t = hamsaToken(); } catch(e){}
+  if (!t) return Promise.reject(new Error('no_session'));
+  return fetch(SB_BASE + '/rest/v1/rpc/' + fn, {
+    method: 'POST',
+    headers: { 'apikey': SB_PUB, 'Authorization': 'Bearer ' + t, 'Content-Type': 'application/json' },
+    body: JSON.stringify(body || {})
+  }).then(function(r){ return r.ok ? r.json() : Promise.reject(new Error('http_' + r.status)); });
+}
 function loadFriends(){
+  if (!me) return;
+  var pf = $('#fr-pane-friends');
+  if (pf) pf.innerHTML = '<div class="fr-empty">بنجيب أصدقائك…</div>';
+  var t = null; try { t = hamsaToken(); } catch(e){}
+  if (!t){ loadFriendsLegacy(); return; }
+  hamsaRpc('my_friends').then(function(res){
+    if (!res || res.ok !== true || !Array.isArray(res.friends)) throw new Error('shape');
+    frState.friends = res.friends.map(function(f){
+      return { username: f.username, name: f.display_name, avatar: f.avatar_url, verified: f.verified === true };
+    });
+    frState.incoming = []; frState.outgoing = [];
+    var b = $('#fr-badge'); if (b) b.textContent = '';
+    renderFrPanes();
+  }).catch(function(e){ try { console.warn('HBFR', e && (e.message || e)); } catch(_){} loadFriendsLegacy(); });
+}
+function loadFriendsLegacy(){
   if (!me) return;
   var pf = $('#fr-pane-friends'), pr = $('#fr-pane-requests');
   pf.innerHTML = '<div class="fr-empty">بنجيب أصدقائك…</div>';
@@ -5095,6 +5127,13 @@ function loadFriends(){
     frState.incoming = res.incoming || [];
     frState.outgoing = res.outgoing || [];
     $('#fr-badge').textContent = frState.incoming.length ? String(frState.incoming.length) : '';
+    renderFrPanes();
+  });
+}
+function renderFrPanes(){
+  var pf = $('#fr-pane-friends'), pr = $('#fr-pane-requests');
+  if (!pf || !pr) return;
+  {
     pf.innerHTML = '';
     if (!frState.friends.length){
       pf.innerHTML = '<div class="fr-empty">لسه مفيش أصدقاء.<br>روح تاب «بحث» وابحث باسم المستخدم وابعت طلب صداقة.</div>';
@@ -5106,8 +5145,8 @@ function loadFriends(){
           { label: 'لون معاه', kind: 'primary', onClick: function(){ startFriendColor(u); } },
           { label: 'حذف', kind: 'neutral', onClick: function(){ removeFriend(u); } }
         ]);
-        row.querySelector('img').onclick = function(){ openUser(u.username); };
-        row.querySelector('.who').onclick = function(){ openUser(u.username); };
+        var _im = row.querySelector('img'); if (_im) _im.onclick = function(){ openUser(u.username); };
+        var _wh = row.querySelector('.who'); if (_wh) _wh.onclick = function(){ openUser(u.username); };
         pf.appendChild(row);
       });
     }
@@ -5126,7 +5165,7 @@ function loadFriends(){
         pr.appendChild(row);
       });
     }
-  });
+  }
 }
 function searchUsers(){
   var q = ($('#fr-q').value || '').trim().toLowerCase();
@@ -5152,6 +5191,18 @@ function searchUsers(){
   });
 }
 function requestFriend(u){
+  var t = null; try { t = hamsaToken(); } catch(e){}
+  if (t){
+    hamsaRpc('friend_add', { p_username: u.username }).then(function(r){
+      if (!r || (r.ok !== true && !r.status && !r.added)) throw new Error('shape');
+      toast('الطلب اتبعت', 'مستني ' + (u.name || u.username) + ' يقبل.', []);
+      loadFriends(); searchUsers();
+    }).catch(function(){ requestFriendLegacy(u); });
+    return;
+  }
+  requestFriendLegacy(u);
+}
+function requestFriendLegacy(u){
   rpc('friend_request', { p_token: me.token, p_username: u.username }).then(function(res){
     if (res && res.ok){
       toast(res.status === 'accepted' ? 'بقيتوا أصدقاء' : 'الطلب اتبعت', res.status === 'accepted'
@@ -5186,6 +5237,14 @@ function answerFriend(u, accept, rowEl){
 function removeFriend(u){
   toast('تحذف ' + (u.name || u.username) + '؟', 'هيخرج من قايمة أصدقائك.', [
     { label: 'احذف', primary: true, onClick: function(){
+        var t = null; try { t = hamsaToken(); } catch(e){}
+        if (t){
+          hamsaRpc('friend_remove', { p_username: u.username }).then(function(r){
+            if (!r || (r.ok !== true && !r.removed)) throw new Error('shape');
+            loadFriends();
+          }).catch(function(){ rpc('friend_remove', { p_token: me.token, p_username: u.username }).then(loadFriends); });
+          return;
+        }
         rpc('friend_remove', { p_token: me.token, p_username: u.username }).then(loadFriends);
       } },
     { label: 'لا', primary: false }
