@@ -5577,7 +5577,10 @@ class SupabaseAPI {
     await this._req('/rest/v1/messages?id=eq.' + encodeURIComponent(id) + '&to_user=eq.' + s.user.id, { method: 'PATCH', raw: true, body: { read_at: new Date().toISOString() } });
   }
   async deleteMessage(id){
-    await this._req('/rest/v1/messages?id=eq.' + encodeURIComponent(id), { method: 'DELETE', raw: true });
+    // إخفاء من «رسايلي» بس — الرسالة مابتمسحش من الداتابيز ولا من عند اللي بعتها
+    const s = await this._ensure(); if (!s) throw new Error('لازم تدخل الأول');
+    await this._req('/rest/v1/messages?id=eq.' + encodeURIComponent(id) + '&to_user=eq.' + s.user.id,
+      { method: 'PATCH', raw: true, body: { inbox_hidden_at: new Date().toISOString() } });
   }
   async createQuiz({ title, questions, kind }){
     const s = await this._ensure(); if (!s) throw new Error('لازم تدخل الأول');
@@ -10195,8 +10198,8 @@ const A = {
 
 
   async delMsg(id){
-    if (!await confirmBox({ icon: '🗑️', title: 'تمسح الرسالة دي؟', body: 'الرسالة هتتشال من رسايلي ومش هترجع تاني.', ok: 'امسح' })) return;
-    try { await api.deleteMessage(id); render(); } catch(e){ toast('مش عارفين نمسحها'); }
+    if (!await confirmBox({ icon: '🗑️', title: 'تشيل الرسالة دي من رسايلي؟', body: 'هتختفي من عندك بس — اللي بعتها هتفضل عنده زي ما هي.', ok: 'شيلها' })) return;
+    try { await api.deleteMessage(id); render(); } catch(e){ toast('مش عارفين نشيلها'); }
   },
 
   openMsg(id){ msgOpen(id); },
@@ -11785,6 +11788,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='myctiiyf';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/build.json?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.id&&j.id!==window.__BUILD){location.replace(location.pathname+'?v='+j.id+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1200)});document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')chk()});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='myctv4l5';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/build.json?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.id&&j.id!==window.__BUILD){location.replace(location.pathname+'?v='+j.id+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1200)});document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')chk()});})()</script>
 </body>
 </html>
