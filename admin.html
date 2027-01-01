@@ -131,6 +131,14 @@ button.x{background:#FDECEF;color:var(--bad);padding:4px 9px;border-radius:9px;f
     <div class="row" style="margin-top:14px"><button onclick="doResume()">دخول بالـPIN</button><button class="ghost" onclick="showLoginScreen()">إيميل وباسورد</button></div>
     <div id="pinErr" class="err"></div>
   </div>
+  <div id="gateBox" class="card hidden">
+    <h2>🔒 PIN الأدمن</h2>
+    <p class="muted">دخلت بالإيميل والباسورد. قراءات لوحة الإدارة محتاجة الـPIN كمان.</p>
+    <label for="gatePin">PIN الأدمن</label>
+    <input id="gatePin" type="password" inputmode="numeric" maxlength="8" dir="ltr" onkeydown="if(event.key==='Enter')doGate()">
+    <div class="row" style="margin-top:14px"><button onclick="doGate()">دخول</button><button class="ghost" onclick="doLogout()">إيميل وباسورد</button></div>
+    <div id="gateErr" class="err"></div>
+  </div>
 
   <div id="panel" class="hidden">
     <div id="t-overview"></div>
@@ -202,18 +210,44 @@ let CATALOG=[], CUSTOM=[], CURUSER=null;
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 const GATED=['admin_wall_add','admin_wall_update','admin_wall_del','admin_wall_move','admin_ban_user','admin_ban_device','admin_delete_account','admin_broadcast_send','admin_set_tier','admin_streak_add','admin_streak_del','admin_grant_item','admin_revoke_item','admin_unban_user','admin_unban_device','admin_title_delete','admin_trash_restore','admin_ban_device_hash','admin_unban_device_hash','admin_app_update_set','admin_title_create','admin_title_grant','admin_title_revoke','admin_unrevoke_item','admin_group_verify','admin_set_verified','admin_rasma_ban','admin_rasma_report_action','admin_rasma_post_action'];
 async function pinState(){ try{ return await rpcRaw('admin_pin_state',{p_token:token}); }catch(e){ return null; } }
-async function ensurePin(){
-  let st=null;
-  try{ st=await pinState(); }catch(e){ return true; }
-  if(!st||!st.pin||st.elevated) return true;
-  const pin=prompt('اكتب PIN الأدمن (٤ لـ ٨ أرقام) — بيتطلب قبل الأكشنز الخطيرة:');
-  if(pin===null) return false;
+let _gateResolve=null;
+function gateOpen(){
+  return new Promise(function(res){
+    _gateResolve=res;
+    show('gate');
+    var g=$('gatePin'), e=$('gateErr');
+    if(e) e.textContent='';
+    if(g){ g.value=''; setTimeout(function(){ g.focus(); },120); }
+  });
+}
+async function doGate(){
+  const el=$('gatePin'), err=$('gateErr');
+  const pin=((el&&el.value)||'').trim();
+  if(err) err.textContent='';
+  if(!pin){ if(err) err.textContent='اكتب الـPIN'; return; }
   try{
-    const r=await rpcRaw('admin_elevate',{p_token:token,p_pin:String(pin).trim()});
-    if(r&&r.ok) return true;
-    alert(r&&r.error==='locked'?'محاولات PIN كتير — الباب مقفول ربع ساعة':'PIN غلط');
-  }catch(e){ alert(e.message); }
-  return false;
+    const r=await rpcRaw('admin_elevate',{p_token:token,p_pin:pin});
+    if(r&&r.ok){
+      if(el) el.value='';
+      const res=_gateResolve; _gateResolve=null;
+      if(res){ res(true); return; }
+      await loadAll(); show('panel'); return;
+    }
+    if(err) err.textContent = (r&&r.error==='locked') ? 'محاولات كتير — الباب مقفول ربع ساعة' : 'PIN غلط';
+  }catch(e){ if(err) err.textContent=e.message||'مش قادرين ندخل'; }
+}
+async function pinNeeded(){
+  const st=await pinState();
+  if(!st||!st.pin) return false;
+  if(st.reads) return false;
+  return true;
+}
+async function ensurePin(){
+  if(!token) return false;
+  let need=false;
+  try{ need=await pinNeeded(); }catch(e){ return false; }
+  if(!need) return true;
+  return await gateOpen();
 }
 async function rpc(name,body){
   if(GATED.includes(name)){
@@ -234,6 +268,7 @@ function show(which){
   $('setupBox').classList.toggle('hidden',which!=='setup');
   $('loginBox').classList.toggle('hidden',which!=='login');
   $('pinBox').classList.toggle('hidden',which!=='pin');
+  var gb=$('gateBox'); if(gb) gb.classList.toggle('hidden',which!=='gate');
   $('panel').classList.toggle('hidden',which!=='panel');
   $('tabs').classList.toggle('hidden',which!=='panel');
   $('outBtn').classList.toggle('hidden',which!=='panel');
@@ -242,7 +277,16 @@ function show(which){
 async function boot(){
   paintMode();
   try{ const r=await rpc('admin_login',{p_email:'',p_password:''}); if(r&&r.error==='setup'){show('setup');return;} }catch(e){}
-  if(token && sessionFresh()){ try{ await loadAll(); show('panel'); return; }catch(e){ clearSession(); } }
+  if(token && sessionFresh()){
+    let need=false;
+    try{ need=await pinNeeded(); }catch(e){ need=false; }
+    if(need){
+      if(localStorage.getItem(REMK)){ show('pin'); const rp=$('resumePin'); if(rp) rp.focus(); return; }
+      const ok=await gateOpen();
+      if(!ok){ show('login'); return; }
+    }
+    try{ await loadAll(); show('panel'); return; }catch(e){ clearSession(); }
+  }
   if(localStorage.getItem(REMK)){ show('pin'); const rp=$('resumePin'); if(rp) rp.focus(); return; }
   const em=localStorage.getItem(AKEY); if(em) $('email').value=em;
   show('login');
@@ -266,6 +310,7 @@ async function doLogin(){
       try{ const rm=await rpcRaw('admin_remember_issue',{p_token:token}); if(rm&&rm.remember) localStorage.setItem(REMK,rm.remember); }catch(_e){}
     }else{ try{ localStorage.removeItem(REMK); }catch(_e){} }
     $('whoami').textContent=e;
+    if(!(await ensurePin())){ $('loginErr').textContent='محتاج الـPIN عشان تكمل'; return; }
     await loadAll(); show('panel');
   }catch(err){$('loginErr').textContent=err.message;}
 }
