@@ -141,6 +141,7 @@ button.x{background:#FDECEF;color:var(--bad);padding:4px 9px;border-radius:9px;f
     <div id="t-broadcast" class="hidden"></div>
     <div id="t-streak" class="hidden"></div>
     <div id="t-wall" class="hidden"></div>
+    <div id="t-rasma" class="hidden"></div>
     <div id="t-update" class="hidden"></div>
     <div id="t-versions" class="hidden"></div>
   </div>
@@ -170,6 +171,7 @@ button.x{background:#FDECEF;color:var(--bad);padding:4px 9px;border-radius:9px;f
   <button data-t="broadcast" onclick="tab('broadcast')">رسالة</button>
   <button data-t="streak" onclick="tab('streak')">استريك</button>
   <button data-t="wall" onclick="tab('wall')">الحائط</button>
+  <button data-t="rasma" onclick="tab('rasma')">رسمة</button>
   <button data-t="update" onclick="tab('update')">تحديث</button>
   <button data-t="versions" onclick="tab('versions')">إصدارات</button>
 </div>
@@ -194,7 +196,7 @@ const CTMAP={uc_a:'a',uc_b:'b',uc_c:'c',uc_d:'d',uc_e:'e'};
 let CATALOG=[], CUSTOM=[], CURUSER=null;
 
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-const GATED=['admin_wall_add','admin_wall_update','admin_wall_del','admin_wall_move','admin_ban_user','admin_ban_device','admin_delete_account','admin_broadcast_send','admin_set_tier','admin_streak_add','admin_streak_del','admin_grant_item','admin_revoke_item','admin_unban_user','admin_unban_device','admin_title_delete','admin_trash_restore','admin_ban_device_hash','admin_unban_device_hash','admin_app_update_set','admin_title_create','admin_title_grant','admin_title_revoke','admin_unrevoke_item','admin_group_verify','admin_set_verified'];
+const GATED=['admin_wall_add','admin_wall_update','admin_wall_del','admin_wall_move','admin_ban_user','admin_ban_device','admin_delete_account','admin_broadcast_send','admin_set_tier','admin_streak_add','admin_streak_del','admin_grant_item','admin_revoke_item','admin_unban_user','admin_unban_device','admin_title_delete','admin_trash_restore','admin_ban_device_hash','admin_unban_device_hash','admin_app_update_set','admin_title_create','admin_title_grant','admin_title_revoke','admin_unrevoke_item','admin_group_verify','admin_set_verified','admin_rasma_ban','admin_rasma_report_action','admin_rasma_post_action'];
 async function pinState(){ try{ return await rpcRaw('admin_pin_state',{p_token:token}); }catch(e){ return null; } }
 async function ensurePin(){
   let st=null;
@@ -300,7 +302,7 @@ function paintMode(){
 }
 
 function tab(t){
-  ['overview','reports','users','frames','titles','bans','groups','broadcast','streak','wall','update','versions'].forEach(k=>$('t-'+k).classList.toggle('hidden',k!==t));
+  ['overview','reports','users','frames','titles','bans','groups','broadcast','streak','wall','rasma','update','versions'].forEach(k=>$('t-'+k).classList.toggle('hidden',k!==t));
   document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
   if(t==='overview') loadOverview();
   if(t==='reports') loadReports();
@@ -312,6 +314,7 @@ function tab(t){
   if(t==='broadcast') loadBroadcast();
   if(t==='streak') loadStreakAdmin();
   if(t==='wall') loadWall();
+  if(t==='rasma') loadRasma();
   if(t==='update') loadAppUpdate();
   if(t==='versions') loadVersions();
 }
@@ -896,6 +899,161 @@ async function banDevice(){
 }
 async function unbanUser(u){ try{ await rpc('admin_unban_user',{p_token:token,p_username:u}); loadBans(); }catch(e){ alert(e.message); } }
 async function unbanDevice(d){ try{ await rpc('admin_unban_device',{p_token:token,p_device:d}); loadBans(); }catch(e){ alert(e.message); } }
+
+/* ---------- رسمة ---------- */
+const RSKIND={user:'إبلاغ عن مستخدم',drawing:'إبلاغ عن رسمة',suggestion:'اقتراح'};
+const RSSTAT={open:'مفتوح',warned:'اتحذّر',dismissed:'اتجاهل',escalated:'محوّل للأدمن',actioned:'اتاخد'};
+function rsWhen(iso){
+  if(!iso) return '—';
+  try{ return new Date(iso).toLocaleString('ar-EG'); }catch(e){ return String(iso); }
+}
+function rsChip(txt,cls){
+  return '<span style="display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;border:1px solid var(--line)">'+escH(txt)+'</span>';
+}
+function rsEmpty(box,txt){ if(box) box.innerHTML='<p class="muted">'+txt+'</p>'; }
+async function loadRasma(){
+  const box=$('t-rasma');
+  box.innerHTML='<div class="card"><h2>🎨 رسمة</h2>'+
+    '<p class="muted">التاب ده بيقرا من سكيما <span dir="ltr">rasma</span> على نفس مشروع همسة، وكل إجراء بيتنفّذ بدوال رسمة نفسها (<span dir="ltr">rasma.report_action</span> · <span dir="ltr">rasma.ban_user</span>) — يعني الحظر والإنذار بيحصلوا فعلاً في رسمة. الحظر وفك الحظر بيتطلبوا PIN.</p>'+
+    '<div id="rsCounts" class="muted">بيتحمّل…</div></div>'+
+    '<div class="card"><h2>🚩 بلاغات رسمة</h2><div id="rsReports" class="muted">بيتحمّل…</div></div>'+
+    '<div class="card"><h2>💬 بلاغات التعليقات</h2><div id="rsPost" class="muted">بيتحمّل…</div></div>'+
+    '<div class="card"><h2>🖼️ رسومات مبلّغ عنها</h2><div id="rsDraws" class="muted">بيتحمّل…</div></div>'+
+    '<div class="card"><h2>⛔ المحظورين في رسمة</h2><div id="rsBans" class="muted">بيتحمّل…</div></div>'+
+    '<div class="card"><h2>👥 أحدث مستخدمين في رسمة</h2><div id="rsUsers" class="muted">بيتحمّل…</div></div>';
+  let d=null;
+  try{ d=await rpc('admin_rasma_overview',{p_token:token}); }
+  catch(e){
+    const c=$('rsCounts'); if(c) c.innerHTML='<b>مش قادرين نقرا رسمة:</b> '+escH(e.message||'خطأ');
+    ['rsReports','rsPost','rsDraws','rsBans','rsUsers'].forEach(function(id){ rsEmpty($(id),'—'); });
+    return;
+  }
+  const rep=(d&&d.reports)||[], pr=(d&&d.post_reports)||[], bans=(d&&d.bans)||[], users=(d&&d.users)||[], cnt=(d&&d.counts)||{};
+  const c=$('rsCounts');
+  if(c) c.innerHTML=
+    rsChip('بلاغات مفتوحة: '+escH(String(cnt.reports_open||0)),'')+' '+
+    rsChip('بلاغات تعليقات: '+escH(String(cnt.post_reports_open||0)),'')+' '+
+    rsChip('محظورين: '+escH(String(cnt.banned||0)),'')+' '+
+    rsChip('إجمالي مستخدمين رسمة: '+escH(String(cnt.users||0)),'');
+  renderRasmaReports(rep);
+  renderRasmaPost(pr);
+  renderRasmaDraws(rep);
+  renderRasmaBans(bans);
+  renderRasmaUsers(users);
+}
+function renderRasmaReports(rows){
+  const box=$('rsReports'); if(!box) return;
+  const open=(rows||[]).filter(function(r){ return r.kind!=='drawing' && (!r.status||r.status==='open'); });
+  if(!open.length){ rsEmpty(box,'مفيش بلاغات مفتوحة في رسمة.'); return; }
+  box.innerHTML=open.map(function(r){
+    const id=String(r.id);
+    const tgt=String(r.target||'');
+    return '<div class="user" style="align-items:flex-start"><div class="grow">'+
+      '<div class="u-name">'+escH(r.reporter||'؟')+' ← @'+escH(tgt||'؟')+'</div>'+
+      '<div class="u-sub">'+escH(RSKIND[r.kind]||r.kind||'')+' · '+escH(RSSTAT[r.status]||r.status||'')+'</div>'+
+      (r.reason?'<div class="muted">السبب: '+escH(r.reason)+'</div>':'')+
+      '<div class="muted" style="font-size:12px">'+escH(rsWhen(r.at))+'</div></div>'+
+      '<div style="display:flex;flex-direction:column;gap:4px">'+
+        '<button class="small" onclick="rsReportAct(\''+escH(id)+'\',\'warn\')">إنذار</button>'+
+        '<button class="small ghost" onclick="rsReportAct(\''+escH(id)+'\',\'dismiss\')">تجاهل</button>'+
+        '<button class="small ghost" onclick="rsReportAct(\''+escH(id)+'\',\'escalate\')">حوّل للأدمن</button>'+
+        '<button class="small danger" onclick="rsBan(\''+escH(tgt)+'\',true)">احظر</button>'+
+      '</div></div>';
+  }).join('');
+}
+function renderRasmaPost(rows){
+  const box=$('rsPost'); if(!box) return;
+  const open=(rows||[]).filter(function(r){ return !r.status||r.status==='open'; });
+  if(!open.length){ rsEmpty(box,'مفيش بلاغات تعليقات مفتوحة.'); return; }
+  box.innerHTML=open.map(function(r){
+    const id=String(r.id);
+    return '<div class="user" style="align-items:flex-start"><div class="grow">'+
+      '<div class="u-name">@'+escH(r.commenter||'؟')+(r.banned?' '+rsChip('محظور',''):'')+'</div>'+
+      '<div class="u-sub">التعليق: '+escH(r.comment||'')+'</div>'+
+      '<div class="muted">بلاغ من @'+escH(r.reporter||'؟')+(r.reason?(' · '+escH(r.reason)):'')+'</div>'+
+      '<div class="muted" style="font-size:12px">'+escH(rsWhen(r.at))+'</div></div>'+
+      '<div style="display:flex;flex-direction:column;gap:4px">'+
+        '<button class="small danger" onclick="rsPostAct(\''+escH(id)+'\',\'ban\')">احظر</button>'+
+        '<button class="small" onclick="rsPostAct(\''+escH(id)+'\',\'warn\')">إنذار</button>'+
+      '</div></div>';
+  }).join('');
+}
+function renderRasmaDraws(rows){
+  const box=$('rsDraws'); if(!box) return;
+  const d=(rows||[]).filter(function(r){ return r.kind==='drawing' && (!r.status||r.status==='open'); });
+  if(!d.length){ rsEmpty(box,'مفيش رسومات مبلّغ عنها.'); return; }
+  box.innerHTML=d.map(function(r){
+    const id=String(r.id), tgt=String(r.target||''), img=r.image||'';
+    return '<div class="user" style="align-items:flex-start"><div class="grow">'+
+      '<div class="u-name">رسمة @'+escH(tgt||'؟')+'</div>'+
+      (r.reason?'<div class="muted">السبب: '+escH(r.reason)+'</div>':'')+
+      '<div class="muted" style="font-size:12px">'+escH(rsWhen(r.at))+'</div></div>'+
+      (img?('<a href="'+escH(img)+'" target="_blank" rel="noopener"><img src="'+escH(img)+'" alt="رسمة" style="width:64px;height:64px;object-fit:cover;border-radius:10px;border:1px solid var(--line)"></a>'):'')+
+      '<div style="display:flex;flex-direction:column;gap:4px">'+
+        '<button class="small ghost" onclick="rsReportAct(\''+escH(id)+'\',\'dismiss\')">تجاهل</button>'+
+        '<button class="small danger" onclick="rsBan(\''+escH(tgt)+'\',true)">احظر</button>'+
+      '</div></div>';
+  }).join('');
+}
+function renderRasmaBans(rows){
+  const box=$('rsBans'); if(!box) return;
+  if(!rows||!rows.length){ rsEmpty(box,'مفيش محظورين في رسمة.'); return; }
+  box.innerHTML=rows.map(function(r){
+    return '<div class="user"><div class="grow"><div class="u-name">'+escH(r.name||r.username||'')+' · @'+escH(r.username||'')+'</div>'+
+      '<div class="u-sub">'+escH(r.reason||'بدون سبب')+'</div>'+
+      '<div class="muted" style="font-size:12px">آخر ظهور: '+escH(rsWhen(r.last_seen))+(r.expires_at?(' · لحد '+escH(rsWhen(r.expires_at))):' · دائم')+'</div></div>'+
+      '<button class="small ghost" onclick="rsBan(\''+escH(String(r.username||''))+'\',false)">فك الحظر</button></div>';
+  }).join('');
+}
+function renderRasmaUsers(rows){
+  const box=$('rsUsers'); if(!box) return;
+  if(!rows||!rows.length){ rsEmpty(box,'مفيش مستخدمين في رسمة.'); return; }
+  box.innerHTML=rows.map(function(u){
+    const un=String(u.username||'');
+    const locked=(un==='sheko'||un==='assistant');
+    return '<div class="user"><div class="grow"><div class="u-name">'+escH(u.name||un)+' · @'+escH(un)+
+      (u.verified?' '+rsChip('موثّق',''):'')+(u.banned?' '+rsChip('محظور',''):'')+'</div>'+
+      '<div class="muted" style="font-size:12px">انضم: '+escH(rsWhen(u.created_at))+' · آخر ظهور: '+escH(rsWhen(u.last_seen))+'</div></div>'+
+      (locked?'<span class="muted" style="font-size:12px">محمي</span>':
+        (u.banned?'<button class="small ghost" onclick="rsBan(\''+escH(un)+'\',false)">فك الحظر</button>':
+                  '<button class="small danger" onclick="rsBan(\''+escH(un)+'\',true)">احظر</button>'))+
+      '</div>';
+  }).join('');
+}
+async function rsReportAct(id,action){
+  let note=null;
+  if(action==='warn'){ note=prompt('نص الإنذار اللي هيوصل للحساب في رسمة:','مخالفة قواعد رسمة — لو تكرر الحساب هيتوقف'); if(note===null) return; }
+  if(action==='dismiss' && !confirm('تتجاهل البلاغ ده؟')) return;
+  if(action==='escalate' && !confirm('تحوّل البلاغ للأدمن في رسمة؟')) return;
+  try{
+    const r=await rpc('admin_rasma_report_action',{p_token:token,p_id:id,p_action:action,p_note:note});
+    if(r&&r.error) alert(rsErrMsg(r.error)); else loadRasma();
+  }catch(e){ alert(e.message); }
+}
+async function rsPostAct(id,action){
+  let note=null;
+  if(action==='warn'){ note=prompt('نص الإنذار:','مخالفة قواعد التعليقات — لو تكرر الحساب هيتوقف'); if(note===null) return; }
+  if(action==='ban' && !confirm('تحظر صاحب التعليق في رسمة؟')) return;
+  try{
+    const r=await rpc('admin_rasma_post_action',{p_token:token,p_id:Number(id),p_action:action,p_note:note});
+    if(r&&r.error) alert(rsErrMsg(r.error)); else loadRasma();
+  }catch(e){ alert(e.message); }
+}
+async function rsBan(username,banned){
+  if(!username){ alert('مفيش يوزرنيم'); return; }
+  const msg=banned?('تحظر @'+username+' في رسمة؟ (هيتقفل حسابه في رسمة وهتتمسح جلساته)'):('تفك الحظر عن @'+username+' في رسمة؟');
+  if(!confirm(msg)) return;
+  try{
+    const r=await rpc('admin_rasma_ban',{p_token:token,p_username:username,p_banned:!!banned});
+    if(r&&r.error) alert(rsErrMsg(r.error)); else loadRasma();
+  }catch(e){ alert(e.message); }
+}
+function rsErrMsg(code){
+  const M={not_allowed:'مش مسموح',no_target:'الحساب مش موجود في رسمة',no_user:'الحساب مش موجود في رسمة',
+    protected:'الحساب ده أدمن أو مساعد — مينفعش يتحظر',bad_action:'إجراء غير معروف',not_found:'البلاغ مش موجود',
+    no_admin:'مفيش أدمن في رسمة',no_session:'جلسة الأدمن في رسمة مش متاحة'};
+  return M[code]||String(code||'خطأ');
+}
 
 /* ---------- المجموعات ---------- */
 function relTime(iso){
