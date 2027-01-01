@@ -6977,6 +6977,12 @@ async function viewHome(){
   const tile = (href, icon, title, sub, cls) =>
     '<button class="tile" onclick="A.go(\'' + href + '\')"><span class="ti ' + (cls || '') + '">' + icon + '</span>' +
     '<b>' + title + '</b><span>' + sub + '</span></button>';
+  const purgedNote = me.purged_at
+    ? '<div class="card" style="border:1px solid rgba(244,91,138,.5);background:rgba(244,91,138,.08);margin-bottom:14px">' +
+        '<b style="display:block;margin-bottom:4px">تم حذف حسابك</b>' +
+        '<span class="muted" style="font-size:13px;line-height:1.7">تم حذف حسابك بسبب أنك كنت غير نشط لمدة ٦ شهور. لو حابب ترجع، ابدأ من جديد من نفس الحساب.</span>' +
+      '</div>'
+    : '';
   return '<div class="screen">' +
     topbar('<div class="head-actions">' +
       '<button class="icon-btn env" onclick="A.go(\'#/notifications\')" aria-label="الإشعارات" title="الإشعارات">' + IC.mail +
@@ -6994,6 +7000,7 @@ async function viewHome(){
       '<button class="btn ghost" onclick="A.copy(\'' + esc(url) + '\')">انسخ</button>' +
       '<button class="btn ghost" onclick="A.go(\'#/u/' + encodeURIComponent(me.username) + '\')">شوفها</button></div>' +
     '</div>' +
+    purgedNote +
     '<div class="stats">' +
       '<div class="stat"><b>' + msgs.length + '</b><span>رسايل</span></div>' +
       '<div class="stat"><b>' + unread + '</b><span>جديدة</span></div>' +
@@ -10943,7 +10950,18 @@ function offlineView(){
 }
 /* ---------- شاشة المقدمة: الفيديو يشتغل في الخلفية والتحميل مايتعطلش ---------- */
 const SPL_MIN_MS = 10000;      // الشاشة تقعد ١٠ ثواني على الأقل (طلب شيكو)
+const SPL_ONCE_KEY = 'splash_shown';   // المقدمة مرة واحدة بس في كل فتحة تطبيق
 let SPL_T0 = 0;
+function splashSeen(){ try { return sessionStorage.getItem(SPL_ONCE_KEY) === '1'; } catch(e){ return false; } }
+function splashMark(){ try { sessionStorage.setItem(SPL_ONCE_KEY, '1'); } catch(e){} }
+function splashKill(){        // مسح فوري من غير أنيميشن (لما تكون اتشافت قبل كده)
+  try {
+    const v = document.getElementById('splV');
+    if (v) { v.pause(); v.removeAttribute('src'); v.load && v.load(); }
+    const s = document.getElementById('splash');
+    if (s) { s._gone = true; s.remove(); }
+  } catch(e){}
+}
 function splashReady(){        // التطبيق جاهز: نستنى باقي الـ١٠ ثواني وبعدها نقفل
   const left = Math.max(0, SPL_MIN_MS - (Date.now() - SPL_T0));
   setTimeout(hideSplash, left);
@@ -10972,7 +10990,9 @@ function hideSplash(){
   }, 620);
 }
 async function boot(){
-  try { splashVideo(); } catch(e){}
+  /* المقدمة تظهر أول فتح بس؛ أي reload أو pull-to-refresh في نفس الجلسة يدخل على طول */
+  if (splashSeen()) { try { splashKill(); } catch(e){} }
+  else { try { splashMark(); splashVideo(); } catch(e){} }
   setTimeout(hideSplash, 30000);   // أمان: لو التحميل علّق خالص مايفضلش عالق
   setTimeout(function(){ try{ iosInstallBanner(); }catch(e){} }, 3500);
   applyMode(currentMode());
@@ -11005,7 +11025,7 @@ async function boot(){
     if (document.visibilityState === 'visible' && S.me) api.keepAlive();
   });
   await render();
-  splashReady();
+  if (!splashSeen() || document.getElementById('splash')) splashReady();
   setTimeout(checkBroadcast, 800);
 }
 Object.assign(A, (window.COUPLES && window.COUPLES.actions) || {});
@@ -11370,6 +11390,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='myca9k7g';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/build.json?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.id&&j.id!==window.__BUILD){location.replace(location.pathname+'?v='+j.id+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1200)});document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')chk()});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mycaf0y4';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/build.json?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.id&&j.id!==window.__BUILD){location.replace(location.pathname+'?v='+j.id+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1200)});document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')chk()});})()</script>
 </body>
 </html>
