@@ -7329,13 +7329,17 @@ function clPrep(who, sh){
   var m = clMask[who] || clNewCanvas();
   var x = m.getContext('2d');
   x.setTransform(1,0,0,1,0,0); x.clearRect(0,0,CL_R,CL_R);
+  var pm = clClosedPath(sh) || p;
   x.save(); x.scale(CL_R/100, CL_R/100);
   x.strokeStyle = '#000'; x.lineWidth = 0.55; x.lineJoin = 'round'; x.lineCap = 'round';
-  x.stroke(p); x.restore();
+  x.stroke(pm); x.restore();
+  /* v95: نقفل كل مسار فرعي (Z) قبل ما نبني الماسك والمنطقة —
+     الأشكال المفتوحة كانت بتسيب اللون يطلع برّه الرسمة. */
   var cl = clClip[who] || clNewCanvas();
   var y = cl.getContext('2d');
   y.setTransform(1,0,0,1,0,0); y.clearRect(0,0,CL_R,CL_R);
-  y.save(); y.scale(CL_R/100, CL_R/100); y.fillStyle = '#000'; y.fill(p); y.restore();
+  var pc = clClosedPath(sh) || p;
+  y.save(); y.scale(CL_R/100, CL_R/100); y.fillStyle = '#000'; y.fill(pc); y.restore();
   clMask[who] = m; clClip[who] = cl; clMaskShape[who] = sh;
   return true;
 }
@@ -7374,10 +7378,45 @@ function clFillAt(who, sh, sx, sy, hex){
   c2.putImageData(img, 0, 0);
   return true;
 }
+var __clClosedCache = {};
+function clClosedPath(sh){
+  if (!sh) return null;
+  var k = String(sh.id || '') + '|' + String(sh.d ? sh.d.length : 0);
+  if (__clClosedCache[k]) return __clClosedCache[k];
+  var d = String(sh.d || '');
+  if (!d) return null;
+  var segs = d.split('M');
+  var out = [];
+  for (var i = 0; i < segs.length; i++){
+    var seg = segs[i];
+    if (!seg || !seg.trim()) continue;
+    seg = seg.trim();
+    if (!/Z\s*$/i.test(seg)) seg = seg + ' Z';
+    out.push('M' + seg);
+  }
+  if (!out.length) return null;
+  var cp = null;
+  try { cp = shapePath({ d: out.join(' '), bb: sh.bb }); } catch(e){ cp = null; }
+  if (cp) __clClosedCache[k] = cp;
+  return cp;
+}
+var __clPathCache = {};
+function clPathFor(sh){
+  if (!sh) return null;
+  var k = String(sh.id || '') + '|' + String(sh.d ? sh.d.length : 0);
+  if (__clPathCache[k]) return __clPathCache[k];
+  var p = null; try { p = shapePath(sh); } catch(e){ p = null; }
+  if (p) __clPathCache[k] = p;
+  return p;
+}
 function clDrawLayer(c2, ras, sh, rect, mirror){
   if (!ras || !sh) return;
   var g = shapeGeom(sh, rect);
   c2.save(); shapeSpace(c2, g, mirror);
+  /* v94: اللون بيتقصّ على مسار الشكل نفسه — قبل كده كان بيتقى مستطيل
+     فلو الخط فيه فتحة كان اللون بيطلع برّه الرسمة على شكل بلوك */
+  var __cp = clPathFor(sh);
+  if (__cp){ try { c2.beginPath(); c2.clip(__cp); } catch(e){} }
   c2.imageSmoothingEnabled = true;
   c2.drawImage(ras, 0, 0, 100, 100);
   c2.restore();
