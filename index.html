@@ -5267,7 +5267,7 @@ class SupabaseAPI {
   async listMessages(){
     const s = await this._ensure(); if (!s) return [];
     try { await this._req('/rest/v1/rpc/purge_old_messages', { method: 'POST', body: {} }); } catch(e){}
-    return await this._req('/rest/v1/messages?to_user=eq.' + s.user.id + '&select=id,body,created_at,read_at,sender_token,reported_at,image_url,image_path,public_ok,public_at,kind&deleted_at=is.null&order=created_at.desc&limit=200') || [];
+    return await this._req('/rest/v1/messages?to_user=eq.' + s.user.id + '&select=id,body,created_at,read_at,sender_token,reported_at,image_url,image_path,public_ok,public_at,kind,inbox_hidden_at&deleted_at=is.null&order=created_at.desc&limit=200') || [];
   }
   async markAllRead(){
     const s = await this._ensure(); if (!s) return;
@@ -7700,9 +7700,10 @@ async function viewNotifications(){
   try { await api.notificationsSeen(); } catch(e){}
   S.ncount = 0;
   try { syncBellBadge(); } catch(e){}
-  // الإشعارات بس هي اللي بتتشال بعد 7 أيام. الرسايل نفسها بتفضل في رسايلي.
+  // البريد بس هو اللي بيتفضّى بعد 7 أيام (بعلامة inbox_hidden_at من السيرفر).
+  // «رسايلي» بتشوف كل حاجة — مفيش أي حذف لأي رسالة.
   const cutoff = Date.now() - 7 * 86400000;
-  const msgs = all.filter(m => new Date(m.created_at).getTime() >= cutoff);
+  const msgs = all.filter(m => !m.inbox_hidden_at && new Date(m.created_at).getTime() >= cutoff);
   const anon = msgs.filter(m => m.kind !== 'system');
   const sys = msgs.filter(m => m.kind === 'system');
   const ST = { open: 'مفتوح', warned: 'اتاخد إجراء', dismissed: 'اتجاهل' };
@@ -11472,6 +11473,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mycbzd1i';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/build.json?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.id&&j.id!==window.__BUILD){location.replace(location.pathname+'?v='+j.id+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1200)});document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')chk()});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mycc34k6';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/build.json?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.id&&j.id!==window.__BUILD){location.replace(location.pathname+'?v='+j.id+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1200)});document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')chk()});})()</script>
 </body>
 </html>
