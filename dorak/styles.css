@@ -2975,3 +2975,12 @@ button.coins:active { transform: scale(0.97); }
 .pw-ok { color: var(--ok); font-size: 13px; font-weight: 700; margin: 2px 2px 0; }
 #pw-form { display: flex; flex-direction: column; gap: 10px; }
 #pw-sheet .sheet-card { padding-bottom: calc(18px + env(safe-area-inset-bottom, 0px)); }
+
+/* ---------- بلياردو ---------- */
+#board canvas.bg-cv { display:block; width:100%; height:auto; border-radius:18px;
+  background:#0b1424; touch-action:none; }
+#board .bg-wrap { position:relative; }
+
+#screen-room.bg-mode .seats { display:none; }
+#screen-room.bg-mode #timer-ring { display:none; }
+#screen-room.bg-mode #play-area { padding-top:4px; }
