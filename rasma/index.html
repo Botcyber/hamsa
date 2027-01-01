@@ -1534,6 +1534,45 @@ html[data-theme="light"] .fr-row button.neutral{background:rgba(11,14,28,.04);bo
 :root[data-mode="dark"] .hb-id .ttchip.ct-c{background:#123B36;color:#A8EEE2;border-color:#1E5C55}
 :root[data-mode="dark"] .hb-id .ttchip.ct-d{background:#3A2E14;color:#F3D18A;border-color:#5A4620}
 :root[data-mode="dark"] .hb-id .ttchip.ct-e{background:#262238;color:#D9D4EE;border-color:#3B3557}
+/* v105: شاشة البحث/الانتظار طولي — اللف للغرفة بس */
+@media (orientation:portrait){
+  #scr-search.on{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:20px}
+  #scr-search .sf-me, #scr-search .sf-right, #scr-search .sf-dots-center{position:static;transform:none;left:auto;right:auto;top:auto;bottom:auto}
+  #scr-search .sf-searching{align-items:center}
+  #scr-search .sf-bottom{position:absolute;left:50%;bottom:calc(28px + env(safe-area-inset-bottom));transform:translateX(-50%)}
+  #scr-search .sf-codebar{position:static;margin:0 auto 4px;transform:none;left:auto}
+}
+/* v105: إطار صورة الطرف التاني في الغرفة */
+#partner-chip .av-wrap{position:relative;display:inline-block;width:34px;height:34px;flex:none}
+#partner-chip .av-wrap img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
+#partner-chip .av-wrap .avf{position:absolute;left:-7px;top:-7px;width:calc(100% + 14px);height:calc(100% + 14px);background-size:100% 100%;background-repeat:no-repeat;background-position:center;pointer-events:none}
+#partner-chip .name-frame.nfi{border:0 !important;border-image:none !important;border-width:0 !important;padding:4px 14px !important;min-height:0 !important;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.65);background-size:100% 100%;background-repeat:no-repeat;background-position:center;line-height:1.3}
+/* v105: إشعار الترحيل لهمسة — بيظهر في الوضع المستقل بس */
+  background:linear-gradient(135deg,rgba(16,181,166,.18),rgba(245,165,36,.14));border:1px solid var(--line);flex-wrap:wrap}
+.mig-card{width:100%;max-width:420px;background:var(--ink2);border:1px solid var(--line);border-radius:26px;padding:24px 20px;text-align:center;box-shadow:var(--shadow)}
+.mig-card h2{margin:10px 0 8px;font-size:21px;font-weight:900}
+.mig-card p{margin:0 0 16px;font-size:14px;line-height:1.8;color:var(--muted)}
+.mig-badge{width:62px;height:62px;border-radius:20px;margin:0 auto;display:grid;place-items:center;background:linear-gradient(135deg,var(--brand),var(--brand2))}
+.mig-badge svg{width:30px;height:30px;color:#04221f}
+.mig-go{display:block;background:linear-gradient(135deg,var(--brand),var(--brand2));color:#04221f;font-weight:900;font-size:16px;padding:15px 18px;border-radius:16px;text-decoration:none}
+.mig-note{margin-top:12px;font-size:12px;color:var(--muted2);line-height:1.6}
+.mig-x{margin-top:14px;background:none;border:0;color:var(--muted);font-size:13px;font-weight:700;text-decoration:underline;cursor:pointer;font-family:inherit}
+html[data-theme="light"] .mig-card{background:#fff}
+/* v105: الويب المستقل محجوب — رسمة جوه همسة بس */
+#web-block{display:none;position:fixed;inset:0;z-index:99995;background:rgba(6,9,20,.96);backdrop-filter:blur(8px);align-items:center;justify-content:center;padding:22px}
+#web-block.on{display:flex}
+html[data-theme="light"] #web-block{background:rgba(238,241,248,.98)}
+#recover-sheet .sheet-body input{width:100%;box-sizing:border-box;padding:13px 14px;border-radius:14px;border:1px solid var(--line);background:var(--ink3);color:var(--text);font:inherit;font-size:15px}
+#recover-sheet .sheet-body input:focus{outline:none;border-color:var(--brand)}
+/* v105: الصورة بإطارها وتحتها الاسم من غير پلاك + التوثيق واللقب */
+.hb-name{display:inline-flex;align-items:center;gap:6px;font-weight:900;font-size:17px;line-height:1.35;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;color:var(--text)}
+.hb-name .vbadge{width:17px;height:17px;flex:none}
+.hb-name .vbadge svg{width:17px;height:17px}
+.hb-id .hb-name{font-size:13px;gap:4px}
+#partner-chip .hb-name{font-size:13.5px;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.5)}
+.hb-av::before{content:'';position:absolute;inset:-4px;border-radius:inherit;pointer-events:none;background:conic-gradient(from 140deg,var(--brand),var(--brand2),var(--brand3),var(--brand));z-index:0}
+.hb-av .avatar{position:relative;z-index:1;border:3px solid var(--ink2)}
+.hb-av .avf{z-index:2}
 </style>
 </head>
 <body>
@@ -1940,6 +1979,10 @@ html[data-theme="light"] .fr-row button.neutral{background:rgba(11,14,28,.04);bo
     <div class="fr-row">
       <div class="who"><b>أصدقائي</b><span style="direction:rtl">قايمة الأصدقاء والطلبات</span></div>
       <button id="set-friends" type="button">افتح</button>
+    </div>
+    <div class="fr-row" id="set-recover-row">
+      <div class="who"><b>عندك حساب قديم في رسمة؟</b><span>انقل رسوماتك وأصحابك لحساب همسة</span></div>
+      <button id="set-recover" type="button">افتح</button>
     </div>
     <div class="fr-row" id="set-reports-row" hidden>
       <div class="who"><b>الإبلاغات</b><span>بلاغات المستخدمين — راجع الشات وابعت إنذار</span></div>
@@ -2683,7 +2726,8 @@ function show(id){
 }
 /* v98: الغرفة/البحث بالعرض من لحظة الضغط، والرجوع للوبي طولي فورًا */
 function syncGameOrientation(id){
-  var inGame = (id === 'scr-search' || id === 'scr-room');
+  /* v105: اللف للغرفة بس — كل الشاشات التانية طولي (قاعدة شيكو) */
+  var inGame = (id === 'scr-room');
   notifyParentRoom(inGame);
   setTimeout(function(){ try { resizeCanvas(); checkOrientation(); } catch(e){} }, 80);
 }
@@ -3452,9 +3496,7 @@ function enterRoom(){
   session.searching = false;
   session.started = Date.now();
   if (session.partner){
-    $('#partner-name').innerHTML = nameHTML(session.partner.name, session.partner.verified, session.partner.username);
-    $('#partner-avatar').src = session.partner.avatar || initialsAvatar(session.partner.name || session.partner.username || '?');
-    applyFrameImg($('#partner-avatar'), session.partner.frame || null);
+    paintPartnerIdentity();
   }
   setPrompt(session.prompt || randomPrompt());
   var hostId = String(session.topic || '').split(':').pop();
@@ -4782,8 +4824,9 @@ function openProfile(){
     var pf = $('#prof-frames'); if (pf) pf.textContent = MYPRIME.prime ? 'الإطارات' : 'الإطارات 🔒';
     renderMyProfileHead();
   });
-  $('#prof-handle').textContent = '@' + me.username;
-  $('#prof-name').value = me.name;
+  /* v105: الحقول دي اتشالت من صفحة الحساب في v98، وكانت بتكسر الدالة قبل ما العدادات تتحمّل */
+  var _ph = $('#prof-handle'); if (_ph) _ph.textContent = '@' + me.username;
+  var _pn = $('#prof-name'); if (_pn) _pn.value = me.name;
   var pu = $('#prof-user'); if (pu) pu.value = me.username;
   var pb = $('#prof-bio'); if (pb) pb.value = me.bio || '';
   var pfrm = $('#prof-form'); if (pfrm) pfrm.style.display = 'none';
@@ -4792,9 +4835,9 @@ function openProfile(){
     var partners = {};
     rows.forEach(function(d){ if (d.partner) partners[d.partner] = 1; });
     var feat = rows.filter(function(d){ return d.featured; });
-    $('#prof-draws').textContent = rows.length;
-    $('#prof-partners').textContent = Object.keys(partners).length;
-    $('#prof-feat-count').textContent = feat.length;
+    var d1 = $('#prof-draws'); if (d1) d1.textContent = rows.length;
+    var d2 = $('#prof-partners'); if (d2) d2.textContent = Object.keys(partners).length;
+    var d3 = $('#prof-feat-count'); if (d3) d3.textContent = feat.length;
     var box = $('#prof-featured');
     if (box){
     box.innerHTML = '';
@@ -5509,6 +5552,8 @@ function initUI(){
     nm.classList.toggle('up', open);
   });
   on('#sheet-settings', 'click', function(){ closeSheet(); openSettings(); });
+  on('#set-recover', 'click', function(){ openRecover(); });
+  on('#rec-go', 'click', recoverGo);
   on('#sheet-suggest', 'click', function(){ closeSheet(); openSettings(); setTimeout(function(){ suggestForm(); }, 200); });
   on('#sheet-about', 'click', function(){
     closeSheet();
@@ -6102,7 +6147,44 @@ function legacyBootWithToken(tok){
     show('scr-auth');
   });
 }
+/* v105: الويب المستقل محجوب بالكامل — رسمة جوه همسة بس */
+function openRecover(){
+  var sh = document.getElementById('recover-sheet'); if (!sh) return;
+  var m = document.getElementById('rec-msg'); if (m) m.textContent = '';
+  sh.classList.add('on');
+}
+function recoverGo(){
+  var u = (document.getElementById('rec-user') || {}).value || '';
+  var p = (document.getElementById('rec-pass') || {}).value || '';
+  var m = document.getElementById('rec-msg');
+  u = String(u).trim(); p = String(p);
+  if (!u || !p){ if (m){ m.style.color = '#e05b5b'; m.textContent = 'اكتب اليوزرنيم والباسورد.'; } return; }
+  if (m){ m.style.color = 'var(--muted)'; m.textContent = 'بنجرّب…'; }
+  rpc('recover_account', { p_username: u, p_pass: p }).then(function(res){
+    if (res && res.ok){
+      if (m){ m.style.color = 'var(--ok)'; m.textContent = 'تم النقل — هنحدّث بياناتك.'; }
+      setTimeout(function(){ try { location.reload(); } catch(e){} }, 900);
+      return;
+    }
+    var code = res && res.error;
+    if (m){
+      m.style.color = '#e05b5b';
+      m.textContent = code === 'bad_pass' ? 'الباسورد غلط.'
+        : code === 'no_user' ? 'مفيش حساب رسمة قديم باليوزرنيم ده.'
+        : code === 'already_merged' ? 'الحساب ده اتنقل قبل كده.'
+        : 'مش متاح دلوقتي — جرّب تاني بعد شوية.';
+    }
+  });
+}
+function showWebBlock(){
+  var el = document.getElementById('web-block');
+  if (!el) return;
+  el.classList.add('on');
+  try { Array.prototype.forEach.call(document.querySelectorAll('.screen'), function(x){ x.classList.remove('on'); }); } catch(e){}
+  try { document.body.style.overflow = 'hidden'; } catch(e){}
+}
 function boot(){
+  if (!hamsaEmbedded()){ showWebBlock(); return; }   /* v105: مفيش استخدام بره همسة */
   try { blocked = JSON.parse(localStorage.getItem('rasma:blocked') || '{}') || {}; } catch(e){ blocked = {}; }
   initUI();
   try { themeMode = localStorage.getItem('rasma:theme') || 'auto'; } catch(e){}
@@ -8747,7 +8829,9 @@ function hamsaJwtSub(t){
   } catch(e){ return null; }
 }
 function hamsaEmbedded(){
-  try { return !!(window.parent && window.parent !== window); } catch(e){ return false; }
+  /* v105: أي إطار (حتى لو الأب مش متاح بسبب الأوريجن) = جوه همسة، والويب المستقل بيتحجب */
+  try { if (window.self !== window.top) return true; } catch(e){ return true; }
+  try { return !!(window.parent && window.parent !== window); } catch(e){ return true; }
 }
 function hamsaRpc(fn, body, token){
   if (!token) return Promise.resolve(null);
@@ -8800,10 +8884,11 @@ function hamsaPartnerIdentity(username){
     session.partner.verified = id.verified === true;
     session.partner.title = id.title || null;
     session.partner.titleColor = id.titleColor || null;
+    session.partner.frame = id.frame || null;
+    session.partner.nameFrame = id.nameFrame || null;
     try {
-      var pn = document.getElementById('partner-name'); if (pn) pn.innerHTML = nameHTML(session.partner.name, session.partner.verified, session.partner.username);
       var pa2 = document.getElementById('partner-avatar'); if (pa2) pa2.src = session.partner.avatar || initialsAvatar(session.partner.name);
-      paintPartnerTitle();
+      paintPartnerIdentity();
     } catch(e){}
     return id;
   });
@@ -9118,12 +9203,37 @@ function paintHamsaBox(){
   var nfUrl = T(function(){ var f = NAME_FRAMES[p.equipped_name_frame]; return f && f.url ? f.url : ''; });
   var nfStyle = 'margin-bottom:2px' + (nfUrl ? ";border-image-source:url('" + nfUrl + "')" : '');
   host.innerHTML =
-    '<div class="av-wrap' + wrapCls + '" style="margin:0 auto 12px">' + avIn + avSvg + '</div>' +
-    '<h2 class="name-frame' + nfCls + nfSize + '" style="' + nfStyle + '">' +
-      esc(p.display_name) + vb +
-    '</h2>' +
-    (tc ? '<div style="margin-top:6px">' + tc + '</div>' : '') +
-    '<div class="muted"><span dir="ltr" class="uname' + uc + '">@' + esc(p.username) + '</span></div>';
+    '<div class="av-wrap hb-av' + wrapCls + '" style="margin:0 auto 12px">' + avIn + avSvg + '</div>' +
+    '<h2 class="hb-name">' + esc(p.display_name) + vb + '</h2>' +
+    (tc ? '<div style="margin-top:8px">' + tc + '</div>' : '') +
+    '<div class="muted" style="margin-top:6px"><span dir="ltr" class="uname' + uc + '">@' + esc(p.username) + '</span></div>';
+}
+/* v105: إطار صورة الطرف التاني + پلاك اسمه + لقبه — بيظهر للطرفين في الغرفة */
+function paintPartnerIdentity(){
+  var p = session && session.partner; if (!p) return;
+  var chip = document.getElementById('partner-chip');
+  var img = document.getElementById('partner-avatar');
+  if (chip && img){
+    var wrap = chip.querySelector('.av-wrap');
+    if (!wrap){
+      wrap = document.createElement('span');
+      wrap.className = 'av-wrap';
+      chip.insertBefore(wrap, img);
+      wrap.appendChild(img);
+    }
+    wrap.className = 'av-wrap' + (p.frame ? ' fwrap fx-' + p.frame : '');
+    var oldF = wrap.querySelector('.avf'); if (oldF) oldF.parentNode.removeChild(oldF);
+    var fo = '';
+    try { fo = frameOverlay(p.frame); } catch(e){ fo = ''; }
+    if (fo) wrap.insertAdjacentHTML('beforeend', fo);
+  }
+  var nm = document.getElementById('partner-name');
+  if (nm){
+    nm.className = 'hb-name';
+    nm.style.backgroundImage = '';
+    nm.innerHTML = nameHTML(p.name || p.username, p.verified === true, p.username);
+  }
+  paintPartnerTitle();
 }
 function paintPartnerTitle(){
   var el = document.getElementById('partner-title');
@@ -9402,7 +9512,7 @@ function identHTML(username, fallbackHTML){
   var nfStyle = nfu ? ';--nf-url:url(\'' + nfu + '\')' : '';
   return '<div class="av-wrap' + wrap + '">' + (av || '<div class="avatar">' + esc(String(p.display_name).charAt(0)) + '</div>') + avs + '</div>' +
     '<div class="hb-nm">' +
-      '<b class="name-frame' + nf + '" style="margin:0' + nfStyle + '">' + esc(p.display_name) + vb + '</b>' +
+      '<b class="hb-name">' + esc(p.display_name) + vb + '</b>' +
       (tc ? '<span>' + tc + '</span>' : '') +
       '<span dir="ltr" class="uname' + uc + '">@' + esc(p.username || username) + '</span>' +
     '</div>';
@@ -9979,5 +10089,16 @@ else wireColorScreens();
 <section class="screen" id="scr-cresult">
   <div class="cr-wrap" id="cr-body"></div>
 </section>
+<div id="web-block"><div class="mig-card"><div class="mig-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 20h16"/></svg></div><h2>رسمة بقت جوه همسة</h2><p>رسمة مبقاش ليها تطبيق ولا صفحة لوحدها. نزّل تطبيق همسة، وافتح تاب «ارسم» — حسابك ورسوماتك وأصحابك وبوستاتك كلهم هناك.</p><a class="mig-go" href="https://hamsaapp.duckdns.org/app/hamsa-latest.apk" target="_blank" rel="noopener">نزّل همسة</a><div class="mig-note">حسابك ورسوماتك محفوظين، ومش هتضيع.</div></div></div>
+<div class="sheet" id="recover-sheet">
+  <div class="sheet-head"><b>استرجاع حساب رسمة القديم</b><button class="sheet-x" data-close type="button" aria-label="إغلاق">✕</button></div>
+  <div class="sheet-body">
+    <p style="margin:0 0 12px;color:var(--muted);font-size:13.5px;line-height:1.8">لو كان عندك حساب في تطبيق رسمة القديم، اكتب يوزرنيمك والباسورد هنا مرة واحدة، وهننقل رسوماتك وأصحابك وبوستاتك على حساب همسة. حسابك القديم مش بيتشال.</p>
+    <input id="rec-user" type="text" placeholder="اسم المستخدم القديم" autocomplete="off" />
+    <input id="rec-pass" type="password" placeholder="الباسورد القديم" autocomplete="off" style="margin-top:10px" />
+    <div id="rec-msg" style="margin-top:10px;font-size:13px;font-weight:700;color:var(--muted)"></div>
+    <button class="btn primary" id="rec-go" type="button" style="width:100%;margin-top:14px">انقل حسابي</button>
+  </div>
+</div>
 </body>
 </html>
