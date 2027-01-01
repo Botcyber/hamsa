@@ -4082,6 +4082,8 @@ function onRoom(evt, p){
     colorFillAt(p.x, p.y, p.c, true);
   } else if (evt === 'csync'){
     clApplySync(p.img);
+  } else if (evt === 'cneed'){
+    try { clSendSync(); } catch(e){}
   } else if (evt === 'cgrad'){
     colorGradAt(p.x0, p.y0, p.x1, p.y1, p.a, p.b, true);
   } else if (evt === 'cdone'){
@@ -4171,14 +4173,14 @@ function doClear(){
             ox.fillStyle = '#FFFFFF';
             ox.fillRect(Math.floor(W/2), 0, W - Math.floor(W/2), H);
             var u = oc.toDataURL('image/jpeg', 0.85);
+            /* v93: المسح محلي — مش بيتبعت للطرف التاني */
             setBase(u, false);
-            rt.broadcast(session.topic, 'snap', { to: session.partner.id, img: u });
           } catch(e){ renderAll(); }
         } else {
           renderAll();
         }
-        if (ids.length) rt.broadcast(session.topic, 'undo', { to: session.partner.id, ids: ids });
-        addChat('system', 'system', 'مسحت نصه كله');
+        /* v93: مفيش بثّ مسح للطرف التاني — اللي عنده بيفضل زي ما هو */
+        addChat('system', 'system', 'مسحت اللي في نصك (عندك انت بس)');
       } },
     { label: 'لا', primary: false }
   ]);
@@ -7432,8 +7434,8 @@ function clClearMine(){
         for (var i=0;i<strokes.length;i++) if (strokes[i].uid !== session.uid) keep.push(strokes[i]);
         strokes = keep;
         colorRenderAll();
-        clSendSync();
-        addChat('system', 'system', 'مسحت تلوينه كله');
+        /* v93: تلوين الطرف التاني مش بيتمسح عندنا، وتلويننا مش بيتمسح عنده */
+        addChat('system', 'system', 'مسحت تلوينك (عندك انت بس)');
       } },
     { label: 'لا', primary: false }
   ]);
@@ -7559,14 +7561,17 @@ function inMyShape(x, y){
   return hit;
 }
 function colorFillAt(x, y, hex, remote){
-  if (!session || !session.shapeMe) return;
+  if (!session) return;
+  if (!remote && !session.shapeMe) return;
   var mine = !remote;
   var sh = mine ? session.shapeMe : session.shapeThem;
   if (!sh) return;
   if (!remote && !inMyShape(x, y)) return;
   var rect = mine ? myHalfRect() : themHalfRect();
   var g = shapeGeom(sh, rect);
-  var X = x*cw, Y = y*ch;
+  /* v93: ضغطة الطرف التاني بتيجي بإحداثيات شاشته هو — لازم تتعكس على شاشتنا
+     قبل ما تتحوّل لمساحة الراستر، وإلا بتقع برّه الشكل والملء بيترفض */
+  var X = mine ? x*cw : (1 - x)*cw, Y = y*ch;
   var sx = mine ? (X - g.ox)/g.k : (g.ox + g.size - X)/g.k;
   var sy = (Y - g.oy)/g.k;
   if (!remote) clPush();
@@ -7717,6 +7722,8 @@ function confirmShape(){
   clReset();
   colorReadyMe = true;
   try { rt.broadcast(session.topic, 'cshape', { to: session.partner ? session.partner.id : '', id: colorSel }); } catch(e){}
+  /* v93: clReset فوق مسح رسم الطرف التاني من عندنا — بنطلب نسخته من جديد */
+  try { if (session.partner) rt.broadcast(session.topic, 'cneed', { to: session.partner.id }); } catch(e){}
   var picker = document.getElementById('shape-picker');
   if (picker) picker.classList.remove('on');
   colorCheckBoth();
