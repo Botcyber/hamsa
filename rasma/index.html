@@ -1566,6 +1566,8 @@ html[data-theme="light"] .fr-row button.neutral{background:rgba(11,14,28,.04);bo
 .mig-badge{width:62px;height:62px;border-radius:20px;margin:0 auto;display:grid;place-items:center;background:linear-gradient(135deg,var(--brand),var(--brand2))}
 .mig-badge svg{width:30px;height:30px;color:#04221f}
 .mig-go{display:block;background:linear-gradient(135deg,var(--brand),var(--brand2));color:#04221f;font-weight:900;font-size:16px;padding:15px 18px;border-radius:16px;text-decoration:none}
+.mig-go{width:100%;border:0;font-family:inherit;cursor:pointer}
+.mig-copy{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);color:inherit;font-family:inherit;font-weight:800;font-size:12px;padding:4px 10px;border-radius:9px;cursor:pointer}
 .mig-note{margin-top:12px;font-size:12px;color:var(--muted2);line-height:1.6}
 .mig-x{margin-top:14px;background:none;border:0;color:var(--muted);font-size:13px;font-weight:700;text-decoration:underline;cursor:pointer;font-family:inherit}
 html[data-theme="light"] .mig-card{background:#fff}
@@ -6359,15 +6361,55 @@ function recoverGo(){
     }
   });
 }
+var APK_URL = 'https://hamsaapp.duckdns.org/app/hamsa-latest.apk';
+function migDownload(){
+  var ua = ''; try { ua = navigator.userAgent || ''; } catch(e){}
+  var isWebView = /;\s*wv\)/i.test(ua) || (/Android/i.test(ua) && /Version\/\d+\.\d+/i.test(ua));
+  try {
+    if (isWebView){
+      /* جوه WebView: بنسلّم الطلب لمتصفح/مدير التنزيل في النظام */
+      var intent = 'intent://hamsaapp.duckdns.org/app/hamsa-latest.apk#Intent;scheme=https;'
+        + 'action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;'
+        + 'S.browser_fallback_url=' + encodeURIComponent(APK_URL) + ';end';
+      location.href = intent;
+      setTimeout(function(){
+        try { if (!document.hidden){ var w = window.open(APK_URL, '_blank'); if (!w) location.href = APK_URL; } } catch(e){}
+      }, 1200);
+    } else {
+      var w2 = window.open(APK_URL, '_blank');
+      if (!w2) location.href = APK_URL;
+    }
+  } catch(e){ try { location.href = APK_URL; } catch(_){} }
+}
+function migCopy(){
+  var done = function(){ var c = document.getElementById('mig-copied'); if (c) c.hidden = false; };
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(APK_URL).then(done).catch(function(){ migCopyOld(); }); return; }
+  } catch(e){}
+  migCopyOld();
+  function migCopyOld(){
+    try {
+      var t = document.createElement('textarea'); t.value = APK_URL; t.setAttribute('readonly','');
+      t.style.position = 'fixed'; t.style.opacity = '0'; document.body.appendChild(t); t.select();
+      document.execCommand('copy'); document.body.removeChild(t); done();
+    } catch(e){}
+  }
+}
 function showWebBlock(){
   var el = document.getElementById('web-block');
   if (!el) return;
+  try {
+    var b = document.getElementById('mig-dl'); if (b && !b.dataset.wired){ b.dataset.wired = '1'; b.addEventListener('click', migDownload); }
+    var c = document.getElementById('mig-copy'); if (c && !c.dataset.wired){ c.dataset.wired = '1'; c.addEventListener('click', migCopy); }
+  } catch(e){}
   el.classList.add('on');
   try { Array.prototype.forEach.call(document.querySelectorAll('.screen'), function(x){ x.classList.remove('on'); }); } catch(e){}
   try { document.body.style.overflow = 'hidden'; } catch(e){}
 }
+function isAndroidUA(){ try { return /Android/i.test(navigator.userAgent || ''); } catch(e){ return false; } }
 function boot(){
-  if (!hamsaEmbedded()){ showWebBlock(); return; }   /* v105: مفيش استخدام بره همسة */
+  /* v117: أندرويد برّه همسة → شاشة تنزيل همسة. آيفون/كمبيوتر → يدخلوا عادي (قرار شيكو ٢٧ ديسمبر). */
+  if (!hamsaEmbedded() && isAndroidUA()){ showWebBlock(); return; }
   try { blocked = JSON.parse(localStorage.getItem('rasma:blocked') || '{}') || {}; } catch(e){ blocked = {}; }
   initUI();
   try { themeMode = localStorage.getItem('rasma:theme') || 'auto'; } catch(e){}
@@ -9306,7 +9348,7 @@ const PHOTO_FRAMES = {
 };
 /* v116: فتحة كل إطار (المنطقة الشفافة اللي الصورة بتظهر منها) مقاسة من قناة الألفا بتاعة الصورة نفسها،
    بإحداثيات نسبية [x0,y0,x1,y1] من عرض/ارتفاع صورة الإطار. مقاسة مرة واحدة لكل إطار وبتتخزن هنا. */
-var FRAME_HOLES = {pfx_1:[0.476,0.452,0.392],pfx_10:[0.475,0.48,0.4547],pfx_11:[0.495,0.47,0.3685],pfx_12:[0.49,0.475,0.345],pfx_13:[0.525,0.457,0.2901],pfx_14:[0.52,0.48,0.3842],pfx_15:[0.465,0.475,0.4626],pfx_16:[0.46,0.47,0.3606],pfx_17:[0.48,0.465,0.3606],pfx_18:[0.492,0.481,0.3998],pfx_19:[0.51,0.5,0.3293],pfx_2:[0.47,0.47,0.3685],pfx_20:[0.51,0.46,0.4155],pfx_21:[0.438,0.437,0.1882],pfx_22:[0.46,0.48,0.4077],pfx_23:[0.495,0.525,0.3136],pfx_24:[0.465,0.51,0.345],pfx_25:[0.488,0.457,0.4312],pfx_26:[0.458,0.511,0.392],pfx_28:[0.547,0.444,0.3136],pfx_29:[0.486,0.456,0.3371],pfx_3:[0.48,0.54,0.2744],pfx_30:[0.49,0.48,0.4234],pfx_31:[0.445,0.459,0.2352],pfx_32:[0.465,0.495,0.4547],pfx_33:[0.553,0.443,0.3293],pfx_34:[0.525,0.47,0.2744],pfx_35:[0.52,0.475,0.3528],pfx_36:[0.46,0.505,0.3528],pfx_37:[0.473,0.481,0.4234],pfx_38:[0.484,0.491,0.3685],pfx_39:[0.48,0.47,0.3136],pfx_4:[0.513,0.456,0.2901],pfx_40:[0.519,0.462,0.3058],pfx_41:[0.515,0.475,0.2195],pfx_42:[0.53,0.453,0.2117],pfx_43:[0.46,0.485,0.2587],pfx_44:[0.513,0.456,0.0941],pfx_45:[0.453,0.546,0.3998],pfx_46:[0.478,0.452,0.3293],pfx_47:[0.51,0.52,0.439],pfx_48:[0.535,0.465,0.3998],pfx_49:[0.465,0.495,0.3842],pfx_5:[0.498,0.456,0.2979],pfx_50:[0.5,0.452,0.2901],pfx_51:[0.487,0.492,0.4234],pfx_52:[0.463,0.456,0.3136],pfx_53:[0.475,0.449,0.3371],pfx_54:[0.505,0.465,0.3685],pfx_55:[0.509,0.452,0.4234],pfx_56:[0.448,0.461,0.3058],pfx_57:[0.505,0.456,0.2352],pfx_58:[0.499,0.517,0.3842],pfx_59:[0.5,0.456,0.3371],pfx_6:[0.523,0.457,0.4704],pfx_60:[0.48,0.5,0.4547],pfx_61:[0.435,0.555,0.2666],pfx_62:[0.556,0.556,0.1882],pfx_63:[0.535,0.54,0.196],pfx_64:[0.46,0.54,0.1882],pfx_65:[0.52,0.535,0.2195],pfx_66:[0.468,0.544,0.2117],pfx_67:[0.5,0.452,0.392],pfx_68:[0.465,0.46,0.3998],pfx_69:[0.48,0.505,0.243],pfx_7:[0.455,0.452,0.3528],pfx_70:[0.46,0.5,0.2587],pfx_71:[0.5,0.48,0.2509],pfx_72:[0.493,0.456,0.3293],pfx_73:[0.5,0.51,0.4234],pfx_74:[0.456,0.457,0.345],pfx_75:[0.525,0.465,0.3606],pfx_76:[0.483,0.548,0.2117],pfx_77:[0.46,0.505,0.243],pfx_78:[0.528,0.448,0.2744],pfx_79:[0.467,0.506,0.3371],pfx_8:[0.475,0.495,0.3371],pfx_80:[0.48,0.525,0.3528],pfx_9:[0.509,0.466,0.3842],pfx_anim1:[0.479,0.51,0.3528],pm_1:[0.495,0.495,0.3058],pm_2:[0.495,0.51,0.4704]};
+var FRAME_HOLES = {pfx_1:[0.473,0.448,0.3648],pfx_10:[0.48,0.495,0.4104],pfx_11:[0.505,0.47,0.342],pfx_12:[0.515,0.485,0.2888],pfx_13:[0.525,0.46,0.266],pfx_14:[0.53,0.485,0.3496],pfx_15:[0.465,0.47,0.4332],pfx_16:[0.465,0.47,0.3344],pfx_17:[0.48,0.465,0.3344],pfx_18:[0.497,0.489,0.3724],pfx_19:[0.511,0.488,0.2812],pfx_2:[0.465,0.465,0.3344],pfx_20:[0.52,0.46,0.3876],pfx_21:[0.438,0.441,0.1672],pfx_22:[0.46,0.485,0.38],pfx_23:[0.5,0.53,0.266],pfx_24:[0.455,0.52,0.2964],pfx_25:[0.485,0.46,0.4028],pfx_26:[0.446,0.502,0.3496],pfx_28:[0.549,0.443,0.2888],pfx_29:[0.525,0.45,0.3192],pfx_3:[0.475,0.54,0.2508],pfx_30:[0.48,0.48,0.3876],pfx_31:[0.469,0.442,0.1368],pfx_32:[0.465,0.495,0.4332],pfx_33:[0.537,0.446,0.2888],pfx_34:[0.515,0.47,0.2508],pfx_35:[0.485,0.465,0.266],pfx_36:[0.47,0.53,0.2888],pfx_37:[0.47,0.48,0.3952],pfx_38:[0.484,0.494,0.342],pfx_39:[0.535,0.45,0.2356],pfx_4:[0.507,0.446,0.2812],pfx_40:[0.52,0.47,0.2736],pfx_41:[0.51,0.47,0.1976],pfx_42:[0.53,0.45,0.19],pfx_43:[0.455,0.495,0.2432],pfx_44:[0.515,0.45,0.076],pfx_45:[0.457,0.551,0.3876],pfx_46:[0.45,0.446,0.3192],pfx_47:[0.505,0.52,0.4104],pfx_48:[0.545,0.49,0.3648],pfx_49:[0.47,0.49,0.342],pfx_5:[0.485,0.495,0.2052],pfx_50:[0.455,0.45,0.266],pfx_51:[0.48,0.495,0.3876],pfx_52:[0.474,0.447,0.3116],pfx_53:[0.475,0.446,0.3192],pfx_54:[0.51,0.46,0.3496],pfx_55:[0.442,0.48,0.228],pfx_56:[0.434,0.442,0.1976],pfx_57:[0.5,0.46,0.2052],pfx_58:[0.459,0.439,0.2432],pfx_59:[0.504,0.446,0.3268],pfx_6:[0.522,0.461,0.4484],pfx_60:[0.48,0.505,0.4332],pfx_61:[0.435,0.559,0.2432],pfx_62:[0.545,0.53,0.1292],pfx_63:[0.525,0.53,0.1596],pfx_64:[0.465,0.54,0.1672],pfx_65:[0.455,0.55,0.1976],pfx_66:[0.47,0.55,0.1976],pfx_67:[0.52,0.47,0.2964],pfx_68:[0.48,0.49,0.3192],pfx_69:[0.48,0.505,0.2204],pfx_7:[0.45,0.45,0.3192],pfx_70:[0.46,0.5,0.2356],pfx_71:[0.5,0.505,0.1976],pfx_72:[0.495,0.442,0.3192],pfx_73:[0.505,0.505,0.4028],pfx_74:[0.45,0.465,0.3344],pfx_75:[0.515,0.465,0.3344],pfx_76:[0.491,0.556,0.2052],pfx_77:[0.47,0.5,0.228],pfx_78:[0.525,0.439,0.2584],pfx_79:[0.452,0.478,0.266],pfx_8:[0.475,0.495,0.3192],pfx_80:[0.525,0.525,0.342],pfx_9:[0.515,0.465,0.3572],pfx_anim1:[0.48,0.51,0.3344],pm_1:[0.49,0.495,0.2812],pm_2:[0.495,0.51,0.4484]};
 
 
 
@@ -10374,7 +10416,7 @@ else wireColorScreens();
 <section class="screen" id="scr-cresult">
   <div class="cr-wrap" id="cr-body"></div>
 </section>
-<div id="web-block"><div class="mig-card"><div class="mig-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 20h16"/></svg></div><h2>رسمة بقت جوه همسة</h2><p>رسمة مبقاش ليها تطبيق ولا صفحة لوحدها. نزّل تطبيق همسة، وافتح تاب «ارسم» — حسابك ورسوماتك وأصحابك وبوستاتك كلهم هناك.</p><a class="mig-go" href="https://hamsaapp.duckdns.org/app/hamsa-latest.apk" target="_blank" rel="noopener">نزّل همسة</a><div class="mig-note">حسابك ورسوماتك محفوظين، ومش هتضيع.</div></div></div>
+<div id="web-block"><div class="mig-card"><div class="mig-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 20h16"/></svg></div><h2>رسمة بقت جوه همسة</h2><p>رسمة مبقاش ليها تطبيق ولا صفحة لوحدها. نزّل تطبيق همسة، وافتح تاب «ارسم» — حسابك ورسوماتك وأصحابك وبوستاتك كلهم هناك.</p><button class="mig-go" id="mig-dl" type="button">نزّل همسة</button><div class="mig-note" id="mig-alt">لو التنزيل مفتحش: <a id="mig-link" href="https://hamsaapp.duckdns.org/app/hamsa-latest.apk" target="_blank" rel="noopener" dir="ltr">اضغط على الرابط ده</a> &middot; <button id="mig-copy" type="button" class="mig-copy">انسخ الرابط</button></div><div class="mig-note" id="mig-copied" hidden>اتنسخ &#10003; الصقه في المتصفح.</div><div class="mig-note">حسابك ورسوماتك محفوظين، ومش هتضيع.</div></div></div>
 <div class="sheet" id="recover-sheet">
   <div class="sheet-head"><b>استرجاع حساب رسمة القديم</b><button class="sheet-x" data-close type="button" aria-label="إغلاق">✕</button></div>
   <div class="sheet-body">
