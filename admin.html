@@ -379,8 +379,12 @@ async function genRedeem(){
   $('rcNew').textContent='بولد…';
   try{
     const r=await rpc('admin_redeem_create',{p_token:token,p_kind:k,p_item:(k==='title'?null:picked),p_title:(k==='title'?picked:null),p_label:label||null,p_days:isNaN(days)?0:days});
-    $('rcNew').innerHTML='الكود: <b style="direction:ltr;display:inline-block;font-size:18px">'+esc(r.code)+'</b> · '+esc(r.gift_label||'')+
-      (r.expires_at?(' · ينتهي '+new Date(r.expires_at).toLocaleString('ar-EG')):' · بدون انتهاء');
+    $('rcNew').innerHTML='<div style="margin-top:6px;padding:12px;border:2px dashed var(--brand);border-radius:14px;text-align:center">'+
+      '<div class="muted" style="font-size:12px;margin-bottom:4px">الكود</div>'+
+      '<b style="direction:ltr;display:inline-block;font-size:26px;letter-spacing:2px">'+esc(r.code)+'</b>'+
+      '<div style="margin-top:8px"><button class="btn" style="padding:8px 18px" onclick="rcCopy(this,\''+esc(r.code)+'\')">نسخ</button></div>'+
+      '<div class="muted" style="font-size:12px;margin-top:6px">'+esc(r.gift_label||'')+
+      (r.expires_at?(' · ينتهي '+new Date(r.expires_at).toLocaleString('ar-EG')):' · بدون انتهاء')+'</div></div>';
     renderRedeemList();
   }catch(e){ $('rcNew').textContent=e.message||'مش قادر أولد كود'; }
 }
@@ -393,12 +397,25 @@ async function renderRedeemList(){
     box.innerHTML=rows.map(r=>'<div class="user"><div class="grow"><b style="direction:ltr;display:inline-block">'+esc(r.code)+'</b> · '+esc(r.label||r.item||'')+
       '<div class="muted" style="font-size:12px">'+(st[r.status]||r.status)+(r.expires_at?(' · ينتهي '+new Date(r.expires_at).toLocaleString('ar-EG')):' · بدون انتهاء')+
       (r.used_at?(' · استخدمه @'+esc(r.used_by||'؟')+' في '+new Date(r.used_at).toLocaleString('ar-EG')):'')+'</div></div>'+
+      '<button class="small ghost" onclick="rcCopy(this,\''+esc(r.code)+'\')">نسخ</button>'+
       (r.status==='active'?'<button class="small ghost" style="color:var(--bad)" onclick="revokeRedeem(\''+esc(r.code)+'\')">إلغاء</button>':'')+'</div>').join('');
   }catch(e){ box.innerHTML='<div class="muted">'+esc(e.message||'مش قادر أجيب الأكواد')+'</div>'; }
 }
+function rcCopy(btn,code){
+  const done=()=>{ const t=btn.textContent; btn.textContent='اتنسخ ✓'; setTimeout(()=>{ btn.textContent=t; },1400); };
+  const fallback=()=>{ try{ const ta=document.createElement('textarea'); ta.value=code; ta.style.position='fixed'; ta.style.opacity='0'; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); done(); }catch(e){ alert('الكود: '+code); } };
+  if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(code).then(done).catch(fallback); } else fallback();
+}
 async function revokeRedeem(code){
   if(!confirm('تلغي الكود '+code+'؟')) return;
-  try{ await rpc('admin_redeem_revoke',{p_token:token,p_code:code}); renderRedeemList(); }catch(e){ alert(e.message||'مش قادر'); }
+  try{
+    await rpc('admin_redeem_revoke',{p_token:token,p_code:code});
+    const rows=[...document.querySelectorAll('#rcList .user')];
+    const row=rows.find(r=>r.textContent.indexOf(code)>=0);
+    if(row) row.remove();
+    if(!document.querySelectorAll('#rcList .user').length) $('rcList').innerHTML='<div class="muted">مفيش أكواد لسه.</div>';
+    renderRedeemList();
+  }catch(e){ alert(e.message||'مش قادر'); }
 }
 
 function loadWall(){
