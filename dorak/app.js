@@ -1154,12 +1154,11 @@
     var btn = el("create-go");
     setErr("create-err", "");
     busy(btn, true, "بنفتح...");
-    rpc("dorak_room_create", {
-      p_token: state.token,
-      p_game: state.createGame,
-      p_max_players: state.createMax,
-      p_private: false
-    })
+    var createFn = (state.createGame === "billiards") ? "dorak_billiards_room_create" : "dorak_room_create";
+    var createBody = (state.createGame === "billiards")
+      ? { p_token: state.token, p_private: false }
+      : { p_token: state.token, p_game: state.createGame, p_max_players: state.createMax, p_private: false };
+    rpc(createFn, createBody)
       .then(function (res) {
         closeGameModal();
         enterRoom(res.snapshot);
@@ -1561,6 +1560,8 @@
   function renderPlay() {
     var g = state.room && state.room.game;
     var st = g && g.state;
+    var rs0 = el("screen-room");
+    if (rs0 && (!state.room || state.room.room.game !== "billiards")) rs0.classList.remove("bg-mode");
     if (!st) return;
 
     var seat = mySeat();
@@ -1577,6 +1578,10 @@
     }
     if (state.room.room.game === "backgammon") {
       renderBackgammon(g, st, host);
+      return;
+    }
+    if (state.room.room.game === "billiards") {
+      renderBilliards(g, st, host);
       return;
     }
 
@@ -1681,6 +1686,227 @@
     if (seats.w === (state.account && state.account.id)) return "w";
     if (seats.b === (state.account && state.account.id)) return "b";
     return null;
+  }
+
+
+  /* ---------------------------------------------------------- بلياردو */
+
+  var BG = { cv: null, ctx: null, match: null, aiming: false, ax: 0, ay: 0,
+             power: 0, busy: false, st: null };
+
+  function bgMM() { return (window.DorakPhysics && window.DorakPhysics.MM) || null; }
+
+  function bgToTable(cv, ev) {
+    var M = bgMM(); if (!M) return null;
+    var VW = M.W + 120, VH = M.H + 120;
+    var r = cv.getBoundingClientRect();
+    // الترابيزة مرسومة مدوّرة ٩٠° في الوضع الرأسي
+    var s = r.width / VH;
+    var px = ev.clientX - r.left, py = ev.clientY - r.top;
+    return { x: py / s - 60, y: (r.width - px) / s - 60 };
+  }
+
+  function bgDraw(st) {
+    var P = window.DorakPhysics, cv = BG.cv, ctx = BG.ctx;
+    if (!P || !cv || !ctx) return;
+    var M = P.MM, VW = M.W + 120, VH = M.H + 120;
+    var DPR = Math.min(2, window.devicePixelRatio || 1);
+    var w = cv.parentElement ? cv.parentElement.clientWidth : 320;
+    if (!w) w = 320;
+    var h = Math.round(w * VW / VH);          // رأسي: الترابيزة الطويلة بالطول
+    cv.style.aspectRatio = VH + " / " + VW;
+    if (cv.width !== Math.round(w * DPR)) {
+      cv.width = Math.round(w * DPR);
+      cv.height = Math.round(h * DPR);
+    }
+    var s = cv.width / VH;                     // المقياس من ارتفاع المشهد
+    ctx.setTransform(0, s, -s, 0, cv.width, 0);  // دوران ٩٠°
+    ctx.clearRect(0, 0, VW, VH);
+
+    ctx.fillStyle = "#0b1424"; ctx.fillRect(0, 0, VW, VH);
+    ctx.fillStyle = "#6b4423"; bgRR(ctx, 20, 20, M.W + 80, M.H + 80, 26); ctx.fill();
+    ctx.fillStyle = "#4a2f16"; bgRR(ctx, 38, 38, M.W + 44, M.H + 44, 18); ctx.fill();
+
+    ctx.save(); ctx.translate(60, 60);
+    ctx.fillStyle = "#1c6b47"; ctx.fillRect(0, 0, M.W, M.H);
+    ctx.fillStyle = "#0f4630"; ctx.fillRect(M.EDGE, M.EDGE, M.W - 2 * M.EDGE, M.H - 2 * M.EDGE);
+
+    ctx.save();
+    ctx.beginPath(); ctx.rect(M.EDGE, M.EDGE, M.W - 2 * M.EDGE, M.H - 2 * M.EDGE); ctx.clip();
+    ctx.fillStyle = "#04070d";
+    for (var pi = 0; pi < P.POCKETS.length; pi++) {
+      var p = P.POCKETS[pi];
+      ctx.beginPath(); ctx.arc(p.x, p.y, M.POCKET, 0, 7); ctx.fill();
+    }
+    ctx.restore();
+    ctx.strokeStyle = "rgba(255,255,255,.10)"; ctx.lineWidth = 2;
+    ctx.strokeRect(M.EDGE, M.EDGE, M.W - 2 * M.EDGE, M.H - 2 * M.EDGE);
+
+    var balls = (st && st.balls) || [];
+    var cue = balls[0];
+    if (BG.aiming && cue && cue[3]) {
+      ctx.strokeStyle = "rgba(255,197,61,.55)"; ctx.lineWidth = 3;
+      ctx.setLineDash([14, 10]);
+      ctx.beginPath(); ctx.moveTo(cue[1], cue[2]);
+      var dx = cue[1] - BG.ax, dy = cue[2] - BG.ay, m = Math.hypot(dx, dy) || 1;
+      ctx.lineTo(cue[1] + dx / m * 900, cue[2] + dy / m * 900);
+      ctx.stroke(); ctx.setLineDash([]);
+    }
+
+    var COL = ["#f7fafc","#ffd400","#2b6cb0","#c53030","#6b46c1","#dd6b20","#2f855a","#b83280",
+               "#1a202c","#4a5568","#ecc94b","#3182ce","#e53e3e","#805ad5","#ed8936","#38a169"];
+    for (var i = 0; i < balls.length; i++) {
+      var b = balls[i];
+      if (!b[3]) continue;
+      ctx.fillStyle = "rgba(0,0,0,.30)";
+      ctx.beginPath(); ctx.ellipse(b[1], b[2] + M.R * 0.95, M.R * 0.95, M.R * 0.42, 0, 0, 7); ctx.fill();
+      ctx.fillStyle = COL[b[0] % COL.length] || "#fff";
+      ctx.beginPath(); ctx.arc(b[1], b[2], M.R, 0, 7); ctx.fill();
+      ctx.strokeStyle = "rgba(0,0,0,.5)"; ctx.lineWidth = 2; ctx.stroke();
+      if (b[0] > 0) {
+        ctx.save();
+        ctx.translate(b[1], b[2]);
+        ctx.rotate(-Math.PI / 2);          // الرقم يفضل مظبوط رغم دوران الترابيزة
+        ctx.fillStyle = "rgba(255,255,255,.92)";
+        ctx.font = "bold 26px Arial"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillText(String(b[0]), 0, 1);
+        ctx.restore();
+      }
+    }
+    ctx.restore();
+
+    // شريط القوة — في مساحة الشاشة مش في مساحة الترابيزة
+    if (BG.aiming) {
+      var cw = cv.width, ch = cv.height;
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      var bh = Math.round(ch * 0.022), by = ch - bh - Math.round(ch * 0.012);
+      var bx = Math.round(cw * 0.06), bw = Math.round(cw * 0.88);
+      ctx.fillStyle = "rgba(255,255,255,.14)";
+      bgRR(ctx, bx, by, bw, bh, bh / 2); ctx.fill();
+      var fw = Math.max(bh, Math.round(bw * BG.power));
+      var grd = ctx.createLinearGradient(bx, 0, bx + bw, 0);
+      grd.addColorStop(0, "#ffc53d"); grd.addColorStop(1, "#ff8a00");
+      ctx.fillStyle = grd;
+      bgRR(ctx, bx, by, fw, bh, bh / 2); ctx.fill();
+    }
+  }
+
+  function bgRR(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function bgShoot(st, angle, power) {
+    var P = window.DorakPhysics;
+    if (!P || BG.busy) return;
+    var balls = [];
+    for (var i = 0; i < st.balls.length; i++) {
+      var b = st.balls[i];
+      balls.push({ n: b[0], x: b[1], y: b[2], z: 0, vx: 0, vy: 0, vz: 0,
+                   spin: 0, top: 0, on: !!b[3], color: "#fff", hit: false });
+    }
+    var cueFrom = [balls[0].x, balls[0].y];
+    var t = { balls: balls, potted: (st.potted || []).slice(), foul: false, t: 0, shots: 0 };
+    P.shoot(t, { angle: angle, power: power });
+    P.simulate(t, 25);
+    var nb = [];
+    for (var j = 0; j < t.balls.length; j++) {
+      var q = t.balls[j];
+      nb.push([q.n, Math.round(q.x * 100) / 100, Math.round(q.y * 100) / 100, q.on]);
+    }
+    BG.busy = true;
+    bgDraw({ balls: nb, potted: t.potted });
+
+    rpc("dorak_billiards_shot", {
+      p_token: state.token,
+      p_room_id: state.room.room.id,
+      p_state: { balls: nb, potted: t.potted, cue_from: cueFrom },
+      p_fp: P.hash(P.fingerprint(t)),
+      p_angle: Math.round(angle * 10000) / 10000,
+      p_power: Math.round(power * 1000) / 1000,
+      p_version: state.room.game.version
+    })
+      .then(function (r) {
+        state.room.game.state = r.state;
+        state.room.game.version = (state.room.game.version || 0) + 1;
+        BG.busy = false;
+        Sound.play(r.winner != null ? "win" : (r.potted ? "capture" : "move"));
+        renderPlay();
+      })
+      .catch(function (e) {
+        BG.busy = false;
+        toast(e.message);
+        renderPlay();
+      });
+  }
+
+  function bgAttach(cv) {
+    cv.addEventListener("pointerdown", function (ev) {
+      var st = BG.st;
+      if (!st || BG.busy) return;
+      if (st.turn !== mySeat() || st.status !== "playing") return;
+      var p = bgToTable(cv, ev); if (!p) return;
+      BG.aiming = true; BG.ax = p.x; BG.ay = p.y; BG.power = 0;
+      try { cv.setPointerCapture(ev.pointerId); } catch (e) {}
+      bgDraw(st);
+    });
+    cv.addEventListener("pointermove", function (ev) {
+      if (!BG.aiming) return;
+      var st = BG.st, p = bgToTable(cv, ev);
+      if (!st || !p) return;
+      BG.ax = p.x; BG.ay = p.y;
+      var cue = st.balls[0];
+      var d = Math.hypot(cue[1] - BG.ax, cue[2] - BG.ay);
+      BG.power = Math.max(0, Math.min(1, d / 520));
+      bgDraw(st);
+    });
+    cv.addEventListener("pointerup", function () {
+      if (!BG.aiming) return;
+      BG.aiming = false;
+      var st = BG.st;
+      if (!st || BG.power < 0.05) { bgDraw(st); return; }
+      var cue = st.balls[0];
+      var dx = cue[1] - BG.ax, dy = cue[2] - BG.ay, m = Math.hypot(dx, dy);
+      if (m < 20) { bgDraw(st); return; }
+      bgShoot(st, Math.atan2(dy, dx), BG.power);
+    });
+  }
+
+  function renderBilliards(g, st, host) {
+    var rs = el("screen-room");
+    if (rs) rs.classList.add("bg-mode");
+    var d1 = el("dice-row"); if (d1) d1.hidden = true;
+    var d2 = el("dice-btn"); if (d2) d2.hidden = true;
+    var t1 = el("timer-ring"); if (t1) t1.hidden = false;
+    var c1 = el("chess-moves"); if (c1) c1.hidden = true;
+    var h1 = el("domino-hand"); if (h1) h1.hidden = true;
+    var s1 = el("domino-side"); if (s1) s1.hidden = true;
+    var w1 = el("domino-draw"); if (w1) w1.hidden = true;
+
+    BG.st = st;
+
+    var cv = host.querySelector("canvas.bg-cv");
+    if (!cv) {
+      host.innerHTML = '<canvas class="bg-cv"></canvas>';
+      cv = host.querySelector("canvas.bg-cv");
+      BG.cv = cv; BG.ctx = cv.getContext("2d");
+      BG.aiming = false; BG.power = 0; BG.busy = false;
+      bgAttach(cv);
+    }
+    if (cv.parentElement !== host) { BG.cv = cv; BG.ctx = cv.getContext("2d"); }
+
+    var mine = (st.turn === mySeat()) && st.status === "playing";
+    var tn = el("turn-name");
+    if (tn) tn.textContent = st.status === "playing" ? (mine ? "دورك" : "دور الخصم") : "خلصت";
+    var td = el("turn-dot");
+    if (td) td.className = "turn-dot" + (mine ? "" : " is-off");
+
+    bgDraw(st);
   }
 
   function renderChess(g, st, host) {
@@ -2971,7 +3197,8 @@
     var btn = el("room-start");
     btn.disabled = true;
     btn.textContent = "بنجهز البورد...";
-    rpc("dorak_room_start", { p_token: state.token, p_room_id: state.room.room.id })
+    rpc(state.room.room.game === "billiards" ? "dorak_billiards_start" : "dorak_room_start",
+        { p_token: state.token, p_room_id: state.room.room.id })
       .then(function (r) {
         if (r && r.snapshot) {
           setRoom(r.snapshot);
@@ -3606,7 +3833,8 @@
     var isHost = !!(r.is_host || (snap.me && snap.me.is_host));
     if (!isHost || r.status !== "waiting" || players.length < 2) return;
     for (var i = 0; i < players.length; i++) if (!players[i].is_ready) return;
-    rpc("dorak_room_start", { p_token: state.token, p_room_id: r.id })
+    rpc(state.room && state.room.room && state.room.room.game === "billiards" ? "dorak_billiards_start" : "dorak_room_start",
+        { p_token: state.token, p_room_id: r.id })
       .then(function (res) {
         if (res && res.snapshot) {
           setRoom(res.snapshot);
