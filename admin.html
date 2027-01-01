@@ -91,6 +91,8 @@ button.x{background:#FDECEF;color:var(--bad);padding:4px 9px;border-radius:9px;f
 :root[data-mode="dark"] .err{color:#FF9DB1}
 :root[data-mode="dark"] .user{border-color:var(--line)}
 :root[data-mode="dark"] .u-name{color:var(--ink)}
+.rcpick{cursor:pointer;border:2px solid transparent;border-radius:14px}
+.rcpick.on{border-color:var(--brand);box-shadow:0 0 0 3px rgba(108,76,241,.15)}
 </style>
 </head>
 <body>
@@ -342,29 +344,39 @@ async function loadRedeem(){
 }
 async function rcKindChange(){
   const k=$('rcKind').value; const w=$('rcGiftWrap'); if(!w) return;
+  window.RC_PICK = null;
   if(k==='title'){
     if(!CUSTOM.length){ try{ CUSTOM=await rpc('admin_titles',{p_token:token}); }catch(e){ CUSTOM=[]; } }
-    w.innerHTML='<label>اللقب</label><select id="rcTitle">'+CUSTOM.map(t=>'<option value="'+t.id+'">'+esc(t.name)+'</option>').join('')+'</select>'+
-      (CUSTOM.length?'':'<p class="muted">مفيش ألقاب مخصصة — اعمل لقب من تبويب «ألقاب» الأول.</p>');
+    w.innerHTML='<label>اللقب</label>'+(CUSTOM.length
+      ? '<div class="grid">'+CUSTOM.map(t=>'<div class="fitem rcpick" data-id="'+t.id+'" onclick="rcPick(this,\''+t.id+'\')"><span class="ttchip ct-'+(CTMAP[t.color]||'a')+'">'+esc(t.name)+'</span><b>'+esc(t.name)+'</b><div class="muted">لقب</div></div>').join('')+'</div>'
+      : '<p class="muted">مفيش ألقاب مخصصة — اعمل لقب من تبويب «ألقاب» الأول.</p>');
     return;
   }
   if(k==='color'){
-    w.innerHTML='<label>اللون</label><select id="rcItem">'+Object.keys(COLORS).map(c=>'<option value="'+c+'">'+esc(COLORS[c])+'</option>').join('')+'</select>';
+    w.innerHTML='<label>اللون</label><div class="grid">'+Object.keys(COLORS).map(c=>
+      '<div class="fitem rcpick" data-id="'+c+'" onclick="rcPick(this,\''+c+'\')"><span class="sw c-'+c+'" style="margin:14px auto"></span><b>'+esc(COLORS[c])+'</b><div class="muted">لون يوزرنيم</div></div>').join('')+'</div>';
     return;
   }
   if(!CATALOG.length){ try{ CATALOG=await rpc('admin_frames',{p_token:token}); }catch(e){ CATALOG=[]; } }
   const items=CATALOG.filter(c=>c.kind===k);
-  w.innerHTML='<label>الهدية</label><select id="rcItem">'+items.map(c=>'<option value="'+esc(c.item)+'">'+esc(c.label)+' ('+esc(c.item)+')</option>').join('')+'</select>'+
-    (items.length?'':'<p class="muted">مفيش عناصر من النوع ده.</p>');
+  w.innerHTML='<label>الهدية — دوس على الصورة</label>'+(items.length
+    ? '<div class="grid">'+items.map(c=>'<div class="fitem rcpick" data-id="'+esc(c.item)+'" onclick="rcPick(this,\''+esc(c.item)+'\')"><img src="'+esc(c.url)+'" alt="" loading="lazy"><b>'+esc(c.label)+'</b><div class="muted">'+esc(c.item)+'</div></div>').join('')+'</div>'
+    : '<p class="muted">مفيش عناصر من النوع ده.</p>');
+}
+function rcPick(el,id){
+  window.RC_PICK = id;
+  document.querySelectorAll('.rcpick').forEach(x=>x.classList.remove('on'));
+  el.classList.add('on');
 }
 async function genRedeem(){
   const k=$('rcKind').value;
   const days=parseInt($('rcDays').value||'0',10);
   const label=($('rcLabel').value||'').trim();
-  const itemEl=$('rcItem'), titleEl=$('rcTitle');
+  const picked=window.RC_PICK;
+  if(!picked){ $('rcNew').textContent='اختار الهدية الأول من الصور'; return; }
   $('rcNew').textContent='بولد…';
   try{
-    const r=await rpc('admin_redeem_create',{p_token:token,p_kind:k,p_item:itemEl?itemEl.value:null,p_title:titleEl?titleEl.value:null,p_label:label||null,p_days:isNaN(days)?0:days});
+    const r=await rpc('admin_redeem_create',{p_token:token,p_kind:k,p_item:(k==='title'?null:picked),p_title:(k==='title'?picked:null),p_label:label||null,p_days:isNaN(days)?0:days});
     $('rcNew').innerHTML='الكود: <b style="direction:ltr;display:inline-block;font-size:18px">'+esc(r.code)+'</b> · '+esc(r.gift_label||'')+
       (r.expires_at?(' · ينتهي '+new Date(r.expires_at).toLocaleString('ar-EG')):' · بدون انتهاء');
     renderRedeemList();
