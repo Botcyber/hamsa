@@ -916,7 +916,7 @@ async function loadRasma(){
   box.innerHTML='<div class="card"><h2>رسمة</h2>'+
     '<p class="muted">التاب ده بيقرا من سكيما <span dir="ltr">rasma</span> على نفس مشروع همسة، وكل إجراء بيتنفّذ بدوال رسمة نفسها (<span dir="ltr">rasma.report_action</span> · <span dir="ltr">rasma.ban_user</span>) — يعني الحظر والإنذار بيحصلوا فعلاً في رسمة. الحظر وفك الحظر بيتطلبوا PIN.</p>'+
     '<div id="rsCounts" class="muted">بيتحمّل…</div></div>'+
-    '<div class="card"><h2>بلاغات رسمة</h2><div id="rsReports" class="muted">بيتحمّل…</div></div>'+
+    '<div class="card"><h2>بلاغات رسمة</h2><div class="muted" style="margin-bottom:8px">«تم» = إنذار للحساب اللي اتبلغ عليه (ويوصله إشعار في همسة ورسمة) · «تجاهل» = رسالة لصاحب البلاغ إن مفيش مخالفة · «احظر» = حظر في رسمة بس</div><div id="rsReports" class="muted">بيتحمّل…</div></div>'+
     '<div class="card"><h2>بلاغات التعليقات</h2><div id="rsPost" class="muted">بيتحمّل…</div></div>'+
     '<div class="card"><h2>رسومات مبلّغ عنها</h2><div id="rsDraws" class="muted">بيتحمّل…</div></div>'+
     '<div class="card"><h2>المحظورين في رسمة</h2><div id="rsBans" class="muted">بيتحمّل…</div></div>'+
@@ -944,19 +944,17 @@ async function loadRasma(){
 function renderRasmaReports(rows){
   const box=$('rsReports'); if(!box) return;
   const open=(rows||[]).filter(function(r){ return r.kind!=='drawing' && (!r.status||r.status==='open'); });
-  if(!open.length){ rsEmpty(box,'مفيش بلاغات مفتوحة في رسمة.'); return; }
+  if(!open.length){ rsEmpty(box,'مفيش بلاغات جديدة.'); return; }
   box.innerHTML=open.map(function(r){
-    const id=String(r.id);
-    const tgt=String(r.target||'');
-    return '<div class="user" style="align-items:flex-start"><div class="grow">'+
-      '<div class="u-name">'+escH(r.reporter||'؟')+' ← @'+escH(tgt||'؟')+'</div>'+
-      '<div class="u-sub">'+escH(RSKIND[r.kind]||r.kind||'')+' · '+escH(RSSTAT[r.status]||r.status||'')+'</div>'+
-      (r.reason?'<div class="muted">السبب: '+escH(r.reason)+'</div>':'')+
-      '<div class="muted" style="font-size:12px">'+escH(rsWhen(r.at))+'</div></div>'+
-      '<div style="display:flex;flex-direction:column;gap:4px">'+
-        '<button class="small" onclick="rsReportAct(\''+escH(id)+'\',\'warn\')">إنذار</button>'+
+    const id=String(r.id), tgt=String(r.target||'');
+    const kindTxt=r.kind==='user'?'حساب':r.kind==='drawing'?'رسمة':r.kind==='suggestion'?'اقتراح':escH(r.kind||'بلاغ');
+    return '<div class="fb"><div class="row"><span class="pill warn">جديد</span>'+
+      '<span class="muted">'+kindTxt+' · @'+escH(tgt||'؟')+(r.reporter?(' · من @'+escH(r.reporter)):'')+'</span></div>'+
+      (r.reason?'<div style="margin:6px 0;line-height:1.7">'+escH(String(r.reason).slice(0,200))+'</div>':'')+
+      '<div class="muted" style="font-size:12px">'+escH(rsWhen(r.at))+'</div>'+
+      '<div class="row" style="margin-top:6px">'+
+        '<button class="small" onclick="rsReportAct(\''+escH(id)+'\',\'warn\')">تم</button>'+
         '<button class="small ghost" onclick="rsReportAct(\''+escH(id)+'\',\'dismiss\')">تجاهل</button>'+
-        '<button class="small ghost" onclick="rsReportAct(\''+escH(id)+'\',\'escalate\')">حوّل للأدمن</button>'+
         '<button class="small danger" onclick="rsBan(\''+escH(tgt)+'\',true)">احظر</button>'+
       '</div></div>';
   }).join('');
@@ -964,17 +962,17 @@ function renderRasmaReports(rows){
 function renderRasmaPost(rows){
   const box=$('rsPost'); if(!box) return;
   const open=(rows||[]).filter(function(r){ return !r.status||r.status==='open'; });
-  if(!open.length){ rsEmpty(box,'مفيش بلاغات تعليقات مفتوحة.'); return; }
+  if(!open.length){ rsEmpty(box,'مفيش بلاغات تعليقات جديدة.'); return; }
   box.innerHTML=open.map(function(r){
     const id=String(r.id);
-    return '<div class="user" style="align-items:flex-start"><div class="grow">'+
-      '<div class="u-name">@'+escH(r.commenter||'؟')+(r.banned?' '+rsChip('محظور',''):'')+'</div>'+
-      '<div class="u-sub">التعليق: '+escH(r.comment||'')+'</div>'+
-      '<div class="muted">بلاغ من @'+escH(r.reporter||'؟')+(r.reason?(' · '+escH(r.reason)):'')+'</div>'+
-      '<div class="muted" style="font-size:12px">'+escH(rsWhen(r.at))+'</div></div>'+
-      '<div style="display:flex;flex-direction:column;gap:4px">'+
+    return '<div class="fb"><div class="row"><span class="pill warn">جديد</span>'+
+      '<span class="muted">تعليق · @'+escH(r.commenter||'؟')+(r.reporter?(' · من @'+escH(r.reporter)):'')+(r.banned?' · محظور':'')+'</span></div>'+
+      (r.comment?'<div style="margin:6px 0;line-height:1.7">'+escH(String(r.comment).slice(0,200))+'</div>':'')+
+      (r.reason?'<div class="muted">السبب: '+escH(r.reason)+'</div>':'')+
+      '<div class="muted" style="font-size:12px">'+escH(rsWhen(r.at))+'</div>'+
+      '<div class="row" style="margin-top:6px">'+
+        '<button class="small" onclick="rsPostAct(\''+escH(id)+'\',\'warn\')">تم</button>'+
         '<button class="small danger" onclick="rsPostAct(\''+escH(id)+'\',\'ban\')">احظر</button>'+
-        '<button class="small" onclick="rsPostAct(\''+escH(id)+'\',\'warn\')">إنذار</button>'+
       '</div></div>';
   }).join('');
 }
