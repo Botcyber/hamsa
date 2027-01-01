@@ -792,13 +792,13 @@ html[data-theme="dark"] .seg{background:rgba(255,255,255,.05)}
 #scr-room .who-pill{flex:0 0 auto;max-width:none;overflow:visible}
 #scr-room .who-pill #room-me-name,#scr-room .who-pill #partner-name{flex:0 0 auto;overflow:visible;text-overflow:clip;max-width:none}
 /* v109: صندوق إطار صورة الغرفة بمقاس الأڤاتار — كان بياخد عرض الپيل كله */
-#scr-room .who-pill .av-wrap{position:relative!important;display:inline-flex!important;flex:0 0 auto!important;width:34px!important;height:34px!important;min-width:34px!important;margin:0!important;border-radius:50%;overflow:visible}
+#scr-room .who-pill .av-wrap{position:relative!important;flex:0 0 auto!important;overflow:visible}
 /* v110: مقاسات الغرفة أضيق شوية عشان مفيش تراكب مع التايمر */
 /* v113: اتشال — كان بيكسر توسيط شيب اللقب في الغرفة (كان مزحوط ٢٫٥px) */
 #scr-room .who-pill #room-me-name.nf-plate,#scr-room .who-pill #partner-name.nf-plate{font-size:12px!important;padding:5px 13px!important}
-#scr-room .who-pill .av-wrap,#scr-room .who-pill .av-wrap img{width:30px!important;height:30px!important;min-width:30px!important}
+/* v120: اتشال — الـwrap بياخد عرض الأفاتار الحقيقي (كان بيثبته على 30px فالإطار يطلع 72.6 بدل 82.3) */
 #scr-room .who-pill .av-wrap img{width:34px!important;height:34px!important;border-radius:50%!important;object-fit:cover!important;object-position:center!important;display:block!important}
-#scr-room .who-pill .av-wrap .avf{position:absolute!important;inset:-8%!important;width:116%!important;height:116%!important;background-size:100% 100%!important;pointer-events:none}
+/* v119: اتشال — قواعد همسة بتحكم الإطار في الغرفة كمان */
 .sf-me b{display:inline-flex;align-items:center;gap:2px;max-width:100%}
 .sf-them b{display:inline-flex;align-items:center;gap:2px;max-width:100%}
 .sf-me b .nm,.sf-them b .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1642,14 +1642,13 @@ html[data-theme="light"] #web-block{background:rgba(238,241,248,.98)}
 
 /* ===== v112: كارت هوية واحد للتلات شاشات (انتظار / حسابي / غرفة) ===== */
 .pcard{display:flex;flex-direction:column;align-items:center;--av:64px;--plate-fs:13px;--plate-pad:6px 16px}
-.pcard .pcard-av{position:relative;width:calc(var(--av) * 1.16);height:calc(var(--av) * 1.16);display:grid;place-items:center;flex:none}
+.pcard .pcard-av{position:relative;width:var(--av);height:var(--av);display:grid;place-items:center;flex:none;}
+/* v119: الإطار بقى بقواعد همسة نفسها (hamsa-frames) */
 .pcard .pcard-img{width:var(--av);height:var(--av);border-radius:50%;object-fit:cover;object-position:center;display:block;background:rgba(255,255,255,.14)}
-/* v116: الصورة بتتقاس على فتحة الإطار (--fd = قطر الفتحة/عرض الصندوق، --fcx/--fcy = مركز الفتحة) */
-.pcard .pcard-av>.pcard-img{position:absolute;margin:0;left:calc(var(--fcx,.5)*100% - var(--fd,.8621)*50%);top:calc(var(--fcy,.5)*100% - var(--fd,.8621)*50%);width:calc(var(--fd,.8621)*100%);height:calc(var(--fd,.8621)*100%)}
+/* v118: الصورة بتملا صندوق الأفاتار، والإطار حوالينها بهندسة همسة */
+.pcard .pcard-av>.pcard-img{position:absolute;margin:0;left:0;top:0;width:100%;height:100%}
 .pcard .pcard-ph{display:grid;place-items:center;font-weight:900;color:#fff;font-size:calc(var(--av) * .4);background:linear-gradient(135deg,#6C4CF1,#F19AC0)}
-.pcard .pcard-av .avf{position:absolute!important;inset:0!important;left:0!important;top:0!important;width:100%!important;height:100%!important;
-  max-width:none!important;max-height:none!important;transform:none!important;background-size:100% 100%!important;
-  background-position:center!important;background-repeat:no-repeat!important;pointer-events:none!important;z-index:3!important;display:block!important}
+/* v119: الإطار بقى بقواعد همسة نفسها — مفيش أي تجاوز هنا */
 .pcard .pcard-plate{margin-top:16px;display:inline-flex;align-items:center;gap:6px;font-weight:900;font-size:var(--plate-fs);
   color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.75);white-space:nowrap;max-width:100%;line-height:1.35;
   background-size:100% 100%;background-repeat:no-repeat;background-position:center;padding:var(--plate-pad);border:0;border-image:none}
@@ -1658,13 +1657,13 @@ html[data-theme="light"] #web-block{background:rgba(238,241,248,.98)}
 .pcard .pcard-plate .vbadge svg{width:16px;height:16px}
 .pcard .pcard-chip{margin-top:8px;display:inline-flex;align-items:center;justify-content:center;border-radius:999px;
   font-weight:900;font-size:13px!important;line-height:1.5;padding:4px 14px!important;white-space:nowrap;border:1.5px solid transparent}
-.pcard-lg{--av:112px;--plate-fs:22px;--plate-pad:14px 44px}
-.pcard-md{--av:110px;--plate-fs:17px;--plate-pad:11px 32px}
+.pcard-lg{--av:84px;--plate-fs:19px;--plate-pad:13px 38px}
+.pcard-md{--av:84px;--plate-fs:17px;--plate-pad:11px 32px}
 .pcard-sm{--av:34px;--plate-fs:12px;--plate-pad:4px 11px}
-@media (max-height:480px){ .pcard-lg{--av:76px;--plate-fs:16px;--plate-pad:9px 28px} }
+@media (max-height:480px){ .pcard-lg{--av:64px;--plate-fs:15px;--plate-pad:9px 26px} }
 /* v113: على الارتفاعات القصيرة كارت «حسابي» لازم يخلص قبل الشريط السفلي في همسة */
-@media (max-height:420px){ #scr-profile .pcard-lg{--av:60px;--plate-fs:13px;--plate-pad:6px 20px} }
-@media (max-height:330px){ #scr-profile .pcard-lg{--av:52px;--plate-fs:12px;--plate-pad:5px 16px} }
+@media (max-height:420px){ #scr-profile .pcard-lg{--av:52px;--plate-fs:12px;--plate-pad:5px 18px} }
+@media (max-height:330px){ #scr-profile .pcard-lg{--av:34px;--plate-fs:11px;--plate-pad:4px 14px} }
 .pcard-sm .pcard-chip{margin-top:6px}
 #scr-room .who-pill{background:none!important;backdrop-filter:none!important;border:0!important;padding:0!important;
   box-shadow:none!important;max-width:none!important;overflow:visible!important;flex:0 0 auto!important;display:block!important}
@@ -1672,6 +1671,1778 @@ html[data-theme="light"] #web-block{background:rgba(238,241,248,.98)}
 #scr-room .who-pill.them .netbars{right:auto;left:2px}
 #scr-room .who-pill.me,#scr-room .who-pill.them{position:relative}
 #scr-room .room-right{align-items:flex-start!important}
+</style>
+<style id="hamsa-frames">
+/* ==========================================================================
+   Hamsa — photo-frame CSS (نسخة كاملة من src/styles.css)
+   المصدر: https://hamsaapp.duckdns.org/index.html  (build 1.9.18)
+   ده الـCSS الفعلي اللي بيرسم إطارات الصور. الترتيب هو نفسه ترتيب الملف
+   الأصلي بالظبط، عشان الـcascade يطلع صفر فرق.
+   ملاحظة مهمة: مفيش أي قاعدة .av-frame هنا — العنصر ده مش موجود في الـDOM.
+   الإطار الحقيقي هو <span class="avf …"> بخلفية صورة (background-image).
+   ========================================================================== */
+
+.avf {
+  position:absolute;
+  pointer-events:none;
+  z-index:4;
+  background-repeat:no-repeat;
+  background-position:center;
+  background-size:100% 100%;
+  width:160%;
+  left:-30%;
+}
+.avf.pfx {
+  aspect-ratio:1;
+  top:-30%;
+}
+.avf.pfa1 {
+  width:242%;
+  left:-71%;
+  aspect-ratio:288/247;
+  top:-58.4%;
+}
+.avf.pfm {
+  filter:drop-shadow(0 2px 7px rgba(35,22,70,.5)) drop-shadow(0 0 1px rgba(35,22,70,.4));
+}
+.av-wrap.fwrap {
+  display:block;
+  width:fit-content;
+  margin:8px auto 12px;
+  position:relative;
+}
+.cav.fwrap {
+  display:block;
+  position:relative;
+  width:fit-content;
+  margin:0 8px;
+  flex:none;
+}
+.cav.fwrap .avatar {
+  width:46px;
+  height:46px;
+  font-size:18px;
+}
+.row .av-wrap .avf,
+.chat-head .av-wrap .avf {
+  transform:scale(.8);
+  transform-origin:center center;
+}
+.row .av-wrap .avf.pfa1,
+.chat-head .av-wrap .avf.pfa1 {
+  transform:scale(.6);
+}
+.fwrap .avatar {
+  border-radius:50% !important;
+}
+.avf.pfi-1 {
+  aspect-ratio:1.36;
+  top:-20.8%;
+  background-image:url('https://nhwxyyqwpvpimobqpmaa.supabase.co/storage/v1/object/public/avatars/frames/av_1.png');
+}
+.avf.pfi-2 {
+  aspect-ratio:1.26;
+  top:-26.4%;
+  background-image:url('https://nhwxyyqwpvpimobqpmaa.supabase.co/storage/v1/object/public/avatars/frames/av_2.png');
+}
+.avf.pfi-3 {
+  aspect-ratio:1.36;
+  top:-20.5%;
+  background-image:url('https://nhwxyyqwpvpimobqpmaa.supabase.co/storage/v1/object/public/avatars/frames/av_3.png');
+}
+.avf.pfi-4 {
+  aspect-ratio:1.41;
+  top:-19.4%;
+  background-image:url('https://nhwxyyqwpvpimobqpmaa.supabase.co/storage/v1/object/public/avatars/frames/av_4.png');
+}
+.avf.pfi-5 {
+  aspect-ratio:1.47;
+  top:-19.8%;
+  background-image:url('https://nhwxyyqwpvpimobqpmaa.supabase.co/storage/v1/object/public/avatars/frames/av_5.png');
+}
+.avf.pfi-6 {
+  aspect-ratio:1.46;
+  top:-19.3%;
+  background-image:url('https://nhwxyyqwpvpimobqpmaa.supabase.co/storage/v1/object/public/avatars/frames/av_6.png');
+}
+.avf.pfi-7 {
+  aspect-ratio:1.49;
+  top:-12.6%;
+  background-image:url('https://nhwxyyqwpvpimobqpmaa.supabase.co/storage/v1/object/public/avatars/frames/av_7.png');
+}
+.avf.pfi-8 {
+  aspect-ratio:1.45;
+  top:-5.2%;
+  background-image:url('https://nhwxyyqwpvpimobqpmaa.supabase.co/storage/v1/object/public/avatars/frames/av_08.png');
+}
+.avf.pfi-9 {
+  aspect-ratio:1.56;
+  top:-13.9%;
+  background-image:url('https://nhwxyyqwpvpimobqpmaa.supabase.co/storage/v1/object/public/avatars/frames/av_9.png');
+}
+.avf.pfi-10 {
+  aspect-ratio:1.07;
+  top:-26.7%;
+  background-image:url('https://nhwxyyqwpvpimobqpmaa.supabase.co/storage/v1/object/public/avatars/frames/av_10.png');
+}
+.avf.pfi-11 {
+  aspect-ratio:1.09;
+  top:-24.9%;
+  background-image:url('https://nhwxyyqwpvpimobqpmaa.supabase.co/storage/v1/object/public/avatars/frames/av_11.png');
+}
+.avf.pfi-12 {
+  aspect-ratio:1.03;
+  top:-28.8%;
+  background-image:url('https://nhwxyyqwpvpimobqpmaa.supabase.co/storage/v1/object/public/avatars/frames/av_12.png');
+}
+.avf.pfi-13 {
+  aspect-ratio:0.95;
+  top:-36.9%;
+  background-image:url('https://nhwxyyqwpvpimobqpmaa.supabase.co/storage/v1/object/public/avatars/frames/av_13.png');
+}
+.rank-av .cav.fwrap {
+  margin:0;
+}
+.rank-av .cav:not(.fwrap) .avatar {
+  width:40px;
+  height:40px;
+  font-size:15px;
+}
+.avf.pfi-8 {
+  width:180.1%;
+  left:-37.92%;
+  top:-19.57%;
+  aspect-ratio:1.4452;
+}
+.avf.pfx.fx-pfx_1 {
+  width:218.0%;
+  left:-52.64%;
+  top:-52.64%;
+  aspect-ratio:1.0;
+}
+.avf.pfx.fx-pfx_2 {
+  width:240.0%;
+  left:-64.84%;
+  top:-64.84%;
+  aspect-ratio:1.0;
+}
+.fwrap.fx-pfx_2 .avatar {
+  transform:scale(0.965);
+}
+.avf.pfx.fx-pfx_3 {
+  width:182.8%;
+  left:-41.03%;
+  top:-36.75%;
+  aspect-ratio:1.0;
+}
+.avf.pfx.fx-pfx_4 {
+  width:186.9%;
+  left:-45.27%;
+  top:-44.91%;
+  aspect-ratio:1.0;
+}
+.avf.pfx.fx-pfx_5 {
+  width:240.0%;
+  left:-74.22%;
+  top:-76.09%;
+  aspect-ratio:1.0;
+}
+.fwrap.fx-pfx_5 .avatar {
+  transform:scale(0.927);
+}
+.avf.pfx.fx-pfx_6 {
+  width:180.1%;
+  left:-43.58%;
+  top:-29.86%;
+  aspect-ratio:1.0;
+}
+.avf.pfx.fx-pfx_7 {
+  width:182.8%;
+  left:-46.74%;
+  top:-41.03%;
+  aspect-ratio:1.0;
+}
+.avf.pfx.fx-pfx_8 {
+  width:195.7%;
+  left:-44.04%;
+  top:-42.89%;
+  aspect-ratio:1.0;
+}
+.avf.pfx.fx-pfx_9 {
+  width:207.1%;
+  left:-49.12%;
+  top:-47.50%;
+  aspect-ratio:1.0;
+}
+.avf.pfx.fx-pfx_10 {
+  width:202.1%;
+  left:-49.07%;
+  top:-47.10%;
+  aspect-ratio:1.0;
+}
+.avf.pfx.fx-pfx_11 {
+  width:240.0%;
+  left:-70.00%;
+  top:-63.91%;
+  aspect-ratio:1.0;
+}
+.fwrap.fx-pfx_11 .avatar {
+  transform:scale(0.985);
+}
+.avf.pfx.fx-pfx_12 {
+  width:185.5%;
+  left:-45.29%;
+  top:-39.49%;
+  aspect-ratio:1.0;
+}
+.avf.pfx.fx-pfx_13 {
+  width:194.2%;
+  left:-50.89%;
+  top:-43.69%;
+  aspect-ratio:1.0;
+}
+.avf.pfx.fx-pfx_14 {
+  width:240.0%;
+  left:-77.97%;
+  top:-65.31%;
+  aspect-ratio:1.0;
+}
+.fwrap.fx-pfx_14 .avatar {
+  transform:scale(0.994);
+}
+.avf.pfx.fx-pfx_15 {
+  width:176.3%;
+  left:-36.08%;
+  top:-35.74%;
+  aspect-ratio:1.0;
+}
+.avf.pfx.fx-pfx_16 {
+  width:240.0%;
+  left:-64.38%;
+  top:-63.91%;
+  aspect-ratio:1.0;
+}
+.fwrap.fx-pfx_16 .avatar {
+  transform:scale(0.965);
+}
+.avf.pfx.fx-pfx_17 {
+  width:240.0%;
+  left:-67.66%;
+  top:-62.97%;
+  aspect-ratio:1.0;
+}
+.fwrap.fx-pfx_17 .avatar {
+  transform:scale(0.965);
+}
+.avf.pfx.fx-pfx_18 {
+  width:228.1%;
+  left:-63.58%;
+  top:-62.24%;
+  aspect-ratio:1.0;
+}
+.avf.pfx.fx-pfx_19 {
+  width:240.0%;
+  left:-77.50%;
+  top:-69.06%;
+  aspect-ratio:1.0;
+}
+.fwrap.fx-pfx_19 .avatar {
+  transform:scale(0.898);
+}
+.avf.pfx.fx-pfx_20 {
+  width:226.0%;
+  left:-69.61%;
+  top:-54.60%;
+  aspect-ratio:1.0;
+}
+.avf.pfx.fx-pfx_21 {
+  width:226.0%;
+  left:-68.73%;
+  top:-63.87%;
+  aspect-ratio:1.0;
+}
+.avf.pfx.fx-pfx_22 {
+  width:202.1%;
+  left:-43.94%;
+  top:-47.89%;
+  aspect-ratio:1.0;
+}
+.avf.pfx.fx-pfx_23 {
+  width:230.2%;
+  left:-62.83%;
+  top:-66.43%;
+  aspect-ratio:1.0;
+}
+.avf.pfx.fx-pfx_24 {
+  width:220.0%;
+  left:-55.69%;
+  top:-59.99%;
+  aspect-ratio:1.0;
+}
+.avf.pfx.fx-pfx_25 {
+  width:210.7%;
+  left:-55.74%;
+  top:-47.51%;
+  aspect-ratio:1.0;
+}
+.avf.pfx.fx-pfx_26 {
+  width:210.7%;
+  left:-48.33%;
+  top:-59.85%;
+  aspect-ratio:1.0;
+}
+.avf.pfx.fx-pfx_28 {
+  width:197.3%;
+  left:-58.66%;
+  top:-48.26%;
+  aspect-ratio:1.0;
+}
+.avf.pfx.fx-pfx_29 {
+  width:221.9%;
+  left:-53.60%;
+  top:-52.74%;
+  aspect-ratio:1.0;
+}
+.avf.pfx.fx-pfx_30 {
+  width:203.8%;
+  left:-47.90%;
+  top:-49.89%;
+  aspect-ratio:1.0;
+}
+.avf.pfx.fx-pfx_31 {
+  width:202.1%;
+  left:-48.68%;
+  top:-43.15%;
+  aspect-ratio:1.0;
+}
+.avf.pfx.fx-pfx_32 {
+  width:173.8%;
+  left:-35.56%;
+  top:-37.25%;
+  aspect-ratio:1.0;
+}
+.avf.pfx.fx-pfx_33 {
+  width:212.5%;
+  left:-57.89%;
+  top:-52.91%;
+  aspect-ratio:1.0;
+}
+.avf.pfx.fx-pfx_34 {
+  width:232.3%;
+  left:-71.60%;
+  top:-65.25%;
+  aspect-ratio:1.0;
+}
+.avf.pfx.fx-pfx_35 {
+  width:212.5%;
+  left:-63.28%;
+  top:-57.89%;
+  aspect-ratio:1.0;
+}
+.avf.pfx.fx-pfx_36 {
+  width:218.0%;
+  left:-50.08%;
+  top:-57.75%;
+  aspect-ratio:1.0;
+}
+.avf.pfx.fx-pfx_37 {
+  width:194.2%;
+  left:-42.55%;
+  top:-45.96%;
+  aspect-ratio:1.0;
+}
+.avf.pfx.fx-pfx_38 {
+  width:194.2%;
+  left:-43.69%;
+  top:-44.44%;
+  aspect-ratio:1.0;
+}
+.avf.pfx.fx-pfx_39 {
+  width:240.0%;
+  left:-70.00%;
+  top:-65.78%;
+  aspect-ratio:1.0;
+}
+.fwrap.fx-pfx_39 .avatar {
+  transform:scale(0.927);
+}
+.avf.pfx.fx-pfx_40 {
+  width:236.7%;
+  left:-70.22%;
+  top:-63.75%;
+  aspect-ratio:1.0;
+}
+.avf.pfx.fx-pfx_41 {
+  width:240.0%;
+  left:-74.69%;
+  top:-70.00%;
+  aspect-ratio:1.0;
+}
+.fwrap.fx-pfx_41 .avatar {
+  transform:scale(0.743);
+}
+.avf.pfx.fx-pfx_42 {
+  width:240.0%;
+  left:-77.50%;
+  top:-70.47%;
+  aspect-ratio:1.0;
+}
+.fwrap.fx-pfx_42 .avatar {
+  transform:scale(0.956);
+}
+.avf.pfx.fx-pfx_43 {
+  width:203.8%;
+  left:-48.29%;
+  top:-37.15%;
+  aspect-ratio:1.0;
+}
+.avf.pfx.fx-pfx_44 {
+  width:214.3%;
+  left:-38.31%;
+  top:-59.66%;
+  aspect-ratio:1.0;
+}
+.avf.pfx.fx-pfx_45 {
+  width:177.6%;
+  left:-39.47%;
+  top:-42.59%;
+  aspect-ratio:1.0;
+}
+.avf.pfx.fx-pfx_46 {
+  width:240.0%;
+  left:-68.12%;
+  top:-46.56%;
+  aspect-ratio:1.0;
+}
+.fwrap.fx-pfx_46 .avatar {
+  transform:scale(0.975);
+}
+.avf.pfx.fx-pfx_47 {
+  width:184.1%;
+  left:-43.86%;
+  top:-46.38%;
+  aspect-ratio:1.0;
+}
+.avf.pfx.fx-pfx_48 {
+  width:198.9%;
+  left:-60.69%;
+  top:-49.43%;
+  aspect-ratio:1.0;
+}
+.avf.pfx.fx-pfx_49 {
+  width:205.4%;
+  left:-55.53%;
+  top:-49.51%;
+  aspect-ratio:1.0;
+}
+.avf.pfx.fx-pfx_50 {
+  width:240.0%;
+  left:-62.50%;
+  top:-57.81%;
+  aspect-ratio:1.0;
+}
+.fwrap.fx-pfx_50 .avatar {
+  transform:scale(0.84);
+}
+.avf.pfx.fx-pfx_51 {
+  width:214.3%;
+  left:-53.80%;
+  top:-53.38%;
+  aspect-ratio:1.0;
+}
+.avf.pfx.fx-pfx_52 {
+  width:240.0%;
+  left:-68.59%;
+  top:-61.56%;
+  aspect-ratio:1.0;
+}
+.fwrap.fx-pfx_52 .avatar {
+  transform:scale(0.917);
+}
+.avf.pfx.fx-pfx_53 {
+  width:240.0%;
+  left:-69.53%;
+  top:-62.50%;
+  aspect-ratio:1.0;
+}
+.fwrap.fx-pfx_53 .avatar {
+  transform:scale(0.975);
+}
+.avf.pfx.fx-pfx_54 {
+  width:240.0%;
+  left:-73.28%;
+  top:-63.44%;
+  aspect-ratio:1.0;
+}
+.fwrap.fx-pfx_54 .avatar {
+  transform:scale(0.994);
+}
+.avf.pfx.fx-pfx_55 {
+  width:178.8%;
+  left:-43.96%;
+  top:-38.02%;
+  aspect-ratio:1.0;
+}
+.avf.pfx.fx-pfx_56 {
+  width:240.0%;
+  left:-55.47%;
+  top:-65.31%;
+  aspect-ratio:1.0;
+}
+.fwrap.fx-pfx_56 .avatar {
+  transform:scale(0.937);
+}
+.avf.pfx.fx-pfx_57 {
+  width:240.0%;
+  left:-62.03%;
+  top:-64.84%;
+  aspect-ratio:1.0;
+}
+.fwrap.fx-pfx_57 .avatar {
+  transform:scale(0.927);
+}
+.avf.pfx.fx-pfx_58 {
+  width:200.5%;
+  left:-46.32%;
+  top:-46.71%;
+  aspect-ratio:1.0;
+}
+.avf.pfx.fx-pfx_59 {
+  width:191.2%;
+  left:-42.25%;
+  top:-39.26%;
+  aspect-ratio:1.0;
+}
+.avf.pfx.fx-pfx_60 {
+  width:171.4%;
+  left:-29.35%;
+  top:-30.36%;
+  aspect-ratio:1.0;
+}
+.avf.pfx.fx-pfx_61 {
+  width:203.8%;
+  left:-52.67%;
+  top:-47.50%;
+  aspect-ratio:1.0;
+}
+.avf.pfx.fx-pfx_62 {
+  width:240.0%;
+  left:-75.16%;
+  top:-70.47%;
+  aspect-ratio:1.0;
+}
+.fwrap.fx-pfx_62 .avatar {
+  transform:scale(0.85);
+}
+.avf.pfx.fx-pfx_63 {
+  width:226.0%;
+  left:-72.26%;
+  top:-51.95%;
+  aspect-ratio:1.0;
+}
+.avf.pfx.fx-pfx_64 {
+  width:236.7%;
+  left:-62.82%;
+  top:-57.27%;
+  aspect-ratio:1.0;
+}
+.avf.pfx.fx-pfx_65 {
+  width:220.0%;
+  left:-54.83%;
+  top:-54.40%;
+  aspect-ratio:1.0;
+}
+.avf.pfx.fx-pfx_66 {
+  width:221.9%;
+  left:-57.94%;
+  top:-53.60%;
+  aspect-ratio:1.0;
+}
+.avf.pfx.fx-pfx_67 {
+  width:197.3%;
+  left:-46.71%;
+  top:-42.86%;
+  aspect-ratio:1.0;
+}
+.avf.pfx.fx-pfx_68 {
+  width:186.9%;
+  left:-36.15%;
+  top:-36.15%;
+  aspect-ratio:1.0;
+}
+.avf.pfx.fx-pfx_69 {
+  width:240.0%;
+  left:-75.16%;
+  top:-67.19%;
+  aspect-ratio:1.0;
+}
+.fwrap.fx-pfx_69 .avatar {
+  transform:scale(0.956);
+}
+.avf.pfx.fx-pfx_70 {
+  width:240.0%;
+  left:-72.81%;
+  top:-65.31%;
+  aspect-ratio:1.0;
+}
+.fwrap.fx-pfx_70 .avatar {
+  transform:scale(0.859);
+}
+.avf.pfx.fx-pfx_71 {
+  width:240.0%;
+  left:-61.56%;
+  top:-77.97%;
+  aspect-ratio:1.0;
+}
+.fwrap.fx-pfx_71 .avatar {
+  transform:scale(0.888);
+}
+.avf.pfx.fx-pfx_72 {
+  width:188.3%;
+  left:-39.38%;
+  top:-39.38%;
+  aspect-ratio:1.0;
+}
+.avf.pfx.fx-pfx_73 {
+  width:184.1%;
+  left:-39.91%;
+  top:-38.47%;
+  aspect-ratio:1.0;
+}
+.avf.pfx.fx-pfx_74 {
+  width:226.0%;
+  left:-52.84%;
+  top:-59.90%;
+  aspect-ratio:1.0;
+}
+.avf.pfx.fx-pfx_75 {
+  width:228.1%;
+  left:-70.26%;
+  top:-61.35%;
+  aspect-ratio:1.0;
+}
+.avf.pfx.fx-pfx_76 {
+  width:216.2%;
+  left:-60.61%;
+  top:-52.17%;
+  aspect-ratio:1.0;
+}
+.avf.pfx.fx-pfx_77 {
+  width:240.0%;
+  left:-72.34%;
+  top:-65.78%;
+  aspect-ratio:1.0;
+}
+.fwrap.fx-pfx_77 .avatar {
+  transform:scale(0.965);
+}
+.avf.pfx.fx-pfx_78 {
+  width:210.7%;
+  left:-52.45%;
+  top:-52.45%;
+  aspect-ratio:1.0;
+}
+.avf.pfx.fx-pfx_79 {
+  width:240.0%;
+  left:-63.91%;
+  top:-70.47%;
+  aspect-ratio:1.0;
+}
+.fwrap.fx-pfx_79 .avatar {
+  transform:scale(0.869);
+}
+.avf.pfx.fx-pfx_80 {
+  width:226.0%;
+  left:-58.13%;
+  top:-72.26%;
+  aspect-ratio:1.0;
+}
+.avf.pfx.fx-pm_1 {
+  width:240.0%;
+  left:-69.30%;
+  top:-68.12%;
+  aspect-ratio:1.0;
+}
+.fwrap.fx-pm_1 .avatar {
+  transform:scale(0.859);
+}
+.avf.pfx.fx-pm_2 {
+  width:198.1%;
+  left:-48.65%;
+  top:-49.81%;
+  aspect-ratio:1.0;
+}
+.card .av-wrap.fwrap ~ .name-frame {
+  text-shadow:0 1px 4px rgba(0,0,0,.6),0 0 10px rgba(0,0,0,.35);
+}
+.card .av-wrap.fwrap.fx-pf_13 {
+  margin-top:8px !important;
+}
+.card .av-wrap.fwrap.fx-pfx_1 {
+  margin-top:21px !important;
+}
+.card .av-wrap.fwrap.fx-pfx_10 {
+  margin-top:17px !important;
+}
+.card .av-wrap.fwrap.fx-pfx_11 {
+  margin-top:31px !important;
+}
+.card .av-wrap.fwrap.fx-pfx_12 {
+  margin-top:10px !important;
+}
+.card .av-wrap.fwrap.fx-pfx_13 {
+  margin-top:14px !important;
+}
+.card .av-wrap.fwrap.fx-pfx_14 {
+  margin-top:32px !important;
+}
+.card .av-wrap.fwrap.fx-pfx_15 {
+  margin-top:7px !important;
+}
+.card .av-wrap.fwrap.fx-pfx_16 {
+  margin-top:31px !important;
+}
+.card .av-wrap.fwrap.fx-pfx_17 {
+  margin-top:30px !important;
+}
+.card .av-wrap.fwrap.fx-pfx_18 {
+  margin-top:29px !important;
+}
+.card .av-wrap.fwrap.fx-pfx_19 {
+  margin-top:35px !important;
+}
+.card .av-wrap.fwrap.fx-pfx_2 {
+  margin-top:31px !important;
+}
+.card .av-wrap.fwrap.fx-pfx_20 {
+  margin-top:23px !important;
+}
+.card .av-wrap.fwrap.fx-pfx_21 {
+  margin-top:31px !important;
+}
+.card .av-wrap.fwrap.fx-pfx_22 {
+  margin-top:17px !important;
+}
+.card .av-wrap.fwrap.fx-pfx_23 {
+  margin-top:33px !important;
+}
+.card .av-wrap.fwrap.fx-pfx_24 {
+  margin-top:27px !important;
+}
+.card .av-wrap.fwrap.fx-pfx_25 {
+  margin-top:17px !important;
+}
+.card .av-wrap.fwrap.fx-pfx_26 {
+  margin-top:27px !important;
+}
+.card .av-wrap.fwrap.fx-pfx_28 {
+  margin-top:18px !important;
+}
+.card .av-wrap.fwrap.fx-pfx_29 {
+  margin-top:21px !important;
+}
+.card .av-wrap.fwrap.fx-pfx_3 {
+  margin-top:8px !important;
+}
+.card .av-wrap.fwrap.fx-pfx_30 {
+  margin-top:19px !important;
+}
+.card .av-wrap.fwrap.fx-pfx_31 {
+  margin-top:13px !important;
+}
+.card .av-wrap.fwrap.fx-pfx_32 {
+  margin-top:8px !important;
+}
+.card .av-wrap.fwrap.fx-pfx_33 {
+  margin-top:21px !important;
+}
+.card .av-wrap.fwrap.fx-pfx_34 {
+  margin-top:32px !important;
+}
+.card .av-wrap.fwrap.fx-pfx_35 {
+  margin-top:26px !important;
+}
+.card .av-wrap.fwrap.fx-pfx_36 {
+  margin-top:26px !important;
+}
+.card .av-wrap.fwrap.fx-pfx_37 {
+  margin-top:16px !important;
+}
+.card .av-wrap.fwrap.fx-pfx_38 {
+  margin-top:14px !important;
+}
+.card .av-wrap.fwrap.fx-pfx_39 {
+  margin-top:32px !important;
+}
+.card .av-wrap.fwrap.fx-pfx_4 {
+  margin-top:15px !important;
+}
+.card .av-wrap.fwrap.fx-pfx_40 {
+  margin-top:31px !important;
+}
+.card .av-wrap.fwrap.fx-pfx_41 {
+  margin-top:36px !important;
+}
+.card .av-wrap.fwrap.fx-pfx_42 {
+  margin-top:36px !important;
+}
+.card .av-wrap.fwrap.fx-pfx_43 {
+  margin-top:8px !important;
+}
+.card .av-wrap.fwrap.fx-pfx_44 {
+  margin-top:27px !important;
+}
+.card .av-wrap.fwrap.fx-pfx_45 {
+  margin-top:13px !important;
+}
+.card .av-wrap.fwrap.fx-pfx_46 {
+  margin-top:16px !important;
+}
+.card .av-wrap.fwrap.fx-pfx_47 {
+  margin-top:16px !important;
+}
+.card .av-wrap.fwrap.fx-pfx_48 {
+  margin-top:19px !important;
+}
+.card .av-wrap.fwrap.fx-pfx_49 {
+  margin-top:19px !important;
+}
+.card .av-wrap.fwrap.fx-pfx_5 {
+  margin-top:41px !important;
+}
+.card .av-wrap.fwrap.fx-pfx_50 {
+  margin-top:26px !important;
+}
+.card .av-wrap.fwrap.fx-pfx_51 {
+  margin-top:22px !important;
+}
+.card .av-wrap.fwrap.fx-pfx_52 {
+  margin-top:29px !important;
+}
+.card .av-wrap.fwrap.fx-pfx_53 {
+  margin-top:30px !important;
+}
+.card .av-wrap.fwrap.fx-pfx_54 {
+  margin-top:30px !important;
+}
+.card .av-wrap.fwrap.fx-pfx_55 {
+  margin-top:9px !important;
+}
+.card .av-wrap.fwrap.fx-pfx_56 {
+  margin-top:32px !important;
+}
+.card .av-wrap.fwrap.fx-pfx_57 {
+  margin-top:31px !important;
+}
+.card .av-wrap.fwrap.fx-pfx_58 {
+  margin-top:16px !important;
+}
+.card .av-wrap.fwrap.fx-pfx_59 {
+  margin-top:10px !important;
+}
+.card .av-wrap.fwrap.fx-pfx_6 {
+  margin-top:2px !important;
+}
+.card .av-wrap.fwrap.fx-pfx_60 {
+  margin-top:3px !important;
+}
+.card .av-wrap.fwrap.fx-pfx_61 {
+  margin-top:17px !important;
+}
+.card .av-wrap.fwrap.fx-pfx_62 {
+  margin-top:36px !important;
+}
+.card .av-wrap.fwrap.fx-pfx_63 {
+  margin-top:21px !important;
+}
+.card .av-wrap.fwrap.fx-pfx_64 {
+  margin-top:25px !important;
+}
+.card .av-wrap.fwrap.fx-pfx_65 {
+  margin-top:23px !important;
+}
+.card .av-wrap.fwrap.fx-pfx_66 {
+  margin-top:22px !important;
+}
+.card .av-wrap.fwrap.fx-pfx_67 {
+  margin-top:13px !important;
+}
+.card .av-wrap.fwrap.fx-pfx_68 {
+  margin-top:7px !important;
+}
+.card .av-wrap.fwrap.fx-pfx_69 {
+  margin-top:33px !important;
+}
+.card .av-wrap.fwrap.fx-pfx_7 {
+  margin-top:11px !important;
+}
+.card .av-wrap.fwrap.fx-pfx_70 {
+  margin-top:32px !important;
+}
+.card .av-wrap.fwrap.fx-pfx_71 {
+  margin-top:42px !important;
+}
+.card .av-wrap.fwrap.fx-pfx_72 {
+  margin-top:10px !important;
+}
+.card .av-wrap.fwrap.fx-pfx_73 {
+  margin-top:9px !important;
+}
+.card .av-wrap.fwrap.fx-pfx_74 {
+  margin-top:27px !important;
+}
+.card .av-wrap.fwrap.fx-pfx_75 {
+  margin-top:29px !important;
+}
+.card .av-wrap.fwrap.fx-pfx_76 {
+  margin-top:21px !important;
+}
+.card .av-wrap.fwrap.fx-pfx_77 {
+  margin-top:32px !important;
+}
+.card .av-wrap.fwrap.fx-pfx_78 {
+  margin-top:21px !important;
+}
+.card .av-wrap.fwrap.fx-pfx_79 {
+  margin-top:36px !important;
+}
+.card .av-wrap.fwrap.fx-pfx_8 {
+  margin-top:13px !important;
+}
+.card .av-wrap.fwrap.fx-pfx_80 {
+  margin-top:38px !important;
+}
+.card .av-wrap.fwrap.fx-pfx_9 {
+  margin-top:17px !important;
+}
+.card .av-wrap.fwrap.fx-pfx_anim1 {
+  margin-top:26px !important;
+}
+.card .av-wrap.fwrap.fx-pm_1 {
+  margin-top:34px !important;
+}
+.card .av-wrap.fwrap.fx-pm_2 {
+  margin-top:19px !important;
+}
+.crow .cav.fwrap,
+.chat-head .cav.fwrap,
+.row[data-kind="chat"] .cav.fwrap {
+  --fs: 0.593;
+  transform: scale(var(--fs));
+  transform-origin: center center;
+}
+.crow .cav.fwrap[class*="fw-"],
+.chat-head .cav.fwrap[class*="fw-"],
+.row[data-kind="chat"] .cav.fwrap[class*="fw-"] {
+  --fs: 0.897;
+}
+.chat-head .cav.fwrap {
+  transform: scale(calc(var(--fs) * 0.94));
+}
+.crow .cav.fwrap.fw-8,
+.chat-head .cav.fwrap.fw-8,
+.row[data-kind="chat"] .cav.fwrap.fw-8 {
+  --fs: 0.797;
+}
+.crow .cav.fwrap.fx-pfx_1,
+.chat-head .cav.fwrap.fx-pfx_1,
+.row[data-kind="chat"] .cav.fwrap.fx-pfx_1 {
+  --fs: 0.658;
+}
+.crow .cav.fwrap.fx-pfx_10,
+.chat-head .cav.fwrap.fx-pfx_10,
+.row[data-kind="chat"] .cav.fwrap.fx-pfx_10 {
+  --fs: 0.71;
+}
+.crow .cav.fwrap.fx-pfx_11,
+.chat-head .cav.fwrap.fx-pfx_11,
+.row[data-kind="chat"] .cav.fwrap.fx-pfx_11 {
+  --fs: 0.598;
+}
+.crow .cav.fwrap.fx-pfx_12,
+.chat-head .cav.fwrap.fx-pfx_12,
+.row[data-kind="chat"] .cav.fwrap.fx-pfx_12 {
+  --fs: 0.773;
+}
+.crow .cav.fwrap.fx-pfx_13,
+.chat-head .cav.fwrap.fx-pfx_13,
+.row[data-kind="chat"] .cav.fwrap.fx-pfx_13 {
+  --fs: 0.739;
+}
+.crow .cav.fwrap.fx-pfx_14,
+.chat-head .cav.fwrap.fx-pfx_14,
+.row[data-kind="chat"] .cav.fwrap.fx-pfx_14 {
+  --fs: 0.598;
+}
+.crow .cav.fwrap.fx-pfx_15,
+.chat-head .cav.fwrap.fx-pfx_15,
+.row[data-kind="chat"] .cav.fwrap.fx-pfx_15 {
+  --fs: 0.814;
+}
+.crow .cav.fwrap.fx-pfx_16,
+.chat-head .cav.fwrap.fx-pfx_16,
+.row[data-kind="chat"] .cav.fwrap.fx-pfx_16 {
+  --fs: 0.598;
+}
+.crow .cav.fwrap.fx-pfx_17,
+.chat-head .cav.fwrap.fx-pfx_17,
+.row[data-kind="chat"] .cav.fwrap.fx-pfx_17 {
+  --fs: 0.598;
+}
+.crow .cav.fwrap.fx-pfx_18,
+.chat-head .cav.fwrap.fx-pfx_18,
+.row[data-kind="chat"] .cav.fwrap.fx-pfx_18 {
+  --fs: 0.629;
+}
+.crow .cav.fwrap.fx-pfx_19,
+.chat-head .cav.fwrap.fx-pfx_19,
+.row[data-kind="chat"] .cav.fwrap.fx-pfx_19 {
+  --fs: 0.598;
+}
+.crow .cav.fwrap.fx-pfx_2,
+.chat-head .cav.fwrap.fx-pfx_2,
+.row[data-kind="chat"] .cav.fwrap.fx-pfx_2 {
+  --fs: 0.598;
+}
+.crow .cav.fwrap.fx-pfx_20,
+.chat-head .cav.fwrap.fx-pfx_20,
+.row[data-kind="chat"] .cav.fwrap.fx-pfx_20 {
+  --fs: 0.635;
+}
+.crow .cav.fwrap.fx-pfx_21,
+.chat-head .cav.fwrap.fx-pfx_21,
+.row[data-kind="chat"] .cav.fwrap.fx-pfx_21 {
+  --fs: 0.635;
+}
+.crow .cav.fwrap.fx-pfx_22,
+.chat-head .cav.fwrap.fx-pfx_22,
+.row[data-kind="chat"] .cav.fwrap.fx-pfx_22 {
+  --fs: 0.71;
+}
+.crow .cav.fwrap.fx-pfx_23,
+.chat-head .cav.fwrap.fx-pfx_23,
+.row[data-kind="chat"] .cav.fwrap.fx-pfx_23 {
+  --fs: 0.623;
+}
+.crow .cav.fwrap.fx-pfx_24,
+.chat-head .cav.fwrap.fx-pfx_24,
+.row[data-kind="chat"] .cav.fwrap.fx-pfx_24 {
+  --fs: 0.652;
+}
+.crow .cav.fwrap.fx-pfx_25,
+.chat-head .cav.fwrap.fx-pfx_25,
+.row[data-kind="chat"] .cav.fwrap.fx-pfx_25 {
+  --fs: 0.681;
+}
+.crow .cav.fwrap.fx-pfx_26,
+.chat-head .cav.fwrap.fx-pfx_26,
+.row[data-kind="chat"] .cav.fwrap.fx-pfx_26 {
+  --fs: 0.681;
+}
+.crow .cav.fwrap.fx-pfx_28,
+.chat-head .cav.fwrap.fx-pfx_28,
+.row[data-kind="chat"] .cav.fwrap.fx-pfx_28 {
+  --fs: 0.727;
+}
+.crow .cav.fwrap.fx-pfx_29,
+.chat-head .cav.fwrap.fx-pfx_29,
+.row[data-kind="chat"] .cav.fwrap.fx-pfx_29 {
+  --fs: 0.647;
+}
+.crow .cav.fwrap.fx-pfx_3,
+.chat-head .cav.fwrap.fx-pfx_3,
+.row[data-kind="chat"] .cav.fwrap.fx-pfx_3 {
+  --fs: 0.785;
+}
+.crow .cav.fwrap.fx-pfx_30,
+.chat-head .cav.fwrap.fx-pfx_30,
+.row[data-kind="chat"] .cav.fwrap.fx-pfx_30 {
+  --fs: 0.704;
+}
+.crow .cav.fwrap.fx-pfx_31,
+.chat-head .cav.fwrap.fx-pfx_31,
+.row[data-kind="chat"] .cav.fwrap.fx-pfx_31 {
+  --fs: 0.71;
+}
+.crow .cav.fwrap.fx-pfx_32,
+.chat-head .cav.fwrap.fx-pfx_32,
+.row[data-kind="chat"] .cav.fwrap.fx-pfx_32 {
+  --fs: 0.826;
+}
+.crow .cav.fwrap.fx-pfx_33,
+.chat-head .cav.fwrap.fx-pfx_33,
+.row[data-kind="chat"] .cav.fwrap.fx-pfx_33 {
+  --fs: 0.675;
+}
+.crow .cav.fwrap.fx-pfx_34,
+.chat-head .cav.fwrap.fx-pfx_34,
+.row[data-kind="chat"] .cav.fwrap.fx-pfx_34 {
+  --fs: 0.618;
+}
+.crow .cav.fwrap.fx-pfx_35,
+.chat-head .cav.fwrap.fx-pfx_35,
+.row[data-kind="chat"] .cav.fwrap.fx-pfx_35 {
+  --fs: 0.675;
+}
+.crow .cav.fwrap.fx-pfx_36,
+.chat-head .cav.fwrap.fx-pfx_36,
+.row[data-kind="chat"] .cav.fwrap.fx-pfx_36 {
+  --fs: 0.658;
+}
+.crow .cav.fwrap.fx-pfx_37,
+.chat-head .cav.fwrap.fx-pfx_37,
+.row[data-kind="chat"] .cav.fwrap.fx-pfx_37 {
+  --fs: 0.739;
+}
+.crow .cav.fwrap.fx-pfx_38,
+.chat-head .cav.fwrap.fx-pfx_38,
+.row[data-kind="chat"] .cav.fwrap.fx-pfx_38 {
+  --fs: 0.739;
+}
+.crow .cav.fwrap.fx-pfx_39,
+.chat-head .cav.fwrap.fx-pfx_39,
+.row[data-kind="chat"] .cav.fwrap.fx-pfx_39 {
+  --fs: 0.598;
+}
+.crow .cav.fwrap.fx-pfx_4,
+.chat-head .cav.fwrap.fx-pfx_4,
+.row[data-kind="chat"] .cav.fwrap.fx-pfx_4 {
+  --fs: 0.768;
+}
+.crow .cav.fwrap.fx-pfx_40,
+.chat-head .cav.fwrap.fx-pfx_40,
+.row[data-kind="chat"] .cav.fwrap.fx-pfx_40 {
+  --fs: 0.606;
+}
+.crow .cav.fwrap.fx-pfx_41,
+.chat-head .cav.fwrap.fx-pfx_41,
+.row[data-kind="chat"] .cav.fwrap.fx-pfx_41 {
+  --fs: 0.598;
+}
+.crow .cav.fwrap.fx-pfx_42,
+.chat-head .cav.fwrap.fx-pfx_42,
+.row[data-kind="chat"] .cav.fwrap.fx-pfx_42 {
+  --fs: 0.598;
+}
+.crow .cav.fwrap.fx-pfx_43,
+.chat-head .cav.fwrap.fx-pfx_43,
+.row[data-kind="chat"] .cav.fwrap.fx-pfx_43 {
+  --fs: 0.704;
+}
+.crow .cav.fwrap.fx-pfx_44,
+.chat-head .cav.fwrap.fx-pfx_44,
+.row[data-kind="chat"] .cav.fwrap.fx-pfx_44 {
+  --fs: 0.67;
+}
+.crow .cav.fwrap.fx-pfx_45,
+.chat-head .cav.fwrap.fx-pfx_45,
+.row[data-kind="chat"] .cav.fwrap.fx-pfx_45 {
+  --fs: 0.808;
+}
+.crow .cav.fwrap.fx-pfx_46,
+.chat-head .cav.fwrap.fx-pfx_46,
+.row[data-kind="chat"] .cav.fwrap.fx-pfx_46 {
+  --fs: 0.598;
+}
+.crow .cav.fwrap.fx-pfx_47,
+.chat-head .cav.fwrap.fx-pfx_47,
+.row[data-kind="chat"] .cav.fwrap.fx-pfx_47 {
+  --fs: 0.779;
+}
+.crow .cav.fwrap.fx-pfx_48,
+.chat-head .cav.fwrap.fx-pfx_48,
+.row[data-kind="chat"] .cav.fwrap.fx-pfx_48 {
+  --fs: 0.721;
+}
+.crow .cav.fwrap.fx-pfx_49,
+.chat-head .cav.fwrap.fx-pfx_49,
+.row[data-kind="chat"] .cav.fwrap.fx-pfx_49 {
+  --fs: 0.699;
+}
+.crow .cav.fwrap.fx-pfx_5,
+.chat-head .cav.fwrap.fx-pfx_5,
+.row[data-kind="chat"] .cav.fwrap.fx-pfx_5 {
+  --fs: 0.598;
+}
+.crow .cav.fwrap.fx-pfx_50,
+.chat-head .cav.fwrap.fx-pfx_50,
+.row[data-kind="chat"] .cav.fwrap.fx-pfx_50 {
+  --fs: 0.598;
+}
+.crow .cav.fwrap.fx-pfx_51,
+.chat-head .cav.fwrap.fx-pfx_51,
+.row[data-kind="chat"] .cav.fwrap.fx-pfx_51 {
+  --fs: 0.67;
+}
+.crow .cav.fwrap.fx-pfx_52,
+.chat-head .cav.fwrap.fx-pfx_52,
+.row[data-kind="chat"] .cav.fwrap.fx-pfx_52 {
+  --fs: 0.598;
+}
+.crow .cav.fwrap.fx-pfx_53,
+.chat-head .cav.fwrap.fx-pfx_53,
+.row[data-kind="chat"] .cav.fwrap.fx-pfx_53 {
+  --fs: 0.598;
+}
+.crow .cav.fwrap.fx-pfx_54,
+.chat-head .cav.fwrap.fx-pfx_54,
+.row[data-kind="chat"] .cav.fwrap.fx-pfx_54 {
+  --fs: 0.598;
+}
+.crow .cav.fwrap.fx-pfx_55,
+.chat-head .cav.fwrap.fx-pfx_55,
+.row[data-kind="chat"] .cav.fwrap.fx-pfx_55 {
+  --fs: 0.802;
+}
+.crow .cav.fwrap.fx-pfx_56,
+.chat-head .cav.fwrap.fx-pfx_56,
+.row[data-kind="chat"] .cav.fwrap.fx-pfx_56 {
+  --fs: 0.598;
+}
+.crow .cav.fwrap.fx-pfx_57,
+.chat-head .cav.fwrap.fx-pfx_57,
+.row[data-kind="chat"] .cav.fwrap.fx-pfx_57 {
+  --fs: 0.598;
+}
+.crow .cav.fwrap.fx-pfx_58,
+.chat-head .cav.fwrap.fx-pfx_58,
+.row[data-kind="chat"] .cav.fwrap.fx-pfx_58 {
+  --fs: 0.716;
+}
+.crow .cav.fwrap.fx-pfx_59,
+.chat-head .cav.fwrap.fx-pfx_59,
+.row[data-kind="chat"] .cav.fwrap.fx-pfx_59 {
+  --fs: 0.75;
+}
+.crow .cav.fwrap.fx-pfx_6,
+.chat-head .cav.fwrap.fx-pfx_6,
+.row[data-kind="chat"] .cav.fwrap.fx-pfx_6 {
+  --fs: 0.797;
+}
+.crow .cav.fwrap.fx-pfx_60,
+.chat-head .cav.fwrap.fx-pfx_60,
+.row[data-kind="chat"] .cav.fwrap.fx-pfx_60 {
+  --fs: 0.837;
+}
+.crow .cav.fwrap.fx-pfx_61,
+.chat-head .cav.fwrap.fx-pfx_61,
+.row[data-kind="chat"] .cav.fwrap.fx-pfx_61 {
+  --fs: 0.704;
+}
+.crow .cav.fwrap.fx-pfx_62,
+.chat-head .cav.fwrap.fx-pfx_62,
+.row[data-kind="chat"] .cav.fwrap.fx-pfx_62 {
+  --fs: 0.598;
+}
+.crow .cav.fwrap.fx-pfx_63,
+.chat-head .cav.fwrap.fx-pfx_63,
+.row[data-kind="chat"] .cav.fwrap.fx-pfx_63 {
+  --fs: 0.635;
+}
+.crow .cav.fwrap.fx-pfx_64,
+.chat-head .cav.fwrap.fx-pfx_64,
+.row[data-kind="chat"] .cav.fwrap.fx-pfx_64 {
+  --fs: 0.606;
+}
+.crow .cav.fwrap.fx-pfx_65,
+.chat-head .cav.fwrap.fx-pfx_65,
+.row[data-kind="chat"] .cav.fwrap.fx-pfx_65 {
+  --fs: 0.652;
+}
+.crow .cav.fwrap.fx-pfx_66,
+.chat-head .cav.fwrap.fx-pfx_66,
+.row[data-kind="chat"] .cav.fwrap.fx-pfx_66 {
+  --fs: 0.647;
+}
+.crow .cav.fwrap.fx-pfx_67,
+.chat-head .cav.fwrap.fx-pfx_67,
+.row[data-kind="chat"] .cav.fwrap.fx-pfx_67 {
+  --fs: 0.727;
+}
+.crow .cav.fwrap.fx-pfx_68,
+.chat-head .cav.fwrap.fx-pfx_68,
+.row[data-kind="chat"] .cav.fwrap.fx-pfx_68 {
+  --fs: 0.768;
+}
+.crow .cav.fwrap.fx-pfx_69,
+.chat-head .cav.fwrap.fx-pfx_69,
+.row[data-kind="chat"] .cav.fwrap.fx-pfx_69 {
+  --fs: 0.598;
+}
+.crow .cav.fwrap.fx-pfx_7,
+.chat-head .cav.fwrap.fx-pfx_7,
+.row[data-kind="chat"] .cav.fwrap.fx-pfx_7 {
+  --fs: 0.785;
+}
+.crow .cav.fwrap.fx-pfx_70,
+.chat-head .cav.fwrap.fx-pfx_70,
+.row[data-kind="chat"] .cav.fwrap.fx-pfx_70 {
+  --fs: 0.598;
+}
+.crow .cav.fwrap.fx-pfx_71,
+.chat-head .cav.fwrap.fx-pfx_71,
+.row[data-kind="chat"] .cav.fwrap.fx-pfx_71 {
+  --fs: 0.598;
+}
+.crow .cav.fwrap.fx-pfx_72,
+.chat-head .cav.fwrap.fx-pfx_72,
+.row[data-kind="chat"] .cav.fwrap.fx-pfx_72 {
+  --fs: 0.762;
+}
+.crow .cav.fwrap.fx-pfx_73,
+.chat-head .cav.fwrap.fx-pfx_73,
+.row[data-kind="chat"] .cav.fwrap.fx-pfx_73 {
+  --fs: 0.779;
+}
+.crow .cav.fwrap.fx-pfx_74,
+.chat-head .cav.fwrap.fx-pfx_74,
+.row[data-kind="chat"] .cav.fwrap.fx-pfx_74 {
+  --fs: 0.635;
+}
+.crow .cav.fwrap.fx-pfx_75,
+.chat-head .cav.fwrap.fx-pfx_75,
+.row[data-kind="chat"] .cav.fwrap.fx-pfx_75 {
+  --fs: 0.629;
+}
+.crow .cav.fwrap.fx-pfx_76,
+.chat-head .cav.fwrap.fx-pfx_76,
+.row[data-kind="chat"] .cav.fwrap.fx-pfx_76 {
+  --fs: 0.664;
+}
+.crow .cav.fwrap.fx-pfx_77,
+.chat-head .cav.fwrap.fx-pfx_77,
+.row[data-kind="chat"] .cav.fwrap.fx-pfx_77 {
+  --fs: 0.598;
+}
+.crow .cav.fwrap.fx-pfx_78,
+.chat-head .cav.fwrap.fx-pfx_78,
+.row[data-kind="chat"] .cav.fwrap.fx-pfx_78 {
+  --fs: 0.681;
+}
+.crow .cav.fwrap.fx-pfx_79,
+.chat-head .cav.fwrap.fx-pfx_79,
+.row[data-kind="chat"] .cav.fwrap.fx-pfx_79 {
+  --fs: 0.598;
+}
+.crow .cav.fwrap.fx-pfx_8,
+.chat-head .cav.fwrap.fx-pfx_8,
+.row[data-kind="chat"] .cav.fwrap.fx-pfx_8 {
+  --fs: 0.733;
+}
+.crow .cav.fwrap.fx-pfx_80,
+.chat-head .cav.fwrap.fx-pfx_80,
+.row[data-kind="chat"] .cav.fwrap.fx-pfx_80 {
+  --fs: 0.635;
+}
+.crow .cav.fwrap.fx-pfx_9,
+.chat-head .cav.fwrap.fx-pfx_9,
+.row[data-kind="chat"] .cav.fwrap.fx-pfx_9 {
+  --fs: 0.693;
+}
+.crow .cav.fwrap.fx-pm_1,
+.chat-head .cav.fwrap.fx-pm_1,
+.row[data-kind="chat"] .cav.fwrap.fx-pm_1 {
+  --fs: 0.598;
+}
+.crow .cav.fwrap.fx-pm_2,
+.chat-head .cav.fwrap.fx-pm_2,
+.row[data-kind="chat"] .cav.fwrap.fx-pm_2 {
+  --fs: 0.724;
+}
+.card .row .av-wrap .avf {
+  width:104px !important;
+  height:104px !important;
+  left:50% !important;
+  top:50% !important;
+  transform:translate(-50%,-50%) !important;
+  aspect-ratio:auto !important;
+  background-size:100% 100% !important;
+  margin:0 !important;
+}
+
+/* ==========================================================================
+   BASE AVATAR (الصورة اللي جوه الإطار) — من src/styles.css سطور 84-188 و574
+   مهم: القاعدة الأخيرة .avatar.lg = 84×84 هي اللي فعّالة (بعدها 78px بتتلغي).
+   ========================================================================== */
+.avatar {
+  width:56px;
+  height:56px;
+  border-radius:20px;
+  display:grid;
+  place-items:center;
+  font-weight:900;
+  font-size:22px;
+  color:#fff;
+  background:linear-gradient(135deg,var(--brand),var(--brand-2));
+  flex:none;
+}
+.avatar.sm {
+  width:42px;
+  height:42px;
+  border-radius:14px;
+  font-size:17px;
+}
+.avatar.lg {
+  width:78px;
+  height:78px;
+  border-radius:26px;
+  font-size:30px;
+}
+.avatar.has-img {
+  padding:0;
+  overflow:hidden;
+  background:#EEE9FF;
+}
+.avatar img {
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  display:block;
+}
+.avatar.lg {
+  width:84px;
+  height:84px;
+  font-size:30px;
+  margin:0 auto;
+  display:grid;
+  place-items:center;
+  border-radius:26px;
+}
+
+/* ===== v119: رسمة — نفس هندسة همسة، والمقاس بيتحكم فيه --av بدل 84 الثابتة ===== */
+.pcard .av-wrap.fwrap{margin:0;display:block;width:var(--av);position:relative}
+.pcard .av-wrap .avatar.lg,.pcard .av-wrap .avatar.lg.has-img{width:var(--av)!important;height:var(--av)!important;margin:0;font-size:calc(var(--av) * .36);border-radius:50%!important;display:grid;place-items:center;overflow:hidden}
+.pcard .avatar.lg img{width:100%;height:100%;object-fit:cover;display:block}
+.pcard .avatar .pcard-ph{width:100%;height:100%;display:grid;place-items:center;font-weight:900;color:#fff;background:linear-gradient(135deg,#6C4CF1,#F19AC0)}
+.pcard .av-wrap.fwrap ~ .name-frame {
+  text-shadow:0 1px 4px rgba(0,0,0,.6),0 0 10px rgba(0,0,0,.35);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* v120: نفس الهوامش بخصوصية أعلى جوه صندوق همسة في «حسابي» */
+#hb-hamsa .pcard.fx-pfx_1 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.5264)!important}
+#hb-hamsa .pcard.fx-pfx_10 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.4710)!important}
+#hb-hamsa .pcard.fx-pfx_11 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.6391)!important}
+#hb-hamsa .pcard.fx-pfx_12 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.3949)!important}
+#hb-hamsa .pcard.fx-pfx_13 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.4369)!important}
+#hb-hamsa .pcard.fx-pfx_14 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.6531)!important}
+#hb-hamsa .pcard.fx-pfx_15 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.3574)!important}
+#hb-hamsa .pcard.fx-pfx_16 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.6391)!important}
+#hb-hamsa .pcard.fx-pfx_17 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.6297)!important}
+#hb-hamsa .pcard.fx-pfx_18 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.6224)!important}
+#hb-hamsa .pcard.fx-pfx_19 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.6906)!important}
+#hb-hamsa .pcard.fx-pfx_2 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.6484)!important}
+#hb-hamsa .pcard.fx-pfx_20 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.5460)!important}
+#hb-hamsa .pcard.fx-pfx_21 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.6387)!important}
+#hb-hamsa .pcard.fx-pfx_22 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.4789)!important}
+#hb-hamsa .pcard.fx-pfx_23 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.6643)!important}
+#hb-hamsa .pcard.fx-pfx_24 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.5999)!important}
+#hb-hamsa .pcard.fx-pfx_25 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.4751)!important}
+#hb-hamsa .pcard.fx-pfx_26 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.5985)!important}
+#hb-hamsa .pcard.fx-pfx_28 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.4826)!important}
+#hb-hamsa .pcard.fx-pfx_29 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.5274)!important}
+#hb-hamsa .pcard.fx-pfx_3 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.3675)!important}
+#hb-hamsa .pcard.fx-pfx_30 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.4989)!important}
+#hb-hamsa .pcard.fx-pfx_31 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.4315)!important}
+#hb-hamsa .pcard.fx-pfx_32 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.3725)!important}
+#hb-hamsa .pcard.fx-pfx_33 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.5291)!important}
+#hb-hamsa .pcard.fx-pfx_34 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.6525)!important}
+#hb-hamsa .pcard.fx-pfx_35 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.5789)!important}
+#hb-hamsa .pcard.fx-pfx_36 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.5775)!important}
+#hb-hamsa .pcard.fx-pfx_37 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.4596)!important}
+#hb-hamsa .pcard.fx-pfx_38 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.4444)!important}
+#hb-hamsa .pcard.fx-pfx_39 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.6578)!important}
+#hb-hamsa .pcard.fx-pfx_4 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.4491)!important}
+#hb-hamsa .pcard.fx-pfx_40 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.6375)!important}
+#hb-hamsa .pcard.fx-pfx_41 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.7000)!important}
+#hb-hamsa .pcard.fx-pfx_42 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.7047)!important}
+#hb-hamsa .pcard.fx-pfx_43 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.3715)!important}
+#hb-hamsa .pcard.fx-pfx_44 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.5966)!important}
+#hb-hamsa .pcard.fx-pfx_45 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.4259)!important}
+#hb-hamsa .pcard.fx-pfx_46 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.4656)!important}
+#hb-hamsa .pcard.fx-pfx_47 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.4638)!important}
+#hb-hamsa .pcard.fx-pfx_48 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.4943)!important}
+#hb-hamsa .pcard.fx-pfx_49 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.4951)!important}
+#hb-hamsa .pcard.fx-pfx_5 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.7609)!important}
+#hb-hamsa .pcard.fx-pfx_50 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.5781)!important}
+#hb-hamsa .pcard.fx-pfx_51 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.5338)!important}
+#hb-hamsa .pcard.fx-pfx_52 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.6156)!important}
+#hb-hamsa .pcard.fx-pfx_53 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.6250)!important}
+#hb-hamsa .pcard.fx-pfx_54 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.6344)!important}
+#hb-hamsa .pcard.fx-pfx_55 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.3802)!important}
+#hb-hamsa .pcard.fx-pfx_56 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.6531)!important}
+#hb-hamsa .pcard.fx-pfx_57 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.6484)!important}
+#hb-hamsa .pcard.fx-pfx_58 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.4671)!important}
+#hb-hamsa .pcard.fx-pfx_59 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.3926)!important}
+#hb-hamsa .pcard.fx-pfx_6 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.2986)!important}
+#hb-hamsa .pcard.fx-pfx_60 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.3036)!important}
+#hb-hamsa .pcard.fx-pfx_61 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.4750)!important}
+#hb-hamsa .pcard.fx-pfx_62 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.7047)!important}
+#hb-hamsa .pcard.fx-pfx_63 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.5195)!important}
+#hb-hamsa .pcard.fx-pfx_64 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.5727)!important}
+#hb-hamsa .pcard.fx-pfx_65 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.5440)!important}
+#hb-hamsa .pcard.fx-pfx_66 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.5360)!important}
+#hb-hamsa .pcard.fx-pfx_67 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.4286)!important}
+#hb-hamsa .pcard.fx-pfx_68 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.3615)!important}
+#hb-hamsa .pcard.fx-pfx_69 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.6719)!important}
+#hb-hamsa .pcard.fx-pfx_7 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.4103)!important}
+#hb-hamsa .pcard.fx-pfx_70 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.6531)!important}
+#hb-hamsa .pcard.fx-pfx_71 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.7797)!important}
+#hb-hamsa .pcard.fx-pfx_72 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.3938)!important}
+#hb-hamsa .pcard.fx-pfx_73 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.3847)!important}
+#hb-hamsa .pcard.fx-pfx_74 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.5990)!important}
+#hb-hamsa .pcard.fx-pfx_75 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.6135)!important}
+#hb-hamsa .pcard.fx-pfx_76 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.5217)!important}
+#hb-hamsa .pcard.fx-pfx_77 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.6578)!important}
+#hb-hamsa .pcard.fx-pfx_78 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.5245)!important}
+#hb-hamsa .pcard.fx-pfx_79 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.7047)!important}
+#hb-hamsa .pcard.fx-pfx_8 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.4289)!important}
+#hb-hamsa .pcard.fx-pfx_80 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.7226)!important}
+#hb-hamsa .pcard.fx-pfx_9 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.4750)!important}
+#hb-hamsa .pcard.fx-pfx_anim1 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.5840)!important}
+/* v119: هوامش الكارت لكل إطار — محسوبة من top/width/aspect-ratio بتاع همسة نفسه */
+.pcard.fx-pfx_1 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.5264)!important}
+.pcard.fx-pfx_1 .pcard-plate{margin-top:calc(var(--av) * 0.6536 + 14px)!important}
+.pcard.fx-pfx_10 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.4710)!important}
+.pcard.fx-pfx_10 .pcard-plate{margin-top:calc(var(--av) * 0.5500 + 14px)!important}
+.pcard.fx-pfx_11 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.6391)!important}
+.pcard.fx-pfx_11 .pcard-plate{margin-top:calc(var(--av) * 0.7609 + 14px)!important}
+.pcard.fx-pfx_12 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.3949)!important}
+.pcard.fx-pfx_12 .pcard-plate{margin-top:calc(var(--av) * 0.4601 + 14px)!important}
+.pcard.fx-pfx_13 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.4369)!important}
+.pcard.fx-pfx_13 .pcard-plate{margin-top:calc(var(--av) * 0.5051 + 14px)!important}
+.pcard.fx-pfx_14 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.6531)!important}
+.pcard.fx-pfx_14 .pcard-plate{margin-top:calc(var(--av) * 0.7469 + 14px)!important}
+.pcard.fx-pfx_15 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.3574)!important}
+.pcard.fx-pfx_15 .pcard-plate{margin-top:calc(var(--av) * 0.4056 + 14px)!important}
+.pcard.fx-pfx_16 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.6391)!important}
+.pcard.fx-pfx_16 .pcard-plate{margin-top:calc(var(--av) * 0.7609 + 14px)!important}
+.pcard.fx-pfx_17 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.6297)!important}
+.pcard.fx-pfx_17 .pcard-plate{margin-top:calc(var(--av) * 0.7703 + 14px)!important}
+.pcard.fx-pfx_18 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.6224)!important}
+.pcard.fx-pfx_18 .pcard-plate{margin-top:calc(var(--av) * 0.6586 + 14px)!important}
+.pcard.fx-pfx_19 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.6906)!important}
+.pcard.fx-pfx_19 .pcard-plate{margin-top:calc(var(--av) * 0.7094 + 14px)!important}
+.pcard.fx-pfx_2 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.6484)!important}
+.pcard.fx-pfx_2 .pcard-plate{margin-top:calc(var(--av) * 0.7516 + 14px)!important}
+.pcard.fx-pfx_20 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.5460)!important}
+.pcard.fx-pfx_20 .pcard-plate{margin-top:calc(var(--av) * 0.7140 + 14px)!important}
+.pcard.fx-pfx_21 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.6387)!important}
+.pcard.fx-pfx_21 .pcard-plate{margin-top:calc(var(--av) * 0.6213 + 14px)!important}
+.pcard.fx-pfx_22 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.4789)!important}
+.pcard.fx-pfx_22 .pcard-plate{margin-top:calc(var(--av) * 0.5421 + 14px)!important}
+.pcard.fx-pfx_23 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.6643)!important}
+.pcard.fx-pfx_23 .pcard-plate{margin-top:calc(var(--av) * 0.6377 + 14px)!important}
+.pcard.fx-pfx_24 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.5999)!important}
+.pcard.fx-pfx_24 .pcard-plate{margin-top:calc(var(--av) * 0.6001 + 14px)!important}
+.pcard.fx-pfx_25 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.4751)!important}
+.pcard.fx-pfx_25 .pcard-plate{margin-top:calc(var(--av) * 0.6319 + 14px)!important}
+.pcard.fx-pfx_26 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.5985)!important}
+.pcard.fx-pfx_26 .pcard-plate{margin-top:calc(var(--av) * 0.5085 + 14px)!important}
+.pcard.fx-pfx_28 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.4826)!important}
+.pcard.fx-pfx_28 .pcard-plate{margin-top:calc(var(--av) * 0.4904 + 14px)!important}
+.pcard.fx-pfx_29 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.5274)!important}
+.pcard.fx-pfx_29 .pcard-plate{margin-top:calc(var(--av) * 0.6916 + 14px)!important}
+.pcard.fx-pfx_3 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.3675)!important}
+.pcard.fx-pfx_3 .pcard-plate{margin-top:calc(var(--av) * 0.4605 + 14px)!important}
+.pcard.fx-pfx_30 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.4989)!important}
+.pcard.fx-pfx_30 .pcard-plate{margin-top:calc(var(--av) * 0.5391 + 14px)!important}
+.pcard.fx-pfx_31 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.4315)!important}
+.pcard.fx-pfx_31 .pcard-plate{margin-top:calc(var(--av) * 0.5895 + 14px)!important}
+.pcard.fx-pfx_32 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.3725)!important}
+.pcard.fx-pfx_32 .pcard-plate{margin-top:calc(var(--av) * 0.3655 + 14px)!important}
+.pcard.fx-pfx_33 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.5291)!important}
+.pcard.fx-pfx_33 .pcard-plate{margin-top:calc(var(--av) * 0.5959 + 14px)!important}
+.pcard.fx-pfx_34 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.6525)!important}
+.pcard.fx-pfx_34 .pcard-plate{margin-top:calc(var(--av) * 0.6705 + 14px)!important}
+.pcard.fx-pfx_35 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.5789)!important}
+.pcard.fx-pfx_35 .pcard-plate{margin-top:calc(var(--av) * 0.5461 + 14px)!important}
+.pcard.fx-pfx_36 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.5775)!important}
+.pcard.fx-pfx_36 .pcard-plate{margin-top:calc(var(--av) * 0.6025 + 14px)!important}
+.pcard.fx-pfx_37 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.4596)!important}
+.pcard.fx-pfx_37 .pcard-plate{margin-top:calc(var(--av) * 0.4824 + 14px)!important}
+.pcard.fx-pfx_38 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.4444)!important}
+.pcard.fx-pfx_38 .pcard-plate{margin-top:calc(var(--av) * 0.4976 + 14px)!important}
+.pcard.fx-pfx_39 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.6578)!important}
+.pcard.fx-pfx_39 .pcard-plate{margin-top:calc(var(--av) * 0.7422 + 14px)!important}
+.pcard.fx-pfx_4 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.4491)!important}
+.pcard.fx-pfx_4 .pcard-plate{margin-top:calc(var(--av) * 0.4199 + 14px)!important}
+.pcard.fx-pfx_40 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.6375)!important}
+.pcard.fx-pfx_40 .pcard-plate{margin-top:calc(var(--av) * 0.7295 + 14px)!important}
+.pcard.fx-pfx_41 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.7000)!important}
+.pcard.fx-pfx_41 .pcard-plate{margin-top:calc(var(--av) * 0.7000 + 14px)!important}
+.pcard.fx-pfx_42 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.7047)!important}
+.pcard.fx-pfx_42 .pcard-plate{margin-top:calc(var(--av) * 0.6953 + 14px)!important}
+.pcard.fx-pfx_43 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.3715)!important}
+.pcard.fx-pfx_43 .pcard-plate{margin-top:calc(var(--av) * 0.6665 + 14px)!important}
+.pcard.fx-pfx_44 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.5966)!important}
+.pcard.fx-pfx_44 .pcard-plate{margin-top:calc(var(--av) * 0.5464 + 14px)!important}
+.pcard.fx-pfx_45 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.4259)!important}
+.pcard.fx-pfx_45 .pcard-plate{margin-top:calc(var(--av) * 0.3501 + 14px)!important}
+.pcard.fx-pfx_46 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.4656)!important}
+.pcard.fx-pfx_46 .pcard-plate{margin-top:calc(var(--av) * 0.9344 + 14px)!important}
+.pcard.fx-pfx_47 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.4638)!important}
+.pcard.fx-pfx_47 .pcard-plate{margin-top:calc(var(--av) * 0.3772 + 14px)!important}
+.pcard.fx-pfx_48 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.4943)!important}
+.pcard.fx-pfx_48 .pcard-plate{margin-top:calc(var(--av) * 0.4947 + 14px)!important}
+.pcard.fx-pfx_49 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.4951)!important}
+.pcard.fx-pfx_49 .pcard-plate{margin-top:calc(var(--av) * 0.5589 + 14px)!important}
+.pcard.fx-pfx_5 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.7609)!important}
+.pcard.fx-pfx_5 .pcard-plate{margin-top:calc(var(--av) * 0.6391 + 14px)!important}
+.pcard.fx-pfx_50 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.5781)!important}
+.pcard.fx-pfx_50 .pcard-plate{margin-top:calc(var(--av) * 0.8219 + 14px)!important}
+.pcard.fx-pfx_51 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.5338)!important}
+.pcard.fx-pfx_51 .pcard-plate{margin-top:calc(var(--av) * 0.6092 + 14px)!important}
+.pcard.fx-pfx_52 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.6156)!important}
+.pcard.fx-pfx_52 .pcard-plate{margin-top:calc(var(--av) * 0.7844 + 14px)!important}
+.pcard.fx-pfx_53 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.6250)!important}
+.pcard.fx-pfx_53 .pcard-plate{margin-top:calc(var(--av) * 0.7750 + 14px)!important}
+.pcard.fx-pfx_54 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.6344)!important}
+.pcard.fx-pfx_54 .pcard-plate{margin-top:calc(var(--av) * 0.7656 + 14px)!important}
+.pcard.fx-pfx_55 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.3802)!important}
+.pcard.fx-pfx_55 .pcard-plate{margin-top:calc(var(--av) * 0.4078 + 14px)!important}
+.pcard.fx-pfx_56 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.6531)!important}
+.pcard.fx-pfx_56 .pcard-plate{margin-top:calc(var(--av) * 0.7469 + 14px)!important}
+.pcard.fx-pfx_57 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.6484)!important}
+.pcard.fx-pfx_57 .pcard-plate{margin-top:calc(var(--av) * 0.7516 + 14px)!important}
+.pcard.fx-pfx_58 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.4671)!important}
+.pcard.fx-pfx_58 .pcard-plate{margin-top:calc(var(--av) * 0.5379 + 14px)!important}
+.pcard.fx-pfx_59 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.3926)!important}
+.pcard.fx-pfx_59 .pcard-plate{margin-top:calc(var(--av) * 0.5194 + 14px)!important}
+.pcard.fx-pfx_6 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.2986)!important}
+.pcard.fx-pfx_6 .pcard-plate{margin-top:calc(var(--av) * 0.5024 + 14px)!important}
+.pcard.fx-pfx_60 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.3036)!important}
+.pcard.fx-pfx_60 .pcard-plate{margin-top:calc(var(--av) * 0.4104 + 14px)!important}
+.pcard.fx-pfx_61 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.4750)!important}
+.pcard.fx-pfx_61 .pcard-plate{margin-top:calc(var(--av) * 0.5630 + 14px)!important}
+.pcard.fx-pfx_62 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.7047)!important}
+.pcard.fx-pfx_62 .pcard-plate{margin-top:calc(var(--av) * 0.6953 + 14px)!important}
+.pcard.fx-pfx_63 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.5195)!important}
+.pcard.fx-pfx_63 .pcard-plate{margin-top:calc(var(--av) * 0.7405 + 14px)!important}
+.pcard.fx-pfx_64 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.5727)!important}
+.pcard.fx-pfx_64 .pcard-plate{margin-top:calc(var(--av) * 0.7943 + 14px)!important}
+.pcard.fx-pfx_65 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.5440)!important}
+.pcard.fx-pfx_65 .pcard-plate{margin-top:calc(var(--av) * 0.6560 + 14px)!important}
+.pcard.fx-pfx_66 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.5360)!important}
+.pcard.fx-pfx_66 .pcard-plate{margin-top:calc(var(--av) * 0.6830 + 14px)!important}
+.pcard.fx-pfx_67 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.4286)!important}
+.pcard.fx-pfx_67 .pcard-plate{margin-top:calc(var(--av) * 0.5444 + 14px)!important}
+.pcard.fx-pfx_68 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.3615)!important}
+.pcard.fx-pfx_68 .pcard-plate{margin-top:calc(var(--av) * 0.5075 + 14px)!important}
+.pcard.fx-pfx_69 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.6719)!important}
+.pcard.fx-pfx_69 .pcard-plate{margin-top:calc(var(--av) * 0.7281 + 14px)!important}
+.pcard.fx-pfx_7 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.4103)!important}
+.pcard.fx-pfx_7 .pcard-plate{margin-top:calc(var(--av) * 0.4177 + 14px)!important}
+.pcard.fx-pfx_70 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.6531)!important}
+.pcard.fx-pfx_70 .pcard-plate{margin-top:calc(var(--av) * 0.7469 + 14px)!important}
+.pcard.fx-pfx_71 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.7797)!important}
+.pcard.fx-pfx_71 .pcard-plate{margin-top:calc(var(--av) * 0.6203 + 14px)!important}
+.pcard.fx-pfx_72 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.3938)!important}
+.pcard.fx-pfx_72 .pcard-plate{margin-top:calc(var(--av) * 0.4892 + 14px)!important}
+.pcard.fx-pfx_73 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.3847)!important}
+.pcard.fx-pfx_73 .pcard-plate{margin-top:calc(var(--av) * 0.4563 + 14px)!important}
+.pcard.fx-pfx_74 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.5990)!important}
+.pcard.fx-pfx_74 .pcard-plate{margin-top:calc(var(--av) * 0.6610 + 14px)!important}
+.pcard.fx-pfx_75 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.6135)!important}
+.pcard.fx-pfx_75 .pcard-plate{margin-top:calc(var(--av) * 0.6675 + 14px)!important}
+.pcard.fx-pfx_76 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.5217)!important}
+.pcard.fx-pfx_76 .pcard-plate{margin-top:calc(var(--av) * 0.6403 + 14px)!important}
+.pcard.fx-pfx_77 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.6578)!important}
+.pcard.fx-pfx_77 .pcard-plate{margin-top:calc(var(--av) * 0.7422 + 14px)!important}
+.pcard.fx-pfx_78 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.5245)!important}
+.pcard.fx-pfx_78 .pcard-plate{margin-top:calc(var(--av) * 0.5825 + 14px)!important}
+.pcard.fx-pfx_79 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.7047)!important}
+.pcard.fx-pfx_79 .pcard-plate{margin-top:calc(var(--av) * 0.6953 + 14px)!important}
+.pcard.fx-pfx_8 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.4289)!important}
+.pcard.fx-pfx_8 .pcard-plate{margin-top:calc(var(--av) * 0.5281 + 14px)!important}
+.pcard.fx-pfx_80 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.7226)!important}
+.pcard.fx-pfx_80 .pcard-plate{margin-top:calc(var(--av) * 0.5374 + 14px)!important}
+.pcard.fx-pfx_9 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.4750)!important}
+.pcard.fx-pfx_9 .pcard-plate{margin-top:calc(var(--av) * 0.5960 + 14px)!important}
+.pcard.fx-pfx_anim1 .av-wrap.fwrap{margin-top:calc(var(--av) * 0.5840)!important}
+.pcard.fx-pfx_anim1 .pcard-plate{margin-top:calc(var(--av) * 0.4915 + 14px)!important}
 </style>
 </head>
 <body>
@@ -6361,14 +8132,14 @@ function recoverGo(){
     }
   });
 }
-var APK_URL = 'https://www.mediafire.com/file/mheubtd7fe7b3tz/hamsa-1.9.18.apk/file';   /* v118: زرار التنزيل في رسمة بقى على صفحة ميديا فاير (قرار شيكو ١ يناير) */
+var APK_URL = 'https://hamsaapp.duckdns.org/app/hamsa-latest.apk';
 function migDownload(){
   var ua = ''; try { ua = navigator.userAgent || ''; } catch(e){}
   var isWebView = /;\s*wv\)/i.test(ua) || (/Android/i.test(ua) && /Version\/\d+\.\d+/i.test(ua));
   try {
     if (isWebView){
       /* جوه WebView: بنسلّم الطلب لمتصفح/مدير التنزيل في النظام */
-      var intent = 'intent://www.mediafire.com/file/mheubtd7fe7b3tz/hamsa-1.9.18.apk/file#Intent;scheme=https;'
+      var intent = 'intent://hamsaapp.duckdns.org/app/hamsa-latest.apk#Intent;scheme=https;'
         + 'action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;'
         + 'S.browser_fallback_url=' + encodeURIComponent(APK_URL) + ';end';
       location.href = intent;
@@ -9346,9 +11117,6 @@ const PHOTO_FRAMES = {
   pm_2: { label: 'إطار التاج الذهبي', cls: 'pfi pfx pfm', url: FRAME_BASE + 'premium/pm_2_v3.webp', grant: true, premium: true },
   pfx_anim1: { label: 'إطار متحرك', cls: 'pfi pfa1', url: 'https://hamsaapp.duckdns.org/frames/anim_1.webp', grant: true, premium: true, hidden: true },
 };
-/* v116: فتحة كل إطار (المنطقة الشفافة اللي الصورة بتظهر منها) مقاسة من قناة الألفا بتاعة الصورة نفسها،
-   بإحداثيات نسبية [x0,y0,x1,y1] من عرض/ارتفاع صورة الإطار. مقاسة مرة واحدة لكل إطار وبتتخزن هنا. */
-var FRAME_HOLES = {pfx_1:[0.473,0.448,0.3648],pfx_10:[0.48,0.495,0.4104],pfx_11:[0.505,0.47,0.342],pfx_12:[0.515,0.485,0.2888],pfx_13:[0.525,0.46,0.266],pfx_14:[0.53,0.485,0.3496],pfx_15:[0.465,0.47,0.4332],pfx_16:[0.465,0.47,0.3344],pfx_17:[0.48,0.465,0.3344],pfx_18:[0.497,0.489,0.3724],pfx_19:[0.511,0.488,0.2812],pfx_2:[0.465,0.465,0.3344],pfx_20:[0.52,0.46,0.3876],pfx_21:[0.438,0.441,0.1672],pfx_22:[0.46,0.485,0.38],pfx_23:[0.5,0.53,0.266],pfx_24:[0.455,0.52,0.2964],pfx_25:[0.485,0.46,0.4028],pfx_26:[0.446,0.502,0.3496],pfx_28:[0.549,0.443,0.2888],pfx_29:[0.525,0.45,0.3192],pfx_3:[0.475,0.54,0.2508],pfx_30:[0.48,0.48,0.3876],pfx_31:[0.469,0.442,0.1368],pfx_32:[0.465,0.495,0.4332],pfx_33:[0.537,0.446,0.2888],pfx_34:[0.515,0.47,0.2508],pfx_35:[0.485,0.465,0.266],pfx_36:[0.47,0.53,0.2888],pfx_37:[0.47,0.48,0.3952],pfx_38:[0.484,0.494,0.342],pfx_39:[0.535,0.45,0.2356],pfx_4:[0.507,0.446,0.2812],pfx_40:[0.52,0.47,0.2736],pfx_41:[0.51,0.47,0.1976],pfx_42:[0.53,0.45,0.19],pfx_43:[0.455,0.495,0.2432],pfx_44:[0.515,0.45,0.076],pfx_45:[0.457,0.551,0.3876],pfx_46:[0.45,0.446,0.3192],pfx_47:[0.505,0.52,0.4104],pfx_48:[0.545,0.49,0.3648],pfx_49:[0.47,0.49,0.342],pfx_5:[0.485,0.495,0.2052],pfx_50:[0.455,0.45,0.266],pfx_51:[0.48,0.495,0.3876],pfx_52:[0.474,0.447,0.3116],pfx_53:[0.475,0.446,0.3192],pfx_54:[0.51,0.46,0.3496],pfx_55:[0.442,0.48,0.228],pfx_56:[0.434,0.442,0.1976],pfx_57:[0.5,0.46,0.2052],pfx_58:[0.459,0.439,0.2432],pfx_59:[0.504,0.446,0.3268],pfx_6:[0.522,0.461,0.4484],pfx_60:[0.48,0.505,0.4332],pfx_61:[0.435,0.559,0.2432],pfx_62:[0.545,0.53,0.1292],pfx_63:[0.525,0.53,0.1596],pfx_64:[0.465,0.54,0.1672],pfx_65:[0.455,0.55,0.1976],pfx_66:[0.47,0.55,0.1976],pfx_67:[0.52,0.47,0.2964],pfx_68:[0.48,0.49,0.3192],pfx_69:[0.48,0.505,0.2204],pfx_7:[0.45,0.45,0.3192],pfx_70:[0.46,0.5,0.2356],pfx_71:[0.5,0.505,0.1976],pfx_72:[0.495,0.442,0.3192],pfx_73:[0.505,0.505,0.4028],pfx_74:[0.45,0.465,0.3344],pfx_75:[0.515,0.465,0.3344],pfx_76:[0.491,0.556,0.2052],pfx_77:[0.47,0.5,0.228],pfx_78:[0.525,0.439,0.2584],pfx_79:[0.452,0.478,0.266],pfx_8:[0.475,0.495,0.3192],pfx_80:[0.525,0.525,0.342],pfx_9:[0.515,0.465,0.3572],pfx_anim1:[0.48,0.51,0.3344],pm_1:[0.49,0.495,0.2812],pm_2:[0.495,0.51,0.4484]};
 
 
 
@@ -9486,36 +11254,31 @@ function cardPlateUrl(id){ try { var f = id && NAME_FRAMES[id]; return f && f.ur
 function paintCard(card, p, size){
   if (!card || !p) return;
   try {
-    var keep = Array.prototype.filter.call(card.classList, function(c){ return String(c).indexOf('pcard') !== 0; }).join(' ');
-    card.className = (keep ? keep + ' ' : '') + 'pcard pcard-' + (size || 'sm');
+    var keep = Array.prototype.filter.call(card.classList, function(c){ return String(c).indexOf('pcard') !== 0 && String(c).indexOf('fx-') !== 0; }).join(' ');
+    card.className = (keep ? keep + ' ' : '') + 'pcard pcard-' + (size || 'sm') + (p.frame ? ' fx-' + p.frame : '');
   } catch(e){}
   var nm = (p.name || p.username || '—');
   var url = cardPlateUrl(p.nameFrame);
   var vb = ''; try { vb = p.verified ? vBadge({ display_name: nm, verified: true }) : ''; } catch(e){ vb = ''; }
   var chip = p.title ? ('<div class="pcard-chip ' + titleChipClass(p.titleColor) + '">' + esc(p.title) + '</div>') : '';
+  /* v119: نفس ماركب همسة: .av-wrap.fwrap > .avatar.lg > img + span.avf */
+  var fid = p.frame && PHOTO_FRAMES[p.frame] ? p.frame : null;
+  var fcls = fid ? (' fx-' + fid) : '';
+  var furl = fid ? (PHOTO_FRAMES[fid].url || '') : '';
+  var avInner = p.avatar ? '<img src="' + esc(p.avatar) + '" alt="">'
+                         : '<span class="pcard-ph">' + esc(String(nm).trim().charAt(0) || '?') + '</span>';
   card.innerHTML =
     '<div class="pcard-av">' +
-      (p.avatar ? '<img class="pcard-img" src="' + esc(p.avatar) + '" alt="">'
-                : '<span class="pcard-img pcard-ph">' + esc(String(nm).trim().charAt(0) || '?') + '</span>') +
+      '<div class="av-wrap fwrap' + fcls + '">' +
+        '<div class="avatar lg' + (p.avatar ? ' has-img' : '') + '">' + avInner + '</div>' +
+        (fid && furl ? '<span class="avf pfi pfx' + (fid === 'pfx_anim1' ? ' pfa1' : '') + fcls + '" style="background-image:url(\'' + furl + '\')"></span>' : '') +
+      '</div>' +
     '</div>' +
     '<div class="pcard-plate' + (url ? ' nf-plate' : ' hb-name') + '"' +
       (url ? ' style="background-image:url(\'' + url + '\')"' : '') + '>' + esc(nm) + vb + '</div>' +
     chip;
   var av = card.querySelector('.pcard-av');
-  if (av){
-    var fo = ''; try { fo = frameOverlay(p.frame); } catch(e){}
-    if (fo) av.insertAdjacentHTML('beforeend', fo);
-    /* v116: الصورة تتحط جوه فتحة الإطار بالظبط (مركزها = مركز الفتحة، وقطرها = أصغر بُعد للفتحة) */
-    try {
-      /* FRAME_HOLES[id] = [مركز الفتحة x, مركز الفتحة y, قطر الفتحة] — كلها نسب من صندوق الإطار */
-      var hh = p.frame ? FRAME_HOLES[p.frame] : null;
-      if (hh && hh.length === 3 && isFinite(hh[2]) && hh[2] > 0.05){
-        av.style.setProperty('--fd', String(hh[2]));
-        av.style.setProperty('--fcx', String(hh[0]));
-        av.style.setProperty('--fcy', String(hh[1]));
-      }
-    } catch(e){}
-  }
+  /* v119: المسافات بقت CSS ثابتة من قواعد همسة (فوق) */
 }
 function chipName(nameEl, titleEl, p, fallbackName, fallbackVerified, fallbackUser){
   if (nameEl){
@@ -10416,7 +12179,7 @@ else wireColorScreens();
 <section class="screen" id="scr-cresult">
   <div class="cr-wrap" id="cr-body"></div>
 </section>
-<div id="web-block"><div class="mig-card"><div class="mig-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 20h16"/></svg></div><h2>رسمة بقت جوه همسة</h2><p>رسمة مبقاش ليها تطبيق ولا صفحة لوحدها. نزّل تطبيق همسة، وافتح تاب «ارسم» — حسابك ورسوماتك وأصحابك وبوستاتك كلهم هناك.</p><button class="mig-go" id="mig-dl" type="button">نزّل همسة</button><div class="mig-note" id="mig-alt">لو التنزيل مفتحش: <a id="mig-link" href="https://www.mediafire.com/file/mheubtd7fe7b3tz/hamsa-1.9.18.apk/file" target="_blank" rel="noopener" dir="ltr">اضغط على الرابط ده</a> &middot; <button id="mig-copy" type="button" class="mig-copy">انسخ الرابط</button></div><div class="mig-note" id="mig-copied" hidden>اتنسخ &#10003; الصقه في المتصفح.</div><div class="mig-note">حسابك ورسوماتك محفوظين، ومش هتضيع.</div></div></div>
+<div id="web-block"><div class="mig-card"><div class="mig-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 20h16"/></svg></div><h2>رسمة بقت جوه همسة</h2><p>رسمة مبقاش ليها تطبيق ولا صفحة لوحدها. نزّل تطبيق همسة، وافتح تاب «ارسم» — حسابك ورسوماتك وأصحابك وبوستاتك كلهم هناك.</p><button class="mig-go" id="mig-dl" type="button">نزّل همسة</button><div class="mig-note" id="mig-alt">لو التنزيل مفتحش: <a id="mig-link" href="https://hamsaapp.duckdns.org/app/hamsa-latest.apk" target="_blank" rel="noopener" dir="ltr">اضغط على الرابط ده</a> &middot; <button id="mig-copy" type="button" class="mig-copy">انسخ الرابط</button></div><div class="mig-note" id="mig-copied" hidden>اتنسخ &#10003; الصقه في المتصفح.</div><div class="mig-note">حسابك ورسوماتك محفوظين، ومش هتضيع.</div></div></div>
 <div class="sheet" id="recover-sheet">
   <div class="sheet-head"><b>استرجاع حساب رسمة القديم</b><button class="sheet-x" data-close type="button" aria-label="إغلاق">✕</button></div>
   <div class="sheet-body">
