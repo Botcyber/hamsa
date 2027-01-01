@@ -1510,6 +1510,30 @@ html[data-theme="light"] .fr-row button.neutral{background:rgba(11,14,28,.04);bo
 :root[data-mode="dark"] #hb-hamsa .ttchip.ct-c{background:#123B36;color:#A8EEE2;border-color:#1E5C55}
 :root[data-mode="dark"] #hb-hamsa .ttchip.ct-d{background:#3A2E14;color:#F3D18A;border-color:#5A4620}
 :root[data-mode="dark"] #hb-hamsa .ttchip.ct-e{background:#262238;color:#D9D4EE;border-color:#3B3557}
+/* v101: هوية صاحب البوست من همسة (public_identity) */
+.hb-id{display:flex;align-items:center;gap:10px;min-width:0}
+.hb-id .av-wrap{position:relative;display:inline-block;width:44px;height:44px;flex:none;border-radius:16px}
+.hb-id .av-wrap .avatar{width:44px;height:44px;border-radius:16px;overflow:hidden;display:grid;place-items:center;font-weight:900;font-size:17px;color:#fff;background:linear-gradient(135deg,var(--brand),var(--brand2))}
+.hb-id .av-wrap .avatar img{width:100%;height:100%;object-fit:cover;display:block}
+.hb-id .avf{position:absolute;left:-9px;top:-9px;width:calc(100% + 18px);height:calc(100% + 18px);background-size:100% 100%;background-repeat:no-repeat;background-position:center;pointer-events:none}
+.hb-id .hb-nm{min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.hb-id .name-frame{max-width:100%;font-size:13px;font-weight:900;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hb-id .name-frame.nfi{border:0 !important;border-image:none !important;border-width:0 !important;background-image:var(--nf-url);background-size:100% 100%;background-repeat:no-repeat;background-position:center;padding:7px 16px !important;min-width:0 !important;min-height:0 !important;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.65);line-height:1.3 !important}
+.hb-id .vbadge{display:inline-flex;width:15px;height:15px;vertical-align:-3px;margin-inline-start:4px}
+.hb-id .vbadge svg{width:15px;height:15px;display:block}
+.hb-id .ttchip{display:inline-flex;align-items:center;padding:2px 9px;border-radius:999px;font-weight:800;font-size:11px;border:1px solid transparent;line-height:1.5;white-space:nowrap}
+.hb-id .ttchip.ct-a{background:#EFE9FF;color:#5B3FD6;border-color:#D8CCFF}
+.hb-id .ttchip.ct-b{background:#FFE9F1;color:#C2306A;border-color:#FFC9DC}
+.hb-id .ttchip.ct-c{background:#E4FBF5;color:#0B5F51;border-color:#B8EFE4}
+.hb-id .ttchip.ct-d{background:#FFF6D6;color:#7A5B00;border-color:#F2DE9B}
+.hb-id .ttchip.ct-e{background:#EDEBF5;color:#1B1730;border-color:#D6D2E6}
+.hb-id .uname{font-size:12px;font-weight:800;opacity:.9}
+.hb-id .uname.uc-a{color:#6C4CF1}.hb-id .uname.uc-b{color:#E2557F}.hb-id .uname.uc-c{color:#0F7F6C}.hb-id .uname.uc-d{color:#A97C1B}.hb-id .uname.uc-e{color:#1B1730}
+:root[data-mode="dark"] .hb-id .ttchip.ct-a{background:#2A2350;color:#CFC3FF;border-color:#413474}
+:root[data-mode="dark"] .hb-id .ttchip.ct-b{background:#4A1E33;color:#FFC0D8;border-color:#74304F}
+:root[data-mode="dark"] .hb-id .ttchip.ct-c{background:#123B36;color:#A8EEE2;border-color:#1E5C55}
+:root[data-mode="dark"] .hb-id .ttchip.ct-d{background:#3A2E14;color:#F3D18A;border-color:#5A4620}
+:root[data-mode="dark"] .hb-id .ttchip.ct-e{background:#262238;color:#D9D4EE;border-color:#3B3557}
 </style>
 </head>
 <body>
@@ -9242,6 +9266,95 @@ function checkWarnings(){
 }
 
 var postsCache = [], postImgCache = {};
+/* v101: هوية الكتاب من همسة — كاش + نداء public_identity لكل يوزرنيم (هيتبدل بـbatch لما يجهز) */
+var IDENT = {}, IDENT_BUSY = {};
+function identPost(username){
+  var u = String(username || '').trim();
+  if (!u) return Promise.resolve(null);
+  if (IDENT[u] !== undefined) return Promise.resolve(IDENT[u]);
+  if (IDENT_BUSY[u]) return IDENT_BUSY[u];
+  var hdr = { 'apikey': SB_PUB, 'Content-Type': 'application/json' };
+  var t = null; try { t = hamsaToken(); } catch(e){}
+  if (t) hdr['Authorization'] = 'Bearer ' + t;
+  IDENT_BUSY[u] = fetch(SB_BASE + '/rest/v1/rpc/public_identity', {
+    method: 'POST', headers: hdr, body: JSON.stringify({ p_username: u })
+  }).then(function(r){ return r.ok ? r.json() : null; })
+    .then(function(row){ IDENT[u] = row || null; delete IDENT_BUSY[u]; return IDENT[u]; })
+    .catch(function(){ IDENT[u] = null; delete IDENT_BUSY[u]; return null; });
+  return IDENT_BUSY[u];
+}
+function identHTML(username, fallbackHTML){
+  var id = IDENT[username];
+  if (!id || !id.display_name) return fallbackHTML || '';
+  var p = { display_name: id.display_name, avatar_url: id.avatar_url, verified: id.verified === true,
+            equipped_photo_frame: id.equipped_photo_frame, equipped_name_frame: id.equipped_name_frame,
+            username_color: id.username_color, equipped_title: id.equipped_title,
+            title_label: id.title_label, title_color: id.title_color };
+  try {
+    if (p.equipped_title && String(p.equipped_title).indexOf('ct:') === 0 && p.title_label){
+      CT[String(p.equipped_title).slice(3)] = { name: p.title_label, color: String(p.title_color || 'uc_b').replace(/^uc_/, '') };
+    }
+  } catch(_){}
+  function T(f){ try { var v = f(); return v == null ? '' : String(v); } catch(e){ return ''; } }
+  var wrap = T(function(){ return photoFrameClass(p); });
+  var av   = T(function(){ return avHtml(p.display_name, p.avatar_url, 'avatar'); });
+  var avs  = T(function(){ return photoFrameSvg(p); });
+  var nf   = T(function(){ return nameFrameClass(p); });
+  var nfu  = T(function(){ var f = NAME_FRAMES[p.equipped_name_frame]; return f && f.url ? f.url : ''; });
+  var vb   = T(function(){ return vBadge(p); });
+  var tc   = T(function(){ return titleChip(p); });
+  var uc   = T(function(){ return userColorClass(p); });
+  var nfStyle = nfu ? ';--nf-url:url(\'' + nfu + '\')' : '';
+  return '<div class="av-wrap' + wrap + '">' + (av || '<div class="avatar">' + esc(String(p.display_name).charAt(0)) + '</div>') + avs + '</div>' +
+    '<div class="hb-nm">' +
+      '<b class="name-frame' + nf + '" style="margin:0' + nfStyle + '">' + esc(p.display_name) + vb + '</b>' +
+      (tc ? '<span>' + tc + '</span>' : '') +
+      '<span dir="ltr" class="uname' + uc + '">@' + esc(p.username || username) + '</span>' +
+    '</div>';
+}
+function identBatch(usernames){
+  var list = (usernames || []).filter(function(u){ return u; });
+  if (!list.length) return Promise.resolve();
+  var hdr = { 'apikey': SB_PUB, 'Content-Type': 'application/json' };
+  var t = null; try { t = hamsaToken(); } catch(e){}
+  if (t) hdr['Authorization'] = 'Bearer ' + t;
+  return fetch(SB_BASE + '/rest/v1/rpc/public_identity_batch', {
+    method: 'POST', headers: hdr, body: JSON.stringify({ p_usernames: list })
+  }).then(function(r){ return r.ok ? r.json() : null; })
+    .then(function(rows){
+      if (!Array.isArray(rows)) return null;
+      rows.forEach(function(row){ if (row && row.username) IDENT[row.username] = row; });
+      list.forEach(function(u){ if (IDENT[u] === undefined) IDENT[u] = null; });
+      return rows.length;
+    })
+    .catch(function(){ return null; });
+}
+function identitySync(rows){
+  var seen = {}, list = [];
+  (rows || []).forEach(function(r){ var u = String(r && r.username || '').trim(); if (u && !seen[u]){ seen[u] = 1; list.push(u); } });
+  if (!list.length) return;
+  var missing = list.filter(function(u){ return IDENT[u] === undefined; });
+  var work = Promise.resolve();
+  if (missing.length){
+    var chunks = [], i;
+    for (i = 0; i < missing.length; i += 100) chunks.push(missing.slice(i, i + 100));
+    work = chunks.reduce(function(acc, chunk){
+      return acc.then(function(){ return identBatch(chunk); });
+    }, Promise.resolve()).then(function(){
+      var still = missing.filter(function(u){ return IDENT[u] === undefined; });
+      if (!still.length) return;
+      return Promise.all(still.map(identPost));
+    });
+  }
+  work.then(function(){
+    Array.prototype.forEach.call(document.querySelectorAll('.post-id[data-usr]'), function(el){
+      var u = el.dataset.usr;
+      if (!IDENT[u]) return;
+      var html = identHTML(u, '');
+      if (html){ el.classList.add('hb-id'); el.innerHTML = html; }
+    });
+  }).catch(function(){});
+}
 function openPosts(){
   if (!me){ show('scr-auth'); return; }
   show('scr-posts');
@@ -9260,6 +9373,7 @@ function loadPosts(){
     }
     feed.innerHTML = rows.map(postCardHTML).join('');
     wirePostCards();
+    try { identitySync(rows); } catch(e){}
   }).catch(function(){
     feed.innerHTML = '<div class="empty">مش قادر أجيب البوستات دلوقتي.</div>';
   });
@@ -9268,8 +9382,8 @@ function postCardHTML(p){
   var mine = !!p.mine;
   return '<article class="post-card' + (p.pinned ? ' pinned' : '') + (p.post_frame ? ' framed pf-' + esc(p.post_frame) : '') + '" data-id="' + p.id + '" data-usr="' + esc(p.username) + '">' +
     '<div class="post-head">' +
-      frameImgHTML(p.avatar || '', p.frame, 'post-av') +
-      '<div class="post-who"><b>' + esc(p.name || p.username) + vBadgeHTML(p.verified === true || VERIFIED[p.username]) + '</b><span>' + esc(postWhen(p.created_at)) + '</span></div>' +
+      '<div class="post-id" data-usr="' + esc(p.username) + '">' + identHTML(p.username, frameImgHTML(p.avatar || '', p.frame, 'post-av') +
+        '<div class="post-who"><b>' + esc(p.name || p.username) + vBadgeHTML(p.verified === true || VERIFIED[p.username]) + '</b><span>' + esc(postWhen(p.created_at)) + '</span></div>') + '</div>' +
       (p.pinned ? '<span class="post-pin">مثبّت</span>' : '') +
       (mine ? '<button class="post-del" data-act="delpost" type="button" title="حذف البوست" aria-label="حذف البوست">' +
         '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg></button>' : '') +
