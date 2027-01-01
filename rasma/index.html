@@ -7131,8 +7131,11 @@ function loadFriends(){
     frState.friends = res.friends.map(function(f){
       return { username: f.username, name: f.display_name, avatar: f.avatar_url, verified: f.verified === true };
     });
-    frState.incoming = []; frState.outgoing = [];
-    var b = $('#fr-badge'); if (b) b.textContent = '';
+    frState.incoming = (res.requests || []).map(function(f){
+      return { username: f.username, name: f.display_name || f.username, avatar: f.avatar_url, verified: f.verified === true };
+    });
+    frState.outgoing = [];
+    var b = $('#fr-badge'); if (b) b.textContent = frState.incoming.length ? String(frState.incoming.length) : '';
     renderFrPanes();
   }).catch(function(e){ try { console.warn('HBFR', e && (e.message || e)); } catch(_){} loadFriendsLegacy(); });
 }
