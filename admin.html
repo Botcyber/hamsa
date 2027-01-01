@@ -308,6 +308,7 @@ function paintMode(){
 }
 
 function tab(t){
+  AC_TAB=t; acBtnSync();
   ['overview','reports','users','frames','titles','bans','groups','broadcast','streak','wall','rasma','update','versions','redeem'].forEach(k=>$('t-'+k).classList.toggle('hidden',k!==t));
   document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
   if(t==='overview') loadOverview();
@@ -338,7 +339,8 @@ async function loadRedeem(){
     '<label style="margin-top:8px">مدة الانتهاء بالأيام (0 = بدون انتهاء)</label><input id="rcDays" type="number" min="0" max="365" value="30">'+
     '<button class="btn" style="margin-top:12px" onclick="genRedeem()">ولّد كود</button>'+
     '<div id="rcNew" class="muted" style="margin-top:10px"></div></div>'+
-    '<div class="card"><h2>الأكواد</h2><div id="rcList" class="muted">بيتحمّل…</div></div>';
+    '<div class="card"><h2>الأكواد</h2><div id="rcList" class="muted">بيتحمّل…</div></div>'+
+    '<div style="height:24px"></div>';
   await rcKindChange();
   renderRedeemList();
 }
@@ -609,11 +611,12 @@ function vmap(){
 function dotHTML(on){ return '<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:'+(on?'#22c55e':'#9ca3af')+';margin-inline-end:5px"></span>'; }
 
 /* ---------- مساعد شيكو (شات الأدمن) ---------- */
-let AC_TIMER=null, AC_OPEN=false;
+let AC_TIMER=null, AC_OPEN=false, AC_TAB='overview';
+function acBtnSync(){ const b=$('acBtn'); if(!b) return; b.classList.toggle('hidden', AC_OPEN || AC_TAB==='redeem'); }
 function acToggle(){
   AC_OPEN=!AC_OPEN;
   $('acPanel').classList.toggle('hidden', !AC_OPEN);
-  $('acBtn').classList.toggle('hidden', AC_OPEN);
+  acBtnSync();
   if(AC_OPEN){ acLoad(); AC_TIMER=setInterval(acLoad, 5000); }
   else if(AC_TIMER){ clearInterval(AC_TIMER); AC_TIMER=null; }
 }
