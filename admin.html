@@ -1043,8 +1043,17 @@ async function rsBan(username,banned){
   if(!username){ alert('مفيش يوزرنيم'); return; }
   const msg=banned?('تحظر @'+username+' في رسمة؟ (هيتقفل حسابه في رسمة وهتتمسح جلساته)'):('تفك الحظر عن @'+username+' في رسمة؟');
   if(!confirm(msg)) return;
+  let reason=null, expires=null;
+  if(banned){
+    reason=prompt('سبب الحظر في رسمة (هيظهر في اللوحة وفي رد رسمة):','مخالفة قواعد رسمة');
+    if(reason===null) return;
+    const days=prompt('الحظر يخلص بعد كام يوم؟ (سيبها فاضية = حظر دائم)','');
+    if(days===null) return;
+    const n=parseInt(String(days).trim(),10);
+    if(!isNaN(n) && n>0) expires=new Date(Date.now()+n*86400000).toISOString();
+  }
   try{
-    const r=await rpc('admin_rasma_ban',{p_token:token,p_username:username,p_banned:!!banned});
+    const r=await rpc('admin_rasma_ban',{p_token:token,p_username:username,p_banned:!!banned,p_reason:reason,p_expires_at:expires});
     if(r&&r.error) alert(rsErrMsg(r.error)); else loadRasma();
   }catch(e){ alert(e.message); }
 }
