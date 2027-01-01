@@ -991,6 +991,9 @@ body.theme-midnight .ch-lock{background:#2A2418;border-color:#4A3C22;color:#E8D6
 :root[data-mode="dark"] .cmsg{box-shadow:0 1px 2px rgba(0,0,0,.35)}
 :root[data-mode="dark"] .cmsg.mine{color:#fff}
 :root[data-mode="dark"] .icon-btn{background:var(--card);color:var(--ink)}
+/* كارت أشكال المحادثة في الرئيسية ياخد لون الدارك */
+:root[data-mode="dark"] .bubble{background:linear-gradient(150deg,#241C48,#2E1B33)}
+:root[data-mode="dark"] .bubble .b1,:root[data-mode="dark"] .bubble .b2,:root[data-mode="dark"] .bubble .b3{background:var(--card-2);color:var(--ink);box-shadow:0 8px 20px rgba(0,0,0,.35)}
 :root[data-mode="dark"] .btn.ghost{background:var(--card);color:var(--ink)}
 :root[data-mode="dark"] .btn.ghost:hover{background:var(--card-2)}
 :root[data-mode="dark"] .input{background:var(--card);color:var(--ink);border-color:var(--line)}
@@ -6828,6 +6831,13 @@ async function maybeAchievements(){
   try { keys = await api.bagNew(); } catch(e){ return; }
   keys = (keys || []).filter(itemLabel);
   if (!keys.length) return;
+  /* نسجّله على السيرفر قبل ما نعرضه — عشان ميتكررش في كل صفحة */
+  try { await api.bagAck(); } catch(e){}
+  try {
+    const sig = keys.slice().sort().join('|');
+    if (localStorage.getItem('hamsa_achv_sig') === sig) return;
+    localStorage.setItem('hamsa_achv_sig', sig);
+  } catch(e){}
   showAchievements(keys);
 }
 function showAchievements(keys){
@@ -6842,8 +6852,6 @@ function showAchievements(keys){
     '<div class="achv-btns"><button class="btn" onclick="A.achGoBag()">اذهب لحقيبتك</button>' +
     '<button class="btn ghost" onclick="A.achLater()">لاحقًا</button></div></div>';
   document.body.appendChild(box);
-  // نسجّل إنه اتشاف فورًا، عشان لو قفل التطبيق من غير ما يدوس زرار مايظهرش تاني
-  try { api.bagAck(); } catch(e){}
 }
 
 function sweepStoryOverlays(){
@@ -7099,9 +7107,14 @@ function iosInstallBanner(){
       '</div>' +
       '<button id="iosAddX" style="background:transparent;border:0;color:#fff;opacity:.7;font-size:18px;padding:0 2px">✕</button>';
     document.body.appendChild(bar);
-    const close = () => { try { localStorage.setItem('hamsa_ios_banner','off'); } catch(e){} bar.remove(); };
+    try { document.body.style.paddingBottom = '104px'; } catch(e){}
+    const close = () => {
+      try { localStorage.setItem('hamsa_ios_banner','off'); } catch(e){}
+      try { document.body.style.paddingBottom = ''; } catch(e){}
+      bar.remove();
+    };
     document.getElementById('iosAddX').onclick = close;
-    setTimeout(() => { try { bar.remove(); } catch(e){} }, 15000);
+    setTimeout(() => { try { bar.remove(); document.body.style.paddingBottom = ''; } catch(e){} }, 15000);
   } catch(e){}
 }
 function isIOS(){
@@ -8768,11 +8781,12 @@ async function viewBag(){
     const unset = (inlineUnset && cur === id) ? '<span class="bag-unset" onclick="event.stopPropagation();A.equipItem(\'' + kind + '\',\'\')">شيله</span>' : '';
     return '<button class="bagitem' + (cur === id ? ' on' : '') + '" onclick="A.equipItem(\'' + kind + '\',\'' + id + '\')">' + prev + lbl + note + unset + '</button>';
   };
+  const isPlaceholder = function(id){ return !!(map[id] && /^إطار\s*\d+$/.test(String(map[id].label || ''))); };
   const frameSection = function(kind, map, have, cur, premium){
     const ids = have || [];
     const isPrem = function(id){ return !!(map[id] && map[id].premium); };
-    const mine = ids.filter(id => map[id] && isPrem(id) === !!premium);
-    const locked = Object.keys(map).filter(id => !ids.includes(id) && isPrem(id) === !!premium && !(map[id] && map[id].hidden));
+    const mine = ids.filter(id => map[id] && isPrem(id) === !!premium && !isPlaceholder(id));
+    const locked = Object.keys(map).filter(id => !ids.includes(id) && isPrem(id) === !!premium && !(map[id] && map[id].hidden) && !isPlaceholder(id));
     if (premium) {
       const all = mine.concat(locked);
       return '<div class="card"><h3>إطارات مميزة</h3>' +
@@ -11753,6 +11767,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mycfomrr';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/build.json?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.id&&j.id!==window.__BUILD){location.replace(location.pathname+'?v='+j.id+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1200)});document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')chk()});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mycfwnnm';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/build.json?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.id&&j.id!==window.__BUILD){location.replace(location.pathname+'?v='+j.id+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1200)});document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')chk()});})()</script>
 </body>
 </html>
