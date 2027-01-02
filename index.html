@@ -6230,6 +6230,9 @@ class SupabaseAPI {
   async challengeState({ id, device }){
     return await this._req('/rest/v1/rpc/challenge_state', { method: 'POST', body: { p_id: id, p_device: device } });
   }
+  async challengeRoomInfo({ id }){
+    try { return await this._req('/rest/v1/rpc/challenge_room_info', { method: 'POST', body: { p_id: id } }); } catch(e){ return null; }
+  }
   async challengeAnswer({ id, device, index, choice }){
     return await this._req('/rest/v1/rpc/challenge_answer', { method: 'POST', body: { p_id: id, p_device: device, p_index: index, p_choice: choice } });
   }
@@ -6550,7 +6553,7 @@ window.COUPLES = { viewList, viewNew, viewOwner, viewJoin, actions, questions: Q
   }
 
   function viewPlay(id) {
-    S.id = id; S.lastIndex = -1;
+    S.id = id; S.lastIndex = -1; S.roomAt = null; S.roomAge = null;
     setTimeout(() => CHALLENGE.tick(), 30);
     return shell(head('تحدي') + '<div id="chBox"><div class="card empty"><div class="big">⚡</div><div>بنحمّل التحدي…</div></div></div>', 'chat-route');
   }
@@ -6593,6 +6596,14 @@ window.COUPLES = { viewList, viewNew, viewOwner, viewJoin, actions, questions: Q
       '<li>مفيش رجوع لسؤال فات، ومفيش تغيير لإجابة بعد ما تدوس.</li>' +
       '<li>لو قفلت الصفحة وفتحتها تاني، بترجع على نفس السؤال ونفس الوقت الفاضل.</li>' +
       '<li>في الآخر بتشوفوا مين جاوب صح أكتر، سؤال بسؤال.</li></ul></div>';
+  }
+
+  const ROOM_LIFE_MS = 10 * 60 * 1000;   // الغرفة بتقفلو بعد ١٠ دقايق لو التحدي ما بدأش
+
+  function renderClosed() {
+    return '<div class="card empty"><div class="big">⌛</div><h2 style="margin:6px 0">الغرفة قفلت</h2>' +
+      '<p class="muted">الغرفة دي عدّى عليها ١٠ دقايق من غير ما التحدي يبدأ، فاتقفلت لوحدها.</p>' +
+      '<button class="btn" style="margin-top:12px" onclick="A.go(\'#/tests\')">اعمل تحدي جديد</button></div>';
   }
 
   function renderRunning(st) {
@@ -6655,7 +6666,24 @@ window.COUPLES = { viewList, viewNew, viewOwner, viewJoin, actions, questions: Q
       stop(); return;
     }
     if (st.status === 'waiting') {
+      /* الغرفة اللي عدّى عليها ١٠ دقايق من غير ما تبدأ بتتقفل */
+      if (!S.roomAt) { S.roomAt = Date.now(); S.roomAge = null; }
+      if (S.roomAge == null) {
+        let ri = null;
+        try { ri = await api().challengeRoomInfo({ id: S.id }); } catch (e) { ri = null; }
+        if (ri && ri.ok) S.roomAge = (ri.age_seconds || 0) * 1000;
+      }
+      const age = (S.roomAge || 0) + (Date.now() - S.roomAt);
+      if (st.status === 'expired' || age >= ROOM_LIFE_MS) {
+        el('chBox').innerHTML = renderClosed();
+        stop();
+        return;
+      }
       el('chBox').innerHTML = renderWaiting(st);
+    } else if (st.status === 'expired') {
+      el('chBox').innerHTML = renderClosed();
+      stop();
+      return;
     } else if (st.status === 'running') {
       el('chBox').innerHTML = renderRunning(st);
       S.lastIndex = st.index;
@@ -6698,7 +6726,12 @@ window.COUPLES = { viewList, viewNew, viewOwner, viewJoin, actions, questions: Q
       try {
         const r = await api().challengeJoin({ id: id, code: code, device: device(), name: name });
         if (!r || r.ok === false) {
-          const msg = { bad_code: 'الكود غلط', full: 'الغرفة كاملة', already_started: 'التحدي بدأ خلاص', premium_room: 'الغرفة دي وصلت للحد — ٥ لاعبين بيتفتحوا مع أي باقة مدفوعة' }[r && r.error] || 'مش عارفين ندخلك';
+          let msg = { bad_code: 'الكود غلط', full: 'الغرفة كاملة', already_started: 'التحدي بدأ خلاص', premium_room: 'الغرفة دي وصلت للحد — ٥ لاعبين بيتفتحوا مع أي باقة مدفوعة' }[r && r.error] || 'مش عارفين ندخلك';
+          if (r && r.error === 'already_started') {
+            let ri = null;
+            try { ri = await api().challengeRoomInfo({ id: id }); } catch (e) { ri = null; }
+            if (ri && ri.ok && (ri.status === 'expired' || (ri.age_seconds || 0) >= 600)) msg = 'الغرفة قفلت — عدّى عليها ١٠ دقايق من غير ما تبدأ';
+          }
           say(msg);
           return false;
         }
@@ -10486,9 +10519,11 @@ const A = {
     const idx = feed.findIndex(s => s.id === id);
     if (idx < 0) return;
     const owner = feed[idx].owner;
+    /* نفس ترتيب المشاهدة (الأقدم الأول لصاحب الستوري)، بس بنبدأ من الستوري اللي اتلمست فعلًا */
     const same = feed.filter(s => s.owner === owner).reverse();
     const rest = feed.filter(s => s.owner !== owner);
-    S.viewer = { list: same.concat(rest), i: 0 };
+    const at = same.findIndex(s => s.id === id);
+    S.viewer = { list: same.concat(rest), i: at < 0 ? 0 : at };
     A.viewerRender();
   },
   viewerRender(){
@@ -10531,9 +10566,12 @@ const A = {
       const mm = document.getElementById('svmenu'); if (mm) mm.remove();
       v.list = v.list.filter(x => x.id !== s.id);
       toast('اتمسحت');
+      if (S.statusFeedCache) S.statusFeedCache = S.statusFeedCache.filter(x => x.id !== s.id);
       if (!v.list.length) { A.viewerClose(); return; }
       if (v.i >= v.list.length) v.i = v.list.length - 1;
       A.viewerRender();
+      /* اللستة اللي ورا الشاشة لازم تشوف الحذف من غير reload */
+      try { if (route().name === 'statuses' || route().name === 'home') render(); } catch(e){}
     }).catch(e => toast(e.message || 'مش عارفين نمسح'));
   },
   viewerNext(){ const v = S.viewer; if (!v) return; if (v.i + 1 >= v.list.length) { A.viewerClose(); return; } v.i++; A.viewerRender(); },
@@ -12468,6 +12506,6 @@ window.HAMSA_DATA = { PLANS: PLANS, TIER_MAX: TIER_MAX, TIERS: TIERS };
 boot();
 })();
 </script>
-<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='mydsrebt';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/build.json?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.id&&j.id!==window.__BUILD){location.replace(location.pathname+'?v='+j.id+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1200)});document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')chk()});})()</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script><script>window.__BUILD='myedq63p';(function(){if(!location.protocol.startsWith('http'))return;function chk(){fetch('/build.json?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.id&&j.id!==window.__BUILD){location.replace(location.pathname+'?v='+j.id+location.hash);}}).catch(function(){})}window.addEventListener('load',function(){setTimeout(chk,1200)});document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')chk()});})()</script>
 </body>
 </html>
